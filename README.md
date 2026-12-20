@@ -50,3 +50,16 @@ python3 -B control.py --candidate --archive /path/to/candidate-cpu-report.zip
 ```
 
 [候选组合](examples/trajectory-candidate.json)只在内存中覆盖原组合。省略 --candidate 即核对 17a9666。两轮留出均为 32/32，训练成功数均为 4,746。初始模型摘要一致，监督训练结束时摘要已有差异，早于轨迹传输。保留原基线，待同机同权重复测。未接入真实 AgentRL，未验证昇腾硬件。
+
+## 同机训练对照
+
+[Ray 子仓 cfe6f34](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50650017563) 在一台 CPU 托管机、两个容器内运行。同一训练进程以相同种子独立初始化两个微型 Transformer，各自做监督训练。一条路径读取 Ray 原始对象，另一条读取 JSON 轨迹。每轮使用同一组采样动作与工具回执，权重和 Adam 状态一致才向采样端同步。
+
+```sh
+python3 -B control.py --paired
+python3 -B control.py --paired --archive /path/to/paired-cpu-report.zip
+```
+
+[同机候选](examples/paired-candidate.json)登记初始化、监督训练与 16 次更新共 18 个版本。两条路径的权重摘要逐版一致，17 次优化器状态检查通过，留出 32/32。额外执行一次监督训练与 16 次更新，未增加工具调用。复用同一负载不能作为独立策略复测。旧基线和首个轨迹候选均保留。
+
+仅指定 --paired 时检查摘要，提供归档后逐版复核报告中的双方权重摘要、优化器摘要序列及留出指标。优化器一致性由训练进程在生成报告前检查。跨托管机的监督训练结果仍有差异，原因未确认。下一步用新负载比较优先任务保护与重试策略，不改变本轮战略分数。

@@ -79,6 +79,46 @@ def training_transport(seq):
                                               separators=(",", ":")).encode())}
 
 
+def parity(seq):
+    """Check the independent direct and serialized learners in one CPU process."""
+    record = seq["direct_control"]
+    require(record["schema"] == "cpu-direct-control/v1"
+            and record["cpu_threads"] == 1 and record["extra_tool_calls"] == 0
+            and record["held_out"] == seq["reinforced"], "direct evaluation")
+    checkpoints = record["checkpoints"]
+    require(len(checkpoints) == 18, "missing control step")
+    for i, row in enumerate(checkpoints):
+        require(type(row["version"]) is int and row["version"] == i
+                and re.fullmatch("[0-9a-f]{64}", row["direct"])
+                and row["wire"] == row["direct"], "learner divergence")
+        if i == 0:
+            require(row["adam"] is None, "unexpected optimizer")
+        else:
+            require(re.fullmatch("[0-9a-f]{64}", row["adam"]), "missing optimizer")
+    require(len({row["direct"] for row in checkpoints}) == 18
+            and len({row["adam"] for row in checkpoints[1:]}) == 17, "repeated state")
+    for index, name in ((0, "initial"), (1, "supervised"), (17, "reinforced")):
+        require(seq[name]["version"] == index
+                and seq[name]["digest"] == checkpoints[index]["direct"], "stage mismatch")
+    return {
+        "schema": record["schema"], "matched_versions": len(checkpoints),
+        "initial": checkpoints[0]["wire"], "supervised": checkpoints[1]["wire"],
+        "final": checkpoints[-1]["wire"], "extra_tool_calls": record["extra_tool_calls"],
+        "checkpoints_sha256": digest(json.dumps(checkpoints, sort_keys=True,
+                                                separators=(",", ":")).encode()),
+    }
+
+
+def paired(base, record):
+    lock = candidate(base, record)
+    facts = record["summary"]["parity"]
+    require(facts["schema"] == "cpu-direct-control/v1" and facts["matched_versions"] == 18
+            and facts["extra_tool_calls"] == 0 and facts["final"] == lock["cpu"]["checkpoint"]
+            and re.fullmatch("[0-9a-f]{64}", facts["checkpoints_sha256"])
+            and facts["checkpoints_sha256"] == record["control_sha256"], "paired summary")
+    return lock
+
+
 def extract(lock, archive):
     """Reduce a digest-pinned Ray artifact to non-identifying test facts."""
     ray = lock["repositories"]["ray-ascend"]
@@ -111,6 +151,8 @@ def extract(lock, archive):
     }
 
 
+    if "direct_control" in seq:
+        result["parity"] = parity(seq)
     if "transport" in seq:
         result["transport"] = training_transport(seq)
     return result
@@ -161,7 +203,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--changed")
     parser.add_argument("--archive", type=Path)
-    parser.add_argument("--candidate", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--candidate", action="store_true")
+    group.add_argument("--paired", action="store_true")
     args = parser.parse_args()
     lock = read()
     sample = read("examples/ray-cpu.json")
@@ -169,8 +213,15 @@ if __name__ == "__main__":
         record = read("examples/trajectory-candidate.json")
         lock = candidate(lock, record)
         sample = record["summary"]
+    if args.paired:
+        record = read("examples/paired-candidate.json")
+        lock = paired(lock, record)
+        sample = record["summary"]
     result = plan(lock, args.changed)
     result["selection"] = "review" if args.candidate else "baseline"
+    if args.paired:
+        result["selection"] = "paired-review"
+        result["control"] = sample["parity"]
     if args.archive:
         require(args.archive.stat().st_size <= 4_000_000, "archive size")
         require(extract(lock, args.archive.read_bytes()) == sample, "archived summary mismatch")

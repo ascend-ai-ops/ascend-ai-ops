@@ -1,0 +1,71 @@
+{
+  "control_sha256": "62d586ad1e193fb4e2a25140fd24d068693512ea9de24015eafa9f98a01e0431",
+  "index_sha256": "6b4375160497e0ae34f2075d99014e201f42bda9a0c2043aee14e6e03d0c7736",
+  "parent_commit": "17a96663801503e9ecc458a6c31462a819ef40d4",
+  "source": {
+    "commit": "cfe6f34208daf44902424f3049a863d88752d651",
+    "cpu_report_sha256": "4a90683965d71b7650ffd0921dde7b461462f7cd9820cc5f824e42ff0bb4d52d",
+    "run": 50650017563
+  },
+  "status": "review",
+  "summary": {
+    "archive": "4a90683965d71b7650ffd0921dde7b461462f7cd9820cc5f824e42ff0bb4d52d",
+    "commit": "cfe6f34208daf44902424f3049a863d88752d651",
+    "containers": 2,
+    "held_out": 32,
+    "nodes": 2,
+    "parity": {
+      "checkpoints_sha256": "62d586ad1e193fb4e2a25140fd24d068693512ea9de24015eafa9f98a01e0431",
+      "extra_tool_calls": 0,
+      "final": "d217e0d15dff8a37863cacac5bbc5d5fe28dfca97cd9b3dffe08313336987a2d",
+      "initial": "d082056942c88ac793c8d0bc8bdbe14e4a870238f3fb1ff7dc42713de8c12475",
+      "matched_versions": 18,
+      "schema": "cpu-direct-control/v1",
+      "supervised": "bb0b2a54d007514157dda9b90a8d0daec404e6ef73cdd970cf8ca3fad4329864"
+    },
+    "promote": false,
+    "returned": true,
+    "score": null,
+    "shadow": "reject",
+    "stale_rejected": true,
+    "success": 32,
+    "totals": {
+      "fresh_first": {
+        "calls": 104,
+        "expired": 16,
+        "protected": 4,
+        "retried": 8,
+        "success": 88,
+        "unmet": 8
+      },
+      "retry_first": {
+        "calls": 104,
+        "expired": 20,
+        "protected": 8,
+        "retried": 16,
+        "success": 84,
+        "unmet": 12
+      }
+    },
+    "transport": {
+      "batches": 16,
+      "bytes": 465317,
+      "index_sha256": "6b4375160497e0ae34f2075d99014e201f42bda9a0c2043aee14e6e03d0c7736",
+      "schema": "cpu-trajectory/v1"
+    },
+    "versions": {
+      "checkpoint": "d217e0d15dff8a37863cacac5bbc5d5fe28dfca97cd9b3dffe08313336987a2d",
+      "harness": "table-harness/v1",
+      "manifest": "c08a780ff404dc83ada2a49f3a6a36263cf09d27d2c97bdc08bffa50f5d2ac79",
+      "ray": "2.56.0",
+      "torch": "2.7.1+cpu"
+    }
+  },
+  "versions": {
+    "checkpoint": "d217e0d15dff8a37863cacac5bbc5d5fe28dfca97cd9b3dffe08313336987a2d",
+    "harness": "table-harness/v1",
+    "manifest": "c08a780ff404dc83ada2a49f3a6a36263cf09d27d2c97bdc08bffa50f5d2ac79",
+    "ray": "2.56.0",
+    "torch": "2.7.1+cpu"
+  }
+}

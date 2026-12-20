@@ -1,5 +1,5 @@
 import unittest
-from control import candidate, check, extract, plan, read, training_transport
+from control import candidate, check, extract, paired, parity, plan, read, training_transport
 
 
 class Integration(unittest.TestCase):
@@ -33,6 +33,33 @@ class Integration(unittest.TestCase):
         leases[0]["status"] = "expired"
         with self.assertRaises(ValueError):
             training_transport(seq)
+
+    def test_direct_run(self):
+        record = read("examples/paired-candidate.json")
+        self.assertNotEqual(paired(self.lock, record)["cpu"], self.lock["cpu"])
+        self.assertEqual(self.lock, read())
+        record["summary"]["parity"]["final"] = "bad"
+        with self.assertRaises(ValueError):
+            paired(self.lock, record)
+
+    def test_control_replay(self):
+        rows = [{"version": i, "direct": f"{i:064x}", "wire": f"{i:064x}",
+                 "adam": f"{i+20:064x}" if i else None} for i in range(18)]
+        seq = {name: {"version": i, "digest": rows[i]["direct"]}
+               for name, i in (("initial", 0), ("supervised", 1), ("reinforced", 17))}
+        seq["direct_control"] = {"schema": "cpu-direct-control/v1", "cpu_threads": 1,
+                                 "extra_tool_calls": 0, "held_out": seq["reinforced"],
+                                 "checkpoints": rows}
+        self.assertEqual(parity(seq)["matched_versions"], 18)
+        for key, val in (("wire", rows[8]["wire"]), ("adam", rows[8]["adam"]), ("version", 7)):
+            before = rows[9]
+            rows[9] = dict(before, **{key: val})
+            with self.assertRaises(ValueError):
+                parity(seq)
+            rows[9] = before
+        seq["direct_control"]["extra_tool_calls"] = 1
+        with self.assertRaises(ValueError):
+            parity(seq)
 
     def test_scope(self):
         check(self.lock, self.e)
