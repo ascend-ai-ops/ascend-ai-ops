@@ -2,7 +2,7 @@
 
 本仓管理跨仓版本、适配范围、复测顺序和验收证据。客户可独立使用现场本体和 Harness，也可逐层采用昇腾参考栈。
 
-[立项书与 90 天计划](docs/AI-Ops.md) · [运行路径](docs/architecture.png) · [版本清单](platform.lock.json) · [合成证据摘要](examples/ray-cpu.json)
+[立项书与 90 天计划](docs/AI-Ops.md) · [总图矢量版](docs/ascend-stack.pdf) · [运行路径](docs/architecture.png) · [版本清单](platform.lock.json) · [合成证据摘要](examples/ray-cpu.json)
 
 ![七层目标架构与交付链](docs/ascend-stack.png)
 
