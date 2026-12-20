@@ -1,0 +1,12 @@
+.env*
+*.pem
+*.key
+*.p12
+credentials*
+__pycache__/
+.venv/
+.DS_Store
+PAUSE
+*.zip
+*.log
+artifacts/

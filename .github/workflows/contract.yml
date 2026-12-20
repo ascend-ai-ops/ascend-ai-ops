@@ -1,0 +1,22 @@
+name: Platform contracts
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: platform-contracts
+  cancel-in-progress: false
+jobs:
+  offline:
+    if: github.repository == 'lsjfy-open-com/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate dependency graph and pinned synthetic summary
+        run: |
+          python3 -B -m unittest -v
+          python3 -B control.py --changed hccl | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash

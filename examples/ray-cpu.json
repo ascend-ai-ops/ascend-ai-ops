@@ -1,0 +1,38 @@
+{
+  "archive": "b7d906310d32816bcb8e49ae2ae0cef7d13305d3d95a842e379c728ca563e759",
+  "commit": "17a96663801503e9ecc458a6c31462a819ef40d4",
+  "containers": 2,
+  "held_out": 32,
+  "nodes": 2,
+  "promote": false,
+  "returned": true,
+  "score": null,
+  "shadow": "reject",
+  "stale_rejected": true,
+  "success": 32,
+  "totals": {
+    "fresh_first": {
+      "calls": 104,
+      "expired": 16,
+      "protected": 4,
+      "retried": 8,
+      "success": 88,
+      "unmet": 8
+    },
+    "retry_first": {
+      "calls": 104,
+      "expired": 20,
+      "protected": 8,
+      "retried": 16,
+      "success": 84,
+      "unmet": 12
+    }
+  },
+  "versions": {
+    "checkpoint": "233773da897297ef6c87a66231821d0eb65676bc3d34c500e17f1762ba9623c8",
+    "harness": "table-harness/v1",
+    "manifest": "e6ef03daf03478b3231e19bc107db47685f3fca8d1257901cbc8159ed22c112a",
+    "ray": "2.56.0",
+    "torch": "2.7.1+cpu"
+  }
+}

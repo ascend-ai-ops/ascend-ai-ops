@@ -1,0 +1,41 @@
+# 昇腾生态优先的异构 AI 训推与自主运维平台
+
+本仓管理跨仓版本、适配范围、复测顺序和验收证据。客户可独立使用现场本体和 Harness，也可逐层采用昇腾参考栈。
+
+[立项书与 90 天计划](docs/AI-Ops.md) · [运行路径](docs/architecture.png) · [版本清单](platform.lock.json) · [合成证据摘要](examples/ray-cpu.json)
+
+![七层目标架构与交付链](docs/ascend-stack.png)
+
+## 仓库边界
+
+| 子仓 | 责任 | 登记基线 |
+|---|---|---|
+| [ray-ascend](https://github.com/lsjfy-open-com/ray-ascend/tree/codex/site-harness) | 维护团队分支、设备适配、Ray 调度及 CPU 联调 | [17a9666](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50637177030) 单机双容器合成实验 |
+| [inference-rsi](https://github.com/lsjfy-open-com/inference-rsi/tree/codex/service-ops-ci) | 跨引擎评测、实验审核与回归 | [9d7c7e5](https://github.com/lsjfy-open-com/inference-rsi/actions/runs/50563853661) 仅作历史索引，暂停期间不取源码、不调度 |
+
+独立组件先按模块管理。控制面负责本体、资源、观测与授权，运维 Harness 编排受限操作。任务 Harness 管工具与轨迹，AgentRL 负责采样和训练，Sandbox 负责隔离与回收。战略 RSI 定预算和退出条件，战役 RSI 组织同预算对照。规则审核只提供影子建议。
+
+## 复测与证据
+
+使用 Python 3.10 或更新版本的标准库。命令不联网，不检出子仓，不分配资源。
+
+```sh
+python3 -B -m unittest -v
+python3 -B control.py --changed hccl
+python3 -B control.py --changed sglang-npu
+# 可选，使用已获授权的原始 Ray Actions cpu-report ZIP
+python3 -B control.py --archive /path/to/cpu-report.zip
+```
+
+依赖图表示本项目参考组合的复测范围，包含运行依赖与集成关系。变更 HCCL 会触发调度、训推与服务回放复测计划。仅变更 SGLang 时只列该引擎、跨引擎评测和业务回放。列入计划不代表已调度。
+
+无 ZIP 时仅检查脱敏摘要和锁定清单。有 ZIP 时先核对归档摘要，再提取节点、模型、Harness、留出结果与归还证据，并与样例逐项比较。固定反例中，两策略各调用 104 次，总成功数 84 升至 88，受保护任务从 8 降至 4。必须保留拒绝建议和空战略分数。此反例只适用于该基线。
+
+GitHub Actions 只手动运行本仓离线测试，不申请跨仓凭据。运行前核对私有仓、可用免费额度、在途任务和同提交去重。一次一台标准 Linux 主机，最长三分钟。测试通过只说明本仓契约成立。
+
+## 组合升级与回退
+
+1. 组件维护人提交候选 SHA、上游来源、变更范围、许可与测试记录。兼容矩阵按设备型号、主机架构、驱动固件、CANN、HCCL、torch_npu、框架和引擎分别锁版。当前只有 CPU 基线，昇腾图中节点均待验证。
+2. 集成负责人审阅摘要，按依赖图展开复测。暂停解除后再核对两个工作树和原目录的暂停标记、分支、完整提交和 Actions 证据。变更暂停字段不能激活联调。恢复需要单独审查执行器。
+3. 首次贯通以 task_id、attempt、模型与 Harness 版本、请求集摘要、子仓提交、租约和故障域关联两仓结果。推理基线 → 工具采样 → 训练更新 → 原请求集复测 → 资源回收。缺证、超时、越权或优先业务回退即停止切换。
+4. 昇腾实机逐项核对真实设备绑定、通信、跨引擎输出与租约释放。交付需另附镜像摘要、物料清单、客户授权和回退演练记录。保留上一套完整组合，切回后分别验收业务和资源。总控仓不自动发布，不向上游写入。

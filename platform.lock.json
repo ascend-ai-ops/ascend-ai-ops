@@ -1,0 +1,43 @@
+{
+  "schema": "ascend-ai-ops/v1",
+  "repositories": {
+    "inference-rsi": {
+      "branch": "codex/service-ops-ci",
+      "state": "paused",
+      "historical_ref": "9d7c7e5",
+      "run": 50563853661,
+      "commit": null
+    },
+    "ray-ascend": {
+      "branch": "codex/site-harness",
+      "state": "cpu-only",
+      "commit": "17a96663801503e9ecc458a6c31462a819ef40d4",
+      "run": 50637177030,
+      "cpu_report_sha256": "b7d906310d32816bcb8e49ae2ae0cef7d13305d3d95a842e379c728ca563e759"
+    }
+  },
+  "cpu": {
+    "ray": "2.56.0",
+    "torch": "2.7.1+cpu",
+    "checkpoint": "233773da897297ef6c87a66231821d0eb65676bc3d34c500e17f1762ba9623c8",
+    "harness": "table-harness/v1",
+    "manifest": "e6ef03daf03478b3231e19bc107db47685f3fca8d1257901cbc8159ed22c112a"
+  },
+  "ascend_target": {
+    "device": [],
+    "driver-firmware": ["device"],
+    "cann": ["driver-firmware"],
+    "hccl": ["cann"],
+    "torch_npu": ["cann", "hccl"],
+    "sandbox": ["driver-firmware"],
+    "mindcluster-exporter": ["driver-firmware"],
+    "ray-ascend": ["torch_npu", "sandbox", "hccl"],
+    "vllm-ascend": ["torch_npu", "ray-ascend"],
+    "sglang-npu": ["torch_npu", "ray-ascend"],
+    "mindspeed-rl": ["torch_npu", "ray-ascend"],
+    "agentrl": ["mindspeed-rl", "harness"],
+    "harness": ["sandbox"],
+    "inference-rsi": ["sglang-npu", "vllm-ascend"],
+    "service-replay": ["inference-rsi", "agentrl", "mindcluster-exporter"]
+  }
+}
