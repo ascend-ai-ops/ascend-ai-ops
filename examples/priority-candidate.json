@@ -1,0 +1,99 @@
+{
+  "control_sha256": "62d586ad1e193fb4e2a25140fd24d068693512ea9de24015eafa9f98a01e0431",
+  "index_sha256": "6a58486df1857cce8e6f5cf99638bad4bb00b3c586eb1727f89c15856154caf1",
+  "parent_commit": "17a96663801503e9ecc458a6c31462a819ef40d4",
+  "priority_sha256": "ba62cddb0f1cb62cb313a6f3b71990652a7caee9f13976864853c895283e47fb",
+  "source": {
+    "commit": "8de759994c1d61423309dba0adb680a49ba74b71",
+    "cpu_report_sha256": "961536804ce0147837f0a886e6ff01e0d0c4b3e89bf122128572cc079f2acc2f",
+    "run": 50651750401
+  },
+  "status": "review",
+  "summary": {
+    "archive": "961536804ce0147837f0a886e6ff01e0d0c4b3e89bf122128572cc079f2acc2f",
+    "commit": "8de759994c1d61423309dba0adb680a49ba74b71",
+    "containers": 2,
+    "held_out": 32,
+    "nodes": 2,
+    "parity": {
+      "checkpoints_sha256": "62d586ad1e193fb4e2a25140fd24d068693512ea9de24015eafa9f98a01e0431",
+      "extra_tool_calls": 0,
+      "final": "d217e0d15dff8a37863cacac5bbc5d5fe28dfca97cd9b3dffe08313336987a2d",
+      "initial": "d082056942c88ac793c8d0bc8bdbe14e4a870238f3fb1ff7dc42713de8c12475",
+      "matched_versions": 18,
+      "schema": "cpu-direct-control/v1",
+      "supervised": "bb0b2a54d007514157dda9b90a8d0daec404e6ef73cdd970cf8ca3fad4329864"
+    },
+    "priority": {
+      "losses": [],
+      "manifest": "ba62cddb0f1cb62cb313a6f3b71990652a7caee9f13976864853c895283e47fb",
+      "recommendation": "retest",
+      "totals": {
+        "protected_first": {
+          "calls": 288,
+          "expired": 80,
+          "protected": 64,
+          "retried": 32,
+          "success": 208,
+          "unattempted": 0,
+          "unmet": 48
+        },
+        "retry_first": {
+          "calls": 288,
+          "expired": 96,
+          "protected": 64,
+          "retried": 56,
+          "success": 192,
+          "unattempted": 24,
+          "unmet": 64
+        }
+      },
+      "windows": 8,
+      "wins": 4
+    },
+    "promote": false,
+    "returned": true,
+    "score": null,
+    "shadow": "reject",
+    "stale_rejected": true,
+    "success": 32,
+    "totals": {
+      "fresh_first": {
+        "calls": 104,
+        "expired": 16,
+        "protected": 4,
+        "retried": 8,
+        "success": 88,
+        "unmet": 8
+      },
+      "retry_first": {
+        "calls": 104,
+        "expired": 20,
+        "protected": 8,
+        "retried": 16,
+        "success": 84,
+        "unmet": 12
+      }
+    },
+    "transport": {
+      "batches": 16,
+      "bytes": 465317,
+      "index_sha256": "6a58486df1857cce8e6f5cf99638bad4bb00b3c586eb1727f89c15856154caf1",
+      "schema": "cpu-trajectory/v1"
+    },
+    "versions": {
+      "checkpoint": "d217e0d15dff8a37863cacac5bbc5d5fe28dfca97cd9b3dffe08313336987a2d",
+      "harness": "table-harness/v1",
+      "manifest": "d521c50e31d0cc9fc61e6e5b1a1c467d52bdb2586111b8ec99edf547c102d0e5",
+      "ray": "2.56.0",
+      "torch": "2.7.1+cpu"
+    }
+  },
+  "versions": {
+    "checkpoint": "d217e0d15dff8a37863cacac5bbc5d5fe28dfca97cd9b3dffe08313336987a2d",
+    "harness": "table-harness/v1",
+    "manifest": "d521c50e31d0cc9fc61e6e5b1a1c467d52bdb2586111b8ec99edf547c102d0e5",
+    "ray": "2.56.0",
+    "torch": "2.7.1+cpu"
+  }
+}

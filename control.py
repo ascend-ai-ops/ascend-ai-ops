@@ -8,6 +8,8 @@ import zipfile
 from graphlib import TopologicalSorter
 from pathlib import Path
 
+from priority import check_priority, priority_replay
+
 ROOT = Path(__file__).resolve().parent
 
 
@@ -151,6 +153,11 @@ def extract(lock, archive):
     }
 
 
+    if "priority" in seq:
+        result["priority"] = priority_replay(seq)
+        require(strategy["priority_calls"] == 576 and strategy["all_sequence_calls"] == 7344
+                and strategy["priority_recommendation"] == result["priority"]["recommendation"]
+                and strategy["decision"] == "pending", "priority accounting")
     if "direct_control" in seq:
         result["parity"] = parity(seq)
     if "transport" in seq:
@@ -199,6 +206,15 @@ def candidate(base, record):
     return lock
 
 
+def priority_candidate(base, record):
+    lock = paired(base, record)
+    facts = record["summary"]["priority"]
+    require(facts["manifest"] == record["priority_sha256"]
+            and re.fullmatch("[0-9a-f]{64}", facts["manifest"]), "priority binding")
+    check_priority(facts)
+    return lock
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--changed")
@@ -206,6 +222,7 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--candidate", action="store_true")
     group.add_argument("--paired", action="store_true")
+    group.add_argument("--priority", action="store_true")
     args = parser.parse_args()
     lock = read()
     sample = read("examples/ray-cpu.json")
@@ -217,11 +234,18 @@ if __name__ == "__main__":
         record = read("examples/paired-candidate.json")
         lock = paired(lock, record)
         sample = record["summary"]
+    if args.priority:
+        record = read("examples/priority-candidate.json")
+        lock = priority_candidate(lock, record)
+        sample = record["summary"]
     result = plan(lock, args.changed)
     result["selection"] = "review" if args.candidate else "baseline"
     if args.paired:
         result["selection"] = "paired-review"
         result["control"] = sample["parity"]
+    if args.priority:
+        result["selection"] = "priority-review"
+        result["priority"] = sample["priority"]
     if args.archive:
         require(args.archive.stat().st_size <= 4_000_000, "archive size")
         require(extract(lock, args.archive.read_bytes()) == sample, "archived summary mismatch")

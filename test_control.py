@@ -1,5 +1,5 @@
 import unittest
-from control import candidate, check, extract, paired, parity, plan, read, training_transport
+from control import candidate, check, extract, paired, parity, plan, priority_candidate, read, training_transport
 
 
 class Integration(unittest.TestCase):
@@ -60,6 +60,28 @@ class Integration(unittest.TestCase):
         seq["direct_control"]["extra_tool_calls"] = 1
         with self.assertRaises(ValueError):
             parity(seq)
+
+    def test_priority_choice(self):
+        record = read("examples/priority-candidate.json")
+        lock = priority_candidate(self.lock, record)
+        self.assertNotEqual(lock["cpu"], self.lock["cpu"])
+        self.assertFalse(plan(lock)["release"])
+        self.assertEqual(self.lock, read())
+        self.assertEqual(record["summary"]["shadow"], "reject")
+        self.assertIsNone(record["summary"]["score"])
+
+    def test_priority_counterexamples(self):
+        for key, bad in (("losses", [2]), ("manifest", "wrong"),
+                         ("recommendation", "accept"), ("wins", 8)):
+            record = read("examples/priority-candidate.json")
+            record["summary"]["priority"][key] = bad
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                priority_candidate(self.lock, record)
+        for key in ("calls", "success", "protected", "expired", "retried", "unattempted"):
+            record = read("examples/priority-candidate.json")
+            record["summary"]["priority"]["totals"]["protected_first"][key] += 1
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                priority_candidate(self.lock, record)
 
     def test_scope(self):
         check(self.lock, self.e)
