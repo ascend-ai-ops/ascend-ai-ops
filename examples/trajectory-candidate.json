@@ -1,0 +1,61 @@
+{
+  "index_sha256": "405e09b8921265956c44b40e3bd4f21a35b9225f477d0881b9f5e297ad9232ec",
+  "parent_commit": "17a96663801503e9ecc458a6c31462a819ef40d4",
+  "source": {
+    "commit": "969ad215a3725877651fee75bc395b243b1c9d91",
+    "cpu_report_sha256": "9e5f495e581d940e83fc888d81c17833f1531b5f730e9434d1b90cdcd1af1e7a",
+    "run": 50640730688
+  },
+  "status": "review",
+  "summary": {
+    "archive": "9e5f495e581d940e83fc888d81c17833f1531b5f730e9434d1b90cdcd1af1e7a",
+    "commit": "969ad215a3725877651fee75bc395b243b1c9d91",
+    "containers": 2,
+    "held_out": 32,
+    "nodes": 2,
+    "promote": false,
+    "returned": true,
+    "score": null,
+    "shadow": "reject",
+    "stale_rejected": true,
+    "success": 32,
+    "totals": {
+      "fresh_first": {
+        "calls": 104,
+        "expired": 16,
+        "protected": 4,
+        "retried": 8,
+        "success": 88,
+        "unmet": 8
+      },
+      "retry_first": {
+        "calls": 104,
+        "expired": 20,
+        "protected": 8,
+        "retried": 16,
+        "success": 84,
+        "unmet": 12
+      }
+    },
+    "transport": {
+      "batches": 16,
+      "bytes": 465332,
+      "index_sha256": "405e09b8921265956c44b40e3bd4f21a35b9225f477d0881b9f5e297ad9232ec",
+      "schema": "cpu-trajectory/v1"
+    },
+    "versions": {
+      "checkpoint": "c2a87e36d0bcbac4680331a84d72b70a15e5172160563284bd4e42bc5b1ff527",
+      "harness": "table-harness/v1",
+      "manifest": "3895072055d646cc8a2cafafb06296af37209eb110e3003c7bfbabb23dffacbf",
+      "ray": "2.56.0",
+      "torch": "2.7.1+cpu"
+    }
+  },
+  "versions": {
+    "checkpoint": "c2a87e36d0bcbac4680331a84d72b70a15e5172160563284bd4e42bc5b1ff527",
+    "harness": "table-harness/v1",
+    "manifest": "3895072055d646cc8a2cafafb06296af37209eb110e3003c7bfbabb23dffacbf",
+    "ray": "2.56.0",
+    "torch": "2.7.1+cpu"
+  }
+}

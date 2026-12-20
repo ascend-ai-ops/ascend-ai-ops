@@ -54,6 +54,31 @@ def plan(lock, change=None):
                          for k, v in repos.items()}}
 
 
+def training_transport(seq):
+    """Join only timely train receipts. The held-out call cannot train the model."""
+    wire = seq["transport"]
+    require(wire["schema"] == "cpu-trajectory/v1", "trajectory schema")
+    batches = wire["batches"]
+    leases = seq["harness"]["leases"]
+    accepted = [e for e in leases if e["status"] == "returned" and e["task"] != "held"]
+    require(len(batches) == len(accepted) == 16, "training batch count")
+    require(len(set(b["sha256"] for b in batches)) == 16, "duplicate trajectory")
+    for i, (batch, lease) in enumerate(zip(batches, accepted)):
+        require(set(batch) == {"task", "attempt", "version", "bytes", "sha256"},
+                "unexpected trajectory fields")
+        require(batch["task"] == lease["task"] == f"train-{i}"
+                and type(batch["attempt"]) is int
+                and batch["attempt"] == lease["attempt"] == (2 if i == 0 else 1)
+                and type(batch["version"]) is int and batch["version"] == i + 1
+                and type(batch["bytes"]) is int and 0 < batch["bytes"] <= 131072
+                and re.fullmatch("[0-9a-f]{64}", batch["sha256"]), "batch identity")
+    require(seq["reinforced"]["version"] == len(batches) + 1, "final model version")
+    return {"schema": wire["schema"], "batches": len(batches),
+            "bytes": sum(b["bytes"] for b in batches),
+            "index_sha256": digest(json.dumps(batches, sort_keys=True,
+                                              separators=(",", ":")).encode())}
+
+
 def extract(lock, archive):
     """Reduce a digest-pinned Ray artifact to non-identifying test facts."""
     ray = lock["repositories"]["ray-ascend"]
@@ -72,7 +97,7 @@ def extract(lock, archive):
     encoded = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()
     require(digest(encoded) == trial["manifest_digest"], "trial manifest")
     strategy = report["shadow"]["strategy"]
-    return {
+    result = {
         "commit": report["commit"], "archive": digest(archive),
         "versions": {"ray": report["ray"], "torch": report["torch"],
                      "checkpoint": manifest["checkpoint"], "harness": manifest["harness"],
@@ -84,6 +109,11 @@ def extract(lock, archive):
         "totals": trial["totals"], "shadow": strategy["shadow_recommendation"],
         "score": strategy["score"], "promote": report["shadow"]["auto_promote"]
     }
+
+
+    if "transport" in seq:
+        result["transport"] = training_transport(seq)
+    return result
 
 
 def check(lock, evidence):
@@ -105,14 +135,42 @@ def check(lock, evidence):
     require(evidence["score"] is None and evidence["promote"] is False, "no strategic credit")
 
 
+def candidate(base, record):
+    """Apply the review overlay in memory. Never replace the approved CPU pin."""
+    from copy import deepcopy
+
+    require(record["status"] == "review" and record["parent_commit"] ==
+            base["repositories"]["ray-ascend"]["commit"], "candidate parent")
+    lock = deepcopy(base)
+    ray = lock["repositories"]["ray-ascend"]
+    require(set(record["source"]) == {"commit", "run", "cpu_report_sha256"}
+            and ray["commit"] != record["source"]["commit"], "candidate provenance")
+    ray.update(record["source"])
+    lock["cpu"] = record["versions"]
+    plan(lock)
+    check(lock, record["summary"])
+    transfer = record["summary"]["transport"]
+    require(transfer["schema"] == "cpu-trajectory/v1" and transfer["batches"] == 16
+            and type(transfer["bytes"]) is int and 0 < transfer["bytes"] <= 16 * 131072
+            and re.fullmatch("[0-9a-f]{64}", transfer["index_sha256"])
+            and transfer["index_sha256"] == record["index_sha256"], "training transport")
+    return lock
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--changed")
     parser.add_argument("--archive", type=Path)
+    parser.add_argument("--candidate", action="store_true")
     args = parser.parse_args()
     lock = read()
-    result = plan(lock, args.changed)
     sample = read("examples/ray-cpu.json")
+    if args.candidate:
+        record = read("examples/trajectory-candidate.json")
+        lock = candidate(lock, record)
+        sample = record["summary"]
+    result = plan(lock, args.changed)
+    result["selection"] = "review" if args.candidate else "baseline"
     if args.archive:
         require(args.archive.stat().st_size <= 4_000_000, "archive size")
         require(extract(lock, args.archive.read_bytes()) == sample, "archived summary mismatch")
