@@ -189,6 +189,24 @@ def verify_drain(seq):
             "ignored_duplicates": 4, "ignored_stale": 2}
 
 
+def verify_restart(seq):
+    tenants = seq["tenants"]
+    recovery = tenants["recovery"]
+    require(recovery["schema"] == "cpu-restart/v1" and set(recovery["audit"]) == {"red", "blue"},
+            "restart schema")
+    for name, audit in recovery["audit"].items():
+        events = tenants["events"][name]
+        expired, = [e for e in events if e["status"] == "expired"]
+        attempts = [e for e in events if e["task"] == expired["task"]]
+        require([(e["attempt"], e["status"]) for e in attempts] == [(1, "expired"), (2, "returned")],
+                "restart attempt count")
+        expected = dict(task=expired["task"], exit_code=73, before="blocked", peer="foreign",
+                        terminal="closed", claims=["granted", "spent"], replay="duplicate", final="spent")
+        require(audit == expected and type(audit["exit_code"]) is int, "restart authorization")
+    return {"schema": recovery["schema"], "interruptions": 2, "blocked": 2,
+            "foreign_denials": 2, "competing_requests": 4, "grants": 2, "replay_denials": 2}
+
+
 def extract(lock, archive):
     """Reduce a digest-pinned Ray artifact to non-identifying test facts."""
     ray = lock["repositories"]["ray-ascend"]
@@ -226,6 +244,9 @@ def extract(lock, archive):
         result["tenants"] = tenant_replay(seq)
         if "admission" in seq["tenants"]:
             result["drain"] = verify_drain(seq)
+        if "recovery" in seq["tenants"]:
+            require("drain" in result, "restart without admission audit")
+            result["restart"] = verify_restart(seq)
         tenant_calls = result["tenants"]["calls"]
         require(strategy["tenant_calls"] == tenant_calls, "tenant accounting")
     if "priority" in seq:
@@ -309,7 +330,17 @@ def drain_candidate(base, record):
     return lock
 
 
+def restart_candidate(base, record):
+    lock = drain_candidate(base, record)
+    require(record["summary"].get("restart") == {
+        "schema": "cpu-restart/v1", "interruptions": 2, "blocked": 2, "foreign_denials": 2,
+        "competing_requests": 4, "grants": 2, "replay_denials": 2,
+    }, "retry authorization incomplete")
+    return lock
+
+
 REVIEWS = {
+    "restart": ("restart", restart_candidate, "restart-review"),
     "drain": ("drain", drain_candidate, "drain-review"),
     "candidate": ("trajectory", candidate, "review"),
     "paired": ("paired", paired, "paired-review"),
@@ -337,7 +368,7 @@ if __name__ == "__main__":
         sample = read("examples/ray-cpu.json")
     result = plan(lock, args.changed)
     result["selection"] = selection
-    for key in ("parity", "priority", "tenants", "drain"):
+    for key in ("parity", "priority", "tenants", "drain", "restart"):
         if key in sample:
             result["control" if key == "parity" else key] = sample[key]
     if args.archive:

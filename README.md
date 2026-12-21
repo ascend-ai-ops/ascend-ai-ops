@@ -107,3 +107,16 @@ python3 -B control.py --drain --archive /path/to/drain-cpu-report.zip
 ```
 
 总控仓按租户将指令版本和终态回执数关联，检查暂停、拒绝、恢复与重试顺序。没有授权现场操作。下一步验证控制进程重启后从记录恢复，缺少终态回执时不得重复执行。
+
+## 重试控制进程中断与恢复
+
+[Ray 子仓 584e55b](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50714817974) 在两个租户的慢调用回执确认前，分别让负责重试授权的子进程写入本地 SQLite 记录后异常退出。新进程拒绝提前恢复和其他租户的回执。驱动核验原调用的终态后，每个租户有两个进程竞争同一次重试授权，只有一个获准。重放回执无法再次取得授权。
+
+[重启候选](examples/restart-candidate.json)沿用 40 次工具调用预算，包含 8 次超时调用和 8 次重试。带归档检查时，总控逐租户核对中断记录、授权结果、暂停顺序和实际执行次数。默认锁和上轮候选保持可用。
+
+```sh
+python3 -B control.py --restart
+python3 -B control.py --restart --archive /path/to/restart-cpu-report.zip
+```
+
+本轮只中断重试授权进程，Ray 驱动、Actor 和所在主机持续运行。若授权已消耗但派发结果丢失，当前实现保持阻塞。下一步验证能否结合执行端记录区分已执行、未执行与结果未知，避免重复调用。合成证据不计入战略奖惩。

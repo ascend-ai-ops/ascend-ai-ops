@@ -1,4 +1,5 @@
 import unittest
+from control import restart_candidate, verify_restart
 from control import drain_candidate, tenant_candidate, tenant_replay, verify_drain
 from control import candidate, check, extract, paired, parity, plan, priority_candidate, read, training_transport
 
@@ -83,6 +84,43 @@ class Integration(unittest.TestCase):
             record["summary"]["priority"]["totals"]["protected_first"][key] += 1
             with self.subTest(key=key), self.assertRaises(ValueError):
                 priority_candidate(self.lock, record)
+
+    def test_restart_summary(self):
+        record = read("examples/restart-candidate.json")
+        self.assertFalse(plan(restart_candidate(self.lock, record))["release"])
+        self.assertEqual(self.lock, read())
+        for key in record["summary"]["restart"]:
+            facts = record["summary"]["restart"]
+            old = facts[key]
+            facts[key] = 0
+            with self.assertRaises(ValueError):
+                restart_candidate(self.lock, record)
+            facts[key] = old
+        with self.assertRaises(ValueError):
+            restart_candidate(self.lock, read("examples/drain-candidate.json"))
+
+    def test_restart_audit(self):
+        audit, events = {}, {}
+        for name, task in (("red", "red/0"), ("blue", "blue/2")):
+            audit[name] = dict(task=task, exit_code=73, before="blocked", peer="foreign",
+                               terminal="closed", claims=["granted", "spent"],
+                               replay="duplicate", final="spent")
+            events[name] = [dict(task=task, attempt=i, status=status) for i, status in
+                            ((1, "expired"), (2, "returned"))]
+        seq = dict(tenants=dict(recovery=dict(schema="cpu-restart/v1", audit=audit),
+                                events=events))
+        self.assertEqual(verify_restart(seq)["grants"], 2)
+        for key, bad in (("exit_code", 0), ("task", "red/0"), ("before", "granted"),
+                         ("peer", "closed"), ("terminal", "foreign"), ("final", "granted"),
+                         ("claims", ["granted", "granted"]), ("replay", "closed")):
+            old = audit["blue"][key]
+            audit["blue"][key] = bad
+            with self.assertRaises(ValueError):
+                verify_restart(seq)
+            audit["blue"][key] = old
+        events["red"].append(events["red"][-1])
+        with self.assertRaises(ValueError):
+            verify_restart(seq)
 
     def test_drain_summary(self):
         record = read("examples/drain-candidate.json")
