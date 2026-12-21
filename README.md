@@ -120,3 +120,16 @@ python3 -B control.py --restart --archive /path/to/restart-cpu-report.zip
 ```
 
 本轮只中断重试授权进程，Ray 驱动、Actor 和所在主机持续运行。若授权已消耗但派发结果丢失，当前实现保持阻塞。下一步验证能否结合执行端记录区分已执行、未执行与结果未知，避免重复调用。合成证据不计入战略奖惩。
+
+## 授权后丢失派发请求或执行回执
+
+[Ray 子仓 d3065c3](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50717814505) 在驱动端分别模拟两种丢失。红租户没有发出重试请求。执行端确认未开始，先使旧凭据失效，再按原任务票据补发。蓝租户的重试已经完成，驱动丢弃首次返回的结果后，从原 Actor 取回回执并复核。两种情况下，每个重试组只启动一次，跨租户查询和旧凭据均被拒绝。
+
+[派发恢复候选](examples/delivery-candidate.json)仍使用 40 次工具调用，含 8 次超时调用及 8 次重试。带归档复核时，逐租户核对授权任务、执行前后计数、终态与原租约。原组合与上一轮候选均可复测。
+
+```sh
+python3 -B control.py --delivery
+python3 -B control.py --delivery --archive /path/to/delivery-cpu-report.zip
+```
+
+本轮使用单机双容器和只读合成工具，执行记录仅保存在存活的 Actor 内。已开始但缺少回执时停止自动补发。尚未验证真实网络分区、Actor 丢失后的恢复或外部操作的幂等性。下一步验证执行端更换时如何保留可核对的结果并隔离旧执行者。战略审核仍待独立证据。

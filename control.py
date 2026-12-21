@@ -207,6 +207,26 @@ def verify_restart(seq):
             "foreign_denials": 2, "competing_requests": 4, "grants": 2, "replay_denials": 2}
 
 
+def verify_delivery(seq):
+    tenants = seq["tenants"]
+    delivery = tenants["delivery"]
+    require(delivery["schema"] == "cpu-delivery/v1" and set(delivery["audit"]) == {"red", "blue"},
+            "delivery schema")
+    for name, audit in delivery["audit"].items():
+        retry, = [e for e in tenants["events"][name] if e["attempt"] == 2]
+        require(retry["status"] == "returned" and retry["calls"] == 4
+                and retry["task"] == tenants["recovery"]["audit"][name]["task"],
+                "unmatched retry")
+        dropped = name == "red"
+        expected = dict(task=retry["task"], attempt=2, fault="request" if dropped else "reply",
+                        observed="fenced" if dropped else "completed", starts=[0 if dropped else 1, 1],
+                        terminal="completed", foreign="unknown", old_key="denied")
+        require(json.dumps(audit, sort_keys=True) == json.dumps(expected, sort_keys=True),
+                "unsafe delivery recovery")
+    return {"schema": "cpu-delivery/v1", "requests_fenced": 1, "replies_restored": 1,
+            "foreign_denials": 2, "old_key_denials": 2, "retry_starts": 2, "extra_calls": 0}
+
+
 def extract(lock, archive):
     """Reduce a digest-pinned Ray artifact to non-identifying test facts."""
     ray = lock["repositories"]["ray-ascend"]
@@ -247,6 +267,9 @@ def extract(lock, archive):
         if "recovery" in seq["tenants"]:
             require("drain" in result, "restart without admission audit")
             result["restart"] = verify_restart(seq)
+        if "delivery" in seq["tenants"]:
+            require("restart" in result, "delivery without retry authorization")
+            result["delivery"] = verify_delivery(seq)
         tenant_calls = result["tenants"]["calls"]
         require(strategy["tenant_calls"] == tenant_calls, "tenant accounting")
     if "priority" in seq:
@@ -339,7 +362,19 @@ def restart_candidate(base, record):
     return lock
 
 
+def delivery_candidate(base, record):
+    lock = restart_candidate(base, record)
+    expected = {
+        "schema": "cpu-delivery/v1", "requests_fenced": 1, "replies_restored": 1,
+        "foreign_denials": 2, "old_key_denials": 2, "retry_starts": 2, "extra_calls": 0,
+    }
+    require(json.dumps(record["summary"].get("delivery"), sort_keys=True) ==
+            json.dumps(expected, sort_keys=True), "delivery evidence incomplete")
+    return lock
+
+
 REVIEWS = {
+    "delivery": ("delivery", delivery_candidate, "delivery-review"),
     "restart": ("restart", restart_candidate, "restart-review"),
     "drain": ("drain", drain_candidate, "drain-review"),
     "candidate": ("trajectory", candidate, "review"),
@@ -368,7 +403,7 @@ if __name__ == "__main__":
         sample = read("examples/ray-cpu.json")
     result = plan(lock, args.changed)
     result["selection"] = selection
-    for key in ("parity", "priority", "tenants", "drain", "restart"):
+    for key in ("parity", "priority", "tenants", "drain", "restart", "delivery"):
         if key in sample:
             result["control" if key == "parity" else key] = sample[key]
     if args.archive:

@@ -1,0 +1,137 @@
+{
+  "control_sha256": "7d9e5d51fd17d77e2e6b5c4697e72c9c4336f6e47ad287bc30633d61905cfef3",
+  "index_sha256": "f8816cb3d2f1d8550b1cdda84383c481536c4abcbcab6f365156b7db1201e9ed",
+  "parent_commit": "17a96663801503e9ecc458a6c31462a819ef40d4",
+  "priority_sha256": "f8df66d31dd81dfb2bb6dbf9963c54a73b79b0bfe4dc42e3f7b0da940b7a38e2",
+  "source": {
+    "commit": "d3065c33b8adc00dc7ef553068790feea7d6af64",
+    "cpu_report_sha256": "7bd96696c680ad9cc16cc14d695489754397d7eb587febaa6ef30de0c18a3d0f",
+    "run": 50717814505
+  },
+  "status": "review",
+  "summary": {
+    "archive": "7bd96696c680ad9cc16cc14d695489754397d7eb587febaa6ef30de0c18a3d0f",
+    "commit": "d3065c33b8adc00dc7ef553068790feea7d6af64",
+    "containers": 2,
+    "delivery": {
+      "extra_calls": 0,
+      "foreign_denials": 2,
+      "old_key_denials": 2,
+      "replies_restored": 1,
+      "requests_fenced": 1,
+      "retry_starts": 2,
+      "schema": "cpu-delivery/v1"
+    },
+    "drain": {
+      "blocked_resumes": 2,
+      "drains": 2,
+      "ignored_duplicates": 4,
+      "ignored_stale": 2,
+      "refused_attempts": 4,
+      "resumes": 2,
+      "schema": "cpu-drain/v1"
+    },
+    "held_out": 32,
+    "nodes": 2,
+    "parity": {
+      "checkpoints_sha256": "7d9e5d51fd17d77e2e6b5c4697e72c9c4336f6e47ad287bc30633d61905cfef3",
+      "extra_tool_calls": 0,
+      "final": "233773da897297ef6c87a66231821d0eb65676bc3d34c500e17f1762ba9623c8",
+      "initial": "d082056942c88ac793c8d0bc8bdbe14e4a870238f3fb1ff7dc42713de8c12475",
+      "matched_versions": 18,
+      "schema": "cpu-direct-control/v1",
+      "supervised": "3e9117285c604fb88576be242d2f70fb1abbc919c4e771b6e4ef00613a4c7b75"
+    },
+    "priority": {
+      "losses": [],
+      "manifest": "f8df66d31dd81dfb2bb6dbf9963c54a73b79b0bfe4dc42e3f7b0da940b7a38e2",
+      "recommendation": "retest",
+      "totals": {
+        "protected_first": {
+          "calls": 288,
+          "expired": 80,
+          "protected": 64,
+          "retried": 32,
+          "success": 208,
+          "unattempted": 0,
+          "unmet": 48
+        },
+        "retry_first": {
+          "calls": 288,
+          "expired": 96,
+          "protected": 64,
+          "retried": 56,
+          "success": 192,
+          "unattempted": 24,
+          "unmet": 64
+        }
+      },
+      "windows": 8,
+      "wins": 4
+    },
+    "promote": false,
+    "restart": {
+      "blocked": 2,
+      "competing_requests": 4,
+      "foreign_denials": 2,
+      "grants": 2,
+      "interruptions": 2,
+      "replay_denials": 2,
+      "schema": "cpu-restart/v1"
+    },
+    "returned": true,
+    "score": null,
+    "shadow": "reject",
+    "stale_rejected": true,
+    "success": 32,
+    "tenants": {
+      "accepted": 32,
+      "calls": 40,
+      "capacity_returned": true,
+      "claims": 2,
+      "denials": 6,
+      "expired": 8,
+      "peer_groups_during_expiry": 4,
+      "retried": 8,
+      "schema": "cpu-tenants/v1"
+    },
+    "totals": {
+      "fresh_first": {
+        "calls": 104,
+        "expired": 16,
+        "protected": 4,
+        "retried": 8,
+        "success": 88,
+        "unmet": 8
+      },
+      "retry_first": {
+        "calls": 104,
+        "expired": 20,
+        "protected": 8,
+        "retried": 16,
+        "success": 84,
+        "unmet": 12
+      }
+    },
+    "transport": {
+      "batches": 16,
+      "bytes": 465326,
+      "index_sha256": "f8816cb3d2f1d8550b1cdda84383c481536c4abcbcab6f365156b7db1201e9ed",
+      "schema": "cpu-trajectory/v1"
+    },
+    "versions": {
+      "checkpoint": "233773da897297ef6c87a66231821d0eb65676bc3d34c500e17f1762ba9623c8",
+      "harness": "table-harness/v1",
+      "manifest": "661989403db00df9edb3560302d267ce8306e6a539de329372937df2b1ba42ad",
+      "ray": "2.56.0",
+      "torch": "2.7.1+cpu"
+    }
+  },
+  "versions": {
+    "checkpoint": "233773da897297ef6c87a66231821d0eb65676bc3d34c500e17f1762ba9623c8",
+    "harness": "table-harness/v1",
+    "manifest": "661989403db00df9edb3560302d267ce8306e6a539de329372937df2b1ba42ad",
+    "ray": "2.56.0",
+    "torch": "2.7.1+cpu"
+  }
+}

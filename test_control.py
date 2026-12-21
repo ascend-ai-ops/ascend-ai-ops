@@ -1,4 +1,5 @@
 import unittest
+from control import delivery_candidate, verify_delivery
 from control import restart_candidate, verify_restart
 from control import drain_candidate, tenant_candidate, tenant_replay, verify_drain
 from control import candidate, check, extract, paired, parity, plan, priority_candidate, read, training_transport
@@ -84,6 +85,43 @@ class Integration(unittest.TestCase):
             record["summary"]["priority"]["totals"]["protected_first"][key] += 1
             with self.subTest(key=key), self.assertRaises(ValueError):
                 priority_candidate(self.lock, record)
+
+    def test_delivery_summary(self):
+        record = read("examples/delivery-candidate.json")
+        self.assertFalse(plan(delivery_candidate(self.lock, record))["release"])
+        self.assertEqual(self.lock, read())
+        facts = record["summary"]["delivery"]
+        for key in facts:
+            old = facts[key]
+            facts[key] = True
+            with self.assertRaises(ValueError):
+                delivery_candidate(self.lock, record)
+            facts[key] = old
+        with self.assertRaises(ValueError):
+            delivery_candidate(self.lock, read("examples/restart-candidate.json"))
+
+    def test_delivery_audit(self):
+        audit, events, restart = {}, {}, {}
+        for name, task, fault, state, n in (("red", "red/0", "request", "fenced", 0),
+                                             ("blue", "blue/2", "reply", "completed", 1)):
+            audit[name] = dict(task=task, attempt=2, fault=fault, observed=state, starts=[n, 1],
+                               terminal="completed", foreign="unknown", old_key="denied")
+            restart[name] = dict(task=task)
+            events[name] = [dict(task=task, attempt=2, status="returned", calls=4)]
+        seq = dict(tenants=dict(delivery=dict(schema="cpu-delivery/v1", audit=audit),
+                                events=events, recovery=dict(audit=restart)))
+        self.assertEqual(verify_delivery(seq)["extra_calls"], 0)
+        for key, bad in (("starts", [0, 2]), ("starts", [False, True]), ("old_key", "accepted"),
+                         ("foreign", "completed"), ("fault", "reply"), ("observed", "unknown"),
+                         ("terminal", "pending"), ("task", "blue/2")):
+            old = audit["red"][key]
+            audit["red"][key] = bad
+            with self.assertRaises(ValueError):
+                verify_delivery(seq)
+            audit["red"][key] = old
+        restart["red"]["task"] = "red/3"
+        with self.assertRaises(ValueError):
+            verify_delivery(seq)
 
     def test_restart_summary(self):
         record = read("examples/restart-candidate.json")
