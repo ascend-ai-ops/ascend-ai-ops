@@ -1,10 +1,21 @@
-# 昇腾生态优先的异构 AI 训推与自主运维平台
+# 昇腾生态优先的全域算力自主运营与联合提效
 
-本仓管理跨仓版本、适配范围、复测顺序和验收证据。客户可独立使用现场本体和 Harness，也可逐层采用昇腾参考栈。
+客户先确定不可突破的原则、目标和管理权限。引擎、训练、网络、调度和隔离层各自提出方案，控制面比较同预算的整体效果，并把反馈交给独立审核与双层 RSI。故障恢复属于运行保障。当前实现边界为 CPU 局部验证与合成方案筛选。
 
-[立项书与 90 天计划](docs/AI-Ops.md) · [总图矢量版](docs/ascend-stack.pdf) · [运行路径](docs/architecture.png) · [版本清单](platform.lock.json) · [合成证据摘要](examples/ray-cpu.json)
+[整体架构与分域决策](docs/global-ops.md) · [90 天及全年计划](docs/AI-Ops.md) · [首版两片逐章审计](docs/video-gap.md) · [软件栈](docs/ascend-stack.pdf) · [CPU 基线](platform.lock.json)
 
-![七层目标架构与交付链](docs/ascend-stack.png)
+![全域管理与联合提效](docs/overview.png)
+
+## 从微型模型到全局决策
+
+[Ray 575285d](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50803907225) 对同一微型模型版本、同一个采样 Actor 和 32 个留出请求比较批量 4 和 16。两轮预热、四轮交替测量全部与全批输出摘要一致。每轮模型前向次数从 16 次变为 4 次。两次计时样本无法支持线上提速承诺。总控复核[脱敏候选](examples/batching-candidate.json)，不替换基线。
+
+```sh
+python3 -B control.py --batching
+python3 -B optimize.py
+```
+
+前者校验实际 CPU 分批实验的证据链。后者使用独立的合成数据演示目标冲突，常态建议弹性合并，高峰建议增加常驻副本。后者不把上述解码计时换算成业务收益，不调用生产接口。下一步采集可比较的并发到达、业务质量、训练消耗、网络和容器成本，再做联动复测。
 
 ## 运营商业务与递归自我改进
 
@@ -267,7 +278,7 @@ python3 -B control.py --sandbox --archive /path/to/sandbox-cpu-report.zip
 
 ## 运行中采集沙箱指标
 
-[Ray 子仓 a32f35c](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50756469148) 在 CPU 工作容器内用 Prometheus Python 客户端临时开放回环地址的 `/metrics`。在启动时、每个窗口首笔租约执行期间、每个窗口回收后分别读取一次。探针时间计入租约耗时，不据此比较跨轮性能。运行结束关闭监听端口。
+[Ray 子仓 a32f35c](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50756951008) 在 CPU 工作容器内用 Prometheus Python 客户端临时开放回环地址的 `/metrics`。在启动时、每个窗口首笔租约执行期间、每个窗口回收后分别读取一次。探针时间计入租约耗时，不据此比较跨轮性能。运行结束关闭监听端口。
 
 [遥测候选](examples/telemetry-candidate.json)仅保存汇总。带归档时，总控从已核对的租约独立重建 17 次采集的预期值。在途任务已扣费，尚不能记作已回收。末次四项计数依次为 256 次计费调用、其中 56 次重试调用、64 组回收、其中 26 组中断。缺帧、时间倒退、跨租户错记或在途计数不符均拒绝。默认组合不变。
 

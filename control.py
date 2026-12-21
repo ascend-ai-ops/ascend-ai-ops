@@ -392,6 +392,9 @@ def extract(lock, archive):
         require(strategy["priority_calls"] == 576 and strategy["all_sequence_calls"] == 7344 + tenant_calls + service_calls
                 and strategy["priority_recommendation"] == result["priority"]["recommendation"]
                 and strategy["decision"] == "pending", "priority accounting")
+    if "batching" in seq:
+        require("telemetry" in result, "missing monitoring regression")
+        result["batching"] = batching_summary(seq, workers)
     if "direct_control" in seq:
         result["parity"] = parity(seq)
     if "transport" in seq:
@@ -591,7 +594,48 @@ def telemetry_candidate(base, record):
     return lock
 
 
+def validate_batching(facts):
+    """One ABBA diagnostic, never a throughput forecast or promotion gate."""
+    expected = dict(schema="cpu-batching/v1", requests_per_pass=32,
+                    warmup_passes=2, tool_calls=0, decision="retest", auto_promote=False,
+                    columns=["batch_size", "generate_calls", "forward_calls", "actor_wall_ns"])
+    require(isinstance(facts, dict) and set(facts) == set(expected) | {"samples"},
+            "batching fields")
+    require(json.dumps({k: facts[k] for k in expected}) == json.dumps(expected),
+            "batching scope")
+    samples = facts["samples"]
+    order = (4, 16, 4, 16, 16, 4)
+    require(isinstance(samples, list) and len(samples) == len(order), "batching order")
+    for row, width in zip(samples, order):
+        require(isinstance(row, list) and len(row) == 4
+                and all(type(v) is int and v > 0 for v in row)
+                and row[:3] == [width, 32 // width, 64 // width], "batching sample")
+
+
+def batching_summary(seq, workers):
+    """Check rollout provenance before dropping worker identifiers."""
+    probe = dict(seq["batching"])
+    manifest = seq["portfolio"]["manifest"]
+    owners = [w for w in workers if w["role"] == "rollout"]
+    require(len(owners) == 1 and probe.pop("actor", None) == owners[0]["actor"] == manifest["producer"]
+            and probe.pop("node", None) == owners[0]["node"]
+            and type(probe.get("version")) is int
+            and probe.pop("version") == manifest["version"] == 17
+            and probe.pop("checkpoint", None) == manifest["checkpoint"]
+            and probe.pop("workload", None) == manifest["workload"]
+            and seq["held_out"] == 32, "batching provenance")
+    validate_batching(probe)
+    return probe
+
+
+def batching_candidate(base, record):
+    lock = telemetry_candidate(base, record)
+    validate_batching(record["summary"].get("batching"))
+    return lock
+
+
 REVIEWS = {
+    "batching": ("batching", batching_candidate, "batching-review"),
     "telemetry": ("telemetry", telemetry_candidate, "telemetry-review"),
     "sandbox": ("sandbox", sandbox_candidate, "sandbox-review"),
     "quota": ("quota", quota_candidate, "quota-review"),
@@ -630,7 +674,7 @@ if __name__ == "__main__":
         sample = read("examples/ray-cpu.json")
     result = plan(lock, args.changed)
     result["selection"] = selection
-    for key in ("parity", "priority", "tenants", "drain", "restart", "delivery", "handoff", "ack", "resume", "publication", "services", "dependencies", "quota", "sandbox", "telemetry"):
+    for key in ("parity", "priority", "tenants", "drain", "restart", "delivery", "handoff", "ack", "resume", "publication", "services", "dependencies", "quota", "sandbox", "telemetry", "batching"):
         if key in sample:
             result["control" if key == "parity" else key] = sample[key]
     if args.archive:
