@@ -22,6 +22,10 @@ python3 -B control.py --upstream sgl-project/sglang --chip ascend --task prefill
 python3 -B control.py --comparison examples/vllm-review.json --chip cuda --task moe
 ~~~
 
+## 跨容器监控与调度准入
+
+[Ray 65f067e](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50817213597) 在八个配额窗口之间验证采集中断和恢复。[独立复核](observability/README.md)按租户核对头节点观测、工作节点采集与沙箱租约。运行 python3 -B control.py --peer 检查[脱敏摘要](examples/peer-candidate.json)。这是单机双容器候选，默认 CPU 版本不变。
+
 ## 从微型模型到全局决策
 
 [Ray 575285d](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50803907225) 对同一微型模型版本、同一个采样 Actor 和 32 个留出请求比较批量 4 和 16。两轮预热、四轮交替测量全部与全批输出摘要一致。每轮模型前向次数从 16 次变为 4 次。两次计时样本无法支持线上提速承诺。总控复核[脱敏候选](examples/batching-candidate.json)，不替换基线。

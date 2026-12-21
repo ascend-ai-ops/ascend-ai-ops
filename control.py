@@ -11,6 +11,7 @@ from pathlib import Path
 import engine_pair
 import upstreams
 import harness_receipt
+import peer_review
 import sandbox_link
 from portfolio import CORE, entrypoints, inventory, validate_registry
 from quota import check_quota, quota_replay, verify_sandbox, verify_telemetry
@@ -419,6 +420,9 @@ def extract(lock, archive):
     if "batching" in seq:
         require("telemetry" in result, "missing monitoring regression")
         result["batching"] = batching_summary(seq, workers)
+    if "peer_monitor" in seq:
+        require("batching" in result, "missing decoder regression")
+        result["peer_monitor"] = peer_review.summarize(seq, workers)
     if "direct_control" in seq:
         result["parity"] = parity(seq)
     if "transport" in seq:
@@ -658,7 +662,14 @@ def batching_candidate(base, record):
     return lock
 
 
+def peer_candidate(base, record):
+    lock = batching_candidate(base, record)
+    peer_review.validate(record["summary"].get("peer_monitor"))
+    return lock
+
+
 REVIEWS = {
+    "peer": ("peer", peer_candidate, "peer-review"),
     "batching": ("batching", batching_candidate, "batching-review"),
     "telemetry": ("telemetry", telemetry_candidate, "telemetry-review"),
     "sandbox": ("sandbox", sandbox_candidate, "sandbox-review"),
@@ -735,7 +746,7 @@ if __name__ == "__main__":
         result["scripted_harness"] = harness_receipt.validate(
             read("examples/harness.json"), lock["repositories"]["RSI-Harness"]["commit"])
     result["selection"] = selection
-    for key in ("parity", "priority", "tenants", "drain", "restart", "delivery", "handoff", "ack", "resume", "publication", "services", "dependencies", "quota", "sandbox", "telemetry", "batching"):
+    for key in ("parity", "priority", "tenants", "drain", "restart", "delivery", "handoff", "ack", "resume", "publication", "services", "dependencies", "quota", "sandbox", "telemetry", "batching", "peer_monitor"):
         if key in sample:
             result["control" if key == "parity" else key] = sample[key]
     if args.archive:

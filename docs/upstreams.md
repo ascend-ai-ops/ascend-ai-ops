@@ -35,7 +35,7 @@ flowchart TB
 | 异构设备 | MindCluster、DCGM Exporter、ROCm Device Metrics Exporter | 逻辑配额对应哪块设备？指标过期和设备不可分配能否单独表达？ |
 | 调度、部署与隔离 | Kubernetes、containerd、KubeVirt、Firecracker、Ray、KubeRay、Ray-Ascend | 能否识别主机与网络故障域？任务退出后，资源是否真实释放？ |
 
-本轮落地了[Prometheus 记录及告警规则](../observability/prometheus.rules.yml)和 [Grafana 六面板模板](../observability/grafana.json)。两条规则和六条面板查询已通过 PromQL 语法解析。Ray 采集端只在 CPU 工作者内短时回环开放。[接入说明](../observability/README.md)列出可验证的指标与限制。下一步在授权的隔离测试网中验证持续抓取、目标消失和重启，不以无数据推断零占用。
+本轮落地了[Prometheus 记录及告警规则](../observability/prometheus.rules.yml)和 [Grafana 六面板模板](../observability/grafana.json)。两条规则和六条面板查询已通过 PromQL 语法解析。[双容器试验](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50817213597)已验证头节点按窗口抓取工作容器的指标，采集断开时暂停开启新窗口。[接入说明](../observability/README.md)列出可验证的指标与限制。下一步在授权的隔离测试网中验证常驻抓取、长期断连和进程重启，不以无数据推断零占用。
 
 ## 二　根据资源、芯片、模型和任务选择要改的代码
 
