@@ -1,5 +1,5 @@
 {
-  "schema": "ascend-ai-ops/v1",
+  "schema": "ascend-ai-ops/v2",
   "repositories": {
     "inference-rsi": {
       "branch": "codex/service-ops-ci",
@@ -14,6 +14,55 @@
       "commit": "17a96663801503e9ecc458a6c31462a819ef40d4",
       "run": 50637177030,
       "cpu_report_sha256": "b7d906310d32816bcb8e49ae2ae0cef7d13305d3d95a842e379c728ca563e759"
+    },
+    "RSI-Harness": {
+      "branch": "main",
+      "state": "scripted-smoke",
+      "github_id": 1475474260,
+      "commit": "c62a2eeb615eef61f4b55f13426370a3aa384afe"
+    },
+    "RSI-Infra": {
+      "branch": "main",
+      "state": "sandbox-package",
+      "github_id": 1421771893,
+      "commit": "ab4a9e704b10941ab58b7289c2bb5202ae07ff6a"
+    },
+    "vllm-ascend": {
+      "branch": "main",
+      "state": "engine-fork",
+      "github_id": 1346331585,
+      "commit": "6fd6ea161b904ee4b379f6a18bc29d3e076cf25a",
+      "upstream": "vllm-project/vllm-ascend"
+    },
+    "vllm-ascend-dispatch-ab": {
+      "branch": "main",
+      "state": "host-mock",
+      "github_id": 1479029691,
+      "commit": "bc2f051b79034da94a8a7554731bc61d982ecd8b"
+    },
+    "hif4-nvfp4": {
+      "branch": "main",
+      "state": "precision-study",
+      "github_id": 1353280449,
+      "commit": "7de4d376be1ad0141662af1404f4b6542c3634c4"
+    },
+    "ub-p2p-model-distribution-study": {
+      "branch": "main",
+      "state": "delivery-study",
+      "github_id": 1375555131,
+      "commit": "f7e6f284fc07aef838abc97427a5f738358f9f20"
+    },
+    "K8S_Keycloak_DCPE_ShardingSphere": {
+      "branch": "main",
+      "state": "tenant-design",
+      "github_id": 1147253013,
+      "commit": "82124d18aee78a2cec609983278c7520007bf921"
+    },
+    "AI-guardrail-web": {
+      "branch": "main",
+      "state": "container-reference",
+      "github_id": 1122622096,
+      "commit": "3b6d175fa59bdd9a15b60180f19900f12ce4984a"
     }
   },
   "cpu": {

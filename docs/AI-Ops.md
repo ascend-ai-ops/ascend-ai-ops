@@ -158,7 +158,9 @@
 
 ### 团队维护的边界
 
-[ascend-ai-ops 总控仓](https://github.com/lsjfy-open-com/ascend-ai-ops)登记子仓版本和验收条件。inference-rsi 负责跨引擎评测，ray-ascend 负责调度与设备适配。计划由子仓分别提交候选版本，集成负责人核对同一次任务的服务结果、训练轨迹和资源释放记录，三者对齐才算通过。
+[ascend-ai-ops 总控仓](https://github.com/lsjfy-open-com/ascend-ai-ops)统一维护[十个关联仓](repositories.md)的版本、作用范围与验收依据。Ray 负责调度与设备适配，跨引擎评测仓保留暂停。RSI-Harness 管任务与工具，RSI-Infra 提供沙箱包。其余六仓提供引擎适配、图下发实验、低精度、模型分发、多租户和容器构建的复测依据。客户可保留现有栈。
+
+首期优先核对真实的供给与使用关系。现已核对两仓沙箱包摘要、历史 Docker 验证与电信脚本任务复跑。下一步选择同一授权任务，把 Harness 任务标识、Ray 调度回执、训练版本和沙箱释放记录逐项核对，再讨论组合升级。未对齐的数据独立保存，不汇总为整体收益。
 
 ### 首期软件供应链与准入条件
 
@@ -186,7 +188,7 @@
 
 ## 哪些能力已经跑通
 
-> [总控仓离线契约](https://github.com/lsjfy-open-com/ascend-ai-ops/actions/runs/50757577264)已复核脱敏摘要。本地还核对了归档。推理子仓保留原暂停标记。跨仓联调、昇腾实机、运营商现场与提案器改进均待验。
+> [总控仓离线契约](https://github.com/lsjfy-open-com/ascend-ai-ops/actions/runs/50757577264)已复核脱敏摘要。本地还核对了归档。推理子仓保留原暂停标记。完整多仓运行、昇腾实机、运营商现场与提案器改进均待验。
 
 ### 已核对的工程证据
 

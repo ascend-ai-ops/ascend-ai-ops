@@ -23,14 +23,20 @@ python3 -B optimize.py
 
 [提案器对照设计](docs/rsi-loop.pdf)保留战略与战役两层决策。目标变更只对后续窗口生效。两代提案器按同一新目标、同一起点与同一预算提出方案，再由独立评审盲测。策略采用与提案器升级分别决定。现有规则审核和合成反例不证明递归改进有效。
 
-## 仓库边界
+## 多仓联合管理
 
-| 子仓 | 责任 | 登记基线 |
-|---|---|---|
-| [ray-ascend](https://github.com/lsjfy-open-com/ray-ascend/tree/codex/site-harness) | 维护团队分支、设备适配、Ray 调度及 CPU 联调 | [17a9666](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50637177030) 单机双容器合成实验 |
-| [inference-rsi](https://github.com/lsjfy-open-com/inference-rsi/tree/codex/service-ops-ci) | 跨引擎评测、实验审核与回归 | [9d7c7e5](https://github.com/lsjfy-open-com/inference-rsi/actions/runs/50563853661) 仅作历史索引，暂停期间不取源码、不调度 |
+[十个关联仓的版本、责任和复测范围](docs/repositories.md) · [统一清单](platform.lock.json)
 
-独立组件先按模块管理。控制面负责本体、资源、观测与授权，运维 Harness 编排受限操作。任务 Harness 管工具与轨迹，AgentRL 负责采样和训练，Sandbox 负责隔离与回收。战略 RSI 定预算和退出条件，战役 RSI 组织同预算对照。规则审核只提供影子建议。
+- 核心仓保留 ray-ascend 的 CPU 基线和 inference-rsi 的暂停状态。
+- RSI-Harness 维护任务与工具演化，RSI-Infra 提供其沙箱包。已核对两仓的固定版本、制品指针和[历史 Docker 记录](https://github.com/lsjfy-open-com/RSI-Harness/actions/runs/46339671946/job/141588097732)。电信脚本模型的[脱敏汇总](examples/harness.json)与 Ray 训练分开验收。
+- vllm-ascend、vllm-ascend-dispatch-ab、hif4-nvfp4 和 ub-p2p-model-distribution-study 分别用于引擎、主机实验、精度和分发评估。K8S_Keycloak_DCPE_ShardingSphere 与 AI-guardrail-web 供多租户和镜像设计复核。
+
+~~~sh
+python3 -B control.py --inventory
+python3 -B control.py --repo RSI-Infra --repo hif4-nvfp4
+~~~
+
+可选联网命令 python3 -B watch.py 只检查八个公开配套仓的版本变化，不读取私有子仓、不改锁、不启动工作流。清单中的复测计划不代表已接入真实硬件、生产授权或外部 AgentRL。
 
 ## 复测与证据
 

@@ -8,6 +8,9 @@ import zipfile
 from graphlib import TopologicalSorter
 from pathlib import Path
 
+import harness_receipt
+import sandbox_link
+from portfolio import CORE, entrypoints, inventory, validate_registry
 from quota import check_quota, quota_replay, verify_sandbox, verify_telemetry
 from services import check_dependencies, check_services, service_replay
 from priority import check_priority, priority_replay
@@ -28,10 +31,10 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def plan(lock, change=None):
-    require(lock["schema"] == "ascend-ai-ops/v1", "lock version")
+def plan(lock, change=None, *, repositories=()):
+    require(lock["schema"] == "ascend-ai-ops/v2", "lock version")
     repos = lock["repositories"]
-    require(set(repos) == {"inference-rsi", "ray-ascend"}, "repository set")
+    validate_registry(lock)
     rsi, ray = repos["inference-rsi"], repos["ray-ascend"]
     require(rsi["branch"] == "codex/service-ops-ci" and rsi["state"] == "paused"
             and rsi["commit"] is None and re.fullmatch("[0-9a-f]{7}", rsi["historical_ref"]),
@@ -40,22 +43,39 @@ def plan(lock, change=None):
             and re.fullmatch("[0-9a-f]{40}", ray["commit"]), "Ray pin")
     for val in [ray["cpu_report_sha256"], lock["cpu"]["manifest"], lock["cpu"]["checkpoint"]]:
         require(re.fullmatch("[0-9a-f]{64}", val), "SHA256")
-    for repo in repos.values():
+    for name in CORE:
+        repo = repos[name]
         require(type(repo["run"]) is int and repo["run"] > 0, "Actions run")
     graph = lock["ascend_target"]
     require(change is None or change in graph, "unknown component")
+    require(not (repositories and change is not None), "use repositories or one component")
+    require(set(repositories) <= repos.keys(), "unknown repository")
+    roots = {key for name in repositories for key in entrypoints(name)}
+    if change is not None:
+        roots.add(change)
     for name, deps in graph.items():
         require(isinstance(deps, list) and len(set(deps)) == len(deps)
                 and set(deps) <= graph.keys(), "dependencies of " + name)
+    require("inference-rsi" in graph.get("service-replay", []), "paused replay dependency")
     order = list(TopologicalSorter(graph).static_order())
-    impacted = []
+    all_components = not repositories and change is None
+    impacted, blocked = [], []
     for name in order:
-        if change is None or name == change or set(graph[name]).intersection(impacted):
+        if name == "inference-rsi" or set(graph[name]).intersection(blocked):
+            blocked.append(name)
+        if all_components or name in roots or set(graph[name]).intersection(impacted):
             impacted.append(name)
-    return {"retest": impacted, "cross_repo": "blocked: inference-rsi paused",
+    paused = [key for key in impacted if key in blocked]
+    consumers = set(repositories)
+    if "RSI-Infra" in consumers:
+        consumers.add("RSI-Harness")
+    return {"retest": impacted, "repository_reviews": sorted(consumers), "blocked_by_pause": paused,
+            "review_only": [key for key in impacted if key not in blocked],
+            "changed_repositories": sorted(set(repositories)),
+            "cross_repo": "blocked: inference-rsi paused" if paused else "review only",
             "ascend": "pending hardware and software qualification", "release": False,
-            "evidence": {k: f"https://github.com/lsjfy-open-com/{k}/actions/runs/{v['run']}"
-                         for k, v in repos.items()}}
+            "evidence": {k: f"https://github.com/lsjfy-open-com/{k}/actions/runs/{repos[k]['run']}"
+                         for k in CORE}}
 
 
 def training_transport(seq):
@@ -657,7 +677,10 @@ REVIEWS = {
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--changed")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--changed")
+    scope.add_argument("--repo", action="append", default=[], help="changed repository, repeatable")
+    parser.add_argument("--inventory", action="store_true", help="include repository pins and scope")
     parser.add_argument("--archive", type=Path)
     group = parser.add_mutually_exclusive_group()
     for name in REVIEWS:
@@ -672,7 +695,13 @@ if __name__ == "__main__":
         sample = record["summary"]
     else:
         sample = read("examples/ray-cpu.json")
-    result = plan(lock, args.changed)
+    result = plan(lock, args.changed, repositories=args.repo)
+    if args.inventory:
+        result["repositories"] = inventory(lock)
+    if args.inventory or "RSI-Harness" in result["repository_reviews"]:
+        result["sandbox_link"] = sandbox_link.evidence(lock["repositories"])
+        result["scripted_harness"] = harness_receipt.validate(
+            read("examples/harness.json"), lock["repositories"]["RSI-Harness"]["commit"])
     result["selection"] = selection
     for key in ("parity", "priority", "tenants", "drain", "restart", "delivery", "handoff", "ack", "resume", "publication", "services", "dependencies", "quota", "sandbox", "telemetry", "batching"):
         if key in sample:

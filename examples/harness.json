@@ -1,0 +1,21 @@
+{
+  "counts": {
+    "accepted": 1,
+    "children": 2,
+    "failed": 0,
+    "holdout_infra_failed": 0,
+    "holdout_trials": 44,
+    "regression": 22,
+    "rejected": 1,
+    "tasks": 167,
+    "test": 44,
+    "train": 57,
+    "val": 44,
+    "val_required_at_base_rate_0_5": 393
+  },
+  "holdout_used": true,
+  "schema": "rsi-harness.telecom-smoke.v1",
+  "scope": "synthetic_scripted_control_flow_only",
+  "source_commit": "c62a2eeb615eef61f4b55f13426370a3aa384afe",
+  "underpowered": true
+}
