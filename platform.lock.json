@@ -39,30 +39,6 @@
       "state": "host-mock",
       "github_id": 1479029691,
       "commit": "bc2f051b79034da94a8a7554731bc61d982ecd8b"
-    },
-    "hif4-nvfp4": {
-      "branch": "main",
-      "state": "precision-study",
-      "github_id": 1353280449,
-      "commit": "7de4d376be1ad0141662af1404f4b6542c3634c4"
-    },
-    "ub-p2p-model-distribution-study": {
-      "branch": "main",
-      "state": "delivery-study",
-      "github_id": 1375555131,
-      "commit": "f7e6f284fc07aef838abc97427a5f738358f9f20"
-    },
-    "K8S_Keycloak_DCPE_ShardingSphere": {
-      "branch": "main",
-      "state": "tenant-design",
-      "github_id": 1147253013,
-      "commit": "82124d18aee78a2cec609983278c7520007bf921"
-    },
-    "AI-guardrail-web": {
-      "branch": "main",
-      "state": "container-reference",
-      "github_id": 1122622096,
-      "commit": "3b6d175fa59bdd9a15b60180f19900f12ce4984a"
     }
   },
   "cpu": {

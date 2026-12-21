@@ -10,11 +10,6 @@ COMPANIONS = {
     "RSI-Infra": (1421771893, "sandbox-package", ("sandbox",)),
     "vllm-ascend": (1346331585, "engine-fork", ("vllm-ascend",)),
     "vllm-ascend-dispatch-ab": (1479029691, "host-mock", ("vllm-ascend",)),
-    "hif4-nvfp4": (1353280449, "precision-study", ("vllm-ascend", "sglang-npu")),
-    "ub-p2p-model-distribution-study": (
-        1375555131, "delivery-study", ("vllm-ascend", "sglang-npu", "mindspeed-rl")),
-    "K8S_Keycloak_DCPE_ShardingSphere": (1147253013, "tenant-design", ("sandbox", "service-replay")),
-    "AI-guardrail-web": (1122622096, "container-reference", ("sandbox",)),
 }
 FORK_PARENT = "vllm-project/vllm-ascend"
 

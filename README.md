@@ -9,7 +9,7 @@
 <!-- repository-map -->
 ## 全部仓库
 
-本仓是项目总入口，关联 **10 个团队仓** 和 **34 个公共上游**。仓名直达项目，短提交号指向复测基点。标注团队权限的仓库对未授权访客可能显示 404。
+本仓是项目总入口，关联 **6 个团队仓** 和 **34 个公共上游**。仓名直达项目，短提交号指向复测基点。标注团队权限的仓库对未授权访客可能显示 404。
 
 ### 团队仓
 
@@ -21,10 +21,6 @@
 | [RSI-Infra](https://github.com/lsjfy-open-com/RSI-Infra) | 沙箱制品 · Docker 配对验证 | [ab4a9e7](https://github.com/lsjfy-open-com/RSI-Infra/tree/ab4a9e704b10941ab58b7289c2bb5202ae07ff6a) |
 | [vllm-ascend](https://github.com/lsjfy-open-com/vllm-ascend) | 昇腾引擎 · 团队 fork，已核源码 | [6fd6ea1](https://github.com/lsjfy-open-com/vllm-ascend/tree/6fd6ea161b904ee4b379f6a18bc29d3e076cf25a) |
 | [vllm-ascend-dispatch-ab](https://github.com/lsjfy-open-com/vllm-ascend-dispatch-ab) | 图下发实验 · 旧样例版本不匹配 | [bc2f051](https://github.com/lsjfy-open-com/vllm-ascend-dispatch-ab/tree/bc2f051b79034da94a8a7554731bc61d982ecd8b) |
-| [hif4-nvfp4](https://github.com/lsjfy-open-com/hif4-nvfp4) | 低精度计算 · 量化研究 | [7de4d37](https://github.com/lsjfy-open-com/hif4-nvfp4/tree/7de4d376be1ad0141662af1404f4b6542c3634c4) |
-| [ub-p2p-model-distribution-study](https://github.com/lsjfy-open-com/ub-p2p-model-distribution-study) | 模型分发 · 互联与带宽研究 | [f7e6f28](https://github.com/lsjfy-open-com/ub-p2p-model-distribution-study/tree/f7e6f284fc07aef838abc97427a5f738358f9f20) |
-| [K8S_Keycloak_DCPE_ShardingSphere](https://github.com/lsjfy-open-com/K8S_Keycloak_DCPE_ShardingSphere) | 多租户 · 部署方案参考 | [82124d1](https://github.com/lsjfy-open-com/K8S_Keycloak_DCPE_ShardingSphere/tree/82124d18aee78a2cec609983278c7520007bf921) |
-| [AI-guardrail-web](https://github.com/lsjfy-open-com/AI-guardrail-web) | 容器镜像 · 构建参考 | [3b6d175](https://github.com/lsjfy-open-com/AI-guardrail-web/tree/3b6d175fa59bdd9a15b60180f19900f12ce4984a) |
 
 ### 运行管理
 

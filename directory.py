@@ -14,10 +14,6 @@ TEAM = {
     "RSI-Infra": "沙箱制品 · Docker 配对验证",
     "vllm-ascend": "昇腾引擎 · 团队 fork，已核源码",
     "vllm-ascend-dispatch-ab": "图下发实验 · 旧样例版本不匹配",
-    "hif4-nvfp4": "低精度计算 · 量化研究",
-    "ub-p2p-model-distribution-study": "模型分发 · 互联与带宽研究",
-    "K8S_Keycloak_DCPE_ShardingSphere": "多租户 · 部署方案参考",
-    "AI-guardrail-web": "容器镜像 · 构建参考",
 }
 GROUPS = {
     "指标、日志与告警": "host-metrics scrape alert-routing dashboards log-query telemetry container-metrics",

@@ -2,7 +2,7 @@
 
 公共生态见[上游清单和两条复测路线](upstreams.md)。RSI-Harness 只负责固定模型下训练和评测 Harness。它的 Docker 兼容验证只涉及该实验所用的沙箱。
 
-总控 [ascend-ai-ops](https://github.com/lsjfy-open-com/ascend-ai-ops/tree/codex/platform) 维护[版本清单](../platform.lock.json)、[变更影响范围](../portfolio.py)与脱敏验收记录。2026 年 12 月 21 日登记 10 个团队关联仓。其中 1 个有已验收的 CPU 基线，1 个暂停，8 个固定公开分支快照。仓库有独立生命周期，进入清单不会获得部署、训练或发布权限。
+总控 [ascend-ai-ops](https://github.com/lsjfy-open-com/ascend-ai-ops/tree/codex/platform) 维护[版本清单](../platform.lock.json)、[变更影响范围](../portfolio.py)与脱敏验收记录。2026 年 12 月 21 日登记 6 个团队关联仓。其中 1 个有已验收的 CPU 基线，1 个暂停，4 个固定公开分支快照。仓库有独立生命周期，进入清单不会获得部署、训练或发布权限。
 
 ## 按业务责任找仓库
 
@@ -14,12 +14,8 @@
 | 沙箱制品 | [RSI-Infra](https://github.com/lsjfy-open-com/RSI-Infra/tree/ab4a9e704b10941ab58b7289c2bb5202ae07ff6a) | 将 v0.4.1 包与 Harness 的 Docker 使用方配对，复核生命周期、隔离和清理 | 已核对 Git LFS 指针与脚本。历史 [Docker 作业](https://github.com/lsjfy-open-com/RSI-Harness/actions/runs/46339671946/job/141588097732)使用测试负载 |
 | 昇腾推理引擎 | [vllm-ascend](https://github.com/lsjfy-open-com/vllm-ascend/tree/6fd6ea161b904ee4b379f6a18bc29d3e076cf25a) | 复测插件、模型精度、算子与服务时延 | 团队 fork，记载[上游](https://github.com/vllm-project/vllm-ascend)，尚无本组合实机结论 |
 | 图下发实验 | [vllm-ascend-dispatch-ab](https://github.com/lsjfy-open-com/vllm-ascend-dispatch-ab/tree/bc2f051b79034da94a8a7554731bc61d982ecd8b) | 核对目标源码版本、主机调用开销和 A/B 条件 | 主机模拟参考，不能跨版本沿用性能结论。保留原实机暂停 |
-| 模型精度 | [hif4-nvfp4](https://github.com/lsjfy-open-com/hif4-nvfp4/tree/7de4d376be1ad0141662af1404f4b6542c3634c4) | 同一权重、输入和误差口径下复测两个引擎 | 量化适配研究。未切换生产精度 |
-| 模型与知识分发 | [ub-p2p-model-distribution-study](https://github.com/lsjfy-open-com/ub-p2p-model-distribution-study/tree/f7e6f284fc07aef838abc97427a5f738358f9f20) | 分开验收传输耗时、加载、服务就绪与训练恢复 | 方案研究。未接管真实链路 |
-| 多租户授权 | [K8S_Keycloak_DCPE_ShardingSphere](https://github.com/lsjfy-open-com/K8S_Keycloak_DCPE_ShardingSphere/tree/82124d18aee78a2cec609983278c7520007bf921) | 核对身份、数据域、隔离与业务回放权限 | 部署方案参考。客户授权须现场单独核定 |
-| 容器环境 | [AI-guardrail-web](https://github.com/lsjfy-open-com/AI-guardrail-web/tree/3b6d175fa59bdd9a15b60180f19900f12ce4984a) | 比较镜像、运行时、挂载、启动与回收 | 昇腾 Docker 构建参考。未构建镜像或接入审核模型 |
 
-8 个配套仓均以团队 GitHub 账号下的 main 提交、仓库 ID 及用途锁定。研究与部署资料只触发相关评估，不能成为生产环境的强制依赖。总控仓公开，Ray 团队开发仓保留权限限制。外部 SGLang、MindSpeed-RL、CANN 等仍按[供应链准入](AI-Ops.md)管理。尚未选择独立的 AgentRL 实现。Ray 的微型模型训练、表格任务 Harness 与电信 RSI-Harness 分别保留自己的评测口径。
+4 个配套仓均以团队 GitHub 账号下的 main 提交、仓库 ID 及用途锁定。新增团队仓时须说明本项目实际使用的代码、制品、接口或验证记录，并给出可复核的来源。仅研究方向相近的仓不进入清单。总控仓公开，Ray 团队开发仓保留权限限制。外部 SGLang、MindSpeed-RL、CANN 等仍按[供应链准入](AI-Ops.md)管理。尚未选择独立的 AgentRL 实现。Ray 的微型模型训练、表格任务 Harness 与电信 RSI-Harness 分别保留自己的评测口径。
 
 ## 一次变更如何传递
 
@@ -35,7 +31,7 @@
 ~~~sh
 python3 -B control.py --inventory
 python3 -B control.py --repo RSI-Infra
-python3 -B control.py --repo vllm-ascend --repo hif4-nvfp4
+python3 -B control.py --repo vllm-ascend --repo vllm-ascend-dispatch-ab
 python3 -B control.py --batching --repo RSI-Harness
 python3 -B sandbox_link.py "$HARNESS" "$INFRA"
 ~~~
@@ -47,7 +43,7 @@ python3 -B watch.py
 python3 -B watch.py --repo RSI-Harness --repo RSI-Infra
 ~~~
 
-总控仓的 GitHub 工作流仅运行离线回归。公开仓版本扫描由本地明确发起，单次全量最多 24 次元数据请求。私有仓继续使用各自既有的分支、暂停和用量检查。
+总控仓的 GitHub 工作流仅运行离线回归。公开仓版本扫描由本地明确发起，单次全量最多 12 次元数据请求。私有仓继续使用各自既有的分支、暂停和用量检查。
 
 ### 复算 RSI-Harness 的离线电信任务样例
 

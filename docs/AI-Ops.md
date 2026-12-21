@@ -158,7 +158,7 @@
 
 ### 团队维护的边界
 
-[ascend-ai-ops 总控仓](https://github.com/lsjfy-open-com/ascend-ai-ops)分开管理[34 个公共上游](upstreams.md)和[10 个团队关联仓](repositories.md)。公共上游提供可复核的代码起点，团队分支承载经授权的适配和实验。现场采用的版本另行验收。RSI-Harness 负责固定模型下的 Harness 训练与评测，在全局决策中只提供该域的实验结果。
+[ascend-ai-ops 总控仓](https://github.com/lsjfy-open-com/ascend-ai-ops)分开管理[34 个公共上游](upstreams.md)和[6 个团队关联仓](repositories.md)。公共上游提供可复核的代码起点，团队分支承载经授权的适配和实验。现场采用的版本另行验收。RSI-Harness 负责固定模型下的 Harness 训练与评测，在全局决策中只提供该域的实验结果。
 
 | 责任 | 首期工作 | 验收与停止条件 |
 |---|---|---|
