@@ -1,5 +1,5 @@
 import unittest
-from control import sandbox_candidate
+from control import sandbox_candidate, telemetry_candidate, verify_telemetry
 from control import quota_candidate
 from control import dependencies_candidate, services_candidate
 from control import publication_candidate, verify_publication
@@ -92,6 +92,44 @@ class Integration(unittest.TestCase):
             record["summary"]["priority"]["totals"]["protected_first"][key] += 1
             with self.subTest(key=key), self.assertRaises(ValueError):
                 priority_candidate(self.lock, record)
+
+    def test_telemetry_review(self):
+        record = read("examples/telemetry-candidate.json")
+        self.assertFalse(plan(telemetry_candidate(self.lock, record))["release"])
+        self.assertEqual(self.lock, read())
+        facts = record["summary"]["telemetry"]
+        for key in facts:
+            old = facts[key]
+            facts[key] = False
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                telemetry_candidate(self.lock, record)
+            facts[key] = old
+        with self.assertRaises(ValueError):
+            telemetry_candidate(self.lock, read("examples/sandbox-candidate.json"))
+
+    def test_sampling_during_a_lease_and_after_drain(self):
+        frames = []
+        for i in range(17):
+            completed = i // 2 * 8
+            rows = [[completed * 4 + i % 2 * 4, 0, completed, 0]] + [[0] * 4] * 3
+            frames.append([i + 1, i % 2, rows])
+        stats = dict(schema="cpu-prometheus/v1", scope="worker-loopback", frames=frames,
+                     pairs=[[arm, t] for arm in ("burst", "alternate") for t in ("red", "blue")],
+                     counters=["charged_commands", "retry_commands", "reclaimed_leases",
+                               "interrupted_leases"], stopped=True, errors=0)
+        lease = [1, "holdout-18/burst/red/0", 1, 1, 0, 4, "reclaimed"]
+        seq = dict(telemetry=stats, sandbox=dict(leases=[lease] * 64))
+        self.assertEqual(verify_telemetry(seq)["final"], [256, 0, 64, 0])
+        for row, col, value in [(1, 1, 0), (3, 0, 3), (5, 2, frames[6][2]),
+                                (8, 2, frames[2][2]), (16, 1, False)]:
+            original = frames[row][col]
+            frames[row][col] = value
+            with self.assertRaises(ValueError):
+                verify_telemetry(seq)
+            frames[row][col] = original
+        frames.pop()
+        with self.assertRaises(ValueError):
+            verify_telemetry(seq)
 
     def test_sandbox_review(self):
         record = read("examples/sandbox-candidate.json")

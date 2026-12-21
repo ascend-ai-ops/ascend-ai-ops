@@ -8,7 +8,7 @@ import zipfile
 from graphlib import TopologicalSorter
 from pathlib import Path
 
-from quota import check_quota, quota_replay, verify_sandbox
+from quota import check_quota, quota_replay, verify_sandbox, verify_telemetry
 from services import check_dependencies, check_services, service_replay
 from priority import check_priority, priority_replay
 
@@ -384,6 +384,9 @@ def extract(lock, archive):
         require("quota" in result, "missing sandbox quotas")
         result["sandbox"] = verify_sandbox(seq)
         require(result["sandbox"]["charged_calls"] == strategy["quota_calls"], "unmatched sandbox cost")
+    if "telemetry" in seq:
+        require("sandbox" in result, "missing telemetry evidence")
+        result["telemetry"] = verify_telemetry(seq)
     if "priority" in seq:
         result["priority"] = priority_replay(seq)
         require(strategy["priority_calls"] == 576 and strategy["all_sequence_calls"] == 7344 + tenant_calls + service_calls
@@ -575,7 +578,21 @@ def sandbox_candidate(base, record):
     return lock
 
 
+def telemetry_candidate(base, record):
+    lock = sandbox_candidate(base, record)
+    facts = record["summary"].get("telemetry")
+    box = record["summary"]["sandbox"]
+    expected = dict(schema="cpu-prometheus/v1", scope="worker-loopback", samples=17,
+                    active_samples=8, stopped=True, errors=0,
+                    final=[box["charged_calls"], box["retry_leases"] * 4,
+                           box["reclaimed"], box["interrupted"]])
+    require(json.dumps(facts, sort_keys=True) == json.dumps(expected, sort_keys=True),
+            "telemetry evidence incomplete")
+    return lock
+
+
 REVIEWS = {
+    "telemetry": ("telemetry", telemetry_candidate, "telemetry-review"),
     "sandbox": ("sandbox", sandbox_candidate, "sandbox-review"),
     "quota": ("quota", quota_candidate, "quota-review"),
     "dependencies": ("dependencies", dependencies_candidate, "dependencies-review"),
@@ -613,7 +630,7 @@ if __name__ == "__main__":
         sample = read("examples/ray-cpu.json")
     result = plan(lock, args.changed)
     result["selection"] = selection
-    for key in ("parity", "priority", "tenants", "drain", "restart", "delivery", "handoff", "ack", "resume", "publication", "services", "dependencies", "quota", "sandbox"):
+    for key in ("parity", "priority", "tenants", "drain", "restart", "delivery", "handoff", "ack", "resume", "publication", "services", "dependencies", "quota", "sandbox", "telemetry"):
         if key in sample:
             result["control" if key == "parity" else key] = sample[key]
     if args.archive:

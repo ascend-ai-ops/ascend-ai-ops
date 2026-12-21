@@ -145,3 +145,36 @@ def verify_sandbox(seq):
                 interrupted=sum(row[4] == -15 for row in expected),
                 charged_calls=sum(row[5] for row in expected),
                 retry_leases=sum(row[2] == 2 for row in expected), active=data["active"])
+
+
+def verify_telemetry(seq):
+    observed = seq["telemetry"]
+    pairs = [[a, t] for a in ("burst", "alternate") for t in ("red", "blue")]
+    fields = ["charged_commands", "retry_commands", "reclaimed_leases", "interrupted_leases"]
+    require(observed["schema"] == "cpu-prometheus/v1" and observed["scope"] == "worker-loopback"
+            and observed["pairs"] == pairs and observed["counters"] == fields
+            and observed["stopped"] is True and type(observed["errors"]) is int
+            and observed["errors"] == 0, "unverified telemetry scope")
+    frames = observed["frames"]
+    leases = seq["sandbox"]["leases"]
+    require(len(frames) == 17 and len(leases) == 64, "missing scrape")
+    last = 0
+    for index, (elapsed, active, rows) in enumerate(frames):
+        require(type(elapsed) is int and elapsed > last, "stale scrape")
+        last = elapsed
+        # Recompute every prefix. An in-flight lease has a debit but no exit yet.
+        finished = (index // 2) * 8
+        expected = [[0, 0, 0, 0] for _ in pairs]
+        for offset, lease in enumerate(leases[:finished + index % 2]):
+            _, task, attempt, _, code, calls, _ = lease
+            row = expected[pairs.index(task.split("/")[1:3])]
+            row[0] += calls
+            row[1] += calls * (attempt == 2)
+            if offset < finished:
+                row[2] += 1
+                row[3] += code != 0
+        require(type(active) is int and active == index % 2
+                and json.dumps(rows) == json.dumps(expected), "contradictory scrape")
+    return dict(schema=observed["schema"], scope=observed["scope"], samples=len(frames),
+                active_samples=sum(f[1] for f in frames), stopped=True, errors=0,
+                final=[sum(metric) for metric in zip(*frames[-1][2])])

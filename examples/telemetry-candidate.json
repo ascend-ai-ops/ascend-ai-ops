@@ -1,0 +1,434 @@
+{
+  "control_sha256": "516ce2cbf549005bba3b2c87b359aa7010c20ce6811a6b13253135a199ff5453",
+  "dependencies_sha256": "63ae10a0c3fa271e031ce56e8b2279670e130873fe35f2caaac7cf4d294f040f",
+  "index_sha256": "d8f077732318c1b4179ce17d671a3d8055c4357b4637ffcc6824151e04f6286a",
+  "parent_commit": "17a96663801503e9ecc458a6c31462a819ef40d4",
+  "priority_sha256": "985685cbb7527395e937d0dcb1956d9193c9a96d74d130d9d8ec63b13207a1c7",
+  "quota_sha256": "19011d0e5b5f1b2bca5467348b795eed8792c6a024196eca1645a949292e81dc",
+  "services_sha256": "71ca6019f2cb4dec4ce5435ad62d183ad8b3b3b929bf3e9f88a7ebd4cd2ae252",
+  "source": {
+    "commit": "a32f35c3cf99bf0aab417f0ef23337c18addcbda",
+    "cpu_report_sha256": "80506c101d19ecbfaf1e499ef2e6d3a83ce2048a55f46c9114a98e09423d3d06",
+    "run": 50756951008
+  },
+  "status": "review",
+  "summary": {
+    "ack": {
+      "extra_updates": 0,
+      "recovered_versions": [
+        2,
+        9,
+        17
+      ],
+      "schema": "cpu-update-ack/v1",
+      "stale_rejections": 3,
+      "unrelated_denials": 3
+    },
+    "archive": "80506c101d19ecbfaf1e499ef2e6d3a83ce2048a55f46c9114a98e09423d3d06",
+    "commit": "a32f35c3cf99bf0aab417f0ef23337c18addcbda",
+    "containers": 2,
+    "delivery": {
+      "extra_calls": 0,
+      "foreign_denials": 2,
+      "old_key_denials": 2,
+      "replies_restored": 1,
+      "requests_fenced": 1,
+      "retry_starts": 2,
+      "schema": "cpu-delivery/v1"
+    },
+    "dependencies": {
+      "counts": [
+        [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        [
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      ],
+      "fresh": {
+        "dependency_first": {
+          "calls": 144,
+          "expired": 60,
+          "incomplete": 9,
+          "protected_services": 3,
+          "retried": 44,
+          "services": 7,
+          "success": 84,
+          "unattempted": 28,
+          "unmet": 44
+        },
+        "retry_first": {
+          "calls": 144,
+          "expired": 64,
+          "incomplete": 11,
+          "protected_services": 2,
+          "retried": 40,
+          "services": 5,
+          "success": 80,
+          "unattempted": 24,
+          "unmet": 48
+        }
+      },
+      "manifest": "63ae10a0c3fa271e031ce56e8b2279670e130873fe35f2caaac7cf4d294f040f",
+      "recommendation": "retest",
+      "regressions": [],
+      "totals": {
+        "dependency_first": {
+          "calls": 180,
+          "expired": 76,
+          "incomplete": 11,
+          "protected_services": 3,
+          "retried": 56,
+          "services": 9,
+          "success": 104,
+          "unattempted": 36,
+          "unmet": 56
+        },
+        "retry_first": {
+          "calls": 180,
+          "expired": 80,
+          "incomplete": 13,
+          "protected_services": 2,
+          "retried": 52,
+          "services": 7,
+          "success": 100,
+          "unattempted": 32,
+          "unmet": 60
+        }
+      }
+    },
+    "drain": {
+      "blocked_resumes": 2,
+      "drains": 2,
+      "ignored_duplicates": 4,
+      "ignored_stale": 2,
+      "refused_attempts": 4,
+      "resumes": 2,
+      "schema": "cpu-drain/v1"
+    },
+    "handoff": {
+      "receipts_recovered": 1,
+      "reexecutions": 0,
+      "replacements": 1,
+      "retired_grants_denied": 2,
+      "schema": "cpu-handoff/v1",
+      "successor_calls": 8
+    },
+    "held_out": 32,
+    "nodes": 2,
+    "parity": {
+      "checkpoints_sha256": "516ce2cbf549005bba3b2c87b359aa7010c20ce6811a6b13253135a199ff5453",
+      "extra_tool_calls": 0,
+      "final": "c2a87e36d0bcbac4680331a84d72b70a15e5172160563284bd4e42bc5b1ff527",
+      "initial": "d082056942c88ac793c8d0bc8bdbe14e4a870238f3fb1ff7dc42713de8c12475",
+      "matched_versions": 18,
+      "schema": "cpu-direct-control/v1",
+      "supervised": "1e380cc32cc5f49298698675345bb1e3c2299921748d3e3583d67bde419367d0"
+    },
+    "priority": {
+      "losses": [],
+      "manifest": "985685cbb7527395e937d0dcb1956d9193c9a96d74d130d9d8ec63b13207a1c7",
+      "recommendation": "retest",
+      "totals": {
+        "protected_first": {
+          "calls": 288,
+          "expired": 80,
+          "protected": 64,
+          "retried": 32,
+          "success": 208,
+          "unattempted": 0,
+          "unmet": 48
+        },
+        "retry_first": {
+          "calls": 288,
+          "expired": 96,
+          "protected": 64,
+          "retried": 56,
+          "success": 192,
+          "unattempted": 24,
+          "unmet": 64
+        }
+      },
+      "windows": 8,
+      "wins": 4
+    },
+    "promote": false,
+    "publication": {
+      "duplicate_denials": 1,
+      "published_version": 9,
+      "recovered_before_ack": 1,
+      "retired_denials": 1,
+      "schema": "cpu-publication/v1"
+    },
+    "quota": {
+      "losses": [],
+      "manifest": "19011d0e5b5f1b2bca5467348b795eed8792c6a024196eca1645a949292e81dc",
+      "recommendation": "retest",
+      "totals": {
+        "alternate": {
+          "blue": {
+            "bypasses": 14,
+            "calls": 64,
+            "expired": 20,
+            "peak_gap": 1,
+            "peer_ns": 880266784,
+            "protected": 4,
+            "retried": 16,
+            "services": 4,
+            "success": 44,
+            "unattempted": 16
+          },
+          "red": {
+            "bypasses": 14,
+            "calls": 64,
+            "expired": 32,
+            "peak_gap": 1,
+            "peer_ns": 781216688,
+            "protected": 3,
+            "retried": 12,
+            "services": 3,
+            "success": 32,
+            "unattempted": 12
+          }
+        },
+        "burst": {
+          "blue": {
+            "bypasses": 8,
+            "calls": 64,
+            "expired": 20,
+            "peak_gap": 4,
+            "peer_ns": 568741394,
+            "protected": 4,
+            "retried": 16,
+            "services": 4,
+            "success": 44,
+            "unattempted": 16
+          },
+          "red": {
+            "bypasses": 8,
+            "calls": 64,
+            "expired": 32,
+            "peak_gap": 4,
+            "peer_ns": 532165299,
+            "protected": 3,
+            "retried": 12,
+            "services": 3,
+            "success": 32,
+            "unattempted": 12
+          }
+        }
+      }
+    },
+    "restart": {
+      "blocked": 2,
+      "competing_requests": 4,
+      "foreign_denials": 2,
+      "grants": 2,
+      "interruptions": 2,
+      "replay_denials": 2,
+      "schema": "cpu-restart/v1"
+    },
+    "resume": {
+      "receipt_matched": true,
+      "remaining_updates": 8,
+      "replacement_count": 1,
+      "restored_version": 9,
+      "schema": "cpu-learner-resume/v1",
+      "stale_rejections": 1
+    },
+    "returned": true,
+    "sandbox": {
+      "active": 0,
+      "backend": "local-process",
+      "charged_calls": 256,
+      "interrupted": 26,
+      "reclaimed": 64,
+      "retry_leases": 14,
+      "schema": "cpu-process/v1"
+    },
+    "score": null,
+    "services": {
+      "counts": [
+        [
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        [
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        [
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      ],
+      "manifest": "71ca6019f2cb4dec4ce5435ad62d183ad8b3b3b929bf3e9f88a7ebd4cd2ae252",
+      "recommendation": "reject",
+      "regressions": [
+        13
+      ],
+      "totals": {
+        "protected_first": {
+          "calls": 144,
+          "expired": 60,
+          "incomplete": 9,
+          "protected_services": 3,
+          "retried": 20,
+          "services": 7,
+          "success": 84,
+          "unattempted": 4,
+          "unmet": 44
+        },
+        "retry_first": {
+          "calls": 144,
+          "expired": 64,
+          "incomplete": 10,
+          "protected_services": 2,
+          "retried": 44,
+          "services": 6,
+          "success": 80,
+          "unattempted": 28,
+          "unmet": 48
+        }
+      }
+    },
+    "shadow": "reject",
+    "stale_rejected": true,
+    "success": 32,
+    "telemetry": {
+      "active_samples": 8,
+      "errors": 0,
+      "final": [
+        256,
+        56,
+        64,
+        26
+      ],
+      "samples": 17,
+      "schema": "cpu-prometheus/v1",
+      "scope": "worker-loopback",
+      "stopped": true
+    },
+    "tenants": {
+      "accepted": 32,
+      "calls": 40,
+      "capacity_returned": true,
+      "claims": 2,
+      "denials": 6,
+      "expired": 8,
+      "peer_groups_during_expiry": 4,
+      "retried": 8,
+      "schema": "cpu-tenants/v1"
+    },
+    "totals": {
+      "fresh_first": {
+        "calls": 104,
+        "expired": 16,
+        "protected": 4,
+        "retried": 8,
+        "success": 88,
+        "unmet": 8
+      },
+      "retry_first": {
+        "calls": 104,
+        "expired": 20,
+        "protected": 8,
+        "retried": 16,
+        "success": 84,
+        "unmet": 12
+      }
+    },
+    "transport": {
+      "batches": 16,
+      "bytes": 465332,
+      "index_sha256": "d8f077732318c1b4179ce17d671a3d8055c4357b4637ffcc6824151e04f6286a",
+      "schema": "cpu-trajectory/v1"
+    },
+    "versions": {
+      "checkpoint": "c2a87e36d0bcbac4680331a84d72b70a15e5172160563284bd4e42bc5b1ff527",
+      "harness": "table-harness/v1",
+      "manifest": "f9b4ccf7abdd77fcb5bde5f75527ba2dbab2d58c2a70f9809462740d73286aaf",
+      "ray": "2.56.0",
+      "torch": "2.7.1+cpu"
+    }
+  },
+  "versions": {
+    "checkpoint": "c2a87e36d0bcbac4680331a84d72b70a15e5172160563284bd4e42bc5b1ff527",
+    "harness": "table-harness/v1",
+    "manifest": "f9b4ccf7abdd77fcb5bde5f75527ba2dbab2d58c2a70f9809462740d73286aaf",
+    "ray": "2.56.0",
+    "torch": "2.7.1+cpu"
+  }
+}

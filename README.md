@@ -258,3 +258,16 @@ python3 -B control.py --sandbox --archive /path/to/sandbox-cpu-report.zip
 ```
 
 当前后端在同一个 CPU 工作容器内执行固定的合成工具。测试验证了进程生命周期，尚未覆盖不受信任程序的安全隔离、每租户独立容器或虚机。下一步验证父执行者异常退出后，由独立监管组件核对未归还租约与已消耗额度。
+
+## 运行中采集沙箱指标
+
+[Ray 子仓 a32f35c](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50756469148) 在 CPU 工作容器内用 Prometheus Python 客户端临时开放回环地址的 `/metrics`。在启动时、每个窗口首笔租约执行期间、每个窗口回收后分别读取一次。探针时间计入租约耗时，不据此比较跨轮性能。运行结束关闭监听端口。
+
+[遥测候选](examples/telemetry-candidate.json)仅保存汇总。带归档时，总控从已核对的租约独立重建 17 次采集的预期值。在途任务已扣费，尚不能记作已回收。末次四项计数依次为 256 次计费调用、其中 56 次重试调用、64 组回收、其中 26 组中断。缺帧、时间倒退、跨租户错记或在途计数不符均拒绝。默认组合不变。
+
+```sh
+python3 -B control.py --telemetry
+python3 -B control.py --telemetry --archive /path/to/telemetry-cpu-report.zip
+```
+
+当前只验证采集端和同一容器内的 HTTP 拉取，尚未部署 Prometheus 时序库、Grafana 或 NPU 监控。下一步由独立采集进程观察执行者退出，区分采集失联、租约未归还和业务失败，缺观测时禁止自动扩容。
