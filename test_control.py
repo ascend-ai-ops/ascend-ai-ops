@@ -1,4 +1,5 @@
 import unittest
+from control import tenant_candidate, tenant_replay
 from control import candidate, check, extract, paired, parity, plan, priority_candidate, read, training_transport
 
 
@@ -82,6 +83,46 @@ class Integration(unittest.TestCase):
             record["summary"]["priority"]["totals"]["protected_first"][key] += 1
             with self.subTest(key=key), self.assertRaises(ValueError):
                 priority_candidate(self.lock, record)
+
+    def test_tenant_scope(self):
+        record = read("examples/tenants-candidate.json")
+        lock = tenant_candidate(self.lock, record)
+        self.assertFalse(plan(lock)["release"])
+        self.assertEqual(self.lock, read())
+        for key in ("denials", "capacity_returned", "accepted", "peer_groups_during_expiry"):
+            facts = record["summary"]["tenants"]
+            old = facts[key]
+            facts[key] = 0
+            with self.assertRaises(ValueError):
+                tenant_candidate(self.lock, record)
+            facts[key] = old
+
+    def test_tenant_intervals(self):
+        data = dict(schema="cpu-tenants/v1", calls=40, capacity_returned=True,
+                    node="node", actors=dict(red="r", blue="b"), workload="same",
+                    cross_key_denials=2, cross_receipt_denials=2, replay_denials=2, events={})
+        seq = {"tenants": data, "harness": {"node": "node"},
+               "portfolio": {"manifest": dict(workload="same", executor="h", producer="p")}}
+        for i, name in enumerate(("red", "blue")):
+            events = []
+            for group in range(4):
+                slow = group == i * 2
+                start = group // 2 * 1000 + (0 if slow else 850 if group // 2 == i
+                                             else 100 + (group % 2) * 60)
+                for attempt in range(1, 3 if slow else 2):
+                    expired = slow and attempt == 1
+                    delay = 750 if expired else 40
+                    events.append(dict(task=f"{name}/{group}", attempt=attempt, calls=4,
+                                       wait_expired=False, status="expired" if expired else "returned",
+                                       delay_ms=delay, timeout_ns=(10 if expired else 10000)*10**6,
+                                       success=0 if expired else 4, start=start*10**6,
+                                       end=(start+delay)*10**6, elapsed_ns=delay*10**6))
+                    start += delay + 1
+            data["events"][name] = events
+        self.assertEqual(tenant_replay(seq)["accepted"], 32)
+        data["events"]["blue"][1].update(start=800_000_000, end=840_000_000)
+        with self.assertRaisesRegex(ValueError, "peer overlap"):
+            tenant_replay(seq)
 
     def test_scope(self):
         check(self.lock, self.e)

@@ -121,6 +121,52 @@ def paired(base, record):
     return lock
 
 
+def tenant_replay(seq):
+    """Reconcile synthetic actor leases and concurrent intervals on one Ray node."""
+    report = seq["tenants"]
+    manifest = seq["portfolio"]["manifest"]
+    require(report["schema"] == "cpu-tenants/v1" and report["calls"] == 40
+            and report["capacity_returned"] is True, "tenant scope")
+    require(report["node"] == seq["harness"]["node"]
+            and report["workload"] == manifest["workload"], "tenant binding")
+    names = ["red", "blue"]
+    actors = report["actors"]
+    require(set(actors) == set(report["events"]) == set(names)
+            and all(isinstance(v, str) and v for v in actors.values())
+            and len(set(actors.values()) | {manifest["executor"], manifest["producer"]}) == 4,
+            "tenant actors")
+    denials = ["cross_key_denials", "cross_receipt_denials", "replay_denials"]
+    require(all(report[k] == 2 for k in denials), "tenant denials")
+    intervals = {}
+    for i, name in enumerate(names):
+        events = report["events"][name]
+        schedule = [(g, a) for g in range(4) for a in ([1, 2] if g == i * 2 else [1])]
+        require(len(events) == len(schedule), "tenant attempts")
+        last = 0
+        for e, (group, attempt) in zip(events, schedule):
+            slow = group == i * 2 and attempt == 1
+            require(e["task"] == f"{name}/{group}" and e["attempt"] == attempt
+                    and e["calls"] == 4 and e["wait_expired"] is False, "tenant order")
+            require(e["status"] == ("expired" if slow else "returned")
+                    and e["delay_ms"] == (750 if slow else 40)
+                    and e["timeout_ns"] == (10 if slow else 10000) * 1_000_000
+                    and e["success"] == (0 if slow else 4), "tenant outcome")
+            require(last <= e["start"] and e["end"] - e["start"] >= e["delay_ms"] * 1_000_000
+                    and e["elapsed_ns"] >= e["end"] - e["start"]
+                    and (e["elapsed_ns"] >= e["timeout_ns"]) == slow, "tenant lease")
+            intervals[name, group, attempt] = e["start"], e["end"]
+            last = e["end"]
+    for i, name in enumerate(names):
+        start, end = intervals[name, i * 2, 1]
+        for group in (i * 2, i * 2 + 1):
+            left, right = intervals[names[1 - i], group, 1]
+            require(start <= left < right <= end, "no peer overlap")
+    return {"schema": report["schema"], "claims": len(actors), "calls": report["calls"],
+            "peer_groups_during_expiry": 4, "expired": 8, "retried": 8,
+            "accepted": 32, "denials": sum(report[k] for k in denials),
+            "capacity_returned": report["capacity_returned"]}
+
+
 def extract(lock, archive):
     """Reduce a digest-pinned Ray artifact to non-identifying test facts."""
     ray = lock["repositories"]["ray-ascend"]
@@ -153,9 +199,14 @@ def extract(lock, archive):
     }
 
 
+    tenant_calls = 0
+    if "tenants" in seq:
+        result["tenants"] = tenant_replay(seq)
+        tenant_calls = result["tenants"]["calls"]
+        require(strategy["tenant_calls"] == tenant_calls, "tenant accounting")
     if "priority" in seq:
         result["priority"] = priority_replay(seq)
-        require(strategy["priority_calls"] == 576 and strategy["all_sequence_calls"] == 7344
+        require(strategy["priority_calls"] == 576 and strategy["all_sequence_calls"] == 7344 + tenant_calls
                 and strategy["priority_recommendation"] == result["priority"]["recommendation"]
                 and strategy["decision"] == "pending", "priority accounting")
     if "direct_control" in seq:
@@ -215,37 +266,46 @@ def priority_candidate(base, record):
     return lock
 
 
+def tenant_candidate(base, record):
+    lock = priority_candidate(base, record)
+    facts = record["summary"]["tenants"]
+    require(facts == {"schema": "cpu-tenants/v1", "claims": 2, "calls": 40,
+                      "peer_groups_during_expiry": 4, "expired": 8, "retried": 8,
+                      "accepted": 32, "denials": 6, "capacity_returned": True},
+            "tenant exercise incomplete")
+    return lock
+
+
+REVIEWS = {
+    "candidate": ("trajectory", candidate, "review"),
+    "paired": ("paired", paired, "paired-review"),
+    "priority": ("priority", priority_candidate, "priority-review"),
+    "tenants": ("tenants", tenant_candidate, "tenants-review"),
+}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--changed")
     parser.add_argument("--archive", type=Path)
     group = parser.add_mutually_exclusive_group()
-    group.add_argument("--candidate", action="store_true")
-    group.add_argument("--paired", action="store_true")
-    group.add_argument("--priority", action="store_true")
+    for name in REVIEWS:
+        group.add_argument("--" + name, dest="review", action="store_const", const=name)
     args = parser.parse_args()
     lock = read()
-    sample = read("examples/ray-cpu.json")
-    if args.candidate:
-        record = read("examples/trajectory-candidate.json")
-        lock = candidate(lock, record)
+    selection = "baseline"
+    if args.review:
+        fixture, validate, selection = REVIEWS[args.review]
+        record = read("examples/" + fixture + "-candidate.json")
+        lock = validate(lock, record)
         sample = record["summary"]
-    if args.paired:
-        record = read("examples/paired-candidate.json")
-        lock = paired(lock, record)
-        sample = record["summary"]
-    if args.priority:
-        record = read("examples/priority-candidate.json")
-        lock = priority_candidate(lock, record)
-        sample = record["summary"]
+    else:
+        sample = read("examples/ray-cpu.json")
     result = plan(lock, args.changed)
-    result["selection"] = "review" if args.candidate else "baseline"
-    if args.paired:
-        result["selection"] = "paired-review"
-        result["control"] = sample["parity"]
-    if args.priority:
-        result["selection"] = "priority-review"
-        result["priority"] = sample["priority"]
+    result["selection"] = selection
+    for key in ("parity", "priority", "tenants"):
+        if key in sample:
+            result["control" if key == "parity" else key] = sample[key]
     if args.archive:
         require(args.archive.stat().st_size <= 4_000_000, "archive size")
         require(extract(lock, args.archive.read_bytes()) == sample, "archived summary mismatch")
