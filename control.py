@@ -8,6 +8,7 @@ import zipfile
 from graphlib import TopologicalSorter
 from pathlib import Path
 
+from quota import check_quota, quota_replay
 from services import check_dependencies, check_services, service_replay
 from priority import check_priority, priority_replay
 
@@ -371,6 +372,14 @@ def extract(lock, archive):
                 and strategy["dependency_recommendation"] == result["dependencies"]["recommendation"],
                 "dependency comparison cost")
         service_calls += additional
+    if "quota" in seq:
+        require("dependencies" in result, "missing dependency control")
+        result["quota"] = quota_replay(seq)
+        quota_calls = sum(t["calls"] for arm in result["quota"]["totals"].values() for t in arm.values())
+        require(strategy["quota_calls"] == quota_calls == 256
+                and strategy["quota_recommendation"] == result["quota"]["recommendation"],
+                "quota comparison cost")
+        service_calls += quota_calls
     if "priority" in seq:
         result["priority"] = priority_replay(seq)
         require(strategy["priority_calls"] == 576 and strategy["all_sequence_calls"] == 7344 + tenant_calls + service_calls
@@ -543,7 +552,17 @@ def dependencies_candidate(base, record):
     return lock
 
 
+def quota_candidate(base, record):
+    lock = dependencies_candidate(base, record)
+    facts = record["summary"].get("quota")
+    require(facts and facts["manifest"] == record.get("quota_sha256")
+            and re.fullmatch("[0-9a-f]{64}", facts["manifest"]), "quota binding")
+    check_quota(facts)
+    return lock
+
+
 REVIEWS = {
+    "quota": ("quota", quota_candidate, "quota-review"),
     "dependencies": ("dependencies", dependencies_candidate, "dependencies-review"),
     "services": ("services", services_candidate, "services-review"),
     "publication": ("publication", publication_candidate, "publication-review"),
@@ -579,7 +598,7 @@ if __name__ == "__main__":
         sample = read("examples/ray-cpu.json")
     result = plan(lock, args.changed)
     result["selection"] = selection
-    for key in ("parity", "priority", "tenants", "drain", "restart", "delivery", "handoff", "ack", "resume", "publication", "services", "dependencies"):
+    for key in ("parity", "priority", "tenants", "drain", "restart", "delivery", "handoff", "ack", "resume", "publication", "services", "dependencies", "quota"):
         if key in sample:
             result["control" if key == "parity" else key] = sample[key]
     if args.archive:

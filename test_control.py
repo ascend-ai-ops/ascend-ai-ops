@@ -1,4 +1,5 @@
 import unittest
+from control import quota_candidate
 from control import dependencies_candidate, services_candidate
 from control import publication_candidate, verify_publication
 from control import resume_candidate, verify_resume
@@ -90,6 +91,29 @@ class Integration(unittest.TestCase):
             record["summary"]["priority"]["totals"]["protected_first"][key] += 1
             with self.subTest(key=key), self.assertRaises(ValueError):
                 priority_candidate(self.lock, record)
+
+    def test_quota_review(self):
+        record = read("examples/quota-candidate.json")
+        self.assertFalse(plan(quota_candidate(self.lock, record))["release"])
+        self.assertEqual(self.lock, read())
+        facts = record["summary"]["quota"]
+        for key, bad in (("losses", [[19, "red"]]), ("recommendation", "accept"),
+                         ("manifest", "wrong")):
+            old = facts[key]
+            facts[key] = bad
+            with self.assertRaises(ValueError):
+                quota_candidate(self.lock, record)
+            facts[key] = old
+        for arm in facts["totals"].values():
+            for tenant in arm.values():
+                for key in tenant:
+                    old = tenant[key]
+                    tenant[key] = 0
+                    with self.assertRaises(ValueError):
+                        quota_candidate(self.lock, record)
+                    tenant[key] = old
+        with self.assertRaises(ValueError):
+            quota_candidate(self.lock, read("examples/dependencies-candidate.json"))
 
     def test_dependency_review(self):
         record = read("examples/dependencies-candidate.json")
