@@ -133,3 +133,16 @@ python3 -B control.py --delivery --archive /path/to/delivery-cpu-report.zip
 ```
 
 本轮使用单机双容器和只读合成工具，执行记录仅保存在存活的 Actor 内。已开始但缺少回执时停止自动补发。尚未验证真实网络分区、Actor 丢失后的恢复或外部操作的幂等性。下一步验证执行端更换时如何保留可核对的结果并隔离旧执行者。战略审核仍待独立证据。
+
+## 执行进程退出后的回执核对与接管
+
+[Ray 子仓 c802d45](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50721127905) 让红租户在完成第二组任务并把回执交给独立 Actor 后退出，驱动未直接收到执行结果。驱动按原租约封存并核验回执，再分配新的执行者。若原结果无法确认，自动接管停止。
+
+[接管候选](examples/handoff-candidate.json)只给新执行者分配剩余两组任务和新凭据，拒绝已完成任务重放及旧凭据派发。总控按执行者身份检查交接前后每次调用的归属，核对后续 8 次工具调用、对端租户进度和资源归还。双租户预算仍为 40 次调用。
+
+```sh
+python3 -B control.py --handoff
+python3 -B control.py --handoff --archive /path/to/handoff-cpu-report.zip
+```
+
+测试覆盖单机双容器内单个 Ray 执行进程受控退出，依赖驱动和回执托管进程持续运行。尚未覆盖主机中断和 NPU，未提升默认组合。下一步将恢复核对延伸至采样轨迹进入训练更新的环节，检查丢失确认时同一批次是否会重复更新。

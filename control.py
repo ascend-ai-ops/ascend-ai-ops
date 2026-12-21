@@ -227,6 +227,30 @@ def verify_delivery(seq):
             "foreign_denials": 2, "old_key_denials": 2, "retry_starts": 2, "extra_calls": 0}
 
 
+def verify_handoff(seq):
+    tenants = seq["tenants"]
+    data = tenants["handoff"]
+    original = tenants["actors"]["red"]
+    peer = tenants["actors"]["blue"]
+    current = data["current"]
+    manifest = seq["portfolio"]["manifest"]
+    require(isinstance(current, str) and current and current not in
+            (original, peer, manifest["executor"], manifest["producer"]), "successor identity")
+    expected = dict(schema="cpu-handoff/v1", task="red/1", previous=original,
+                    current=current, node=tenants["node"], lost_reply=True, sealed=True,
+                    writer_denied=True, denied_attempts=2)
+    require(json.dumps(data, sort_keys=True) == json.dumps(expected, sort_keys=True),
+            "handoff evidence")
+    red = tenants["events"]["red"]
+    blue = tenants["events"]["blue"]
+    require([e["executor"] for e in red] == [original] * 3 + [current] * 2
+            and [e["executor"] for e in blue] == [peer] * 5, "handoff execution order")
+    require([(e["task"], e["attempt"], e["status"], e["success"]) for e in red[2:]]
+            == [(f"red/{i}", 1, "returned", 4) for i in (1, 2, 3)], "handoff continuity")
+    return {"schema": "cpu-handoff/v1", "replacements": 1, "receipts_recovered": 1,
+            "retired_grants_denied": 2, "successor_calls": 8, "reexecutions": 0}
+
+
 def extract(lock, archive):
     """Reduce a digest-pinned Ray artifact to non-identifying test facts."""
     ray = lock["repositories"]["ray-ascend"]
@@ -270,6 +294,9 @@ def extract(lock, archive):
         if "delivery" in seq["tenants"]:
             require("restart" in result, "delivery without retry authorization")
             result["delivery"] = verify_delivery(seq)
+        if "handoff" in seq["tenants"]:
+            require("delivery" in result, "handoff without delivery evidence")
+            result["handoff"] = verify_handoff(seq)
         tenant_calls = result["tenants"]["calls"]
         require(strategy["tenant_calls"] == tenant_calls, "tenant accounting")
     if "priority" in seq:
@@ -373,7 +400,19 @@ def delivery_candidate(base, record):
     return lock
 
 
+def handoff_candidate(base, record):
+    lock = delivery_candidate(base, record)
+    expected = {
+        "schema": "cpu-handoff/v1", "replacements": 1, "receipts_recovered": 1,
+        "retired_grants_denied": 2, "successor_calls": 8, "reexecutions": 0,
+    }
+    require(json.dumps(record["summary"].get("handoff"), sort_keys=True) ==
+            json.dumps(expected, sort_keys=True), "handoff evidence incomplete")
+    return lock
+
+
 REVIEWS = {
+    "handoff": ("handoff", handoff_candidate, "handoff-review"),
     "delivery": ("delivery", delivery_candidate, "delivery-review"),
     "restart": ("restart", restart_candidate, "restart-review"),
     "drain": ("drain", drain_candidate, "drain-review"),
@@ -403,7 +442,7 @@ if __name__ == "__main__":
         sample = read("examples/ray-cpu.json")
     result = plan(lock, args.changed)
     result["selection"] = selection
-    for key in ("parity", "priority", "tenants", "drain", "restart", "delivery"):
+    for key in ("parity", "priority", "tenants", "drain", "restart", "delivery", "handoff"):
         if key in sample:
             result["control" if key == "parity" else key] = sample[key]
     if args.archive:

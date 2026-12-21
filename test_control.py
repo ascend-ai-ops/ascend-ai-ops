@@ -1,4 +1,5 @@
 import unittest
+from control import handoff_candidate, verify_handoff
 from control import delivery_candidate, verify_delivery
 from control import restart_candidate, verify_restart
 from control import drain_candidate, tenant_candidate, tenant_replay, verify_drain
@@ -85,6 +86,42 @@ class Integration(unittest.TestCase):
             record["summary"]["priority"]["totals"]["protected_first"][key] += 1
             with self.subTest(key=key), self.assertRaises(ValueError):
                 priority_candidate(self.lock, record)
+
+    def test_handoff_summary(self):
+        record = read("examples/handoff-candidate.json")
+        self.assertFalse(plan(handoff_candidate(self.lock, record))["release"])
+        self.assertEqual(self.lock, read())
+        facts = record["summary"]["handoff"]
+        for key in facts:
+            old = facts[key]
+            facts[key] = True
+            with self.assertRaises(ValueError):
+                handoff_candidate(self.lock, record)
+            facts[key] = old
+        with self.assertRaises(ValueError):
+            handoff_candidate(self.lock, read("examples/delivery-candidate.json"))
+
+    def test_handoff_audit(self):
+        data = dict(schema="cpu-handoff/v1", task="red/1", previous="red", current="next",
+                    node="worker", lost_reply=True, sealed=True, writer_denied=True, denied_attempts=2)
+        red = [dict(executor="red"), dict(executor="red")]
+        red.extend(dict(executor="red" if i == 1 else "next", task=f"red/{i}", attempt=1,
+                        status="returned", success=4) for i in range(1, 4))
+        events = dict(red=red, blue=[dict(executor="blue") for _ in range(5)])
+        seq = dict(tenants=dict(actors=dict(red="red", blue="blue"), handoff=data,
+                                events=events, node="worker"),
+                   portfolio=dict(manifest=dict(executor="h", producer="p")))
+        self.assertEqual(verify_handoff(seq)["successor_calls"], 8)
+        for obj, key, value in ((data, "current", "red"), (data, "current", "blue"),
+                                (data, "node", "other"), (data, "sealed", False),
+                                (data, "denied_attempts", 1), (red[2], "executor", "next"),
+                                (red[3], "executor", "red"), (red[4], "attempt", 2),
+                                (events["blue"][4], "executor", "next")):
+            old = obj[key]
+            obj[key] = value
+            with self.assertRaises(ValueError):
+                verify_handoff(seq)
+            obj[key] = old
 
     def test_delivery_summary(self):
         record = read("examples/delivery-candidate.json")
