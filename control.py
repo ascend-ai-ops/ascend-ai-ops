@@ -251,6 +251,26 @@ def verify_handoff(seq):
             "retired_grants_denied": 2, "successor_calls": 8, "reexecutions": 0}
 
 
+def verify_ack(seq):
+    evidence = seq["acknowledgements"]
+    batches = seq["transport"]["batches"]
+    checks = seq["direct_control"]["checkpoints"]
+    require(evidence["schema"] == "cpu-update-ack/v1" and len(batches) == 16
+            and len(checks) == 18 and len(evidence["records"]) == 3, "acknowledgement scope")
+    for i, row in zip((0, 7, 15), evidence["records"]):
+        batch, checkpoint = batches[i], checks[i + 2]
+        require(checkpoint["version"] == i + 2 and checkpoint["wire"] == checkpoint["direct"]
+                and batch["version"] == i + 1 and batch["task"] == f"train-{i}"
+                and batch["attempt"] == (2 if i == 0 else 1), "acknowledgement binding")
+        expected = dict(task=batch["task"], attempt=batch["attempt"], packet=batch["sha256"],
+                        version=i + 2, weights=checkpoint["direct"], adam=checkpoint["adam"],
+                        duplicate="stale", unrelated="denied")
+        require(json.dumps(row, sort_keys=True) == json.dumps(expected, sort_keys=True),
+                "unverified training receipt")
+    return {"schema": evidence["schema"], "recovered_versions": [2, 9, 17],
+            "stale_rejections": 3, "unrelated_denials": 3, "extra_updates": 0}
+
+
 def extract(lock, archive):
     """Reduce a digest-pinned Ray artifact to non-identifying test facts."""
     ray = lock["repositories"]["ray-ascend"]
@@ -308,6 +328,9 @@ def extract(lock, archive):
         result["parity"] = parity(seq)
     if "transport" in seq:
         result["transport"] = training_transport(seq)
+    if "acknowledgements" in seq:
+        require("transport" in result and "parity" in result, "missing update references")
+        result["ack"] = verify_ack(seq)
     return result
 
 
@@ -411,7 +434,19 @@ def handoff_candidate(base, record):
     return lock
 
 
+def ack_candidate(base, record):
+    lock = handoff_candidate(base, record)
+    expected = {
+        "schema": "cpu-update-ack/v1", "recovered_versions": [2, 9, 17],
+        "stale_rejections": 3, "unrelated_denials": 3, "extra_updates": 0,
+    }
+    require(json.dumps(record["summary"].get("ack"), sort_keys=True) ==
+            json.dumps(expected, sort_keys=True), "acknowledgement evidence incomplete")
+    return lock
+
+
 REVIEWS = {
+    "ack": ("ack", ack_candidate, "ack-review"),
     "handoff": ("handoff", handoff_candidate, "handoff-review"),
     "delivery": ("delivery", delivery_candidate, "delivery-review"),
     "restart": ("restart", restart_candidate, "restart-review"),
@@ -442,7 +477,7 @@ if __name__ == "__main__":
         sample = read("examples/ray-cpu.json")
     result = plan(lock, args.changed)
     result["selection"] = selection
-    for key in ("parity", "priority", "tenants", "drain", "restart", "delivery", "handoff"):
+    for key in ("parity", "priority", "tenants", "drain", "restart", "delivery", "handoff", "ack"):
         if key in sample:
             result["control" if key == "parity" else key] = sample[key]
     if args.archive:

@@ -1,4 +1,5 @@
 import unittest
+from control import ack_candidate, verify_ack
 from control import handoff_candidate, verify_handoff
 from control import delivery_candidate, verify_delivery
 from control import restart_candidate, verify_restart
@@ -86,6 +87,43 @@ class Integration(unittest.TestCase):
             record["summary"]["priority"]["totals"]["protected_first"][key] += 1
             with self.subTest(key=key), self.assertRaises(ValueError):
                 priority_candidate(self.lock, record)
+
+    def test_ack_summary(self):
+        record = read("examples/ack-candidate.json")
+        self.assertFalse(plan(ack_candidate(self.lock, record))["release"])
+        self.assertEqual(self.lock, read())
+        facts = record["summary"]["ack"]
+        for key in facts:
+            old = facts[key]
+            facts[key] = False
+            with self.assertRaises(ValueError):
+                ack_candidate(self.lock, record)
+            facts[key] = old
+        with self.assertRaises(ValueError):
+            ack_candidate(self.lock, read("examples/handoff-candidate.json"))
+
+    def test_ack_audit(self):
+        batches = [dict(task=f"train-{i}", attempt=2 if i == 0 else 1,
+                        version=i+1, sha256=f"batch-{i}") for i in range(16)]
+        checks = [dict(version=i, direct=f"w{i}", wire=f"w{i}", adam=f"a{i}") for i in range(18)]
+        rows = [dict(task=f"train-{i}", attempt=2 if i == 0 else 1, packet=f"batch-{i}",
+                     version=i+2, weights=f"w{i+2}", adam=f"a{i+2}", duplicate="stale",
+                     unrelated="denied") for i in (0, 7, 15)]
+        seq = dict(acknowledgements=dict(schema="cpu-update-ack/v1", records=rows),
+                   transport=dict(batches=batches), direct_control=dict(checkpoints=checks))
+        self.assertEqual(verify_ack(seq)["extra_updates"], 0)
+        for obj, key, value in ((rows[0], "attempt", 1), (rows[1], "packet", "batch-0"),
+                                (rows[2], "duplicate", "updated"), (rows[0], "unrelated", "accepted"),
+                                (checks[9], "wire", "w8"), (checks[17], "adam", "a16"),
+                                (batches[0], "version", 2)):
+            old = obj[key]
+            obj[key] = value
+            with self.assertRaises(ValueError):
+                verify_ack(seq)
+            obj[key] = old
+        rows.pop()
+        with self.assertRaises(ValueError):
+            verify_ack(seq)
 
     def test_handoff_summary(self):
         record = read("examples/handoff-candidate.json")
