@@ -1,4 +1,5 @@
 import unittest
+from control import resume_candidate, verify_resume
 from control import ack_candidate, verify_ack
 from control import handoff_candidate, verify_handoff
 from control import delivery_candidate, verify_delivery
@@ -87,6 +88,40 @@ class Integration(unittest.TestCase):
             record["summary"]["priority"]["totals"]["protected_first"][key] += 1
             with self.subTest(key=key), self.assertRaises(ValueError):
                 priority_candidate(self.lock, record)
+
+    def test_resume_summary(self):
+        record = read("examples/resume-candidate.json")
+        self.assertFalse(plan(resume_candidate(self.lock, record))["release"])
+        self.assertEqual(self.lock, read())
+        facts = record["summary"]["resume"]
+        for key in facts:
+            old = facts[key]
+            facts[key] = 1
+            if type(old) is int and old == 1:
+                facts[key] = 2
+            with self.assertRaises(ValueError):
+                resume_candidate(self.lock, record)
+            facts[key] = old
+        with self.assertRaises(ValueError):
+            resume_candidate(self.lock, read("examples/ack-candidate.json"))
+
+    def test_resume_audit(self):
+        workers = [dict(role="learner", actor="old", node="cpu"), dict(role="rollout", actor="r")]
+        ack = dict(version=9, task="train-7", weights="w", adam="a", packet="p")
+        data = dict(schema="cpu-learner-resume/v1", previous="old", current="new", node="cpu",
+                    version=9, weights="w", adam="a", packet="p", duplicate="stale",
+                    receipt_matched=True, owners=["old"] * 8 + ["new"] * 8)
+        seq = dict(resume=data, acknowledgements=dict(records=[{}, ack]), harness=dict(actor="h"),
+                   tenants=dict(actors=dict(red="red", blue="blue"), handoff=dict(current="next")))
+        self.assertEqual(verify_resume(seq, workers)["remaining_updates"], 8)
+        for key, value in (("current", "old"), ("current", "next"), ("node", "other"),
+                           ("duplicate", "updated"), ("weights", "wrong"), ("adam", "other"),
+                           ("packet", "old"), ("receipt_matched", 1), ("owners", ["old"] * 16)):
+            old = data[key]
+            data[key] = value
+            with self.assertRaises(ValueError):
+                verify_resume(seq, workers)
+            data[key] = old
 
     def test_ack_summary(self):
         record = read("examples/ack-candidate.json")

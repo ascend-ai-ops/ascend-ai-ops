@@ -271,6 +271,25 @@ def verify_ack(seq):
             "stale_rejections": 3, "unrelated_denials": 3, "extra_updates": 0}
 
 
+def verify_resume(seq, workers):
+    data = seq["resume"]
+    learner, = [w for w in workers if w["role"] == "learner"]
+    previous, current = learner["actor"], data["current"]
+    occupied = {w["actor"] for w in workers} | set(seq["tenants"]["actors"].values())
+    occupied.update((seq["tenants"]["handoff"]["current"], seq["harness"]["actor"]))
+    require(isinstance(current, str) and current and current not in occupied, "new learner identity")
+    ack = seq["acknowledgements"]["records"][1]
+    require(ack["version"] == 9 and ack["task"] == "train-7", "resume boundary")
+    expected = dict(schema="cpu-learner-resume/v1", previous=previous, current=current,
+                    node=learner["node"], version=9, weights=ack["weights"], adam=ack["adam"],
+                    packet=ack["packet"], duplicate="stale", receipt_matched=True,
+                    owners=[previous] * 8 + [current] * 8)
+    require(json.dumps(data, sort_keys=True) == json.dumps(expected, sort_keys=True),
+            "learner recovery")
+    return {"schema": data["schema"], "restored_version": 9, "replacement_count": 1,
+            "remaining_updates": 8, "stale_rejections": 1, "receipt_matched": True}
+
+
 def extract(lock, archive):
     """Reduce a digest-pinned Ray artifact to non-identifying test facts."""
     ray = lock["repositories"]["ray-ascend"]
@@ -331,6 +350,9 @@ def extract(lock, archive):
     if "acknowledgements" in seq:
         require("transport" in result and "parity" in result, "missing update references")
         result["ack"] = verify_ack(seq)
+    if "resume" in seq:
+        require("ack" in result and "handoff" in result, "missing learner references")
+        result["resume"] = verify_resume(seq, workers)
     return result
 
 
@@ -445,7 +467,19 @@ def ack_candidate(base, record):
     return lock
 
 
+def resume_candidate(base, record):
+    lock = ack_candidate(base, record)
+    expected = {
+        "schema": "cpu-learner-resume/v1", "restored_version": 9, "replacement_count": 1,
+        "remaining_updates": 8, "stale_rejections": 1, "receipt_matched": True,
+    }
+    require(json.dumps(record["summary"].get("resume"), sort_keys=True) ==
+            json.dumps(expected, sort_keys=True), "learner resume evidence incomplete")
+    return lock
+
+
 REVIEWS = {
+    "resume": ("resume", resume_candidate, "resume-review"),
     "ack": ("ack", ack_candidate, "ack-review"),
     "handoff": ("handoff", handoff_candidate, "handoff-review"),
     "delivery": ("delivery", delivery_candidate, "delivery-review"),
@@ -477,7 +511,7 @@ if __name__ == "__main__":
         sample = read("examples/ray-cpu.json")
     result = plan(lock, args.changed)
     result["selection"] = selection
-    for key in ("parity", "priority", "tenants", "drain", "restart", "delivery", "handoff", "ack"):
+    for key in ("parity", "priority", "tenants", "drain", "restart", "delivery", "handoff", "ack", "resume"):
         if key in sample:
             result["control" if key == "parity" else key] = sample[key]
     if args.archive:

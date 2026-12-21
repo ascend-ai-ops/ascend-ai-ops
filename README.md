@@ -159,3 +159,16 @@ python3 -B control.py --ack --archive /path/to/ack-cpu-report.zip
 ```
 
 训练端只在内存中保留当前授权下最近一次成功更新的回执。此次单机双容器 CPU 验证依赖训练进程存活，未覆盖进程重启或完整外部 AgentRL。下一步验证训练端更换后能否从同一检查点恢复模型、优化器和更新记录，继续训练并核对后续结果。合成回归不计入战略奖惩。
+
+## 训练进程替换与断点续训
+
+[Ray 子仓 a9fd119](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50728309395) 在第 8 批更新确认后、权重同步前终止原训练 Actor。驱动在内存中保存版本 9 的检查点。新 Actor 恢复两条训练路径的模型参数、Adam 状态与最近一次更新回执，拒绝重复投递的第 8 批，再执行后 8 批直至版本 17。
+
+[续训候选](examples/resume-candidate.json)按前后 8 批的执行者身份核对交接点，检查恢复版本、轨迹摘要、模型参数和优化器状态与更新回执一致。原有默认锁和训练确认候选保持可用。总控仓不保存检查点或原始轨迹。
+
+```sh
+python3 -B control.py --resume
+python3 -B control.py --resume --archive /path/to/resume-cpu-report.zip
+```
+
+本地测试逐步比较中断续训与连续训练。GitHub 单机双容器 CPU 测试核对两条恢复路径，依赖驱动与采样进程存活。未测试未确认更新时崩溃、主机故障或 NPU。下一步验证检查点与模型更新确认的先后关系，避免在交接时漏掉已确认批次或重复发布旧权重。
