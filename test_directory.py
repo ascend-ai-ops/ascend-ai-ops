@@ -1,0 +1,12 @@
+import unittest
+
+import control
+import directory
+
+
+class LandingPage(unittest.TestCase):
+    def test_all_repositories_visible(self):
+        page = (control.ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertEqual(directory.refresh(page), page, "regenerate with python3 -B directory.py")
+        self.assertLess(page.index(directory.START), page.index("!["))
+        self.assertIn("团队权限", directory.render())

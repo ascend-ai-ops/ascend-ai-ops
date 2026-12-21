@@ -1,12 +1,60 @@
-# 昇腾生态优先的全域算力自主运营与联合提效
+# Ascend AI Ops · 多仓总控 / Meta-Repo
+
+[全部仓库](#全部仓库) · [团队仓](#团队仓) · [运行管理](#运行管理) · [训推与算子优化](#训推与算子优化) · [总架构图](docs/overview.png)
 
 客户先确定不可突破的原则、目标和管理权限。引擎、训练、网络、调度和隔离层各自提出方案，控制面比较同预算的整体效果，并把反馈交给独立审核与双层 RSI。故障恢复属于运行保障。当前实现边界为 CPU 局部验证与合成方案筛选。
 
 [整体架构与分域决策](docs/global-ops.md) · [90 天及全年计划](docs/AI-Ops.md) · [首版两片逐章审计](docs/video-gap.md) · [软件栈](docs/ascend-stack.pdf) · [CPU 基线](platform.lock.json)
 
+<!-- repository-map -->
+## 全部仓库
+
+本仓是项目总入口，关联 **10 个团队仓** 和 **34 个公共上游**。仓名直达项目，短提交号指向复测基点。标注团队权限的仓库对未授权访客可能显示 404。
+
+### 团队仓
+
+| 仓库 | 职责与验证范围 | 基点 |
+|---|---|---|
+| [ray-ascend](https://github.com/lsjfy-open-com/ray-ascend) | 调度与设备适配 · 团队权限，CPU 双容器已验证 | [17a9666](https://github.com/lsjfy-open-com/ray-ascend/tree/17a96663801503e9ecc458a6c31462a819ef40d4) |
+| [inference-rsi](https://github.com/lsjfy-open-com/inference-rsi) | 跨引擎实验 · 团队权限，暂停 | 历史索引 |
+| [RSI-Harness](https://github.com/lsjfy-open-com/RSI-Harness) | 固定模型下的 Harness 训练与评测 · 脚本实验 | [c62a2ee](https://github.com/lsjfy-open-com/RSI-Harness/tree/c62a2eeb615eef61f4b55f13426370a3aa384afe) |
+| [RSI-Infra](https://github.com/lsjfy-open-com/RSI-Infra) | 沙箱制品 · Docker 配对验证 | [ab4a9e7](https://github.com/lsjfy-open-com/RSI-Infra/tree/ab4a9e704b10941ab58b7289c2bb5202ae07ff6a) |
+| [vllm-ascend](https://github.com/lsjfy-open-com/vllm-ascend) | 昇腾引擎 · 团队 fork，已核源码 | [6fd6ea1](https://github.com/lsjfy-open-com/vllm-ascend/tree/6fd6ea161b904ee4b379f6a18bc29d3e076cf25a) |
+| [vllm-ascend-dispatch-ab](https://github.com/lsjfy-open-com/vllm-ascend-dispatch-ab) | 图下发实验 · 旧样例版本不匹配 | [bc2f051](https://github.com/lsjfy-open-com/vllm-ascend-dispatch-ab/tree/bc2f051b79034da94a8a7554731bc61d982ecd8b) |
+| [hif4-nvfp4](https://github.com/lsjfy-open-com/hif4-nvfp4) | 低精度计算 · 量化研究 | [7de4d37](https://github.com/lsjfy-open-com/hif4-nvfp4/tree/7de4d376be1ad0141662af1404f4b6542c3634c4) |
+| [ub-p2p-model-distribution-study](https://github.com/lsjfy-open-com/ub-p2p-model-distribution-study) | 模型分发 · 互联与带宽研究 | [f7e6f28](https://github.com/lsjfy-open-com/ub-p2p-model-distribution-study/tree/f7e6f284fc07aef838abc97427a5f738358f9f20) |
+| [K8S_Keycloak_DCPE_ShardingSphere](https://github.com/lsjfy-open-com/K8S_Keycloak_DCPE_ShardingSphere) | 多租户 · 部署方案参考 | [82124d1](https://github.com/lsjfy-open-com/K8S_Keycloak_DCPE_ShardingSphere/tree/82124d18aee78a2cec609983278c7520007bf921) |
+| [AI-guardrail-web](https://github.com/lsjfy-open-com/AI-guardrail-web) | 容器镜像 · 构建参考 | [3b6d175](https://github.com/lsjfy-open-com/AI-guardrail-web/tree/3b6d175fa59bdd9a15b60180f19900f12ce4984a) |
+
+### 运行管理
+
+| 领域 | 公共上游 |
+|---|---|
+| 指标、日志与告警 | [prometheus/node_exporter](https://github.com/prometheus/node_exporter) · [prometheus/prometheus](https://github.com/prometheus/prometheus) · [prometheus/alertmanager](https://github.com/prometheus/alertmanager) · [grafana/grafana](https://github.com/grafana/grafana) · [grafana/loki](https://github.com/grafana/loki) · [open-telemetry/opentelemetry-collector-contrib](https://github.com/open-telemetry/opentelemetry-collector-contrib) · [google/cadvisor](https://github.com/google/cadvisor) |
+| 异构设备监控 | [NVIDIA/dcgm-exporter](https://github.com/NVIDIA/dcgm-exporter) · [ROCm/device-metrics-exporter](https://github.com/ROCm/device-metrics-exporter) · [Ascend/mind-cluster](https://github.com/Ascend/mind-cluster) |
+| 编排与隔离 | [kubernetes/kubernetes](https://github.com/kubernetes/kubernetes) · [containerd/containerd](https://github.com/containerd/containerd) · [kubevirt/kubevirt](https://github.com/kubevirt/kubevirt) · [firecracker-microvm/firecracker](https://github.com/firecracker-microvm/firecracker) |
+| 分布式调度 | [ray-project/ray](https://github.com/ray-project/ray) · [kuberay-project/kuberay](https://github.com/kuberay-project/kuberay) · [Ascend/ray-ascend](https://github.com/Ascend/ray-ascend) |
+
+### 训推与算子优化
+
+| 领域 | 公共上游 |
+|---|---|
+| 推理与缓存 | [vllm-project/vllm](https://github.com/vllm-project/vllm) · [vllm-project/vllm-ascend](https://github.com/vllm-project/vllm-ascend) · [sgl-project/sglang](https://github.com/sgl-project/sglang) · [kvcache-ai/Mooncake](https://github.com/kvcache-ai/Mooncake) · [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) |
+| 训练与智能体 | [Ascend/MindSpeed-RL](https://github.com/Ascend/MindSpeed-RL) · [verl-project/verl](https://github.com/verl-project/verl) · [microsoft/agent-lightning](https://github.com/microsoft/agent-lightning) |
+| 张量框架与编译 | [pytorch/pytorch](https://github.com/pytorch/pytorch) · [Ascend/pytorch](https://github.com/Ascend/pytorch) · [triton-lang/triton](https://github.com/triton-lang/triton) · [Ascend/triton-ascend](https://github.com/Ascend/triton-ascend) |
+| 算子与内核 | [sgl-project/sgl-kernel-npu](https://github.com/sgl-project/sgl-kernel-npu) · [NVIDIA/cutlass](https://github.com/NVIDIA/cutlass) · [ROCm/aiter](https://github.com/ROCm/aiter) · [Dao-AILab/flash-attention](https://github.com/Dao-AILab/flash-attention) · [uxlfoundation/oneDNN](https://github.com/uxlfoundation/oneDNN) |
+
+公共仓按提交跟踪，部署兼容性需另行验收。[公共仓版本与复测路线](docs/upstreams.md) · [团队版本与证据](docs/repositories.md) · [全部工作流](https://github.com/lsjfy-open-com/ascend-ai-ops/actions)
+
+<!-- /repository-map -->
+
+## 目标架构
+
 ![全域管理与联合提效](docs/overview.png)
 
 ## 多仓联合管理
+
+版本清单更新后运行 `python3 -B directory.py` 同步首页。离线回归会检查每个仓库是否在索引中出现一次。
 
 **[公共上游与两条复测路线](docs/upstreams.md)** · [34 个上游版本](upstreams.lock.json) · [团队关联仓](docs/repositories.md)
 
@@ -59,7 +107,7 @@ python3 -B control.py --archive /path/to/cpu-report.zip
 
 无 ZIP 时仅检查脱敏摘要和锁定清单。有 ZIP 时先核对归档摘要，再提取节点、模型、Harness、留出结果与归还证据，并与样例逐项比较。固定反例中，两策略各调用 104 次，总成功数 84 升至 88，受保护任务从 8 降至 4。必须保留拒绝建议和空战略分数。此反例只适用于该基线。
 
-GitHub Actions 只手动运行本仓离线测试，不申请跨仓凭据。运行前核对私有仓、可用免费额度、在途任务和同提交去重。一次一台标准 Linux 主机，最长三分钟。测试通过只说明本仓契约成立。
+GitHub Actions 只手动运行本仓离线测试，不申请跨仓凭据。运行前核对目标仓与分支、可用免费额度、在途任务和同提交去重。一次一台标准 Linux 主机，最长三分钟。测试通过只说明本仓契约成立。
 
 ## 组合升级与回退
 

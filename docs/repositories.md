@@ -19,7 +19,7 @@
 | 多租户授权 | [K8S_Keycloak_DCPE_ShardingSphere](https://github.com/lsjfy-open-com/K8S_Keycloak_DCPE_ShardingSphere/tree/82124d18aee78a2cec609983278c7520007bf921) | 核对身份、数据域、隔离与业务回放权限 | 部署方案参考。客户授权须现场单独核定 |
 | 容器环境 | [AI-guardrail-web](https://github.com/lsjfy-open-com/AI-guardrail-web/tree/3b6d175fa59bdd9a15b60180f19900f12ce4984a) | 比较镜像、运行时、挂载、启动与回收 | 昇腾 Docker 构建参考。未构建镜像或接入审核模型 |
 
-8 个配套仓均以团队 GitHub 账号下的 main 提交、仓库 ID 及用途锁定。研究与部署资料只触发相关评估，不能成为生产环境的强制依赖。总控仓与 Ray 使用原私有开发分支。外部 SGLang、MindSpeed-RL、CANN 等仍按[供应链准入](AI-Ops.md)管理。尚未选择独立的 AgentRL 实现。Ray 的微型模型训练、表格任务 Harness 与电信 RSI-Harness 分别保留自己的评测口径。
+8 个配套仓均以团队 GitHub 账号下的 main 提交、仓库 ID 及用途锁定。研究与部署资料只触发相关评估，不能成为生产环境的强制依赖。总控仓公开，Ray 团队开发仓保留权限限制。外部 SGLang、MindSpeed-RL、CANN 等仍按[供应链准入](AI-Ops.md)管理。尚未选择独立的 AgentRL 实现。Ray 的微型模型训练、表格任务 Harness 与电信 RSI-Harness 分别保留自己的评测口径。
 
 ## 一次变更如何传递
 
