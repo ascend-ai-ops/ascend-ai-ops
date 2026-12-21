@@ -94,3 +94,16 @@ python3 -B control.py --tenants --archive /path/to/tenants-cpu-report.zip
 ```
 
 带归档运行时检查租户与工作负载绑定、时限、重试顺序和同节点执行时间的交叠。总控仓只保存摘要，不保存执行凭据和原始轨迹。下一步验证租户中途暂停时的排空、拒绝新任务和独立恢复。
+
+## 租户暂停、排空与恢复
+
+[Ray 子仓 c658a54](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50711891975) 对两个租户轮流注入暂停。慢调用超时后仍占用租约，驱动暂缓恢复并拒绝新任务。只有收到匹配的终态回执、核对结果且收到下一版本恢复指令后才允许重试。另一个租户继续完成两组工具调用。
+
+[恢复候选](examples/drain-candidate.json)沿用相同调用预算。两个租户各完成一次排空与恢复，合计拒绝两次提前恢复及四次派发，忽略四条重复指令和两条旧指令。控制状态在单一测试进程内维护，未验证控制面重启后的持久化恢复。
+
+```sh
+python3 -B control.py --drain
+python3 -B control.py --drain --archive /path/to/drain-cpu-report.zip
+```
+
+总控仓按租户将指令版本和终态回执数关联，检查暂停、拒绝、恢复与重试顺序。没有授权现场操作。下一步验证控制进程重启后从记录恢复，缺少终态回执时不得重复执行。

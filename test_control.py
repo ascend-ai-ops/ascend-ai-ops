@@ -1,5 +1,5 @@
 import unittest
-from control import tenant_candidate, tenant_replay
+from control import drain_candidate, tenant_candidate, tenant_replay, verify_drain
 from control import candidate, check, extract, paired, parity, plan, priority_candidate, read, training_transport
 
 
@@ -84,6 +84,15 @@ class Integration(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 priority_candidate(self.lock, record)
 
+    def test_drain_summary(self):
+        record = read("examples/drain-candidate.json")
+        self.assertFalse(plan(drain_candidate(self.lock, record))["release"])
+        self.assertEqual(self.lock, read())
+        self.assertIsNone(record["summary"]["score"])
+        record["summary"]["drain"]["blocked_resumes"] = 0
+        with self.assertRaises(ValueError):
+            drain_candidate(self.lock, record)
+
     def test_tenant_scope(self):
         record = read("examples/tenants-candidate.json")
         lock = tenant_candidate(self.lock, record)
@@ -120,6 +129,23 @@ class Integration(unittest.TestCase):
                     start += delay + 1
             data["events"][name] = events
         self.assertEqual(tenant_replay(seq)["accepted"], 32)
+        traces = {}
+        for name, n in (("red", 0), ("blue", 2)):
+            traces[name] = [
+                [1, "draining", "pause", n], [1, "draining", "duplicate", n],
+                [1, "draining", "blocked", n], [1, "draining", "refused", n],
+                [1, "paused", "refused", n + 1], [2, "open", "resume", n + 1],
+                [2, "open", "duplicate", n + 1], [2, "open", "stale", n + 1],
+            ]
+        data["admission"] = {"schema": "cpu-drain/v1", "audit": traces}
+        self.assertEqual(verify_drain(seq)["drains"], 2)
+        for field, value in enumerate((1, "paused", "stale", 2)):
+            event = traces["blue"][5]
+            prior = event[field]
+            event[field] = value
+            with self.assertRaises(ValueError):
+                verify_drain(seq)
+            event[field] = prior
         data["events"]["blue"][1].update(start=800_000_000, end=840_000_000)
         with self.assertRaisesRegex(ValueError, "peer overlap"):
             tenant_replay(seq)

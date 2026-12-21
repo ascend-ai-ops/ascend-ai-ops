@@ -167,6 +167,28 @@ def tenant_replay(seq):
             "capacity_returned": report["capacity_returned"]}
 
 
+def verify_drain(seq):
+    tenants = seq["tenants"]
+    control = tenants["admission"]
+    require(control["schema"] == "cpu-drain/v1" and set(control["audit"]) == {"red", "blue"},
+            "admission schema")
+    for name, audit in control["audit"].items():
+        events = tenants["events"][name]
+        expired, = [i for i, e in enumerate(events) if e["status"] == "expired"]
+        require(events[expired + 1]["task"] == events[expired]["task"]
+                and events[expired + 1]["attempt"] == 2, "drained task not retried")
+        prior = expired
+        after = prior + 1
+        expected = [[1, "draining", "pause", prior], [1, "draining", "duplicate", prior],
+                    [1, "draining", "blocked", prior], [1, "draining", "refused", prior],
+                    [1, "paused", "refused", after], [2, "open", "resume", after],
+                    [2, "open", "duplicate", after], [2, "open", "stale", after]]
+        require(json.dumps(audit) == json.dumps(expected), "tenant control order")
+    return {"schema": control["schema"], "drains": 2, "resumes": 2,
+            "blocked_resumes": 2, "refused_attempts": 4,
+            "ignored_duplicates": 4, "ignored_stale": 2}
+
+
 def extract(lock, archive):
     """Reduce a digest-pinned Ray artifact to non-identifying test facts."""
     ray = lock["repositories"]["ray-ascend"]
@@ -202,6 +224,8 @@ def extract(lock, archive):
     tenant_calls = 0
     if "tenants" in seq:
         result["tenants"] = tenant_replay(seq)
+        if "admission" in seq["tenants"]:
+            result["drain"] = verify_drain(seq)
         tenant_calls = result["tenants"]["calls"]
         require(strategy["tenant_calls"] == tenant_calls, "tenant accounting")
     if "priority" in seq:
@@ -276,7 +300,17 @@ def tenant_candidate(base, record):
     return lock
 
 
+def drain_candidate(base, record):
+    lock = tenant_candidate(base, record)
+    require(record["summary"]["drain"] == {
+        "schema": "cpu-drain/v1", "drains": 2, "resumes": 2, "blocked_resumes": 2,
+        "refused_attempts": 4, "ignored_duplicates": 4, "ignored_stale": 2,
+    }, "tenant drain incomplete")
+    return lock
+
+
 REVIEWS = {
+    "drain": ("drain", drain_candidate, "drain-review"),
     "candidate": ("trajectory", candidate, "review"),
     "paired": ("paired", paired, "paired-review"),
     "priority": ("priority", priority_candidate, "priority-review"),
@@ -303,7 +337,7 @@ if __name__ == "__main__":
         sample = read("examples/ray-cpu.json")
     result = plan(lock, args.changed)
     result["selection"] = selection
-    for key in ("parity", "priority", "tenants"):
+    for key in ("parity", "priority", "tenants", "drain"):
         if key in sample:
             result["control" if key == "parity" else key] = sample[key]
     if args.archive:
