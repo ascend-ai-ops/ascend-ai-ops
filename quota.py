@@ -115,3 +115,33 @@ def check_quota(facts):
                     and cost["peer_ns"] > 0
                     and {k: v for k, v in cost.items() if k != "peer_ns"} == expected,
                     "quota metrics")
+
+
+def verify_sandbox(seq):
+    trial = seq["quota"]
+    data = seq["sandbox"]
+    require(data["schema"] == "cpu-process/v1" and data["backend"] == "local-process"
+            and type(data["active"]) is int and data["active"] == 0, "sandbox scope")
+    expected = []
+    for case, window in zip(trial["manifest"]["cases"], trial["windows"]):
+        table = case["dataset"]
+        arms = ["burst", "alternate"] if table % 2 == 0 else ["alternate", "burst"]
+        for arm in arms:
+            charged = dict(red=0, blue=0)
+            for group, attempt, success, elapsed, wait in window[arm]["events"]:
+                pair, = [i for i, p in enumerate(case["services"]) if group in p]
+                tenant = ("red", "blue")[pair % 2]
+                task = f"holdout-{table}/{arm}/{tenant}/{group}"
+                charged[tenant] += 1
+                late = [group, attempt] in case["faults"]
+                if late:
+                    require(success == 0 and elapsed >= 100_000_000, "interrupted lease credited")
+                expected.append([len(expected) + 1, task, attempt, charged[tenant],
+                                 -15 if late else 0, 4, "reclaimed"])
+            require(charged == window[arm]["used"], "sandbox debit mismatch")
+    require(len(expected) == 64 and json.dumps(data["leases"]) == json.dumps(expected),
+            "sandbox lifecycle")
+    return dict(schema=data["schema"], backend=data["backend"], reclaimed=len(expected),
+                interrupted=sum(row[4] == -15 for row in expected),
+                charged_calls=sum(row[5] for row in expected),
+                retry_leases=sum(row[2] == 2 for row in expected), active=data["active"])

@@ -1,4 +1,5 @@
 import unittest
+from control import sandbox_candidate
 from control import quota_candidate
 from control import dependencies_candidate, services_candidate
 from control import publication_candidate, verify_publication
@@ -91,6 +92,20 @@ class Integration(unittest.TestCase):
             record["summary"]["priority"]["totals"]["protected_first"][key] += 1
             with self.subTest(key=key), self.assertRaises(ValueError):
                 priority_candidate(self.lock, record)
+
+    def test_sandbox_review(self):
+        record = read("examples/sandbox-candidate.json")
+        self.assertFalse(plan(sandbox_candidate(self.lock, record))["release"])
+        self.assertEqual(self.lock, read())
+        facts = record["summary"]["sandbox"]
+        for key in facts:
+            old = facts[key]
+            facts[key] = False
+            with self.assertRaises(ValueError):
+                sandbox_candidate(self.lock, record)
+            facts[key] = old
+        with self.assertRaises(ValueError):
+            sandbox_candidate(self.lock, read("examples/quota-candidate.json"))
 
     def test_quota_review(self):
         record = read("examples/quota-candidate.json")

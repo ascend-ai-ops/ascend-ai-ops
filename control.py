@@ -8,7 +8,7 @@ import zipfile
 from graphlib import TopologicalSorter
 from pathlib import Path
 
-from quota import check_quota, quota_replay
+from quota import check_quota, quota_replay, verify_sandbox
 from services import check_dependencies, check_services, service_replay
 from priority import check_priority, priority_replay
 
@@ -380,6 +380,10 @@ def extract(lock, archive):
                 and strategy["quota_recommendation"] == result["quota"]["recommendation"],
                 "quota comparison cost")
         service_calls += quota_calls
+    if "sandbox" in seq:
+        require("quota" in result, "missing sandbox quotas")
+        result["sandbox"] = verify_sandbox(seq)
+        require(result["sandbox"]["charged_calls"] == strategy["quota_calls"], "unmatched sandbox cost")
     if "priority" in seq:
         result["priority"] = priority_replay(seq)
         require(strategy["priority_calls"] == 576 and strategy["all_sequence_calls"] == 7344 + tenant_calls + service_calls
@@ -561,7 +565,18 @@ def quota_candidate(base, record):
     return lock
 
 
+def sandbox_candidate(base, record):
+    lock = quota_candidate(base, record)
+    facts = record["summary"].get("sandbox")
+    expected = dict(schema="cpu-process/v1", backend="local-process", reclaimed=64,
+                    interrupted=26, charged_calls=256, retry_leases=14, active=0)
+    require(json.dumps(facts, sort_keys=True) == json.dumps(expected, sort_keys=True),
+            "sandbox evidence incomplete")
+    return lock
+
+
 REVIEWS = {
+    "sandbox": ("sandbox", sandbox_candidate, "sandbox-review"),
     "quota": ("quota", quota_candidate, "quota-review"),
     "dependencies": ("dependencies", dependencies_candidate, "dependencies-review"),
     "services": ("services", services_candidate, "services-review"),
@@ -598,7 +613,7 @@ if __name__ == "__main__":
         sample = read("examples/ray-cpu.json")
     result = plan(lock, args.changed)
     result["selection"] = selection
-    for key in ("parity", "priority", "tenants", "drain", "restart", "delivery", "handoff", "ack", "resume", "publication", "services", "dependencies", "quota"):
+    for key in ("parity", "priority", "tenants", "drain", "restart", "delivery", "handoff", "ack", "resume", "publication", "services", "dependencies", "quota", "sandbox"):
         if key in sample:
             result["control" if key == "parity" else key] = sample[key]
     if args.archive:

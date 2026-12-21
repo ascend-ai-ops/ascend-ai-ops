@@ -245,3 +245,16 @@ python3 -B control.py --quota --archive /path/to/quota-cpu-report.zip
 ```
 
 本轮是应用层配额试验，共享执行进程，不代表客户环境的租户隔离。下一步验证调度与沙箱租约的衔接，在执行中断时核对已消耗额度、释放与回收。
+
+## 工具执行进程的租约与回收
+
+[Ray 子仓 86d0a6c](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50747257258) 将双租户配额试验中的每一组工具调用放入独立子进程。Harness 在启动前扣减额度，限制子进程的 CPU 时间、普通文件写入和输入大小。工具执行后，父进程等待子进程退出，清理临时目录，核验回执，再决定是否允许重试。
+
+[进程租约候选](examples/sandbox-candidate.json)覆盖 64 组执行，其中 38 组正常退出，26 组在写出结果后的等待阶段被中断。超时组保留成本且不给成功分。两种策略合计 256 次工具调用，已含 14 组重试，结束时活跃租约为零。带归档复核时，总控按顺序核对每一组的租户、尝试、扣费、退出状态和回收记录。默认组合保持不变。
+
+```sh
+python3 -B control.py --sandbox
+python3 -B control.py --sandbox --archive /path/to/sandbox-cpu-report.zip
+```
+
+当前后端在同一个 CPU 工作容器内执行固定的合成工具。测试验证了进程生命周期，尚未覆盖不受信任程序的安全隔离、每租户独立容器或虚机。下一步验证父执行者异常退出后，由独立监管组件核对未归还租约与已消耗额度。
