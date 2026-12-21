@@ -1,4 +1,5 @@
 import unittest
+from control import publication_candidate, verify_publication
 from control import resume_candidate, verify_resume
 from control import ack_candidate, verify_ack
 from control import handoff_candidate, verify_handoff
@@ -88,6 +89,39 @@ class Integration(unittest.TestCase):
             record["summary"]["priority"]["totals"]["protected_first"][key] += 1
             with self.subTest(key=key), self.assertRaises(ValueError):
                 priority_candidate(self.lock, record)
+
+    def test_publication_summary(self):
+        record = read("examples/publication-candidate.json")
+        self.assertFalse(plan(publication_candidate(self.lock, record))["release"])
+        self.assertEqual(self.lock, read())
+        facts = record["summary"]["publication"]
+        for key in facts:
+            old = facts[key]
+            facts[key] = True
+            with self.assertRaises(ValueError):
+                publication_candidate(self.lock, record)
+            facts[key] = old
+        with self.assertRaises(ValueError):
+            publication_candidate(self.lock, read("examples/resume-candidate.json"))
+
+    def test_publication_audit(self):
+        checks = [dict(version=i, wire=f"w{i}") for i in range(18)]
+        data = dict(schema="cpu-publication/v1", fault="exit_before_ack",
+                    before="w8", after="w9", version=9, retired="retired",
+                    repeated="stale", sender="next")
+        seq = dict(publication=data, resume=dict(current="next", weights="w9"),
+                   direct_control=dict(checkpoints=checks))
+        self.assertEqual(verify_publication(seq)["published_version"], 9)
+        for key, value in (("sender", "old"), ("fault", "normal"), ("before", "w9"),
+                           ("after", "w8"), ("retired", "published"), ("repeated", "accepted")):
+            old = data[key]
+            data[key] = value
+            with self.assertRaises(ValueError):
+                verify_publication(seq)
+            data[key] = old
+        checks[9]["wire"] = "w8"
+        with self.assertRaises(ValueError):
+            verify_publication(seq)
 
     def test_resume_summary(self):
         record = read("examples/resume-candidate.json")

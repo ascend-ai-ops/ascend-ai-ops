@@ -290,6 +290,22 @@ def verify_resume(seq, workers):
             "remaining_updates": 8, "stale_rejections": 1, "receipt_matched": True}
 
 
+def verify_publication(seq):
+    data, recovery = seq["publication"], seq["resume"]
+    checkpoints = seq["direct_control"]["checkpoints"]
+    before, after = checkpoints[8:10]
+    require(before["version"] == 8 and after["version"] == 9
+            and before["wire"] != after["wire"] and after["wire"] == recovery["weights"],
+            "publication boundary")
+    expected = dict(schema="cpu-publication/v1", fault="exit_before_ack",
+                    before=before["wire"], after=after["wire"], version=9,
+                    retired="retired", repeated="stale", sender=recovery["current"])
+    require(json.dumps(data, sort_keys=True) == json.dumps(expected, sort_keys=True),
+            "sampler publication")
+    return {"schema": data["schema"], "recovered_before_ack": 1, "published_version": 9,
+            "retired_denials": 1, "duplicate_denials": 1}
+
+
 def extract(lock, archive):
     """Reduce a digest-pinned Ray artifact to non-identifying test facts."""
     ray = lock["repositories"]["ray-ascend"]
@@ -353,6 +369,9 @@ def extract(lock, archive):
     if "resume" in seq:
         require("ack" in result and "handoff" in result, "missing learner references")
         result["resume"] = verify_resume(seq, workers)
+    if "publication" in seq:
+        require("resume" in result, "publication without replacement")
+        result["publication"] = verify_publication(seq)
     return result
 
 
@@ -478,7 +497,19 @@ def resume_candidate(base, record):
     return lock
 
 
+def publication_candidate(base, record):
+    lock = resume_candidate(base, record)
+    expected = {
+        "schema": "cpu-publication/v1", "recovered_before_ack": 1, "published_version": 9,
+        "retired_denials": 1, "duplicate_denials": 1,
+    }
+    require(json.dumps(record["summary"].get("publication"), sort_keys=True) ==
+            json.dumps(expected, sort_keys=True), "publication evidence incomplete")
+    return lock
+
+
 REVIEWS = {
+    "publication": ("publication", publication_candidate, "publication-review"),
     "resume": ("resume", resume_candidate, "resume-review"),
     "ack": ("ack", ack_candidate, "ack-review"),
     "handoff": ("handoff", handoff_candidate, "handoff-review"),
@@ -511,7 +542,7 @@ if __name__ == "__main__":
         sample = read("examples/ray-cpu.json")
     result = plan(lock, args.changed)
     result["selection"] = selection
-    for key in ("parity", "priority", "tenants", "drain", "restart", "delivery", "handoff", "ack", "resume"):
+    for key in ("parity", "priority", "tenants", "drain", "restart", "delivery", "handoff", "ack", "resume", "publication"):
         if key in sample:
             result["control" if key == "parity" else key] = sample[key]
     if args.archive:

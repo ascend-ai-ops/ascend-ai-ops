@@ -172,3 +172,16 @@ python3 -B control.py --resume --archive /path/to/resume-cpu-report.zip
 ```
 
 本地测试逐步比较中断续训与连续训练。GitHub 单机双容器 CPU 测试核对两条恢复路径，依赖驱动与采样进程存活。未测试未确认更新时崩溃、主机故障或 NPU。下一步验证检查点与模型更新确认的先后关系，避免在交接时漏掉已确认批次或重复发布旧权重。
+
+## 训练端在确认前退出与采样端权重发布
+
+[Ray 子仓 11b26d9](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50731747966) 将故障提前到第 8 批完成更新、检查点交给独立 Actor 后，训练进程尚未向驱动返回确认时。驱动封存原记录并核对任务票据和轨迹摘要，新进程恢复版本 9。缺少匹配记录时停止发布。
+
+[权重发布候选](examples/publication-candidate.json)先确认采样端仍持有版本 8，再切换发布者。采样端拒绝使用旧身份标记的版本 9，接受新发布者的权重一次，并拒绝重复发布。带归档复核时，总控按训练进程身份、恢复回执和两个相邻检查点的摘要核对结果。
+
+```sh
+python3 -B control.py --publication
+python3 -B control.py --publication --archive /path/to/publication-cpu-report.zip
+```
+
+本轮限于受信任的单机双容器 CPU 合成环境，身份标记仅用于路由。驱动、采样器和临时托管进程持续存活，尚未覆盖检查点交付前崩溃或主机故障。保留上轮候选和默认锁。后续用独立合成负载复测受保护任务调度，同时核对恢复过程中的工具与重试成本。
