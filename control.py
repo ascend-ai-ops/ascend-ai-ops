@@ -8,7 +8,7 @@ import zipfile
 from graphlib import TopologicalSorter
 from pathlib import Path
 
-from services import check_services, service_replay
+from services import check_dependencies, check_services, service_replay
 from priority import check_priority, priority_replay
 
 ROOT = Path(__file__).resolve().parent
@@ -363,6 +363,14 @@ def extract(lock, archive):
         require(strategy["service_calls"] == service_calls == 288
                 and strategy["service_recommendation"] == result["services"]["recommendation"],
                 "service accounting")
+    if "dependencies" in seq:
+        require("services" in result, "missing service control")
+        result["dependencies"] = service_replay(seq, dependency=True)
+        additional = sum(a["calls"] for a in result["dependencies"]["totals"].values())
+        require(strategy["dependency_calls"] == additional == 360
+                and strategy["dependency_recommendation"] == result["dependencies"]["recommendation"],
+                "dependency comparison cost")
+        service_calls += additional
     if "priority" in seq:
         result["priority"] = priority_replay(seq)
         require(strategy["priority_calls"] == 576 and strategy["all_sequence_calls"] == 7344 + tenant_calls + service_calls
@@ -526,7 +534,17 @@ def services_candidate(base, record):
     return lock
 
 
+def dependencies_candidate(base, record):
+    lock = services_candidate(base, record)
+    facts = record["summary"].get("dependencies")
+    require(facts and facts["manifest"] == record.get("dependencies_sha256")
+            and re.fullmatch("[0-9a-f]{64}", facts["manifest"]), "dependency binding")
+    check_dependencies(facts)
+    return lock
+
+
 REVIEWS = {
+    "dependencies": ("dependencies", dependencies_candidate, "dependencies-review"),
     "services": ("services", services_candidate, "services-review"),
     "publication": ("publication", publication_candidate, "publication-review"),
     "resume": ("resume", resume_candidate, "resume-review"),
@@ -561,7 +579,7 @@ if __name__ == "__main__":
         sample = read("examples/ray-cpu.json")
     result = plan(lock, args.changed)
     result["selection"] = selection
-    for key in ("parity", "priority", "tenants", "drain", "restart", "delivery", "handoff", "ack", "resume", "publication", "services"):
+    for key in ("parity", "priority", "tenants", "drain", "restart", "delivery", "handoff", "ack", "resume", "publication", "services", "dependencies"):
         if key in sample:
             result["control" if key == "parity" else key] = sample[key]
     if args.archive:

@@ -1,5 +1,5 @@
 import unittest
-from control import services_candidate
+from control import dependencies_candidate, services_candidate
 from control import publication_candidate, verify_publication
 from control import resume_candidate, verify_resume
 from control import ack_candidate, verify_ack
@@ -90,6 +90,28 @@ class Integration(unittest.TestCase):
             record["summary"]["priority"]["totals"]["protected_first"][key] += 1
             with self.subTest(key=key), self.assertRaises(ValueError):
                 priority_candidate(self.lock, record)
+
+    def test_dependency_review(self):
+        record = read("examples/dependencies-candidate.json")
+        self.assertFalse(plan(dependencies_candidate(self.lock, record))["release"])
+        self.assertEqual(self.lock, read())
+        facts = record["summary"]["dependencies"]
+        for key, bad in (("regressions", [17]), ("recommendation", "accept"),
+                         ("counts", []), ("manifest", "wrong")):
+            old = facts[key]
+            facts[key] = bad
+            with self.assertRaises(ValueError):
+                dependencies_candidate(self.lock, record)
+            facts[key] = old
+        for section in ("fresh", "totals"):
+            for arm in facts[section].values():
+                for key in arm:
+                    arm[key] += 1
+                    with self.assertRaises(ValueError):
+                        dependencies_candidate(self.lock, record)
+                    arm[key] -= 1
+        with self.assertRaises(ValueError):
+            dependencies_candidate(self.lock, read("examples/services-candidate.json"))
 
     def test_service_costs_and_guards(self):
         record = read("examples/services-candidate.json")
