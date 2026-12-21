@@ -1,6 +1,8 @@
-# 多仓管理与组合复测
+# 团队关联仓与组合复测
 
-总控 [ascend-ai-ops](https://github.com/lsjfy-open-com/ascend-ai-ops/tree/codex/platform) 维护[版本清单](../platform.lock.json)、[变更影响范围](../portfolio.py)与脱敏验收记录。2026 年 12 月 21 日登记 10 个关联仓。其中 1 个有已验收的 CPU 基线，1 个暂停，8 个固定公开分支快照。仓库有独立生命周期，进入清单不会获得部署、训练或发布权限。
+公共生态见[上游清单和两条复测路线](upstreams.md)。RSI-Harness 只负责固定模型下训练和评测 Harness。它的 Docker 兼容验证只涉及该实验所用的沙箱。
+
+总控 [ascend-ai-ops](https://github.com/lsjfy-open-com/ascend-ai-ops/tree/codex/platform) 维护[版本清单](../platform.lock.json)、[变更影响范围](../portfolio.py)与脱敏验收记录。2026 年 12 月 21 日登记 10 个团队关联仓。其中 1 个有已验收的 CPU 基线，1 个暂停，8 个固定公开分支快照。仓库有独立生命周期，进入清单不会获得部署、训练或发布权限。
 
 ## 按业务责任找仓库
 

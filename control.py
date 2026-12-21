@@ -8,6 +8,8 @@ import zipfile
 from graphlib import TopologicalSorter
 from pathlib import Path
 
+import engine_pair
+import upstreams
 import harness_receipt
 import sandbox_link
 from portfolio import CORE, entrypoints, inventory, validate_registry
@@ -31,7 +33,7 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def plan(lock, change=None, *, repositories=()):
+def plan(lock, change=None, *, repositories=(), components=()):
     require(lock["schema"] == "ascend-ai-ops/v2", "lock version")
     repos = lock["repositories"]
     validate_registry(lock)
@@ -51,6 +53,8 @@ def plan(lock, change=None, *, repositories=()):
     require(not (repositories and change is not None), "use repositories or one component")
     require(set(repositories) <= repos.keys(), "unknown repository")
     roots = {key for name in repositories for key in entrypoints(name)}
+    require(set(components) <= graph.keys(), "unknown dependency")
+    roots.update(components)
     if change is not None:
         roots.add(change)
     for name, deps in graph.items():
@@ -58,7 +62,7 @@ def plan(lock, change=None, *, repositories=()):
                 and set(deps) <= graph.keys(), "dependencies of " + name)
     require("inference-rsi" in graph.get("service-replay", []), "paused replay dependency")
     order = list(TopologicalSorter(graph).static_order())
-    all_components = not repositories and change is None
+    all_components = not repositories and not components and change is None
     impacted, blocked = [], []
     for name in order:
         if name == "inference-rsi" or set(graph[name]).intersection(blocked):
@@ -680,6 +684,10 @@ if __name__ == "__main__":
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument("--changed")
     scope.add_argument("--repo", action="append", default=[], help="changed repository, repeatable")
+    scope.add_argument("--upstream", action="append", choices=sorted(upstreams.TRUSTED), default=[])
+    scope.add_argument("--comparison", type=Path, help="review supplied public branch comparison")
+    parser.add_argument("--chip", choices=sorted(upstreams.FAMILIES))
+    parser.add_argument("--task", choices=sorted(upstreams.TASKS))
     parser.add_argument("--inventory", action="store_true", help="include repository pins and scope")
     parser.add_argument("--archive", type=Path)
     group = parser.add_mutually_exclusive_group()
@@ -695,9 +703,33 @@ if __name__ == "__main__":
         sample = record["summary"]
     else:
         sample = read("examples/ray-cpu.json")
-    result = plan(lock, args.changed, repositories=args.repo)
+    public = upstreams.catalog()
+    if args.comparison:
+        record = json.loads(args.comparison.read_text(encoding="utf-8"))
+        file_review = upstreams.comparison(public, record, args.chip)
+        args.upstream = [record["repository"]]
+    if (args.chip or args.task) and not args.upstream:
+        parser.error("--chip and --task require --upstream")
+    if args.upstream:
+        changes = upstreams.impact(public, args.upstream, args.chip, args.task)
+        if args.comparison:
+            changes["file_review"] = file_review
+        if changes["team_reviews"] or changes["components"]:
+            result = plan(lock, repositories=changes["team_reviews"], components=changes["components"])
+        else:
+            # Monitoring and non-Ascend probes have their own checks, not a full stack replay.
+            plan(lock)  # Still validate the private pins and pause policy.
+            result = dict(release=False, repository_reviews=[], retest=[], blocked_by_pause=[])
+        result["changed_repositories"] = changes["sources"]
+        result["public_plan"] = changes
+    else:
+        result = plan(lock, args.changed, repositories=args.repo)
+    if args.inventory or {"vllm-ascend", "vllm-ascend-dispatch-ab"}.intersection(result["repository_reviews"]):
+        result["team_engine_evidence"] = engine_pair.validate(
+            read("examples/engine-pair.json"), lock["repositories"])
     if args.inventory:
         result["repositories"] = inventory(lock)
+        result["public_sources"] = public
     if args.inventory or "RSI-Harness" in result["repository_reviews"]:
         result["sandbox_link"] = sandbox_link.evidence(lock["repositories"])
         result["scripted_harness"] = harness_receipt.validate(
@@ -711,4 +743,6 @@ if __name__ == "__main__":
         require(extract(lock, args.archive.read_bytes()) == sample, "archived summary mismatch")
     check(lock, sample)
     result["cpu"] = "archive verified" if args.archive else "summary checked offline"
+    if args.upstream:
+        result["cpu"] = "separate Ray evidence only: " + result["cpu"]
     print(json.dumps(result, indent=2))

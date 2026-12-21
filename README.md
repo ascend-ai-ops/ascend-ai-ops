@@ -6,6 +6,22 @@
 
 ![全域管理与联合提效](docs/overview.png)
 
+## 多仓联合管理
+
+**[公共上游与两条复测路线](docs/upstreams.md)** · [34 个上游版本](upstreams.lock.json) · [团队关联仓](docs/repositories.md)
+
+1. 运行管理覆盖 Prometheus、Grafana、设备监控、容器、虚机与 Ray 调度，共 17 仓。[查询与告警模板](observability/README.md)可离线检查。
+2. 训推优化覆盖 SGLang、vLLM、昇腾适配、训练框架、通信、编译与异构算子，共 17 仓。按芯片与任务选择复测范围，保留可复核的源码基点和[证据不匹配记录](examples/engine-pair.json)。
+
+团队仓单列。RSI-Harness 是固定模型下训练和评测 Harness 的实验仓。控制权、环境适配、整体验收与版本决策归总控及客户授权链。
+
+~~~sh
+python3 -B control.py --inventory
+python3 -B control.py --upstream prometheus/prometheus
+python3 -B control.py --upstream sgl-project/sglang --chip ascend --task prefill
+python3 -B control.py --comparison examples/vllm-review.json --chip cuda --task moe
+~~~
+
 ## 从微型模型到全局决策
 
 [Ray 575285d](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50803907225) 对同一微型模型版本、同一个采样 Actor 和 32 个留出请求比较批量 4 和 16。两轮预热、四轮交替测量全部与全批输出摘要一致。每轮模型前向次数从 16 次变为 4 次。两次计时样本无法支持线上提速承诺。总控复核[脱敏候选](examples/batching-candidate.json)，不替换基线。
@@ -22,21 +38,6 @@ python3 -B optimize.py
 [业务全景](docs/operator.pdf)把运营商自用、企业应用和算力租赁分开验收。[18 项接入范围与三次演练](docs/operator-scope.md)列出责任、证据与待确认的权限。场景是基于中国电信和天翼云公开信息的设计推演，尚未接入客户现场。
 
 [提案器对照设计](docs/rsi-loop.pdf)保留战略与战役两层决策。目标变更只对后续窗口生效。两代提案器按同一新目标、同一起点与同一预算提出方案，再由独立评审盲测。策略采用与提案器升级分别决定。现有规则审核和合成反例不证明递归改进有效。
-
-## 多仓联合管理
-
-[十个关联仓的版本、责任和复测范围](docs/repositories.md) · [统一清单](platform.lock.json)
-
-- 核心仓保留 ray-ascend 的 CPU 基线和 inference-rsi 的暂停状态。
-- RSI-Harness 维护任务与工具演化，RSI-Infra 提供其沙箱包。已核对两仓的固定版本、制品指针和[历史 Docker 记录](https://github.com/lsjfy-open-com/RSI-Harness/actions/runs/46339671946/job/141588097732)。电信脚本模型的[脱敏汇总](examples/harness.json)与 Ray 训练分开验收。
-- vllm-ascend、vllm-ascend-dispatch-ab、hif4-nvfp4 和 ub-p2p-model-distribution-study 分别用于引擎、主机实验、精度和分发评估。K8S_Keycloak_DCPE_ShardingSphere 与 AI-guardrail-web 供多租户和镜像设计复核。
-
-~~~sh
-python3 -B control.py --inventory
-python3 -B control.py --repo RSI-Infra --repo hif4-nvfp4
-~~~
-
-可选联网命令 python3 -B watch.py 只检查八个公开配套仓的版本变化，不读取私有子仓、不改锁、不启动工作流。清单中的复测计划不代表已接入真实硬件、生产授权或外部 AgentRL。
 
 ## 复测与证据
 

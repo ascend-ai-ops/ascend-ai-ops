@@ -1,0 +1,360 @@
+{
+  "schema": "ops-public/v1",
+  "repositories": {
+    "prometheus/node_exporter": {
+      "id": 9524057,
+      "branch": "master",
+      "commit": "c6e43ff0230c20abfd84f2b5d92adb8eea4b5c88",
+      "track": "operations",
+      "role": "host-metrics",
+      "review": [
+        "prometheus/prometheus"
+      ]
+    },
+    "prometheus/prometheus": {
+      "id": 6838921,
+      "branch": "main",
+      "commit": "032e10b20723050d460ef9c273c4321e5af207b5",
+      "track": "operations",
+      "role": "scrape",
+      "review": [
+        "grafana/grafana",
+        "prometheus/alertmanager"
+      ]
+    },
+    "prometheus/alertmanager": {
+      "id": 11452538,
+      "branch": "main",
+      "commit": "448acfea2e7a9ac15e4b2d678a7e5e6e552e1700",
+      "track": "operations",
+      "role": "alert-routing",
+      "review": []
+    },
+    "grafana/grafana": {
+      "id": 15111821,
+      "branch": "main",
+      "commit": "245bff35ca89776c537c1ed55b659210c4298789",
+      "track": "operations",
+      "role": "dashboards",
+      "review": []
+    },
+    "grafana/loki": {
+      "id": 129717717,
+      "branch": "main",
+      "commit": "a501bb0029462be29f8cb2499d9a605d6d905c27",
+      "track": "operations",
+      "role": "log-query",
+      "review": [
+        "grafana/grafana"
+      ]
+    },
+    "open-telemetry/opentelemetry-collector-contrib": {
+      "id": 196414933,
+      "branch": "main",
+      "commit": "6b473f899e22ca23af797dbf85b7802a5061aca8",
+      "track": "operations",
+      "role": "telemetry",
+      "review": [
+        "prometheus/prometheus",
+        "grafana/loki"
+      ]
+    },
+    "google/cadvisor": {
+      "id": 20653934,
+      "branch": "master",
+      "commit": "5310e963bc92b01c7cebc9badfa3e9bbf12486a4",
+      "track": "operations",
+      "role": "container-metrics",
+      "review": [
+        "prometheus/prometheus"
+      ]
+    },
+    "NVIDIA/dcgm-exporter": {
+      "id": 395039200,
+      "branch": "main",
+      "commit": "517dd340bea6a7af9688a0f39992b203aec21bfe",
+      "track": "operations",
+      "role": "cuda-metrics",
+      "review": [
+        "prometheus/prometheus"
+      ]
+    },
+    "ROCm/device-metrics-exporter": {
+      "id": 888704537,
+      "branch": "main",
+      "commit": "591280724fdd48d21ff377fdf7b61c62329808e5",
+      "track": "operations",
+      "role": "rocm-metrics",
+      "review": [
+        "prometheus/prometheus"
+      ]
+    },
+    "Ascend/mind-cluster": {
+      "id": 1142432397,
+      "branch": "master",
+      "commit": "9149a5b8f7c22bd92f3f4f41ee4644e70392931c",
+      "track": "operations",
+      "role": "npu-metrics",
+      "review": [
+        "prometheus/prometheus",
+        "Ascend/ray-ascend"
+      ]
+    },
+    "kubernetes/kubernetes": {
+      "id": 20580498,
+      "branch": "master",
+      "commit": "b189a4bf65ab63bca315dd11d7594963eaedb7b2",
+      "track": "operations",
+      "role": "orchestration",
+      "review": [
+        "kuberay-project/kuberay",
+        "kubevirt/kubevirt",
+        "Ascend/mind-cluster"
+      ]
+    },
+    "containerd/containerd": {
+      "id": 46089560,
+      "branch": "main",
+      "commit": "8f7d548cb917374025d081a24fb5043faea5965f",
+      "track": "operations",
+      "role": "container-runtime",
+      "review": [
+        "kubernetes/kubernetes",
+        "google/cadvisor"
+      ]
+    },
+    "kubevirt/kubevirt": {
+      "id": 76686583,
+      "branch": "main",
+      "commit": "2ec3ea78d3ae326d828a3797bf78f2f8d71d1810",
+      "track": "operations",
+      "role": "vm-isolation",
+      "review": []
+    },
+    "firecracker-microvm/firecracker": {
+      "id": 107505869,
+      "branch": "main",
+      "commit": "102366d22f68a2005a5b48159d8199935070743f",
+      "track": "operations",
+      "role": "microvm-isolation",
+      "review": []
+    },
+    "ray-project/ray": {
+      "id": 71932349,
+      "branch": "master",
+      "commit": "0095c4131583854d353c289839833f6f6a70002d",
+      "track": "operations",
+      "role": "scheduling",
+      "review": [
+        "Ascend/ray-ascend",
+        "kuberay-project/kuberay",
+        "verl-project/verl"
+      ]
+    },
+    "kuberay-project/kuberay": {
+      "id": 308444913,
+      "branch": "master",
+      "commit": "ea730ab1db71d2e918b84d099d671a0fdcd4535f",
+      "track": "operations",
+      "role": "ray-operator",
+      "review": []
+    },
+    "Ascend/ray-ascend": {
+      "id": 1144751552,
+      "branch": "master",
+      "commit": "4f43da56d2a55058f9d61a6950398392a32b1ea0",
+      "track": "operations",
+      "role": "npu-scheduling",
+      "review": [
+        "Ascend/MindSpeed-RL"
+      ]
+    },
+    "pytorch/pytorch": {
+      "id": 65600975,
+      "branch": "main",
+      "commit": "f6136bb8c59742ab0ce04be542c012ae8474ed05",
+      "track": "optimization",
+      "role": "tensor-runtime",
+      "review": [
+        "Ascend/pytorch",
+        "vllm-project/vllm",
+        "sgl-project/sglang",
+        "verl-project/verl"
+      ]
+    },
+    "Ascend/pytorch": {
+      "id": 401548015,
+      "branch": "master",
+      "commit": "46d23b9f0ca157c82623609491459764c419d60e",
+      "track": "optimization",
+      "role": "npu-runtime",
+      "review": [
+        "vllm-project/vllm-ascend",
+        "sgl-project/sgl-kernel-npu",
+        "Ascend/MindSpeed-RL"
+      ]
+    },
+    "vllm-project/vllm": {
+      "id": 599547518,
+      "branch": "main",
+      "commit": "8cd19a63a633757e18c60091d4e7573e7bfcfb31",
+      "track": "optimization",
+      "role": "inference",
+      "review": [
+        "vllm-project/vllm-ascend",
+        "verl-project/verl"
+      ],
+      "paths": {
+        "vllm/v1/core/sched/scheduler.py": "f1381eef27b695807728fca63079b0745f69e5c0",
+        "vllm/v1/metrics/loggers.py": "33b692bb39a07fed43c4d3671cfa50f0ec3855d5"
+      }
+    },
+    "vllm-project/vllm-ascend": {
+      "id": 924058625,
+      "branch": "main",
+      "commit": "606621522efcc1bc0949de93a1ceb91b4e1083b8",
+      "track": "optimization",
+      "role": "npu-inference",
+      "review": [],
+      "paths": {
+        "vllm_ascend/ops/layernorm.py": "e141be7a3ae1e39ae12402fdec397c0ab0d1e2ce",
+        "vllm_ascend/compilation/acl_graph.py": "94405a516b8e30d72a144947852b1bc914e41e57"
+      }
+    },
+    "sgl-project/sglang": {
+      "id": 740303686,
+      "branch": "main",
+      "commit": "21a0050bd8227b5a9421c052069563f2742c7bf1",
+      "track": "optimization",
+      "role": "inference",
+      "review": [
+        "verl-project/verl"
+      ],
+      "paths": {
+        "python/sglang/srt/managers/scheduler.py": "00203a0c80c25b715f7c0cfa2dda340563f833d4",
+        "python/sglang/srt/observability/metrics_collector.py": "6e0e0b134d686497760806b69e1b4f74693f075c"
+      }
+    },
+    "sgl-project/sgl-kernel-npu": {
+      "id": 1024149182,
+      "branch": "main",
+      "commit": "b443155a827c1a86847deeece99fce15087120e5",
+      "track": "optimization",
+      "role": "npu-kernel",
+      "review": [
+        "sgl-project/sglang"
+      ]
+    },
+    "triton-lang/triton": {
+      "id": 23496542,
+      "branch": "main",
+      "commit": "56961f9194aca0dfd09f9d4282dd218e7972e425",
+      "track": "optimization",
+      "role": "compiler",
+      "review": [
+        "Ascend/triton-ascend",
+        "vllm-project/vllm",
+        "sgl-project/sglang"
+      ]
+    },
+    "Ascend/triton-ascend": {
+      "id": 992391352,
+      "branch": "main",
+      "commit": "865691e2e9b656bc58008170207b4108d92e8dd1",
+      "track": "optimization",
+      "role": "npu-compiler",
+      "review": [
+        "vllm-project/vllm-ascend",
+        "sgl-project/sgl-kernel-npu"
+      ]
+    },
+    "NVIDIA/cutlass": {
+      "id": 112542515,
+      "branch": "main",
+      "commit": "e85fea63e8f7c25dbfef3077ba440dab3a033f3a",
+      "track": "optimization",
+      "role": "cuda-kernel",
+      "review": [
+        "vllm-project/vllm",
+        "sgl-project/sglang"
+      ]
+    },
+    "ROCm/aiter": {
+      "id": 886637961,
+      "branch": "main",
+      "commit": "f8749e663011c5e61e44c329f49afa9e307b7cab",
+      "track": "optimization",
+      "role": "rocm-kernel",
+      "review": [
+        "vllm-project/vllm",
+        "sgl-project/sglang"
+      ]
+    },
+    "Dao-AILab/flash-attention": {
+      "id": 494232964,
+      "branch": "main",
+      "commit": "0d0376354223f4be5ce48fb373f44753164431f9",
+      "track": "optimization",
+      "role": "attention-kernel",
+      "review": [
+        "vllm-project/vllm",
+        "sgl-project/sglang"
+      ]
+    },
+    "kvcache-ai/Mooncake": {
+      "id": 819733173,
+      "branch": "main",
+      "commit": "30c4fd0638ccba0fdfd90e03dc5f9afd6096082a",
+      "track": "optimization",
+      "role": "kv-transport",
+      "review": [
+        "vllm-project/vllm",
+        "sgl-project/sglang"
+      ]
+    },
+    "Ascend/MindSpeed-RL": {
+      "id": 951963613,
+      "branch": "master",
+      "commit": "26c21e64f84ae8cd26de9483292349a1850099cf",
+      "track": "optimization",
+      "role": "npu-training",
+      "review": []
+    },
+    "verl-project/verl": {
+      "id": 881221486,
+      "branch": "main",
+      "commit": "531dd74aab2184ad83f131c92c9387a45785bc05",
+      "track": "optimization",
+      "role": "rl-training",
+      "review": [
+        "microsoft/agent-lightning"
+      ]
+    },
+    "microsoft/agent-lightning": {
+      "id": 1004147641,
+      "branch": "main",
+      "commit": "3c7741de4d2e5cc67878c28ac2b1f9729bd2b739",
+      "track": "optimization",
+      "role": "agent-training",
+      "review": []
+    },
+    "ggml-org/llama.cpp": {
+      "id": 612354784,
+      "branch": "master",
+      "commit": "38551e82b479a0275da98c5593b78124f5cd8593",
+      "track": "optimization",
+      "role": "cpu-inference",
+      "review": []
+    },
+    "uxlfoundation/oneDNN": {
+      "id": 58414589,
+      "branch": "main",
+      "commit": "5843300f00c05052c61a60fbb8801423bb951986",
+      "track": "optimization",
+      "role": "cpu-kernel",
+      "review": [
+        "pytorch/pytorch"
+      ]
+    }
+  }
+}

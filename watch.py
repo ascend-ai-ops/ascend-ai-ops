@@ -5,6 +5,7 @@ from http.client import HTTPSConnection, HTTPException
 import json
 import re
 
+import upstreams
 from control import plan, read
 from portfolio import COMPANIONS, OWNER
 
@@ -63,7 +64,16 @@ def audit(lock, names=(), fetch=get):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--repo", action="append", choices=sorted(COMPANIONS), default=[])
-    report = audit(read(), parser.parse_args().repo)
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--repo", action="append", choices=sorted(COMPANIONS), default=[])
+    scope.add_argument("--upstream", action="append", choices=sorted(upstreams.TRUSTED), default=[])
+    scope.add_argument("--track", choices=(upstreams.OPERATIONS, upstreams.TUNING))
+    args = parser.parse_args()
+    if args.upstream or args.track:
+        public = upstreams.catalog()
+        names = args.upstream or [n for n, p in public.items() if p["track"] == args.track]
+        report = upstreams.observe(public, names, get)
+    else:
+        report = audit(read(), args.repo)
     print(json.dumps(report, indent=2))
     raise SystemExit(2 if report["unresolved"] else int(report["review"] is not None))

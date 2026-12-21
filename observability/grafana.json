@@ -1,0 +1,29 @@
+{
+  "title": "Ascend AI Ops · CPU 合成配额实验",
+  "uid": "ascend-ops-cpu-quota",
+  "schemaVersion": 39,
+  "version": 1,
+  "description": "仅用于已配置的 CPU 实验采集目标。无数据不代表零占用。计数器随执行进程重启归零。",
+  "__inputs": [
+    {
+      "name": "DS_PROMETHEUS",
+      "type": "datasource",
+      "label": "Prometheus",
+      "pluginId": "prometheus",
+      "pluginName": "Prometheus"
+    }
+  ],
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "refresh": "",
+  "panels": [
+    {"id": 1, "title": "抓取可达性（1 为成功）", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "up{job=\"ascend-ops-cpu\"}", "legendFormat": "{{instance}}", "range": true}], "fieldConfig": {"defaults": {"min": 0, "custom": {"spanNulls": false}}, "overrides": []}},
+    {"id": 2, "title": "在途租约（个）", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "ascend_ops_quota_active_leases{job=\"ascend-ops-cpu\"}", "legendFormat": "{{instance}}", "range": true}], "fieldConfig": {"defaults": {"min": 0, "custom": {"spanNulls": false}}, "overrides": []}},
+    {"id": 3, "title": "已扣账指令（累计条）", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "ascend_ops_quota_charged_commands_total{job=\"ascend-ops-cpu\"}", "legendFormat": "{{instance}} / {{arm}} / {{tenant}}", "range": true}], "fieldConfig": {"defaults": {"min": 0, "custom": {"spanNulls": false}}, "overrides": []}},
+    {"id": 4, "title": "重试指令（累计条）", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "ascend_ops_quota_retry_commands_total{job=\"ascend-ops-cpu\"}", "legendFormat": "{{instance}} / {{arm}} / {{tenant}}", "range": true}], "fieldConfig": {"defaults": {"min": 0, "custom": {"spanNulls": false}}, "overrides": []}},
+    {"id": 5, "title": "已回收租约（累计个）", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "gridPos": {"x": 0, "y": 16, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "ascend_ops_quota_reclaimed_leases_total{job=\"ascend-ops-cpu\"}", "legendFormat": "{{instance}} / {{arm}} / {{tenant}}", "range": true}], "fieldConfig": {"defaults": {"min": 0, "custom": {"spanNulls": false}}, "overrides": []}},
+    {"id": 6, "title": "受控中断租约（累计个）", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "gridPos": {"x": 12, "y": 16, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "ascend_ops_quota_interrupted_leases_total{job=\"ascend-ops-cpu\"}", "legendFormat": "{{instance}} / {{arm}} / {{tenant}}", "range": true}], "fieldConfig": {"defaults": {"min": 0, "custom": {"spanNulls": false}}, "overrides": []}}
+  ]
+}

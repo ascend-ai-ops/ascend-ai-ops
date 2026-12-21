@@ -1,0 +1,16 @@
+{
+  "repository": "vllm-project/vllm",
+  "base": "8cd19a63a633757e18c60091d4e7573e7bfcfb31",
+  "head": "a1fb5e0685e9d88fc56af81305e62a17bc3ea7e7",
+  "ahead": 2,
+  "files": [
+    "tests/models/deepseek_v41/nvidia/test_quantization.py",
+    "tests/models/hy_v4_flash/test_sm120_sink.py",
+    "vllm/model_executor/models/interfaces.py",
+    "vllm/models/hy_v4_flash/amd/model.py",
+    "vllm/models/hy_v4_flash/common/model.py",
+    "vllm/models/hy_v4_flash/configs.py",
+    "vllm/models/hy_v4_flash/nvidia/model.py",
+    "vllm/models/hy_v4_flash/nvidia/moe.py"
+  ]
+}

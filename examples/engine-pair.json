@@ -1,0 +1,40 @@
+{
+  "add_rms_norm_bias_keys": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    20,
+    21,
+    22,
+    23,
+    30,
+    31,
+    32,
+    33,
+    34
+  ],
+  "commits": {
+    "vllm-ascend": "6fd6ea161b904ee4b379f6a18bc29d3e076cf25a",
+    "vllm-ascend-dispatch-ab": "bc2f051b79034da94a8a7554731bc61d982ecd8b"
+  },
+  "default_910b_build": {
+    "cann": "9.1.0",
+    "torch": "2.10.0",
+    "torch-npu": "2.10.0.post4",
+    "triton-ascend": "3.2.2",
+    "vllm": "v0.27.1"
+  },
+  "dispatch_evidence": "blocked_rebuild_fixture",
+  "dispatch_sources": {
+    "vllm_ascend/attention/attention_mask.py": "identical",
+    "vllm_ascend/attention/attention_v1.py": "changed",
+    "vllm_ascend/attention/utils.py": "changed",
+    "vllm_ascend/compilation/acl_graph.py": "changed",
+    "vllm_ascend/compilation/updatable_graph.py": "missing"
+  },
+  "dispatch_upstream": "28e99314da8b8854e6a915878910953abf8cc8dc",
+  "schema": "vllm-ascend.source-pair.v1",
+  "scope": "source_only_no_hardware_or_performance"
+}

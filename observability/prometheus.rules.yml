@@ -1,0 +1,19 @@
+{
+  "groups": [
+    {
+      "name": "ascend-ops-cpu-quota",
+      "rules": [
+        {
+          "record": "job_instance:ascend_ops_quota_counters:count",
+          "expr": "count by (job, instance) (count by (job, instance, __name__, arm, tenant) ({job=\"ascend-ops-cpu\", __name__=~\"ascend_ops_quota_(charged_commands|retry_commands|reclaimed_leases|interrupted_leases)_total\", arm=~\"burst|alternate\", tenant=~\"red|blue\"}) == 1)"
+        },
+        {
+          "alert": "AscendOpsCpuQuotaIncomplete",
+          "expr": "(up{job=\"ascend-ops-cpu\"} == 1) unless on (job, instance) ((job_instance:ascend_ops_quota_counters:count == 16) and on (job, instance) (count by (job, instance) (ascend_ops_quota_active_leases{job=\"ascend-ops-cpu\"}) == 1))",
+          "labels": {"severity": "warning"},
+          "annotations": {"summary": "CPU quota series incomplete on {{ $labels.instance }}. Check the scrape before interpreting lease state."}
+        }
+      ]
+    }
+  ]
+}
