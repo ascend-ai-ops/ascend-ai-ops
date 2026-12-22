@@ -84,10 +84,11 @@ class Monitor:
         time.sleep(.2)
 
     def recover(self,d):
-        for epoch in (0,2,3):
+        d["flap"] = True
+        for epoch in (0,2,0,3,4):
             self.observe(d,epoch)
             d["admission"].append(recovery(d["readings"]))
-        if d["admission"] != [False,False,True]:
+        if d["admission"] != [False,False,False,False,True]:
             raise RuntimeError("cannot readmit training")
         d["admitted_ns"] = clock()
 
