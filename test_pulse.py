@@ -25,3 +25,19 @@ class PlacementTest(unittest.TestCase):
     def test_balanced_order(self):
         for arm in ARMS:
             self.assertEqual([TEST[i::3].count(arm) for i in range(3)], [2]*3)
+
+    def test_replay(self):
+        from pulse_archive import replay, totals
+        results = replay()
+        self.assertEqual(set(results), {"51045491462", "51046633567"})
+        for run, study in results.items():
+            summary = totals(study)
+            self.assertFalse(study["release"])
+            self.assertEqual(summary["impossible"], 0)
+            self.assertEqual(summary["pinned"]["passed"], 3)
+            self.assertEqual(summary["pinned"]["total"]["throttled"], 3)
+            for arm in ARMS:
+                self.assertEqual(summary[arm]["total"]["late"], 0)
+        second = results["51046633567"]["groups"]
+        self.assertEqual([i for i,g in enumerate(second, 1)
+                          if "progress" in g["decisions"]["pinned"]["failed"]], [3,6])

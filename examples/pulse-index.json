@@ -1,0 +1,1054 @@
+{
+  "51045491462": {
+    "raw": "c844d102a9d9ebbead2042e1c194af36d9f2987d1c25ec2d25b73e0050017d52",
+    "archive": "84a6479bd3f54067b3050f5a85b8312628e17efa36520cf78b5b1bb0fc478203",
+    "commit": "07792dd838f857a4b6e36bd29cb18ecd6bc203b1",
+    "review": {
+      "limits": {
+        "gaps_ns": [
+          373973,
+          613471,
+          5042,
+          3073746,
+          2533645,
+          1015800,
+          1886094,
+          2274905,
+          60933,
+          1412161,
+          2343719,
+          591778
+        ],
+        "noise_ns": 2533645,
+        "target": 110
+      },
+      "groups": [
+        {
+          "mixed": {
+            "peak": 5508453,
+            "quiet": 867916,
+            "late": 0,
+            "steps": 128,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 3607278,
+            "wall_ns": 5464317,
+            "cpu_ns": 725921,
+            "throttled": 65,
+            "throttled_us": 241394,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "feedback": {
+            "peak": 4110519,
+            "quiet": 3624092,
+            "late": 0,
+            "steps": 120,
+            "pending": 0,
+            "matches": 32,
+            "limits": 31,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 2632436,
+            "wall_ns": 3019261,
+            "cpu_ns": 766355,
+            "throttled": 69,
+            "throttled_us": 215540,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "pinned": {
+            "peak": 820104,
+            "quiet": 804170,
+            "late": 0,
+            "steps": 124,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 89840,
+            "wall_ns": 730419,
+            "cpu_ns": 723086,
+            "throttled": 1,
+            "throttled_us": 385,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "impossible": false,
+          "decisions": {
+            "feedback": {
+              "delta_ns": 1397934,
+              "failed": [
+                "noise",
+                "quiet"
+              ],
+              "eligible": false
+            },
+            "pinned": {
+              "delta_ns": 4688349,
+              "failed": [],
+              "eligible": true
+            }
+          }
+        },
+        {
+          "mixed": {
+            "peak": 5011168,
+            "quiet": 3303631,
+            "late": 0,
+            "steps": 120,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 1999730,
+            "wall_ns": 4945848,
+            "cpu_ns": 666001,
+            "throttled": 96,
+            "throttled_us": 289655,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "pinned": {
+            "peak": 782898,
+            "quiet": 799133,
+            "late": 0,
+            "steps": 116,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 79109,
+            "wall_ns": 688254,
+            "cpu_ns": 685263,
+            "throttled": 0,
+            "throttled_us": 0,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "feedback": {
+            "peak": 5342155,
+            "quiet": 814395,
+            "late": 0,
+            "steps": 125,
+            "pending": 0,
+            "matches": 32,
+            "limits": 27,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 3442259,
+            "wall_ns": 5275486,
+            "cpu_ns": 725867,
+            "throttled": 69,
+            "throttled_us": 208073,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "impossible": false,
+          "decisions": {
+            "feedback": {
+              "delta_ns": -330987,
+              "failed": [
+                "noise",
+                "magnitude"
+              ],
+              "eligible": false
+            },
+            "pinned": {
+              "delta_ns": 4228270,
+              "failed": [],
+              "eligible": true
+            }
+          }
+        },
+        {
+          "feedback": {
+            "peak": 2380956,
+            "quiet": 766333,
+            "late": 0,
+            "steps": 122,
+            "pending": 0,
+            "matches": 32,
+            "limits": 1,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 480511,
+            "wall_ns": 2268874,
+            "cpu_ns": 728505,
+            "throttled": 63,
+            "throttled_us": 187343,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "mixed": {
+            "peak": 5600851,
+            "quiet": 822866,
+            "late": 0,
+            "steps": 122,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 3700663,
+            "wall_ns": 5533307,
+            "cpu_ns": 722959,
+            "throttled": 65,
+            "throttled_us": 262591,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "pinned": {
+            "peak": 950852,
+            "quiet": 876028,
+            "late": 0,
+            "steps": 122,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 232920,
+            "wall_ns": 728493,
+            "cpu_ns": 725263,
+            "throttled": 1,
+            "throttled_us": 382,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "impossible": false,
+          "decisions": {
+            "feedback": {
+              "delta_ns": 3219895,
+              "failed": [],
+              "eligible": true
+            },
+            "pinned": {
+              "delta_ns": 4649999,
+              "failed": [
+                "quiet"
+              ],
+              "eligible": false
+            }
+          }
+        },
+        {
+          "feedback": {
+            "peak": 6236870,
+            "quiet": 1438039,
+            "late": 0,
+            "steps": 118,
+            "pending": 0,
+            "matches": 32,
+            "limits": 20,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 4319038,
+            "wall_ns": 4435484,
+            "cpu_ns": 943866,
+            "throttled": 94,
+            "throttled_us": 220674,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "pinned": {
+            "peak": 1334782,
+            "quiet": 1322981,
+            "late": 0,
+            "steps": 120,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 676183,
+            "wall_ns": 710367,
+            "cpu_ns": 707838,
+            "throttled": 1,
+            "throttled_us": 375,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "mixed": {
+            "peak": 5740505,
+            "quiet": 2699461,
+            "late": 0,
+            "steps": 126,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 3838077,
+            "wall_ns": 5672900,
+            "cpu_ns": 715090,
+            "throttled": 84,
+            "throttled_us": 262658,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "impossible": false,
+          "decisions": {
+            "feedback": {
+              "delta_ns": -496365,
+              "failed": [
+                "noise",
+                "magnitude"
+              ],
+              "eligible": false
+            },
+            "pinned": {
+              "delta_ns": 4405723,
+              "failed": [],
+              "eligible": true
+            }
+          }
+        },
+        {
+          "pinned": {
+            "peak": 1684029,
+            "quiet": 1647584,
+            "late": 0,
+            "steps": 118,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 996127,
+            "wall_ns": 694781,
+            "cpu_ns": 691702,
+            "throttled": 0,
+            "throttled_us": 0,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "mixed": {
+            "peak": 5531456,
+            "quiet": 1601762,
+            "late": 0,
+            "steps": 123,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 3668585,
+            "wall_ns": 5460080,
+            "cpu_ns": 1006992,
+            "throttled": 86,
+            "throttled_us": 262387,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "feedback": {
+            "peak": 3191616,
+            "quiet": 3257843,
+            "late": 0,
+            "steps": 120,
+            "pending": 0,
+            "matches": 32,
+            "limits": 13,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 1262579,
+            "wall_ns": 2216486,
+            "cpu_ns": 729085,
+            "throttled": 67,
+            "throttled_us": 199516,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "impossible": false,
+          "decisions": {
+            "feedback": {
+              "delta_ns": 2339840,
+              "failed": [
+                "noise",
+                "quiet"
+              ],
+              "eligible": false
+            },
+            "pinned": {
+              "delta_ns": 3847427,
+              "failed": [
+                "quiet"
+              ],
+              "eligible": false
+            }
+          }
+        },
+        {
+          "pinned": {
+            "peak": 764870,
+            "quiet": 896574,
+            "late": 0,
+            "steps": 117,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 77523,
+            "wall_ns": 688409,
+            "cpu_ns": 685258,
+            "throttled": 0,
+            "throttled_us": 0,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "feedback": {
+            "peak": 5684912,
+            "quiet": 2123474,
+            "late": 0,
+            "steps": 125,
+            "pending": 0,
+            "matches": 32,
+            "limits": 18,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 3757659,
+            "wall_ns": 5617481,
+            "cpu_ns": 723168,
+            "throttled": 76,
+            "throttled_us": 211409,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "mixed": {
+            "peak": 2894479,
+            "quiet": 2175263,
+            "late": 0,
+            "steps": 121,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 966116,
+            "wall_ns": 2146249,
+            "cpu_ns": 571993,
+            "throttled": 96,
+            "throttled_us": 223071,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "impossible": false,
+          "decisions": {
+            "feedback": {
+              "delta_ns": -2790433,
+              "failed": [
+                "noise",
+                "magnitude"
+              ],
+              "eligible": false
+            },
+            "pinned": {
+              "delta_ns": 2129609,
+              "failed": [
+                "noise"
+              ],
+              "eligible": false
+            }
+          }
+        }
+      ],
+      "release": false
+    },
+    "totals": {
+      "impossible": 0,
+      "mixed": {
+        "median": {
+          "peak": 5519954.5,
+          "quiet": 1888512.5,
+          "steps": 122.5,
+          "wait_ns": 3637931.5,
+          "wall_ns": 5462198.5,
+          "cpu_ns": 719024.5
+        },
+        "total": {
+          "throttled": 492,
+          "throttled_us": 1541756,
+          "late": 0,
+          "late_before_decode": 0,
+          "late_with_throttle": 0,
+          "limits": 0
+        },
+        "passed": null
+      },
+      "feedback": {
+        "median": {
+          "peak": 4726337.0,
+          "quiet": 1780756.5,
+          "steps": 121.0,
+          "wait_ns": 3037347.5,
+          "wall_ns": 3727372.5,
+          "cpu_ns": 728795.0
+        },
+        "total": {
+          "throttled": 438,
+          "throttled_us": 1242555,
+          "late": 0,
+          "late_before_decode": 0,
+          "late_with_throttle": 0,
+          "limits": 110
+        },
+        "passed": 1
+      },
+      "pinned": {
+        "median": {
+          "peak": 885478.0,
+          "quiet": 886301.0,
+          "steps": 119.0,
+          "wait_ns": 161380.0,
+          "wall_ns": 702574.0,
+          "cpu_ns": 699770.0
+        },
+        "total": {
+          "throttled": 3,
+          "throttled_us": 1142,
+          "late": 0,
+          "late_before_decode": 0,
+          "late_with_throttle": 0,
+          "limits": 0
+        },
+        "passed": 3
+      }
+    }
+  },
+  "51046633567": {
+    "raw": "34f64260ee1782672339aab76607b60f12c6d8be1eb1d1897a7c5f58778dc1f3",
+    "archive": "2770d80f381cf71af55eca4f99551b82b92069da7c0fbf8f24048e8bf0cd47bd",
+    "commit": "07792dd838f857a4b6e36bd29cb18ecd6bc203b1",
+    "review": {
+      "limits": {
+        "gaps_ns": [
+          77502,
+          930694,
+          2170583,
+          1245650,
+          696177,
+          113680,
+          278940,
+          114804,
+          986095,
+          179006,
+          498409,
+          752021
+        ],
+        "noise_ns": 1245650,
+        "target": 100
+      },
+      "groups": [
+        {
+          "mixed": {
+            "peak": 4990129,
+            "quiet": 4002517,
+            "late": 0,
+            "steps": 116,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 3080413,
+            "wall_ns": 4925120,
+            "cpu_ns": 574212,
+            "throttled": 76,
+            "throttled_us": 248035,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "feedback": {
+            "peak": 4613809,
+            "quiet": 5015816,
+            "late": 0,
+            "steps": 114,
+            "pending": 0,
+            "matches": 32,
+            "limits": 8,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 2710523,
+            "wall_ns": 4550142,
+            "cpu_ns": 557837,
+            "throttled": 76,
+            "throttled_us": 236084,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "pinned": {
+            "peak": 1421867,
+            "quiet": 1411177,
+            "late": 0,
+            "steps": 125,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 464737,
+            "wall_ns": 606524,
+            "cpu_ns": 595333,
+            "throttled": 0,
+            "throttled_us": 0,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "impossible": false,
+          "decisions": {
+            "feedback": {
+              "delta_ns": 376320,
+              "failed": [
+                "noise",
+                "magnitude",
+                "quiet"
+              ],
+              "eligible": false
+            },
+            "pinned": {
+              "delta_ns": 3568262,
+              "failed": [],
+              "eligible": true
+            }
+          }
+        },
+        {
+          "mixed": {
+            "peak": 3989595,
+            "quiet": 2843169,
+            "late": 0,
+            "steps": 106,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 2673902,
+            "wall_ns": 2612016,
+            "cpu_ns": 566329,
+            "throttled": 80,
+            "throttled_us": 209096,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "pinned": {
+            "peak": 1504535,
+            "quiet": 1872918,
+            "late": 0,
+            "steps": 123,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 913543,
+            "wall_ns": 573658,
+            "cpu_ns": 570506,
+            "throttled": 1,
+            "throttled_us": 933,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "feedback": {
+            "peak": 3195180,
+            "quiet": 2949680,
+            "late": 0,
+            "steps": 113,
+            "pending": 0,
+            "matches": 32,
+            "limits": 6,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 1316543,
+            "wall_ns": 3130983,
+            "cpu_ns": 565879,
+            "throttled": 86,
+            "throttled_us": 233192,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "impossible": false,
+          "decisions": {
+            "feedback": {
+              "delta_ns": 794415,
+              "failed": [
+                "noise",
+                "quiet"
+              ],
+              "eligible": false
+            },
+            "pinned": {
+              "delta_ns": 2485060,
+              "failed": [],
+              "eligible": true
+            }
+          }
+        },
+        {
+          "feedback": {
+            "peak": 4578815,
+            "quiet": 3832821,
+            "late": 0,
+            "steps": 116,
+            "pending": 0,
+            "matches": 32,
+            "limits": 7,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 2739013,
+            "wall_ns": 4436384,
+            "cpu_ns": 561072,
+            "throttled": 80,
+            "throttled_us": 227542,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "mixed": {
+            "peak": 4756729,
+            "quiet": 3758921,
+            "late": 0,
+            "steps": 123,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 2829698,
+            "wall_ns": 4693200,
+            "cpu_ns": 523115,
+            "throttled": 77,
+            "throttled_us": 233003,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "pinned": {
+            "peak": 1475965,
+            "quiet": 1959121,
+            "late": 0,
+            "steps": 105,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 781227,
+            "wall_ns": 667439,
+            "cpu_ns": 661973,
+            "throttled": 1,
+            "throttled_us": 943,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "impossible": false,
+          "decisions": {
+            "feedback": {
+              "delta_ns": 177914,
+              "failed": [
+                "noise",
+                "magnitude",
+                "quiet"
+              ],
+              "eligible": false
+            },
+            "pinned": {
+              "delta_ns": 3280764,
+              "failed": [
+                "progress"
+              ],
+              "eligible": false
+            }
+          }
+        },
+        {
+          "feedback": {
+            "peak": 5395314,
+            "quiet": 3917427,
+            "late": 0,
+            "steps": 115,
+            "pending": 0,
+            "matches": 32,
+            "limits": 29,
+            "rescued": 0,
+            "stale": true,
+            "wait_ns": 3509167,
+            "wall_ns": 5330042,
+            "cpu_ns": 761602,
+            "throttled": 78,
+            "throttled_us": 277846,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "pinned": {
+            "peak": 1587223,
+            "quiet": 1553860,
+            "late": 0,
+            "steps": 113,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 488156,
+            "wall_ns": 688090,
+            "cpu_ns": 667381,
+            "throttled": 0,
+            "throttled_us": 0,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "mixed": {
+            "peak": 4693967,
+            "quiet": 5704477,
+            "late": 0,
+            "steps": 106,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 2764699,
+            "wall_ns": 4630975,
+            "cpu_ns": 775213,
+            "throttled": 88,
+            "throttled_us": 251372,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "impossible": false,
+          "decisions": {
+            "feedback": {
+              "delta_ns": -701347,
+              "failed": [
+                "noise",
+                "magnitude",
+                "observed"
+              ],
+              "eligible": false
+            },
+            "pinned": {
+              "delta_ns": 3106744,
+              "failed": [],
+              "eligible": true
+            }
+          }
+        },
+        {
+          "pinned": {
+            "peak": 1561231,
+            "quiet": 1943356,
+            "late": 0,
+            "steps": 111,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 871842,
+            "wall_ns": 673884,
+            "cpu_ns": 661232,
+            "throttled": 0,
+            "throttled_us": 0,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "mixed": {
+            "peak": 4018857,
+            "quiet": 1874353,
+            "late": 0,
+            "steps": 114,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 3489923,
+            "wall_ns": 873025,
+            "cpu_ns": 818197,
+            "throttled": 76,
+            "throttled_us": 227702,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "feedback": {
+            "peak": 3955036,
+            "quiet": 4836912,
+            "late": 0,
+            "steps": 118,
+            "pending": 0,
+            "matches": 32,
+            "limits": 14,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 3378892,
+            "wall_ns": 3317621,
+            "cpu_ns": 557156,
+            "throttled": 70,
+            "throttled_us": 228303,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "impossible": false,
+          "decisions": {
+            "feedback": {
+              "delta_ns": 63821,
+              "failed": [
+                "noise",
+                "magnitude",
+                "quiet"
+              ],
+              "eligible": false
+            },
+            "pinned": {
+              "delta_ns": 2457626,
+              "failed": [
+                "quiet"
+              ],
+              "eligible": false
+            }
+          }
+        },
+        {
+          "pinned": {
+            "peak": 732416,
+            "quiet": 2228623,
+            "late": 0,
+            "steps": 105,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 107599,
+            "wall_ns": 626457,
+            "cpu_ns": 623455,
+            "throttled": 1,
+            "throttled_us": 930,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "feedback": {
+            "peak": 3756439,
+            "quiet": 1164252,
+            "late": 0,
+            "steps": 113,
+            "pending": 0,
+            "matches": 32,
+            "limits": 3,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 1984352,
+            "wall_ns": 3242099,
+            "cpu_ns": 529264,
+            "throttled": 65,
+            "throttled_us": 197780,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "mixed": {
+            "peak": 4238647,
+            "quiet": 3838212,
+            "late": 0,
+            "steps": 122,
+            "pending": 0,
+            "matches": 32,
+            "limits": 0,
+            "rescued": 0,
+            "stale": false,
+            "wait_ns": 3471911,
+            "wall_ns": 3890346,
+            "cpu_ns": 578187,
+            "throttled": 69,
+            "throttled_us": 246073,
+            "late_with_throttle": 0,
+            "late_before_decode": 0
+          },
+          "impossible": false,
+          "decisions": {
+            "feedback": {
+              "delta_ns": 482208,
+              "failed": [
+                "noise"
+              ],
+              "eligible": false
+            },
+            "pinned": {
+              "delta_ns": 3506231,
+              "failed": [
+                "progress"
+              ],
+              "eligible": false
+            }
+          }
+        }
+      ],
+      "release": false
+    },
+    "totals": {
+      "impossible": 0,
+      "mixed": {
+        "median": {
+          "peak": 4466307.0,
+          "quiet": 3798566.5,
+          "steps": 115.0,
+          "wait_ns": 2955055.5,
+          "wall_ns": 4260660.5,
+          "cpu_ns": 576199.5
+        },
+        "total": {
+          "throttled": 466,
+          "throttled_us": 1415281,
+          "late": 0,
+          "late_before_decode": 0,
+          "late_with_throttle": 0,
+          "limits": 0
+        },
+        "passed": null
+      },
+      "feedback": {
+        "median": {
+          "peak": 4266925.5,
+          "quiet": 3875124.0,
+          "steps": 114.5,
+          "wait_ns": 2724768.0,
+          "wall_ns": 3877002.5,
+          "cpu_ns": 559454.5
+        },
+        "total": {
+          "throttled": 455,
+          "throttled_us": 1400747,
+          "late": 0,
+          "late_before_decode": 0,
+          "late_with_throttle": 0,
+          "limits": 67
+        },
+        "passed": 0
+      },
+      "pinned": {
+        "median": {
+          "peak": 1490250.0,
+          "quiet": 1908137.0,
+          "steps": 112.0,
+          "wait_ns": 634691.5,
+          "wall_ns": 646948.0,
+          "cpu_ns": 642343.5
+        },
+        "total": {
+          "throttled": 3,
+          "throttled_us": 2806,
+          "late": 0,
+          "late_before_decode": 0,
+          "late_with_throttle": 0,
+          "limits": 0
+        },
+        "passed": 3
+      }
+    }
+  }
+}

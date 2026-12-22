@@ -2,6 +2,10 @@
 
 [返回项目首页](README.md) · [查看总架构图](docs/overview.png)
 
+## 调度、训练与安全审核
+
+[同型双峰 84 窗](docs/placement.md)与[跨域审批演练](docs/business-ops.md)使用相同的 CPU 证据。安全状态和票据由测试提供，未接入客户安全系统。
+
 ## 波动标定与训练保护
 
 [两轮共 84 个计时窗口](docs/calibration.md)覆盖同策略重复、双峰负载与进度保护。运行 `python3 -B noise_archive_review.py` 可离线重算阈值、不可达组及超时数。两种候选均未通过。
