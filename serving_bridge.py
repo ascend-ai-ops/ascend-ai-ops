@@ -25,6 +25,10 @@ def run(folder):
     print("HISTORICAL", review(previous,historical), check(previous,historical))
     proxy = receipt("proxy")
     print("GATEWAY", audit_proxy(proxy,pin["commit"]), check_gateway(proxy,pin["commit"]))
+    from recovery_review import audit as review_restart
+    from restart_audit import read_restart, reconcile
+    restart = read_restart()
+    print("RESTART", review_restart(restart,pin["commit"]), reconcile(restart,proxy,pin["commit"]))
     raw = receipt("canary")
     print("CANARY", review(raw,pin["commit"]), check(raw,pin["commit"]))
     data = json.loads((root/"examples/order-51077227292.json").read_text())

@@ -5,13 +5,13 @@ import json
 from pathlib import Path
 
 DIGESTS = {
-    "proxy": "aeabc342a045f7915f33208356ab2c67ac8c8c601b0c943999c1c64a74bdb538",
-    "canary": "fb9f96d7dc7b755e7d5e6fd56bc05515956f066560510417bd1316c35eeb82c0",
+    "proxy": "5b4b6c42685bc2497fcb7accd2024baa515855950a680f8f98c20456c4bf0c7c",
+    "canary": "493e019130016a8335f564cf0828aa792ab2d5c52a15238d534dc16c4f2f0785",
 }
 
 
 def receipt(name):
-    raw = (Path(__file__).parent / "examples" / f"{name}-51139233975.json").read_bytes()
+    raw = (Path(__file__).parent / "examples" / f"{name}-51184352712.json").read_bytes()
     if hashlib.sha256(raw).hexdigest() != DIGESTS[name]:
         raise ValueError("changed receipt")
     return json.loads(raw)

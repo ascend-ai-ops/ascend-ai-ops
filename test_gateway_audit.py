@@ -1,7 +1,7 @@
 import unittest
 from gateway_audit import receipt, check_gateway
 
-SHA = "b7a271f700e4aabd518711d151ea76b7c865b286"
+SHA = "da6b239b61e26f8610d420cdefb6fee6f2bae211"
 
 
 class GatewayTest(unittest.TestCase):
