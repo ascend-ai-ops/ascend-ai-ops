@@ -1,0 +1,187 @@
+"""Single-node, shared Ray pool. Pin logical roles, keep online traffic live."""
+from contextlib import closing
+from concurrent.futures import ThreadPoolExecutor
+import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Event
+import time
+
+import ray
+from alarm_reserve import Permit, alarms
+from assistant_drill import Desk
+from cpu_sequence import prompts, score
+from lease_ledger import Ledger, SCOPE
+from lease_worker import initial, train
+from reclaim_live import Trainer, wait_for
+from pool_review import audit, ready, PERIOD, PHASES, RESOURCES
+
+clock = time.monotonic_ns
+
+
+@ray.remote(num_cpus=1,max_restarts=0,max_task_retries=0)
+class Peer:
+    def pid(self):
+        return str(os.getpid())
+
+    def stop(self):
+        ray.actor.exit_actor()
+
+
+@ray.remote(num_cpus=1,resources={"online":1},max_restarts=0,max_task_retries=0)
+class Service:
+    def __init__(self):
+        self.identity = str(os.getpid())
+        self.model = initial().model
+        self.examples = prompts(True)
+        self.permit = Permit("a")
+        self.model.generate(self.examples,greedy=True)
+
+    def pid(self):
+        return self.identity
+
+    def decode(self, seq):
+        begin = clock()
+        offset = seq%8*4
+        rows = self.examples[offset:offset+4]
+        correct = int(score(rows,self.model.generate(rows,greedy=True)).sum())
+        return self.identity,begin,clock(),correct
+
+    def protected(self, phase):
+        grant = clock()
+        if not self.permit.grant(phase,grant/1e9) or not self.permit.consume(phase,9,alarms(),clock()/1e9):
+            raise RuntimeError("permit refused")
+        rows = self.examples[:2]
+        if int(score(rows,self.model.generate(rows,greedy=True)).sum()) != 2:
+            raise ValueError("wrong alarm output")
+        return (self.identity,grant,clock(),[r[0] for r in alarms()],
+                self.permit.consume(phase,9,alarms(),clock()/1e9))
+
+
+def get(task):
+    return ray.get(task,timeout=60)
+
+
+def traffic(service, d, started, finish):
+    start = clock()
+    i = 0
+    while True:
+        due = start + i*PERIOD
+        if finish.wait(max(0,(due-clock())/1e9)) and due >= d["stop_ns"]:
+            break
+        sent = clock()
+        who,begin,end,correct = get(service.decode.remote(i))
+        d["api"].append([i,who,due,sent,begin,end,clock(),correct])
+        started.set()
+        i += 1
+        if i >= 3000:
+            raise TimeoutError("traffic limit")
+    d["window"] = [start,d["stop_ns"]]
+
+
+def alive(pid):
+    return Path("/proc",pid).exists()
+
+
+def snapshot(d, owner, free, active, peer):
+    deadline = clock()+30_000_000_000
+    while True:
+        resources = ray.available_resources()
+        row = dict(owner=owner,alive=alive(owner),peer_alive=alive(d["owners"][1]),
+                   service_alive=alive(d["owners"][0]),at=clock(),
+                   free=[resources.get(key,0) for key in RESOURCES])
+        if row["free"] == free and row["alive"] == active and row["peer_alive"] == peer:
+            if not row["service_alive"] or ready(row,owner) != (not active):
+                raise ValueError("reservation mismatch")
+            d["states"].append(row)
+            return
+        if clock()>deadline:
+            raise TimeoutError(row)
+        time.sleep(.05)
+
+
+def alarm(d, service, phase):
+    due = clock()
+    pid,grant,end,accepted,retry = get(service.protected.remote(phase))
+    d["alarms"].append([phase,pid,due,grant,end,clock(),accepted,retry])
+    time.sleep(.2)  # observation interval for the independent API stream
+
+
+def exercise(root, desk):
+    desk.configure(SCOPE,"v1")
+    ledger = Ledger(desk)
+    service, peer = Service.remote(), Peer.remote()
+    factory = Trainer.options(resources={"training":1})
+    a = factory.remote(str(root))
+    owners = get([service.pid.remote(),peer.pid.remote(),a.identity.remote()])
+    old = owners[-1]
+    d = dict(commit=os.environ["GITHUB_SHA"],auto_promote=False,owners=owners,
+             capacity=[ray.cluster_resources()[k] for k in RESOURCES],api=[],states=[],alarms=[])
+    started, finish = Event(), Event()
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        live = pool.submit(traffic,service,d,started,finish)
+        try:
+            if not started.wait(10):
+                raise TimeoutError("API failed to start")
+            snapshot(d,old,[0,0,0],True,True)
+            token = ledger.issue(old,120_000_000_000)
+            for step in (1,2):
+                if get(a.prepare.remote(token)) != step or get(a.publish.remote()) != "committed":
+                    raise ValueError("initial training")
+            alarm(d,service,PHASES[0])
+            task = a.interrupt.remote(token,"stop")
+            wait_for(root/"ready")
+            peer.stop.remote()
+            snapshot(d,old,[1,0,0],True,False)
+            try:
+                ledger.issue("early",1000)
+            except RuntimeError:
+                d["early"] = "held"
+            alarm(d,service,PHASES[1])
+            desk.incident(SCOPE,"alert","security-duty")
+            (root/"continue").touch()
+            d["revoke"] = get(task)
+            a.stop.remote()
+            snapshot(d,old,[2,1,0],False,False)
+            ledger.close(token,old)
+            alarm(d,service,PHASES[2])
+            desk.incident(SCOPE,"alert","security-backup",True)
+            b = factory.remote(str(root))
+            new = get(b.identity.remote())
+            owners.append(new)
+            snapshot(d,new,[1,0,0],True,False)
+            fresh = ledger.issue(new,120_000_000_000)
+            d["stale"] = get(b.prepare.remote(token))
+            for step in (3,4):
+                if get(b.prepare.remote(fresh)) != step or get(b.publish.remote()) != "committed":
+                    raise ValueError("resume")
+            alarm(d,service,PHASES[3])
+            d["restored"] = get(b.evaluate.remote(fresh))
+            b.stop.remote()
+            snapshot(d,new,[2,1,0],False,False)
+            ledger.close(fresh,new)
+            time.sleep(.2)
+        finally:
+            d["stop_ns"] = clock()
+            finish.set()
+        live.result()
+    d["steps"] = ledger.receipts()
+    d["leases"] = ledger.db.execute("SELECT owner,epoch,closed FROM leases ORDER BY rowid").fetchall()
+    reference = initial()
+    for _ in range(4):
+        train(reference)
+    d["reference"] = reference.evaluate()
+    return d
+
+
+if __name__ == "__main__":
+    ray.init(num_cpus=3,resources={"training":1,"online":1},
+             include_dashboard=False,object_store_memory=128*1024**2)
+    try:
+        with TemporaryDirectory() as directory, closing(Desk(directory)) as desk:
+            raw = json.dumps(exercise(Path(directory),desk))
+            print(audit(json.loads(raw),os.environ["GITHUB_SHA"]))
+            Path("pool.json").write_text(raw)
+    finally:
+        ray.shutdown()
