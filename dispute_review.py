@@ -2,14 +2,18 @@
 from collections import Counter
 import json
 from pathlib import Path
-from gateway_audit import DIGESTS,receipt
+import hashlib
+from gateway_audit import DIGESTS
 from restart_audit import RUN
 
 
-def audit(data):
-    usage=receipt("settlement")
+def audit(data,*,source_run=RUN,source_digest=DIGESTS["settlement"]):
+    raw=Path(__file__).with_name("examples").joinpath(f"settlement-{source_run}.json").read_bytes()
+    if hashlib.sha256(raw).hexdigest()!=source_digest:
+        raise ValueError("wrong usage source")
+    usage=json.loads(raw)
     trace,ticket,_,_=usage["conflict"]
-    scope=[RUN,DIGESTS["settlement"],trace,ticket,6]
+    scope=[source_run,source_digest,trace,ticket,6]
     originals=[["loss/"+key,json.loads(proof)[1],units] for key,units,proof in usage["usage"]]
     if set(data)!={"revoked","applied","race"} or [trace,ticket,1] not in originals:
         raise ValueError("batch")
