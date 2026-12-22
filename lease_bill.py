@@ -19,7 +19,20 @@ class Line:
 
 def settle(data, revision, run, lines):
     audit(data, revision)
-    expected = Counter((step, owner) for step,owner,_,_ in data["steps"])
+    return _match(data["steps"], run, lines)
+
+
+def settle_reclaim(data, revision, run, case, lines):
+    from reclaim_review import audit as review_exit
+    review_exit(data, revision)
+    rows = [row for row in data["runs"] if row["case"] == case]
+    if len(rows) != 1:
+        return "invalid"
+    return _match(rows[0]["steps"], f"{run}/{case}", lines)
+
+
+def _match(steps, run, lines):
+    expected = Counter((step, owner) for step,owner,_,_ in steps)
     seen, reversed_ids = {}, set()
     billed = Counter()
     # Rebuild from the complete append-only history. Delivery order is irrelevant.
