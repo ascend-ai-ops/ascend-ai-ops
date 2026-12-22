@@ -31,31 +31,69 @@ class Peer:
 
 @ray.remote(num_cpus=1,resources={"online":1},max_restarts=0,max_task_retries=0)
 class Service:
-    def __init__(self):
+    def __init__(self, guarded=False):
         self.identity = str(os.getpid())
         self.model = initial().model
         self.examples = prompts(True)
         self.permit = Permit("a")
+        self.guarded = guarded
+        self.count = 0
+        self.pending = None
         self.model.generate(self.examples,greedy=True)
 
     def pid(self):
         return self.identity
 
     def decode(self, seq):
+        self.count += 1
         begin = clock()
         offset = seq%8*4
         rows = self.examples[offset:offset+4]
         correct = int(score(rows,self.model.generate(rows,greedy=True)).sum())
         return self.identity,begin,clock(),correct
 
+    def probe(self, phase, nonce):
+        self.pending = (phase, nonce, clock())
+        return self.identity,self.pending[2],self.count
+
+    def reserve(self, phase, nonce):
+        if not self.guarded or not self.pending or self.pending[:2] != (phase, nonce):
+            raise PermissionError("unbound challenge")
+        grant = clock()
+        if not self.permit.grant(phase,grant/1e9):
+            raise PermissionError("not granted")
+        return grant
+
+    def withdraw(self):
+        self.permit.revoke()
+
+    def consume(self, phase, nonce):
+        if not self.guarded or not self.pending or self.pending[:2] != (phase, nonce):
+            raise PermissionError("no observation")
+        seen = self.pending[2]
+        self.pending = None
+        checked = clock()
+        if checked-seen >= 250_000_000:
+            self.permit.revoke()
+            return checked,"expired",None
+        if not self.permit.consume(phase,9,alarms(),checked/1e9):
+            return checked,"revoked",None
+        return checked,"executed",self._execute(phase)
+
     def protected(self, phase):
+        if self.guarded:
+            raise PermissionError("direct grant disabled")
         grant = clock()
         if not self.permit.grant(phase,grant/1e9) or not self.permit.consume(phase,9,alarms(),clock()/1e9):
             raise RuntimeError("permit refused")
+        end,ids,retry = self._execute(phase)
+        return self.identity,grant,end,ids,retry
+
+    def _execute(self, phase):
         rows = self.examples[:2]
         if int(score(rows,self.model.generate(rows,greedy=True)).sum()) != 2:
             raise ValueError("wrong alarm output")
-        return (self.identity,grant,clock(),[r[0] for r in alarms()],
+        return (clock(),[r[0] for r in alarms()],
                 self.permit.consume(phase,9,alarms(),clock()/1e9))
 
 
@@ -108,10 +146,11 @@ def alarm(d, service, phase):
     time.sleep(.2)  # observation interval for the independent API stream
 
 
-def exercise(root, desk):
+def exercise(root, desk, monitor=None):
+    dispatch = monitor.dispatch if monitor else alarm
     desk.configure(SCOPE,"v1")
     ledger = Ledger(desk)
-    service, peer = Service.remote(), Peer.remote()
+    service, peer = Service.remote(monitor is not None), Peer.remote()
     factory = Trainer.options(resources={"training":1})
     a = factory.remote(str(root))
     owners = get([service.pid.remote(),peer.pid.remote(),a.identity.remote()])
@@ -129,7 +168,7 @@ def exercise(root, desk):
             for step in (1,2):
                 if get(a.prepare.remote(token)) != step or get(a.publish.remote()) != "committed":
                     raise ValueError("initial training")
-            alarm(d,service,PHASES[0])
+            dispatch(d,service,PHASES[0])
             task = a.interrupt.remote(token,"stop")
             wait_for(root/"ready")
             peer.stop.remote()
@@ -138,14 +177,16 @@ def exercise(root, desk):
                 ledger.issue("early",1000)
             except RuntimeError:
                 d["early"] = "held"
-            alarm(d,service,PHASES[1])
+            dispatch(d,service,PHASES[1])
             desk.incident(SCOPE,"alert","security-duty")
             (root/"continue").touch()
             d["revoke"] = get(task)
             a.stop.remote()
             snapshot(d,old,[2,1,0],False,False)
             ledger.close(token,old)
-            alarm(d,service,PHASES[2])
+            dispatch(d,service,PHASES[2])
+            if monitor:
+                monitor.recover(d)
             desk.incident(SCOPE,"alert","security-backup",True)
             b = factory.remote(str(root))
             new = get(b.identity.remote())
@@ -156,7 +197,7 @@ def exercise(root, desk):
             for step in (3,4):
                 if get(b.prepare.remote(fresh)) != step or get(b.publish.remote()) != "committed":
                     raise ValueError("resume")
-            alarm(d,service,PHASES[3])
+            dispatch(d,service,PHASES[3])
             d["restored"] = get(b.evaluate.remote(fresh))
             b.stop.remote()
             snapshot(d,new,[2,1,0],False,False)
