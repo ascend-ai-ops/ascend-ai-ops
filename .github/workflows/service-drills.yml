@@ -1,0 +1,25 @@
+name: Operator service drills
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  receipts:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        drill: [assistant, tenant]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify rollout or recovery with isolated synthetic data
+        env:
+          DRILL: ${{ matrix.drill }}
+        shell: bash
+        run: |
+          python3 -B -m unittest -v "test_${DRILL}_drill"
+          python3 -B "${DRILL}_drill.py" | tee -a "$GITHUB_STEP_SUMMARY"

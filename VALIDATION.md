@@ -325,3 +325,7 @@ python3 -B control.py --telemetry --archive /path/to/telemetry-cpu-report.zip
 ```
 
 当前只验证采集端和同一容器内的 HTTP 拉取，尚未部署 Prometheus 时序库、Grafana 或 NPU 监控。下一步由独立采集进程观察执行者退出，区分采集失联、租约未归还和业务失败，缺观测时禁止自动扩容。
+
+## 可单独复跑的服务演练
+
+[企业助手换版、租户中断与对账](docs/operator-scope.md)使用[两项并行作业](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/service-drills.yml)。不同场景的成功记录各自保留，不能替代相同运行环境下的端到端证据。晚高峰最新版本要求额外核对预授权、撤权、旧观测三个场景，历史版回执请使用对应提交的复核器。
