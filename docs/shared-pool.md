@@ -38,4 +38,4 @@ python3 -B -m unittest test_pool
 
 下载时核对 GitHub ZIP 摘要 `dc322e52eccfc6e37fefc5bab7471a35ea7a467bf8668fc990ab69ffcdfc6f02`。离线回归另核对 JSON 摘要和超时边界。同一对成功告警晚于时限一纳秒时，两条都计为超时。[工作流](../.github/workflows/pool.yml)勾选 replay_only 可复核历史数据。
 
-下一轮在交接窗口中断主监控，区分二次观测新鲜、过期和撤权，核查授权前后告警明细。当前由驱动直接读取 Ray 和本机进程信息，尚未把 Prometheus 故障注入与上述共享池合并。
+本轮由驱动直接读取 Ray 和本机进程信息。后续[监控中断实测](blackout.md)接入 Prometheus 与 Grafana，验证过期观测、撤权和恢复后再次失败。
