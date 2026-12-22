@@ -44,7 +44,7 @@
 
 | 仓库 | 职责与验证范围 | 基点 |
 |---|---|---|
-| [ascend-serving](https://github.com/ascend-ai-ops/ascend-serving) | 已有端点接入与 Kubernetes 发布回滚 · CPU 验证 | [5e0045e](https://github.com/ascend-ai-ops/ascend-serving/tree/5e0045e8ecf0ae9f389800a399d9ee5a1b2278f5) |
+| [ascend-serving](https://github.com/ascend-ai-ops/ascend-serving) | 已有端点接入与 Kubernetes 发布回滚 · CPU 验证 | [349d140](https://github.com/ascend-ai-ops/ascend-serving/tree/349d140d1894c4ff477515cdd6d1ddc31b299b21) |
 | [ray-ascend](https://github.com/ascend-ai-ops/ray-ascend) | 调度与设备适配 · CPU 双容器已验证 | [17a9666](https://github.com/ascend-ai-ops/ray-ascend/tree/17a96663801503e9ecc458a6c31462a819ef40d4) |
 | [inference-rsi](https://github.com/ascend-ai-ops/inference-rsi) | 跨引擎实验 · 暂停 | 历史索引 |
 | [RSI-Harness](https://github.com/ascend-ai-ops/RSI-Harness) | 固定模型下的 Harness 训练与评测 · 脚本实验 | [c62a2ee](https://github.com/ascend-ai-ops/RSI-Harness/tree/c62a2eeb615eef61f4b55f13426370a3aa384afe) |

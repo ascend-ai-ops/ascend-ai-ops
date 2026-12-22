@@ -14,15 +14,32 @@ def run(folder):
         raise ValueError("compiler revision")
     sys.path.insert(0,str(folder.resolve()))
     from serving import compile_plan
+    import sqlite3
+    from canary import Window
+    from canary_review import review
+    from canary_audit import read, check
+    raw = read()
+    print("CANARY", review(raw,pin["commit"]), check(raw,pin["commit"]))
     data = json.loads((root/"examples/order-51077227292.json").read_text())
     audit(data,"ddd56d3f131496dfea869ee2b0b461217b002cea","51077227292-1")
     site = json.loads((folder/"site.json").read_text())
     requests = [json.loads((folder/f"{key}.json").read_text()) for key in ("deploy","adopt")]
     decisions = {}
+    trace = []
+    db = sqlite3.connect(":memory:")
+    proof = raw["runs"][2]["preview"]
     for event in data["order"]["events"]:
         _,enabled,mode,epoch,frozen = event["snapshot"]
         current = dict(site,tenant=event["scope"][0],mode=mode,epoch=epoch,
                        security="clear" if enabled and not frozen else "hold")
+        if event["name"] == "open":
+            old = Window(db,"before",current,dict(requests[0],revision="next",epoch=epoch),proof,1000)
+        begin = len(trace)*10+1
+        for i in range(begin,begin+10):
+            selected = old.reserve(current,i,False,i)
+            if selected == "next":
+                old.confirm(i,proof[0],"repair")
+        trace.append(selected)
         for request in requests:
             try:
                 plan = compile_plan(current,dict(request,epoch=epoch))
@@ -37,6 +54,15 @@ def run(folder):
                 for name in ("open","frozen","takeover","telemetry_restored","reviewed","rollback","resumed")}
     if decisions != expected:
         raise ValueError(decisions)
+    if trace != ["next"]+["stable"]*6:
+        raise ValueError("obsolete grant reactivated")
+    fresh = Window(db,"after",current,dict(requests[0],revision="next",epoch=epoch),proof,1000)
+    routes = [fresh.reserve(current,i,False,i) for i in range(1,11)]
+    if routes != ["stable"]*9+["next"]:
+        raise ValueError("fresh scope")
+    fresh.confirm(10,proof[0],"repair")
+    db.close()
+    print("ORDER WINDOWS",trace,routes[-1])
     return decisions
 
 
