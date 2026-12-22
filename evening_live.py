@@ -44,23 +44,25 @@ class Slot:
     def probe(self, request):
         return dict(actor=self.identity(), role=self.role, request=request, probe=snapshot())
 
-    def work(self, job):
+    def work(self, group):
         if self.role == "dedicated":
             raise PermissionError("dedicated tenant")
         self.calls += 1
-        key, kind, _, _ = job
-        x = np.random.default_rng(key).normal(size=(128, 64))
+        kind = group[0][1]
+        if len(group) > 1:
+            assert len(group) == 2 and kind == group[1][1] and kind in ("alarm", "api")
+            assert kind == "api" or group[0][2] == group[1][2]
+        x = np.concatenate([np.random.default_rng(j[0]).normal(size=(128, 64)) for j in group])
         target = x[:, 0] + x[:, 1]
+        w = np.zeros(64)
         if kind == "train":
-            w = np.zeros(64)
             for _ in range(4):
                 w -= .1 * (x.T @ (x @ w - target)) / len(x)
             valid = np.mean((x @ w - target)**2) < np.mean(target**2)
-        else:
-            w = np.zeros(64)
-            w[:2] = 1
-            valid = np.all((x @ w > 0) == (target > 0))
-        return key, bool(valid)
+            return [(group[0][0], bool(valid))]
+        w[:2] = 1
+        correct = ((x @ w > 0) == (target > 0)).reshape(len(group), 128)
+        return [(job[0], bool(mask.all())) for job, mask in zip(group, correct)]
 
     def count(self):
         return self.calls
@@ -77,7 +79,10 @@ def monitor(tick, completed):
         wait(lambda: query(UP) == [1] and query("evening_epoch") == [STATUS["epoch"]]
              and query("evening_completed") == [completed])
         if tick == 10:
-            monitor(11, completed)
+            # Require a second distinct, fully observed scrape before reopening.
+            STATUS.update(epoch=STATUS["epoch"] + 1)
+            wait(lambda: query(UP) == [1] and query("evening_epoch") == [STATUS["epoch"]]
+                 and query("evening_completed") == [completed])
     return True
 
 
@@ -98,14 +103,18 @@ def run():
     def execute(batch):
         return ray.get([actors[k].work.remote(j) for k, j in zip(("a", "b"), batch)], timeout=15)
 
-    for arm in ARMS:
-        report = replay(arm, trace(), execute, monitor)
+    for peak, arm in [(7, a) for a in ARMS] + [(20, "paired"), (20, "balanced")]:
+        report = replay(arm, trace(peak), execute, monitor)
         monitor(24, len(report["receipts"]))
-        assert report == simulate(arm) and report["held"] == [9]
-        data["results"][arm] = report
+        assert report == simulate(arm, peak) and report["held"] == [9]
+        data["results"][f"{arm}-{peak}"] = report
         print("RESULT", arm, report["scores"], "pending", report["unfinished"], flush=True)
+    data["shared_calls"] = sum(ray.get([actors[k].count.remote() for k in ("a", "b")]))
+    assert data["shared_calls"] == sum(len(r["receipts"]) for r in data["results"].values())
     data["dedicated_calls"] = ray.get(actors["dedicated"].count.remote())
     assert data["dedicated_calls"] == 0
+    data["confirmed_epochs"] = STATUS["epoch"]
+    assert data["confirmed_epochs"] == 25 * len(data["results"])
     for actor in actors.values():
         ray.kill(actor)
     wait(lambda: ray.available_resources().get("CPU", 0) == 3)
