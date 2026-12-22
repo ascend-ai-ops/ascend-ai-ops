@@ -9,7 +9,8 @@ import torch
 from cpu_harness import execute
 from cpu_sequence import SequencePolicy, fingerprint, prompts
 from clock_review import END, MS, ORDER, PHASE, arrivals, summary
-from pressure import MAX_AGE, PEAKS, Pressure, assess, schedule, ORDER as FEEDBACK_ORDER
+from pressure import (MAX_AGE, TRACES, Pressure, assess, schedule, BUDGET, pause_ns,
+                      ORDER as FEEDBACK_ORDER)
 
 clock = time.monotonic_ns
 
@@ -27,6 +28,7 @@ def trainer(pipe, bus, order):
         pipe.send(fingerprint(policy.model))
         start = pipe.recv()
         updates, reads = [], []
+        left = BUDGET
         cpu = time.process_time_ns()
         until(start)
         while arm != "solo" and (a := clock()-start) < END:
@@ -40,12 +42,14 @@ def trainer(pipe, bus, order):
                 with bus.get_lock():
                     count, last, high = bus[:]
                     now = clock()-start
-                mode = "hold" if now-last >= MAX_AGE else "limit" if high else "run"
+                pause = pause_ns(b-a, left, now) if high else 0
+                mode = "hold" if now-last >= MAX_AGE else "limit" if pause else "run"
                 reads.append([now, count, mode])
                 if mode == "hold":
                     break
                 if mode == "limit":
-                    until(start + min(END, now + b-a))
+                    until(start + now + pause)
+                    left -= pause
             if arm == "guard" and PHASE <= b < 2*PHASE:
                 until(start + min(2*PHASE, b + (b-a)))
         until(start+END)
@@ -93,7 +97,8 @@ def trial(pipe, bus, order, timeline):
             begin = clock()
             output = model.generate(chunk, greedy=True)
             finish = clock()
-            high = feedback.observe(begin - start - due)
+            backlog = max(0, records[-1][2] - due) if records else 0
+            high = feedback.observe(backlog)
             with bus.get_lock():
                 sent = clock()-start
                 bus[:] = [len(published)+1, sent, int(high)]
@@ -121,15 +126,15 @@ if __name__ == "__main__":
     parent, child = ctx.Pipe()
     bus = ctx.Array("q", 3)
     dynamic = os.getenv("PRESSURE") == "1"
-    order = FEEDBACK_ORDER * len(PEAKS) if dynamic else ORDER
+    order = FEEDBACK_ORDER * len(TRACES) if dynamic else ORDER
     proc = ctx.Process(target=trainer, args=(child, bus, order))
     proc.start()
     child.close()
     try:
         if dynamic:
             report = dict(commit=os.environ.get("GITHUB_SHA", "local"), torch=torch.__version__,
-                          auto_promote=False, traces={name: trial(parent, bus, FEEDBACK_ORDER, schedule(name))["runs"]
-                                                      for name in PEAKS})
+                          controller="backlog-v2", auto_promote=False, traces={name: trial(parent, bus, FEEDBACK_ORDER, schedule(name))["runs"]
+                                                      for name in TRACES})
         else:
             report = trial(parent, bus, ORDER, arrivals())
         proc.join(15)

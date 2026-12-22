@@ -7,9 +7,22 @@ ARMS = ("mixed", "guard", "feedback")
 ORDER = [ARMS[(rep+i) % 3] for rep in range(3) for i in range(3)]
 PEAKS = {"early": ((300, 900),), "split": ((200, 500), (1100, 1400))}
 MAX_AGE = 50*MS
+BUDGET = END // 20
+MAX_PAUSE = 2 * MS
+STRESS = "compressed"
+TRACES = (*PEAKS, STRESS)
+
+
+def pause_ns(duration, left, now):
+    return max(0, min(MAX_PAUSE, duration, left, END-now))
 
 
 def schedule(name):
+    if name == STRESS:
+        # Shorter spacing, same 2,640 requests. Preserve quiet bursts on both sides.
+        return ([(t*MS, 4) for t in range(0, 600, 20)]
+                + [(t*MS, 16) for t in range(600, 900, 2)]
+                + [(t*MS, 4) for t in range(900, 1800, 30)])
     return [(t*MS, size) for block in range(0, 1800, 20)
             for size in [16 if any(a <= block < b for a, b in PEAKS[name]) else 4]
             for t in range(block, block+20, 4 if size == 16 else 20)]
@@ -30,7 +43,7 @@ class Pressure:
         return self.high
 
 
-def audit_signals(row, timeline):
+def audit_signals(row, timeline, bounded=False):
     # Rebuild state from the immutable batch clocks, without invoking the controller.
     published = row["published"]
     batches = row["batches"]
@@ -41,7 +54,8 @@ def audit_signals(row, timeline):
     for i, ((due, _), (start, _, finish), sent) in enumerate(zip(timeline, batches, published)):
         if type(sent) is not int or sent < finish or (i+1 < len(batches) and sent > batches[i+1][0]):
             raise ValueError("publication clock")
-        waits.append(start-due)
+        overlap = max(0, batches[i-1][2]-due) if i else 0
+        waits.append(overlap if bounded else start-due)
         hot = states[-1]
         if not hot and sorted(waits[-4:]+[0])[-2] >= 500000:
             hot = True
@@ -57,14 +71,18 @@ def audit_signals(row, timeline):
         return 0
     if len(events) != len(updates):
         raise ValueError("missing trainer read")
+    left = BUDGET
     for i, ((start, end), (at, count, mode)) in enumerate(zip(updates, events)):
         if type(at) is not int or type(count) is not int or at < end or count != bisect_right(published, at):
             raise ValueError("noncausal read")
         stale = at - (published[count-1] if count else 0) >= MAX_AGE
-        expected = "hold" if stale else "limit" if states[count] else "run"
+        pause = min(2*MS, end-start, left, max(0, END-at)) if bounded else end-start
+        expected = "hold" if stale else "limit" if states[count] and pause else "run"
         if mode != expected:
             raise ValueError("incorrect throttle")
-        resume = min(END, at + (end-start if mode == "limit" else 0))
+        resume = min(END, at + (pause if mode == "limit" else 0))
+        if bounded and mode == "limit":
+            left -= pause
         throttles += mode == "limit" and at < END
         if i+1 < len(updates) and (stale or updates[i+1][0] < resume):
             raise ValueError("early restart")
@@ -72,7 +90,10 @@ def audit_signals(row, timeline):
 
 
 def assess(data):
-    if data["auto_promote"] is not False or set(data["traces"]) != set(PEAKS):
+    bounded = data.get("controller") == "backlog-v2"
+    if data.get("controller") not in (None, "backlog-v2"):
+        raise ValueError("unknown controller")
+    if data["auto_promote"] is not False or set(data["traces"]) != set(TRACES if bounded else PEAKS):
         raise ValueError("unregistered traces")
     out = {}
     for name, rows in data["traces"].items():
@@ -80,7 +101,7 @@ def assess(data):
         table = review(dict(auto_promote=False, runs=rows), order=ORDER, timeline=timeline)
         results = []
         for row, stats in zip(rows, table):
-            count = audit_signals(row, timeline)
+            count = audit_signals(row, timeline, bounded)
             peak = [t[2]-due for (due,size),t in zip(timeline,row["batches"]) if size == 16]
             quiet = [t[2]-due for (due,size),t in zip(timeline,row["batches"]) if size == 4]
             results.append(dict(peak=p95(peak), quiet=p95(quiet), steps=stats["steps"],

@@ -32,3 +32,27 @@ class FeedbackTests(unittest.TestCase):
                             updates=row["updates"]+[[72*MS,80*MS]])]:
             with self.assertRaises(ValueError):
                 audit_signals({**row,**change},timeline)
+
+    def test_idle_wake_lag_is_not_backlog(self):
+        row = dict(arm="feedback", batches=[[MS,2*MS,3*MS],[11*MS,12*MS,13*MS]],
+                   published=[4*MS,14*MS], updates=[[0,15*MS]], reads=[[15*MS,2,"run"]])
+        self.assertEqual(audit_signals(row, [(0,4),(10*MS,4)], True), 0)
+        with self.assertRaises(ValueError):
+            audit_signals(row, [(0,4),(10*MS,4)])
+
+    def test_budget_and_throttle_after_overlap(self):
+        from pressure import BUDGET, END, TRACES, pause_ns
+        self.assertEqual(BUDGET, 90*MS)
+        self.assertEqual(pause_ns(9*MS, BUDGET, 0), 2*MS)
+        self.assertEqual(pause_ns(9*MS, 17, 0), 17)
+        self.assertEqual(pause_ns(9*MS, BUDGET, END-9), 9)
+        for name in TRACES:
+            self.assertEqual(sum(n for t,n in schedule(name)),2640)
+        row = dict(arm="feedback", batches=[[0,1,4*MS],[4*MS+2,5*MS,7*MS],[7*MS+2,8*MS,9*MS]],
+                   published=[4*MS+1,7*MS+1,9*MS+1], updates=[[0,10*MS],[12*MS,16*MS]],
+                   reads=[[10*MS,3,"limit"],[16*MS,3,"limit"]])
+        timeline = [(0,4),(3*MS,4),(6*MS,4)]
+        self.assertEqual(audit_signals(row,timeline,True),2)
+        row['updates'][1][0] -= 1
+        with self.assertRaises(ValueError):
+            audit_signals(row,timeline,True)
