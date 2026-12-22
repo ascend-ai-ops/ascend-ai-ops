@@ -31,25 +31,25 @@
 
 在单机双容器的 CPU 实验中，头节点跨容器读取了 13 次指标。11 次与工作节点记录一致，2 次因主动关闭端口而被拒绝。采集恢复后，连续两次核对通过才允许开启下一个任务窗口。
 
-[查看实验摘要](examples/peer-candidate.json) · [查看总控回归](https://github.com/lsjfy-open-com/ascend-ai-ops/actions/workflows/contract.yml)
+[查看实验摘要](examples/peer-candidate.json) · [查看总控回归](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/contract.yml)
 
 当前验证使用合成任务。昇腾实机性能与客户现场运行效果仍待验证。
 
 <!-- repository-map -->
 ## 全部仓库
 
-本仓管理 **6 个团队仓** 和 **34 个公共上游**。仓名直达项目，短提交号指向复测基点。标注团队权限的仓库对未授权访客可能显示 404。
+本仓管理 **6 个团队仓** 和 **34 个公共上游**。仓名直达项目，短提交号指向复测基点。所有团队仓均已公开，可在 [GitHub 组织](https://github.com/ascend-ai-ops) 中浏览。
 
 ### 团队仓
 
 | 仓库 | 职责与验证范围 | 基点 |
 |---|---|---|
-| [ray-ascend](https://github.com/lsjfy-open-com/ray-ascend) | 调度与设备适配 · 团队权限，CPU 双容器已验证 | [17a9666](https://github.com/lsjfy-open-com/ray-ascend/tree/17a96663801503e9ecc458a6c31462a819ef40d4) |
-| [inference-rsi](https://github.com/lsjfy-open-com/inference-rsi) | 跨引擎实验 · 团队权限，暂停 | 历史索引 |
-| [RSI-Harness](https://github.com/lsjfy-open-com/RSI-Harness) | 固定模型下的 Harness 训练与评测 · 脚本实验 | [c62a2ee](https://github.com/lsjfy-open-com/RSI-Harness/tree/c62a2eeb615eef61f4b55f13426370a3aa384afe) |
-| [RSI-Infra](https://github.com/lsjfy-open-com/RSI-Infra) | 沙箱制品 · Docker 配对验证 | [ab4a9e7](https://github.com/lsjfy-open-com/RSI-Infra/tree/ab4a9e704b10941ab58b7289c2bb5202ae07ff6a) |
-| [vllm-ascend](https://github.com/lsjfy-open-com/vllm-ascend) | 昇腾引擎 · 团队 fork，已核源码 | [6fd6ea1](https://github.com/lsjfy-open-com/vllm-ascend/tree/6fd6ea161b904ee4b379f6a18bc29d3e076cf25a) |
-| [vllm-ascend-dispatch-ab](https://github.com/lsjfy-open-com/vllm-ascend-dispatch-ab) | 图下发实验 · 旧样例版本不匹配 | [bc2f051](https://github.com/lsjfy-open-com/vllm-ascend-dispatch-ab/tree/bc2f051b79034da94a8a7554731bc61d982ecd8b) |
+| [ray-ascend](https://github.com/ascend-ai-ops/ray-ascend) | 调度与设备适配 · CPU 双容器已验证 | [17a9666](https://github.com/ascend-ai-ops/ray-ascend/tree/17a96663801503e9ecc458a6c31462a819ef40d4) |
+| [inference-rsi](https://github.com/ascend-ai-ops/inference-rsi) | 跨引擎实验 · 暂停 | 历史索引 |
+| [RSI-Harness](https://github.com/ascend-ai-ops/RSI-Harness) | 固定模型下的 Harness 训练与评测 · 脚本实验 | [c62a2ee](https://github.com/ascend-ai-ops/RSI-Harness/tree/c62a2eeb615eef61f4b55f13426370a3aa384afe) |
+| [RSI-Infra](https://github.com/ascend-ai-ops/RSI-Infra) | 沙箱制品 · Docker 配对验证 | [ab4a9e7](https://github.com/ascend-ai-ops/RSI-Infra/tree/ab4a9e704b10941ab58b7289c2bb5202ae07ff6a) |
+| [vllm-ascend](https://github.com/ascend-ai-ops/vllm-ascend) | 昇腾引擎 · 团队 fork，已核源码 | [6fd6ea1](https://github.com/ascend-ai-ops/vllm-ascend/tree/6fd6ea161b904ee4b379f6a18bc29d3e076cf25a) |
+| [vllm-ascend-dispatch-ab](https://github.com/ascend-ai-ops/vllm-ascend-dispatch-ab) | 图下发实验 · 旧样例版本不匹配 | [bc2f051](https://github.com/ascend-ai-ops/vllm-ascend-dispatch-ab/tree/bc2f051b79034da94a8a7554731bc61d982ecd8b) |
 
 <details>
 <summary>运行管理 · 展开公共仓库</summary>
@@ -79,7 +79,7 @@
 
 </details>
 
-公共仓按提交跟踪，部署兼容性需另行验收。[公共仓版本与复测路线](docs/upstreams.md) · [团队版本与证据](docs/repositories.md) · [全部工作流](https://github.com/lsjfy-open-com/ascend-ai-ops/actions)
+公共仓按提交跟踪，部署兼容性需另行验收。[公共仓版本与复测路线](docs/upstreams.md) · [团队版本与证据](docs/repositories.md) · [全部工作流](https://github.com/ascend-ai-ops/ascend-ai-ops/actions)
 
 <!-- /repository-map -->
 

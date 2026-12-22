@@ -1,7 +1,7 @@
 """Read-only companion registry. A review trigger is never a runtime dependency."""
 import re
 
-OWNER = "lsjfy-open-com"
+OWNER = "ascend-ai-ops"
 CORE = ("ray-ascend", "inference-rsi")
 # Stable GitHub identity, evidence boundary, and entry points into ascend_target.
 # Review scope is maintained here, never taken from a remote branch or a report.

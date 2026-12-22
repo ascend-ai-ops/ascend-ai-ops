@@ -22,11 +22,11 @@ python3 -B control.py --comparison examples/vllm-review.json --chip cuda --task 
 
 ## 跨容器监控与调度准入
 
-[Ray 65f067e](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50817213597) 在八个配额窗口之间验证采集中断和恢复。[独立复核](observability/README.md)按租户核对头节点观测、工作节点采集与沙箱租约。运行 python3 -B control.py --peer 检查[脱敏摘要](examples/peer-candidate.json)。这是单机双容器候选，默认 CPU 版本不变。
+[Ray 65f067e](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50817213597) 在八个配额窗口之间验证采集中断和恢复。[独立复核](observability/README.md)按租户核对头节点观测、工作节点采集与沙箱租约。运行 python3 -B control.py --peer 检查[脱敏摘要](examples/peer-candidate.json)。这是单机双容器候选，默认 CPU 版本不变。
 
 ## 从微型模型到全局决策
 
-[Ray 575285d](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50803907225) 对同一微型模型版本、同一个采样 Actor 和 32 个留出请求比较批量 4 和 16。两轮预热、四轮交替测量全部与全批输出摘要一致。每轮模型前向次数从 16 次变为 4 次。两次计时样本无法支持线上提速承诺。总控复核[脱敏候选](examples/batching-candidate.json)，不替换基线。
+[Ray 575285d](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50803907225) 对同一微型模型版本、同一个采样 Actor 和 32 个留出请求比较批量 4 和 16。两轮预热、四轮交替测量全部与全批输出摘要一致。每轮模型前向次数从 16 次变为 4 次。两次计时样本无法支持线上提速承诺。总控复核[脱敏候选](examples/batching-candidate.json)，不替换基线。
 
 ```sh
 python3 -B control.py --batching
@@ -68,7 +68,7 @@ GitHub Actions 只手动运行本仓离线测试，不申请跨仓凭据。运�
 
 ## 训练轨迹候选组合
 
-[969ad21 的 CPU 报告](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50640730688)验证两个 Ray 节点之间的自研轨迹接口。训练端核对 16 批轨迹和对应的有效工具租约，共 465,332 字节。第一个任务只接受第二次尝试。报告不包含原始轨迹。总控仓校验报告中的批次索引和摘要，不能据此重建原始训练数据。
+[969ad21 的 CPU 报告](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50640730688)验证两个 Ray 节点之间的自研轨迹接口。训练端核对 16 批轨迹和对应的有效工具租约，共 465,332 字节。第一个任务只接受第二次尝试。报告不包含原始轨迹。总控仓校验报告中的批次索引和摘要，不能据此重建原始训练数据。
 
 ```sh
 python3 -B control.py --candidate
@@ -79,7 +79,7 @@ python3 -B control.py --candidate --archive /path/to/candidate-cpu-report.zip
 
 ## 同机训练对照
 
-[Ray 子仓 cfe6f34](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50650017563) 在一台 CPU 托管机、两个容器内运行。同一训练进程以相同种子独立初始化两个微型 Transformer，各自做监督训练。一条路径读取 Ray 原始对象，另一条读取 JSON 轨迹。每轮使用同一组采样动作与工具回执，权重和 Adam 状态一致才向采样端同步。
+[Ray 子仓 cfe6f34](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50650017563) 在一台 CPU 托管机、两个容器内运行。同一训练进程以相同种子独立初始化两个微型 Transformer，各自做监督训练。一条路径读取 Ray 原始对象，另一条读取 JSON 轨迹。每轮使用同一组采样动作与工具回执，权重和 Adam 状态一致才向采样端同步。
 
 ```sh
 python3 -B control.py --paired
@@ -92,7 +92,7 @@ python3 -B control.py --paired --archive /path/to/paired-cpu-report.zip
 
 ## 受保护任务调度
 
-[Ray 子仓 8de7599 的合成对照](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50651750401)在 8 张独立取值的表上复用同一模型的 32 条指令。按预设种子分别排列到达顺序、保护组和故障，交替运行两种队列。每组 4 条，每张表最多执行 9 组。每组最多重试一次，超时也计费。新策略把保护组排在前面，仅对保护组立即重试，其余重试排到队尾。
+[Ray 子仓 8de7599 的合成对照](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50651750401)在 8 张独立取值的表上复用同一模型的 32 条指令。按预设种子分别排列到达顺序、保护组和故障，交替运行两种队列。每组 4 条，每张表最多执行 9 组。每组最多重试一次，超时也计费。新策略把保护组排在前面，仅对保护组立即重试，其余重试排到队尾。
 
 | 每种策略各 288 次工具调用 | 合格 | 受保护合格 | 超时调用 | 重试调用 | 从未尝试 |
 |---|---:|---:|---:|---:|---:|
@@ -110,7 +110,7 @@ python3 -B control.py --priority --archive /path/to/priority-cpu-report.zip
 
 ## 双租户工具执行与超时回收
 
-[Ray 子仓 5b0209f](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50705652622) 释放训练 Harness 后，在同一 Ray 节点上分配两个各占一半逻辑容量的 Actor。每个 Actor 只持有自己 16 条合成指令和每次尝试专用的执行凭据。两轮互换快慢角色。每轮一个租户的 750 毫秒模拟调用超过 10 毫秒期限，另一个租户在慢调用结束前完成两组各 4 条指令的 40 毫秒模拟调用。两轮均先等超时任务结束，再重试并核验归还。
+[Ray 子仓 5b0209f](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50705652622) 释放训练 Harness 后，在同一 Ray 节点上分配两个各占一半逻辑容量的 Actor。每个 Actor 只持有自己 16 条合成指令和每次尝试专用的执行凭据。两轮互换快慢角色。每轮一个租户的 750 毫秒模拟调用超过 10 毫秒期限，另一个租户在慢调用结束前完成两组各 4 条指令的 40 毫秒模拟调用。两轮均先等超时任务结束，再重试并核验归还。
 
 [双租户候选](examples/tenants-candidate.json)计入 40 次工具调用，其中 8 次超时，8 次重试，最终两租户各计 16 个正确结果。交叉凭据、错误回执及重放各拒绝两次。全流程合计 7,384 次调用。仅验证单机双容器中共享节点的逻辑分权和并发进展，硬件资源隔离、容器逃逸防护、真实多租户吞吐和生产安全均未验收。
 
@@ -123,7 +123,7 @@ python3 -B control.py --tenants --archive /path/to/tenants-cpu-report.zip
 
 ## 租户暂停、排空与恢复
 
-[Ray 子仓 c658a54](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50711891975) 对两个租户轮流注入暂停。慢调用超时后仍占用租约，驱动暂缓恢复并拒绝新任务。只有收到匹配的终态回执、核对结果且收到下一版本恢复指令后才允许重试。另一个租户继续完成两组工具调用。
+[Ray 子仓 c658a54](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50711891975) 对两个租户轮流注入暂停。慢调用超时后仍占用租约，驱动暂缓恢复并拒绝新任务。只有收到匹配的终态回执、核对结果且收到下一版本恢复指令后才允许重试。另一个租户继续完成两组工具调用。
 
 [恢复候选](examples/drain-candidate.json)沿用相同调用预算。两个租户各完成一次排空与恢复，合计拒绝两次提前恢复及四次派发，忽略四条重复指令和两条旧指令。控制状态在单一测试进程内维护，未验证控制面重启后的持久化恢复。
 
@@ -136,7 +136,7 @@ python3 -B control.py --drain --archive /path/to/drain-cpu-report.zip
 
 ## 重试控制进程中断与恢复
 
-[Ray 子仓 584e55b](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50714817974) 在两个租户的慢调用回执确认前，分别让负责重试授权的子进程写入本地 SQLite 记录后异常退出。新进程拒绝提前恢复和其他租户的回执。驱动核验原调用的终态后，每个租户有两个进程竞争同一次重试授权，只有一个获准。重放回执无法再次取得授权。
+[Ray 子仓 584e55b](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50714817974) 在两个租户的慢调用回执确认前，分别让负责重试授权的子进程写入本地 SQLite 记录后异常退出。新进程拒绝提前恢复和其他租户的回执。驱动核验原调用的终态后，每个租户有两个进程竞争同一次重试授权，只有一个获准。重放回执无法再次取得授权。
 
 [重启候选](examples/restart-candidate.json)沿用 40 次工具调用预算，包含 8 次超时调用和 8 次重试。带归档检查时，总控逐租户核对中断记录、授权结果、暂停顺序和实际执行次数。默认锁和上轮候选保持可用。
 
@@ -149,7 +149,7 @@ python3 -B control.py --restart --archive /path/to/restart-cpu-report.zip
 
 ## 授权后丢失派发请求或执行回执
 
-[Ray 子仓 d3065c3](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50717814505) 在驱动端分别模拟两种丢失。红租户没有发出重试请求。执行端确认未开始，先使旧凭据失效，再按原任务票据补发。蓝租户的重试已经完成，驱动丢弃首次返回的结果后，从原 Actor 取回回执并复核。两种情况下，每个重试组只启动一次，跨租户查询和旧凭据均被拒绝。
+[Ray 子仓 d3065c3](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50717814505) 在驱动端分别模拟两种丢失。红租户没有发出重试请求。执行端确认未开始，先使旧凭据失效，再按原任务票据补发。蓝租户的重试已经完成，驱动丢弃首次返回的结果后，从原 Actor 取回回执并复核。两种情况下，每个重试组只启动一次，跨租户查询和旧凭据均被拒绝。
 
 [派发恢复候选](examples/delivery-candidate.json)仍使用 40 次工具调用，含 8 次超时调用及 8 次重试。带归档复核时，逐租户核对授权任务、执行前后计数、终态与原租约。原组合与上一轮候选均可复测。
 
@@ -162,7 +162,7 @@ python3 -B control.py --delivery --archive /path/to/delivery-cpu-report.zip
 
 ## 执行进程退出后的回执核对与接管
 
-[Ray 子仓 c802d45](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50721127905) 让红租户在完成第二组任务并把回执交给独立 Actor 后退出，驱动未直接收到执行结果。驱动按原租约封存并核验回执，再分配新的执行者。若原结果无法确认，自动接管停止。
+[Ray 子仓 c802d45](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50721127905) 让红租户在完成第二组任务并把回执交给独立 Actor 后退出，驱动未直接收到执行结果。驱动按原租约封存并核验回执，再分配新的执行者。若原结果无法确认，自动接管停止。
 
 [接管候选](examples/handoff-candidate.json)只给新执行者分配剩余两组任务和新凭据，拒绝已完成任务重放及旧凭据派发。总控按执行者身份检查交接前后每次调用的归属，核对后续 8 次工具调用、对端租户进度和资源归还。双租户预算仍为 40 次调用。
 
@@ -175,7 +175,7 @@ python3 -B control.py --handoff --archive /path/to/handoff-cpu-report.zip
 
 ## 训练更新确认丢失与重复投递
 
-[Ray 子仓 8708e5a](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50724670923) 在第 1、8、16 批合成轨迹更新完成后，主动丢弃训练端返回值。驱动按采样端给出的轨迹摘要、任务票据和工具回执摘要找回更新结果。未知结果停止同步。只有核对成功后，才注入同一批轨迹的重复投递。
+[Ray 子仓 8708e5a](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50724670923) 在第 1、8、16 批合成轨迹更新完成后，主动丢弃训练端返回值。驱动按采样端给出的轨迹摘要、任务票据和工具回执摘要找回更新结果。未知结果停止同步。只有核对成功后，才注入同一批轨迹的重复投递。
 
 [训练确认候选](examples/ack-candidate.json)在模型版本 2、9、17 分别拒绝了无关摘要查询和重复更新。带归档复核时，总控将三个回执中的参数与 Adam 状态摘要同独立对照路径逐项关联，并核对 16 批轨迹及 18 个检查点。默认锁及上轮接管候选保持可用。
 
@@ -188,7 +188,7 @@ python3 -B control.py --ack --archive /path/to/ack-cpu-report.zip
 
 ## 训练进程替换与断点续训
 
-[Ray 子仓 a9fd119](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50728309395) 在第 8 批更新确认后、权重同步前终止原训练 Actor。驱动在内存中保存版本 9 的检查点。新 Actor 恢复两条训练路径的模型参数、Adam 状态与最近一次更新回执，拒绝重复投递的第 8 批，再执行后 8 批直至版本 17。
+[Ray 子仓 a9fd119](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50728309395) 在第 8 批更新确认后、权重同步前终止原训练 Actor。驱动在内存中保存版本 9 的检查点。新 Actor 恢复两条训练路径的模型参数、Adam 状态与最近一次更新回执，拒绝重复投递的第 8 批，再执行后 8 批直至版本 17。
 
 [续训候选](examples/resume-candidate.json)按前后 8 批的执行者身份核对交接点，检查恢复版本、轨迹摘要、模型参数和优化器状态与更新回执一致。原有默认锁和训练确认候选保持可用。总控仓不保存检查点或原始轨迹。
 
@@ -201,7 +201,7 @@ python3 -B control.py --resume --archive /path/to/resume-cpu-report.zip
 
 ## 训练端在确认前退出与采样端权重发布
 
-[Ray 子仓 11b26d9](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50731747966) 将故障提前到第 8 批完成更新、检查点交给独立 Actor 后，训练进程尚未向驱动返回确认时。驱动封存原记录并核对任务票据和轨迹摘要，新进程恢复版本 9。缺少匹配记录时停止发布。
+[Ray 子仓 11b26d9](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50731747966) 将故障提前到第 8 批完成更新、检查点交给独立 Actor 后，训练进程尚未向驱动返回确认时。驱动封存原记录并核对任务票据和轨迹摘要，新进程恢复版本 9。缺少匹配记录时停止发布。
 
 [权重发布候选](examples/publication-candidate.json)先确认采样端仍持有版本 8，再切换发布者。采样端拒绝使用旧身份标记的版本 9，接受新发布者的权重一次，并拒绝重复发布。带归档复核时，总控按训练进程身份、恢复回执和两个相邻检查点的摘要核对结果。
 
@@ -214,7 +214,7 @@ python3 -B control.py --publication --archive /path/to/publication-cpu-report.zi
 
 ## 组合服务调度反例
 
-[Ray 子仓 808ec2f](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50735544419) 在四张新合成表上复测调度。沿用同一模型与留出指令，改变数据、到达顺序、超时分布和服务组合。每个窗口有四项服务，其中一项受保护。每项都要完成两组共八次调用才算成功。任一窗口的受保护服务数或完成总数下降，拒绝候选。
+[Ray 子仓 808ec2f](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50735544419) 在四张新合成表上复测调度。沿用同一模型与留出指令，改变数据、到达顺序、超时分布和服务组合。每个窗口有四项服务，其中一项受保护。每项都要完成两组共八次调用才算成功。任一窗口的受保护服务数或完成总数下降，拒绝候选。
 
 | 策略 | 调用 | 超时 | 重试 | 未尝试 | 合格调用 | 完整服务 | 受保护服务 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -232,7 +232,7 @@ python3 -B control.py --services --archive /path/to/services-cpu-report.zip
 
 ## 依赖关系与剩余预算对调度的影响
 
-[Ray 子仓 c61435c](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50739240521) 保留原受保护优先策略的失败样例，另测新候选。调度器只依据已收到的执行结果、待处理任务和剩余派发次数判断配对服务是否仍可完成。优先保障仍有机会完成的受保护服务，再处理其他可完成的服务。没有可完成的配对时，单项调用仍单独计分。
+[Ray 子仓 c61435c](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50739240521) 保留原受保护优先策略的失败样例，另测新候选。调度器只依据已收到的执行结果、待处理任务和剩余派发次数判断配对服务是否仍可完成。优先保障仍有机会完成的受保护服务，再处理其他可完成的服务。没有可完成的配对时，单项调用仍单独计分。
 
 先回放第 13 张表。第 2 组第二次失败后，新候选转向其他可完成的服务，恢复到基线的 2 项。再对第 14 至 17 张新表单独计数。下表不含已知反例。
 
@@ -252,7 +252,7 @@ python3 -B control.py --dependencies --archive /path/to/dependencies-cpu-report.
 
 ## 双租户配额与等待成本
 
-[Ray 子仓 8c3a62a](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50744082383) 在同一个串行工具 Actor 上比较两种派发顺序。每个窗口给每个租户四组额度，每组四次调用，重试最多一组且计入额度。执行端检查任务归属、输入摘要、尝试序号和余额。四个窗口轮换先手租户，组内都使用依赖调度。
+[Ray 子仓 8c3a62a](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50744082383) 在同一个串行工具 Actor 上比较两种派发顺序。每个窗口给每个租户四组额度，每组四次调用，重试最多一组且计入额度。执行端检查任务归属、输入摘要、尝试序号和余额。四个窗口轮换先手租户，组内都使用依赖调度。
 
 | 指标 | 先用完一个租户的额度 | 轮流派发 |
 | --- | ---: | ---: |
@@ -274,7 +274,7 @@ python3 -B control.py --quota --archive /path/to/quota-cpu-report.zip
 
 ## 工具执行进程的租约与回收
 
-[Ray 子仓 86d0a6c](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50747257258) 将双租户配额试验中的每一组工具调用放入独立子进程。Harness 在启动前扣减额度，限制子进程的 CPU 时间、普通文件写入和输入大小。工具执行后，父进程等待子进程退出，清理临时目录，核验回执，再决定是否允许重试。
+[Ray 子仓 86d0a6c](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50747257258) 将双租户配额试验中的每一组工具调用放入独立子进程。Harness 在启动前扣减额度，限制子进程的 CPU 时间、普通文件写入和输入大小。工具执行后，父进程等待子进程退出，清理临时目录，核验回执，再决定是否允许重试。
 
 [进程租约候选](examples/sandbox-candidate.json)覆盖 64 组执行，其中 38 组正常退出，26 组在写出结果后的等待阶段被中断。超时组保留成本且不给成功分。两种策略合计 256 次工具调用，已含 14 组重试，结束时活跃租约为零。带归档复核时，总控按顺序核对每一组的租户、尝试、扣费、退出状态和回收记录。默认组合保持不变。
 
@@ -287,7 +287,7 @@ python3 -B control.py --sandbox --archive /path/to/sandbox-cpu-report.zip
 
 ## 运行中采集沙箱指标
 
-[Ray 子仓 a32f35c](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50756951008) 在 CPU 工作容器内用 Prometheus Python 客户端临时开放回环地址的 `/metrics`。在启动时、每个窗口首笔租约执行期间、每个窗口回收后分别读取一次。探针时间计入租约耗时，不据此比较跨轮性能。运行结束关闭监听端口。
+[Ray 子仓 a32f35c](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50756951008) 在 CPU 工作容器内用 Prometheus Python 客户端临时开放回环地址的 `/metrics`。在启动时、每个窗口首笔租约执行期间、每个窗口回收后分别读取一次。探针时间计入租约耗时，不据此比较跨轮性能。运行结束关闭监听端口。
 
 [遥测候选](examples/telemetry-candidate.json)仅保存汇总。带归档时，总控从已核对的租约独立重建 17 次采集的预期值。在途任务已扣费，尚不能记作已回收。末次四项计数依次为 256 次计费调用、其中 56 次重试调用、64 组回收、其中 26 组中断。缺帧、时间倒退、跨租户错记或在途计数不符均拒绝。默认组合不变。
 

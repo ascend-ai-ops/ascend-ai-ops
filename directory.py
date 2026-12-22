@@ -8,8 +8,8 @@ from upstreams import catalog
 START = "<!-- repository-map -->"
 END = "<!-- /repository-map -->"
 TEAM = {
-    "ray-ascend": "调度与设备适配 · 团队权限，CPU 双容器已验证",
-    "inference-rsi": "跨引擎实验 · 团队权限，暂停",
+    "ray-ascend": "调度与设备适配 · CPU 双容器已验证",
+    "inference-rsi": "跨引擎实验 · 暂停",
     "RSI-Harness": "固定模型下的 Harness 训练与评测 · 脚本实验",
     "RSI-Infra": "沙箱制品 · Docker 配对验证",
     "vllm-ascend": "昇腾引擎 · 团队 fork，已核源码",
@@ -36,7 +36,7 @@ def render():
         raise ValueError("missing team repository description")
     lines = [START, "## 全部仓库", "",
              f"本仓管理 **{len(team)} 个团队仓** 和 **{len(public)} 个公共上游**。"
-             "仓名直达项目，短提交号指向复测基点。标注团队权限的仓库对未授权访客可能显示 404。",
+             "仓名直达项目，短提交号指向复测基点。所有团队仓均已公开，可在 [GitHub 组织](https://github.com/ascend-ai-ops) 中浏览。",
              "", "### 团队仓", "", "| 仓库 | 职责与验证范围 | 基点 |", "|---|---|---|"]
     for name, desc in TEAM.items():
         url = f"https://github.com/{OWNER}/{name}"
@@ -58,7 +58,7 @@ def render():
         raise ValueError("missing or duplicated upstream")
     lines += ["", "公共仓按提交跟踪，部署兼容性需另行验收。"
               "[公共仓版本与复测路线](docs/upstreams.md) · [团队版本与证据](docs/repositories.md) · "
-              "[全部工作流](https://github.com/lsjfy-open-com/ascend-ai-ops/actions)", "", END]
+              "[全部工作流](https://github.com/ascend-ai-ops/ascend-ai-ops/actions)", "", END]
     return "\n".join(lines)
 
 

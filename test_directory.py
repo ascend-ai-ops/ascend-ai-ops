@@ -9,7 +9,10 @@ class LandingPage(unittest.TestCase):
         page = (control.ROOT / "README.md").read_text(encoding="utf-8")
         self.assertEqual(directory.refresh(page), page, "regenerate with python3 -B directory.py")
         self.assertLess(page.index(directory.START), page.index("!["))
-        self.assertIn("团队权限", directory.render())
+        self.assertNotIn("团队权限", directory.render())
+        for name in ("ray-ascend", "inference-rsi", "RSI-Harness", "RSI-Infra",
+                     "vllm-ascend", "vllm-ascend-dispatch-ab"):
+            self.assertIn(f"](https://github.com/ascend-ai-ops/{name})", directory.render())
 
     def test_landing_navigation(self):
         import re

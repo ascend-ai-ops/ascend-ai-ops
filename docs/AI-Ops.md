@@ -14,7 +14,7 @@
 
 [首版两片的 29 章基线审计](video-gap.md)区分了局部证据和完整交付。架构片 10/16、业务片 5/13 有部分实现或合成验证。其余 14 章以设计为主。新版把客户目标和全域资源管理放在首位，另列[决策域、合成反例和客户授权边界](global-ops.md)。章数不作开发完成率。
 
-[分批解码实验](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50803907225)已在一台主机的两个 CPU 容器里比较同一微型模型的两种批量。新总控比较器可在常态与高峰合成数据中排除越权、超预算、训练不足或尾时延越线的方案。两份证据相互独立，尚不能据此自动修改真实引擎、生产容器和客户资源。
+[分批解码实验](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50803907225)已在一台主机的两个 CPU 容器里比较同一微型模型的两种批量。新总控比较器可在常态与高峰合成数据中排除越权、超预算、训练不足或尾时延越线的方案。两份证据相互独立，尚不能据此自动修改真实引擎、生产容器和客户资源。
 
 ### 本次提请决策
 
@@ -158,7 +158,7 @@
 
 ### 团队维护的边界
 
-[ascend-ai-ops 总控仓](https://github.com/lsjfy-open-com/ascend-ai-ops)分开管理[34 个公共上游](upstreams.md)和[6 个团队关联仓](repositories.md)。公共上游提供可复核的代码起点，团队分支承载经授权的适配和实验。现场采用的版本另行验收。RSI-Harness 负责固定模型下的 Harness 训练与评测，在全局决策中只提供该域的实验结果。
+[ascend-ai-ops 总控仓](https://github.com/ascend-ai-ops/ascend-ai-ops)分开管理[34 个公共上游](upstreams.md)和[6 个团队关联仓](repositories.md)。公共上游提供可复核的代码起点，团队分支承载经授权的适配和实验。现场采用的版本另行验收。RSI-Harness 负责固定模型下的 Harness 训练与评测，在全局决策中只提供该域的实验结果。
 
 | 责任 | 首期工作 | 验收与停止条件 |
 |---|---|---|
@@ -194,19 +194,19 @@
 
 ## 哪些能力已经跑通
 
-> [总控仓离线契约](https://github.com/lsjfy-open-com/ascend-ai-ops/actions/runs/50757577264)已复核脱敏摘要。本地还核对了归档。推理子仓保留原暂停标记。完整多仓运行、昇腾实机、运营商现场与提案器改进均待验。
+> [总控仓离线契约](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/50757577264)已复核脱敏摘要。本地还核对了归档。推理子仓保留原暂停标记。完整多仓运行、昇腾实机、运营商现场与提案器改进均待验。
 
 ### 已核对的工程证据
 
 | 验证记录 | 本轮能证明什么 | 证据边界与判定 |
 |---|---|---|
-| [引擎评估 9d7c7e5](https://github.com/lsjfy-open-com/inference-rsi/actions/runs/50563853661) | 50 个合成场景在本地、x86 和 ARM CPU 上复算一致，能识别缺样、时延回退和证据冲突。 | 未验证真实引擎吞吐和时延。 |
-| [采样器替换 2e6d2b6](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50580125714) | 替换采样 Actor 后从训练端恢复第 13 版权重，继续至第 25 版，拒绝旧实例报告和迟到样本。 | 未覆盖训练节点丢失后的持久化恢复。 |
-| [现场规划 350a9e1](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50587452657) | Ray 实际逻辑资源与调度器替身在正常、容量不足、过期、跨租户、故障域未知五类场景中判定一致。 | 未接入客户调度器或核验物理卡。 |
-| [工具租约 11d41c8](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50632735998) | 首次租约超时后等待执行结束，再重试。384 条迟到结果未进入训练，逻辑资源已归还。 | 未验证有副作用的重试或虚机销毁。 |
-| [训推与审核 086288d](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50633771382) | 16 次策略更新复核 12,288 个 Token 的对数概率。篡改样本被拒绝。双层规则只出具复测或待审建议。 | 外部 AgentRL、审核模型和全局收益待验。 |
-| [策略对照 17a9666](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50637177030) | 各用 104 次工具调用。新任务优先使成功数从 84 增至 88，受保护任务从 8 降至 4。 | 影子审核建议拒绝。未计入战略奖惩。 |
-| [运行期指标 a32f35c](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50756951008) | 回环 HTTP 读取 17 次，核对 256 次工具调用、64 组回收和 26 组受控中断。 | 未部署 Prometheus 服务端或 Grafana。不能证明生产监控可靠性。 |
+| [引擎评估 9d7c7e5](https://github.com/ascend-ai-ops/inference-rsi/actions/runs/50563853661) | 50 个合成场景在本地、x86 和 ARM CPU 上复算一致，能识别缺样、时延回退和证据冲突。 | 未验证真实引擎吞吐和时延。 |
+| [采样器替换 2e6d2b6](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50580125714) | 替换采样 Actor 后从训练端恢复第 13 版权重，继续至第 25 版，拒绝旧实例报告和迟到样本。 | 未覆盖训练节点丢失后的持久化恢复。 |
+| [现场规划 350a9e1](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50587452657) | Ray 实际逻辑资源与调度器替身在正常、容量不足、过期、跨租户、故障域未知五类场景中判定一致。 | 未接入客户调度器或核验物理卡。 |
+| [工具租约 11d41c8](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50632735998) | 首次租约超时后等待执行结束，再重试。384 条迟到结果未进入训练，逻辑资源已归还。 | 未验证有副作用的重试或虚机销毁。 |
+| [训推与审核 086288d](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50633771382) | 16 次策略更新复核 12,288 个 Token 的对数概率。篡改样本被拒绝。双层规则只出具复测或待审建议。 | 外部 AgentRL、审核模型和全局收益待验。 |
+| [策略对照 17a9666](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50637177030) | 各用 104 次工具调用。新任务优先使成功数从 84 增至 88，受保护任务从 8 降至 4。 | 影子审核建议拒绝。未计入战略奖惩。 |
+| [运行期指标 a32f35c](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50756951008) | 回环 HTTP 读取 17 次，核对 256 次工具调用、64 组回收和 26 组受控中断。 | 未部署 Prometheus 服务端或 Grafana。不能证明生产监控可靠性。 |
 
 ### 如何理解模型指标
 
@@ -287,7 +287,7 @@
 
 当在线服务接近时延上限，先限制低优先级采样的新增并发，再延后未开始的训练。只有存在可用检查点且客户授权时，才允许对已运行任务做迁移或抢占。恢复时分批解除限额，设置观察期，避免反复扩缩。
 
-> 维护路线从私有分支对照上游基线开始。第一项硬件改造聚焦跨 Actor 传输，核对有效带宽、端到端时延、数值一致性和通信组清理。不得把逻辑 NPU 声明当成卡已就绪。
+> 维护路线从团队分支对照上游基线开始。第一项硬件改造聚焦跨 Actor 传输，核对有效带宽、端到端时延、数值一致性和通信组清理。不得把逻辑 NPU 声明当成卡已就绪。
 
 ## AgentRL、Harness 与 Sandbox
 

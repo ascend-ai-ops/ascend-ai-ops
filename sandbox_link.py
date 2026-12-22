@@ -14,7 +14,7 @@ RECIPE = "platform/scripts/node_docker.sh"
 PINS = {"RSI-Harness": "c62a2eeb615eef61f4b55f13426370a3aa384afe",
         "RSI-Infra": "ab4a9e704b10941ab58b7289c2bb5202ae07ff6a"}
 DIGEST = "cabe9826175d37e51df2ca12cfcbd9e5c52180454087fad725e35e84f63e9f46"
-JOB = "https://github.com/lsjfy-open-com/RSI-Harness/actions/runs/46339671946/job/141588097732"
+JOB = "https://github.com/ascend-ai-ops/RSI-Harness/actions/runs/46339671946/job/141588097732"
 
 
 def evidence(repos):

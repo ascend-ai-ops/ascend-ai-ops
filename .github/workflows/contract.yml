@@ -8,7 +8,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   offline:
-    if: github.repository == 'lsjfy-open-com/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:

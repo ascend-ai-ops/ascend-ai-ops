@@ -1,6 +1,6 @@
 # CPU 配额实验的监控模板
 
-这组文件只描述查询、记录规则和缺项提醒。较早的 [Ray 子仓采集器](https://github.com/lsjfy-open-com/ray-ascend/blob/575285d49b34813d0bc0cb4820951a8e07fd59d9/ci/cpu_metrics.py) 在工作容器的 `127.0.0.1` 上随机选端口，由实验进程自行读取 `/metrics`，结束即关闭。现有流程没有常驻外部端点，也没有部署 Prometheus 服务端、Grafana 或告警通道。
+这组文件只描述查询、记录规则和缺项提醒。较早的 [Ray 子仓采集器](https://github.com/ascend-ai-ops/ray-ascend/blob/575285d49b34813d0bc0cb4820951a8e07fd59d9/ci/cpu_metrics.py) 在工作容器的 `127.0.0.1` 上随机选端口，由实验进程自行读取 `/metrics`，结束即关闭。现有流程没有常驻外部端点，也没有部署 Prometheus 服务端、Grafana 或告警通道。
 
 四个 `ascend_ops_quota_*_total` 计数器按 `arm=burst|alternate` 和 `tenant=red|blue` 分组。扣账与重试按指令计，回收和中断按租约计，每组四条指令。无业务标签的 `ascend_ops_quota_active_leases` 表示当前进程是否持有在途租约。[合成实验摘要](../examples/batching-candidate.json) 记录 17 次自采、8 次在途，最终累计扣账 256 条，包含 56 条重试，共回收 64 组，其中 26 组受控中断。进程重启会重置计数。汇总值不能还原历史曲线，也不能证明具体节点已释放。
 
@@ -13,7 +13,7 @@
 
 ## 两个容器之间的采集与准入验证
 
-[Ray 双节点试验](https://github.com/lsjfy-open-com/ray-ascend/actions/runs/50817213597)使用同一台 CPU 主机的内部 Docker 网络。工作容器把同一份 Prometheus 注册表提供给工作进程和头节点。头节点在每个配额窗口之间读取指标，不对宿主机发布端口。采集发生在计时区间外，不能从这组数据推导实际吞吐收益。
+[Ray 双节点试验](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50817213597)使用同一台 CPU 主机的内部 Docker 网络。工作容器把同一份 Prometheus 注册表提供给工作进程和头节点。头节点在每个配额窗口之间读取指标，不对宿主机发布端口。采集发生在计时区间外，不能从这组数据推导实际吞吐收益。
 
 1. 初始读数和八个窗口收尾读数分别与工作进程的稳定快照比较。每次准入仅允许开启一个窗口，超过五秒即失效。
 2. 第四个窗口结束后仅关闭跨容器监听端口，验证新窗口被拒绝。恢复端口后，首次读数仍不足以放行，连续两次与原租约计数一致才继续。最后关闭采集端口，再次确认连接被拒绝。超时及格式错误会使实验失败。

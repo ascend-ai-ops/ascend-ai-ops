@@ -79,7 +79,7 @@ def plan(lock, change=None, *, repositories=(), components=()):
             "changed_repositories": sorted(set(repositories)),
             "cross_repo": "blocked: inference-rsi paused" if paused else "review only",
             "ascend": "pending hardware and software qualification", "release": False,
-            "evidence": {k: f"https://github.com/lsjfy-open-com/{k}/actions/runs/{repos[k]['run']}"
+            "evidence": {k: f"https://github.com/ascend-ai-ops/{k}/actions/runs/{repos[k]['run']}"
                          for k in CORE}}
 
 
