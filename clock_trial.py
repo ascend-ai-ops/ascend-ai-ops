@@ -26,7 +26,7 @@ def trainer(pipe, bus, order):
         policy = SequencePolicy()
         policy.supervised()
         pipe.send(fingerprint(policy.model))
-        start = pipe.recv()
+        start, floor = pipe.recv()
         updates, reads = [], []
         left = BUDGET
         cpu = time.process_time_ns()
@@ -38,12 +38,15 @@ def trainer(pipe, bus, order):
             if result[0] != "updated":
                 raise RuntimeError(result)
             updates.append([a,b])
-            if arm == "feedback":
+            if arm in ("feedback", "protected"):
                 with bus.get_lock():
                     count, last, high = bus[:]
                     now = clock()-start
                 pause = pause_ns(b-a, left, now) if high else 0
                 mode = "hold" if now-last >= MAX_AGE else "limit" if pause else "run"
+                if (arm == "protected" and mode == "limit"
+                        and len(updates)*END < floor*(now+pause)):
+                    mode = "protect"
                 reads.append([now, count, mode])
                 if mode == "hold":
                     break
@@ -59,7 +62,7 @@ def trainer(pipe, bus, order):
         pipe.recv()
 
 
-def trial(pipe, bus, order, timeline):
+def trial(pipe, bus, order, timeline, floor=0):
     torch.set_num_threads(1)
     policy = SequencePolicy()
     policy.supervised()
@@ -88,7 +91,7 @@ def trial(pipe, bus, order, timeline):
         feedback = Pressure()
         published = []
         start = clock()+100*MS
-        pipe.send(start)
+        pipe.send((start, floor))
         records, predictions = [], []
         cpu = time.process_time_ns()
         for (due, _), chunk in zip(timeline, batches):

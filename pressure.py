@@ -43,7 +43,7 @@ class Pressure:
         return self.high
 
 
-def audit_signals(row, timeline, bounded=False):
+def audit_signals(row, timeline, bounded=False, floor=0):
     # Rebuild state from the immutable batch clocks, without invoking the controller.
     published = row["published"]
     batches = row["batches"]
@@ -65,7 +65,7 @@ def audit_signals(row, timeline, bounded=False):
     events = row["reads"]
     updates = row["updates"]
     throttles = 0
-    if row["arm"] != "feedback":
+    if row["arm"] not in ("feedback", "protected"):
         if events:
             raise ValueError("control arm used feedback")
         return 0
@@ -78,6 +78,9 @@ def audit_signals(row, timeline, bounded=False):
         stale = at - (published[count-1] if count else 0) >= MAX_AGE
         pause = min(2*MS, end-start, left, max(0, END-at)) if bounded else end-start
         expected = "hold" if stale else "limit" if states[count] and pause else "run"
+        if (row["arm"] == "protected" and expected == "limit"
+                and (i+1)*END < floor*(at+pause)):
+            expected = "protect"
         if mode != expected:
             raise ValueError("incorrect throttle")
         resume = min(END, at + (pause if mode == "limit" else 0))
