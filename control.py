@@ -12,6 +12,7 @@ import engine_pair
 import upstreams
 import harness_receipt
 import peer_review
+import load_review
 import sandbox_link
 from portfolio import CORE, entrypoints, inventory, validate_registry
 from quota import check_quota, quota_replay, verify_sandbox, verify_telemetry
@@ -423,6 +424,9 @@ def extract(lock, archive):
     if "peer_monitor" in seq:
         require("batching" in result, "missing decoder regression")
         result["peer_monitor"] = peer_review.summarize(seq, workers)
+    if "load_trial" in seq:
+        require("peer_monitor" in result, "missing peer regression")
+        result["load_trial"] = load_review.summarize(seq)
     if "direct_control" in seq:
         result["parity"] = parity(seq)
     if "transport" in seq:
@@ -668,7 +672,14 @@ def peer_candidate(base, record):
     return lock
 
 
+def load_candidate(base, record):
+    lock = peer_candidate(base, record)
+    load_review.validate(record["summary"].get("load_trial", {}))
+    return lock
+
+
 REVIEWS = {
+    "load": ("load", load_candidate, "load-review"),
     "peer": ("peer", peer_candidate, "peer-review"),
     "batching": ("batching", batching_candidate, "batching-review"),
     "telemetry": ("telemetry", telemetry_candidate, "telemetry-review"),
@@ -749,6 +760,8 @@ if __name__ == "__main__":
     for key in ("parity", "priority", "tenants", "drain", "restart", "delivery", "handoff", "ack", "resume", "publication", "services", "dependencies", "quota", "sandbox", "telemetry", "batching", "peer_monitor"):
         if key in sample:
             result["control" if key == "parity" else key] = sample[key]
+    if "load_trial" in sample:
+        result["load_trial"] = sample["load_trial"]["metrics"]
     if args.archive:
         require(args.archive.stat().st_size <= 4_000_000, "archive size")
         require(extract(lock, args.archive.read_bytes()) == sample, "archived summary mismatch")

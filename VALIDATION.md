@@ -20,6 +20,24 @@ python3 -B control.py --upstream sgl-project/sglang --chip ascend --task prefill
 python3 -B control.py --comparison examples/vllm-review.json --chip cuda --task moe
 ~~~
 
+## 负载切换与请求时延
+
+[Ray dbdc8ae 双容器运行](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/51023584614) · [脱敏分批计时与复算结果](examples/load-candidate.json) · [独立复算器](load_review.py)
+
+同一 CPU rollout Actor 在训练后使用版本 17 的固定权重。每个窗口重放相同的 32 条留出请求，逐批核对输出拼接后的摘要。每轮遍历三种策略，每种策略连续经过三个窗口。六轮遍历全部策略顺序，共 54 个窗口、1,728 次请求执行。窗口之间不保留积压。批量是上限，已有多少就处理多少，不等满批。
+
+| 同时到达数 | 固定上限 4 | 固定上限 16 | 按窗口切换 4 → 16 → 4 |
+| --- | ---: | ---: | ---: |
+| 常态 8 | 1.011 | 0.536 | 0.970 |
+| 高峰 32 | 3.611 | 1.193 | 1.213 |
+| 回落 8 | 1.005 | 0.550 | 0.963 |
+
+单位为毫秒。对窗口内 32 条请求的完成时间排序，取第 31 条，再取六轮中位数。固定上限 16 在高峰六轮均快于 4，配对差中位数为 −2.421 毫秒。高峰时切换组也用 16，与固定 16 各胜三轮。常态和回落时，固定 16 可一次处理 8 条，切换组需要两批，两阶段均六轮落后。暂不采用这条切换规则。
+
+计时从一组请求在 Actor 内同时就绪开始，直到两枚 token 生成完成。排队到解码调用前，首 token 就绪以第二次前向入口近似。每组排空再送下一组，不含网络、Ray 传输、并行训练、等待凑批和冷启动。六轮共用一台主机，不能据此推算生产 SLA、昇腾收益或联合成本。
+
+运行 `python3 -B control.py --load` 复算脱敏计时。持有原始 GitHub 归档时追加 `--archive cpu-report.zip` 可核验提交、模型和请求摘要、跨容器监控、训练与回收记录。保留原基线，禁止自动发布。
+
 ## 跨容器监控与调度准入
 
 [Ray 65f067e](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50817213597) 在八个配额窗口之间验证采集中断和恢复。[独立复核](observability/README.md)按租户核对头节点观测、工作节点采集与沙箱租约。运行 python3 -B control.py --peer 检查[脱敏摘要](examples/peer-candidate.json)。这是单机双容器候选，默认 CPU 版本不变。
