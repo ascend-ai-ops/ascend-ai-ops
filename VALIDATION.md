@@ -1,6 +1,6 @@
 # Ascend AI Ops · 联调与验证记录
 
-[托管订单与推理部署](docs/order-serving.md)覆盖同一项目工单、训练、计量及独立 kind 服务回滚与 90 条受限灰度请求。[双入口试验](https://github.com/ascend-ai-ops/ascend-serving/actions/runs/51139233975)另发出 81 次请求，70 次送达，11 次去重。[写入 Pod 替换](https://github.com/ascend-ai-ops/ascend-serving/actions/runs/51184352712)另有 30 笔业务请求，29 笔结果可核对，1 笔在途结果未知。运行 `python3 -B restart_audit.py` 联合核对当前固定版本的前后两份证据。[同场用量核对](https://github.com/ascend-ai-ops/ascend-serving/actions/runs/51185610691)独立读取分类器完成记录，30 个模拟单位中 1 个有争议，整批暂停出账。
+[托管订单与推理部署](docs/order-serving.md)覆盖同一项目工单、训练、计量及独立 kind 服务回滚与 90 条受限灰度请求。[双入口试验](https://github.com/ascend-ai-ops/ascend-serving/actions/runs/51139233975)另发出 81 次请求，70 次送达，11 次去重。[写入 Pod 替换](https://github.com/ascend-ai-ops/ascend-serving/actions/runs/51184352712)另有 30 笔业务请求，29 笔结果可核对，1 笔在途结果未知。运行 `python3 -B restart_audit.py` 联合核对当前固定版本的前后两份证据。[同场用量核对](https://github.com/ascend-ai-ops/ascend-serving/actions/runs/51185610691)独立读取分类器完成记录，30 个模拟单位中 1 个有争议，整批暂停出账。订单工作流同时在单机 SQLite 上重放[争议冲正](docs/order-serving.md)，保留 dispute 制品用于核查模拟角色与并发执行顺序。
 
 [共享池训练交接与在线服务](docs/shared-pool.md)已同场运行微型推理、告警授权和训练恢复。[两轮采集中断联调](docs/blackout.md)已在同一次训练交接中验证告警保底、过期观测拒绝和恢复后再中断。
 
