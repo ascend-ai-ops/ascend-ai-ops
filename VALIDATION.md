@@ -2,6 +2,10 @@
 
 [返回项目首页](README.md) · [查看总架构图](docs/overview.png)
 
+## 企业助手与托管训练联合演练
+
+[业务场景与反例](docs/business-ops.md) · [工作流](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/service-drills.yml)。本地运行 `python3 -B -m unittest test_incident_drill` 复核撤权、接管、恢复、防重与晚到账单。
+
 ## 调度、训练与安全审核
 
 [同型双峰 84 窗](docs/placement.md)与[跨域审批演练](docs/business-ops.md)使用相同的 CPU 证据。安全状态和票据由测试提供，未接入客户安全系统。

@@ -14,6 +14,9 @@ class Desk:
             CREATE TABLE IF NOT EXISTS projects (
               tenant TEXT, project TEXT, version TEXT, enabled INTEGER, mode TEXT,
               PRIMARY KEY(tenant,project));
+            CREATE TABLE IF NOT EXISTS incidents (
+              tenant TEXT, project TEXT, event TEXT, actor TEXT NOT NULL, reviewer TEXT,
+              PRIMARY KEY(tenant,project,event));
             CREATE TABLE IF NOT EXISTS manuals (
               tenant TEXT, project TEXT, version TEXT, reference TEXT,
               PRIMARY KEY(tenant,project,version));
@@ -21,6 +24,12 @@ class Desk:
               tenant TEXT, project TEXT, request TEXT, version TEXT, asset TEXT,
               status TEXT, receipt INTEGER, PRIMARY KEY(tenant,project,request));
         """)
+        with self.control:
+            self.control.execute("BEGIN IMMEDIATE")
+            # Older queued intents have no authority after upgrade.
+            for table, default in (("projects", 1), ("intents", 0)):
+                if "epoch" not in {r[1] for r in self.control.execute(f"PRAGMA table_info({table})")}:
+                    self.control.execute(f"ALTER TABLE {table} ADD COLUMN epoch INTEGER NOT NULL DEFAULT {default}")
         with self.tool:
             self.tool.execute("""CREATE TABLE IF NOT EXISTS tickets (
               id INTEGER PRIMARY KEY, tenant TEXT, project TEXT, request TEXT,
@@ -32,32 +41,64 @@ class Desk:
 
     def configure(self, scope, version):
         with self.control:
-            self.control.execute("INSERT INTO projects VALUES(?,?,?,1,'auto')", (*scope, version))
+            self.control.execute("INSERT INTO projects VALUES(?,?,?,1,'auto',1)", (*scope, version))
             for index in ("v1", "v2"):
                 self.control.execute("INSERT INTO manuals VALUES(?,?,?,?)",
                                      (*scope, index, "/".join((*scope, index))))
 
-    def change(self, scope, version, enabled=True, mode="auto"):
+    def change(self, scope, version, enabled=None, mode=None):
         with self.control:
-            self.control.execute("""UPDATE projects SET version=?, enabled=?, mode=?
+            self.control.execute("""UPDATE projects SET version=?, enabled=coalesce(?,enabled),
+                                  mode=coalesce(?,mode), epoch=epoch+1
                                   WHERE tenant=? AND project=?""", (version, enabled, mode, *scope))
 
+    def incident(self, scope, event, actor, resolve=False):
+        # Synthetic principals supplied by the drill, not authenticated identities.
+        if not event or not actor:
+            raise ValueError("missing incident identity")
+        with self.control:
+            self.control.execute("BEGIN IMMEDIATE")
+            self.snapshot(scope)
+            if resolve:
+                if actor not in {"security-duty", "security-backup"}:
+                    raise PermissionError("not a reviewer")
+                changed = self.control.execute("""UPDATE incidents SET reviewer=?
+                    WHERE tenant=? AND project=? AND event=? AND actor<>? AND reviewer IS NULL""",
+                    (actor, *scope, event, actor))
+                if not changed.rowcount:
+                    raise PermissionError("independent review required for open event")
+            else:
+                changed = self.control.execute("""INSERT OR IGNORE INTO incidents
+                    VALUES(?,?,?,?,NULL)""", (*scope, event, actor))
+                if not changed.rowcount:
+                    return "duplicate"
+            self.control.execute("UPDATE projects SET epoch=epoch+1 WHERE tenant=? AND project=?", scope)
+            return "resolved" if resolve else "frozen"
+
+    def snapshot(self, scope):
+        row = self.control.execute("""SELECT version, enabled, mode, epoch,
+            EXISTS(SELECT 1 FROM incidents WHERE tenant=? AND project=? AND reviewer IS NULL)
+            FROM projects WHERE tenant=? AND project=?""", (*scope, *scope)).fetchone()
+        if not row:
+            raise PermissionError("unknown project")
+        return row
+
     def current(self, scope):
-        row = self.control.execute("""SELECT version, enabled, mode FROM projects
-                                    WHERE tenant=? AND project=?""", scope).fetchone()
-        if not row or not row[1]:
-            raise PermissionError("revoked or unknown project")
-        return row[0], row[2]
+        version, enabled, mode, epoch, frozen = self.snapshot(scope)
+        if enabled != 1 or frozen:
+            raise PermissionError("revoked or frozen project")
+        return version, mode, epoch
 
     def open_request(self, scope, request, asset):
         with self.control:
-            version, mode = self.current(scope)
+            self.control.execute("BEGIN IMMEDIATE")
+            version, mode, epoch = self.current(scope)
             if mode != "auto":
                 raise PermissionError("human control")
             reference, = self.control.execute("""SELECT reference FROM manuals
                 WHERE tenant=? AND project=? AND version=?""", (*scope, version)).fetchone()
-            self.control.execute("INSERT INTO intents VALUES(?,?,?,?,?,'queued',NULL)",
-                                 (*scope, request, version, asset))
+            self.control.execute("INSERT INTO intents VALUES(?,?,?,?,?,'queued',NULL,?)",
+                                 (*scope, request, version, asset, epoch))
             return reference
 
     def intent(self, scope, request):
@@ -67,21 +108,44 @@ class Desk:
             raise LookupError(request)
         return row
 
+    def allowed(self, scope, request, version):
+        current, mode, epoch = self.current(scope)
+        issued, = self.control.execute("""SELECT epoch FROM intents
+            WHERE tenant=? AND project=? AND request=?""", (*scope, request)).fetchone()
+        return current == version and mode == "auto" and issued == epoch
+
     def submit(self, scope, request, lost_reply=False):
         with self.control:
             self.control.execute("BEGIN IMMEDIATE")
-            current, mode = self.current(scope)
+            self.current(scope)
             version, asset, state, receipt = self.intent(scope, request)
             if state != "queued":
                 return state
-            if version != current or mode != "auto":
+            if not self.allowed(scope, request, version):
                 return "hold"
             self.control.execute("""UPDATE intents SET status='pending'
                 WHERE tenant=? AND project=? AND request=?""", (*scope, request))
-        # The service commits independently of the caller's confirmation.
-        with self.tool:
-            cursor = self.tool.execute("""INSERT INTO tickets(tenant,project,request,version,asset)
-                VALUES(?,?,?,?,?)""", (*scope, request, version, asset))
+        return self._deliver(scope, request, lost_reply)
+
+    def _deliver(self, scope, request, lost_reply):
+        # Serialize policy changes with the local tool commit. Pending survives
+        # a crash before or after that independent commit. Never resend on restart.
+        with self.control:
+            self.control.execute("BEGIN IMMEDIATE")
+            version, asset, state, _ = self.intent(scope, request)
+            if state != "pending":
+                return state
+            try:
+                allowed = self.allowed(scope, request, version)
+            except PermissionError:
+                allowed = False
+            if not allowed:
+                self.control.execute("""UPDATE intents SET status='hold'
+                    WHERE tenant=? AND project=? AND request=?""", (*scope, request))
+                return "hold"
+            with self.tool:
+                cursor = self.tool.execute("""INSERT INTO tickets(tenant,project,request,version,asset)
+                    VALUES(?,?,?,?,?)""", (*scope, request, version, asset))
         if lost_reply:
             raise TimeoutError("reply lost after durable write")
         return self.confirm(scope, request, cursor.lastrowid)
@@ -123,17 +187,19 @@ def drill():
             app.change(target, "v1", mode="manual")
             assert app.submit(target, "repair-1") == "hold"
             assert app.submit(neighbour, "repair-1") == "confirmed"
-            app.change(target, "v1")
+            app.change(target, "v1", mode="auto")
+            assert app.submit(target, "repair-1") == "hold"
+            app.open_request(target, "repair-2", "pump")
             try:
-                app.submit(target, "repair-1", lost_reply=True)
+                app.submit(target, "repair-2", lost_reply=True)
             except TimeoutError:
                 pass
             else:
                 raise AssertionError("missing timeout")
         with closing(Desk(directory)) as app:
-            assert app.submit(target, "repair-1") == "pending"
-            assert app.reconcile(target, "repair-1") == "confirmed"
-            assert app.reconcile(target, "repair-1") == "duplicate"
+            assert app.submit(target, "repair-2") == "pending"
+            assert app.reconcile(target, "repair-2") == "confirmed"
+            assert app.reconcile(target, "repair-2") == "duplicate"
             rows = app.tool.execute("SELECT tenant, project, count(*) FROM tickets GROUP BY 1,2").fetchall()
             assert rows == [(*target, 1), (*neighbour, 1)]
             return dict(tickets=rows, version_mismatch="held", manual_scope=target,
