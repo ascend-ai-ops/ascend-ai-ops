@@ -14,3 +14,4 @@ docker run -d --name "$name-grafana" --network "container:$name" \
   -e GF_ANALYTICS_CHECK_FOR_UPDATES=false -e GF_PLUGINS_PREINSTALL_DISABLED=true grafana/grafana:12.1.0
 docker exec "$name" python -u evening_live.py
 docker cp "$name:/tmp/evening.json" evening.json
+python3 -B evening_review.py evening.json "$GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"

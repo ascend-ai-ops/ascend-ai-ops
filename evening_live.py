@@ -4,6 +4,7 @@ from threading import Thread
 from pathlib import Path
 import json
 import os
+import time
 import numpy as np
 import ray
 
@@ -74,15 +75,15 @@ def monitor(tick, completed):
         STATUS["available"] = False
         wait(lambda: query(UP) == [0] and query("evening_completed") == [])
         return False
-    if tick != 9:
+    for _ in range(2 if tick == 10 else 1):
         STATUS.update(available=True, epoch=STATUS["epoch"]+1, completed=completed)
-        wait(lambda: query(UP) == [1] and query("evening_epoch") == [STATUS["epoch"]]
-             and query("evening_completed") == [completed])
-        if tick == 10:
-            # Require a second distinct, fully observed scrape before reopening.
-            STATUS.update(epoch=STATUS["epoch"] + 1)
-            wait(lambda: query(UP) == [1] and query("evening_epoch") == [STATUS["epoch"]]
-                 and query("evening_completed") == [completed])
+        deadline = time.monotonic() + 20
+        while query("evening_epoch") != [STATUS["epoch"]]:
+            if time.monotonic() >= deadline:
+                raise TimeoutError("no fresh scrape")
+            time.sleep(.15)
+        if query(UP) != [1] or query("evening_completed") != [completed]:
+            raise ValueError("unconfirmed state")
     return True
 
 
@@ -103,7 +104,7 @@ def run():
     def execute(batch):
         return ray.get([actors[k].work.remote(j) for k, j in zip(("a", "b"), batch)], timeout=15)
 
-    for peak, arm in [(7, a) for a in ARMS] + [(20, "paired"), (20, "balanced")]:
+    for peak, arm in [(7, a) for a in ARMS] + [(20, a) for a in ("paired", "balanced", "closing")]:
         report = replay(arm, trace(peak), execute, monitor)
         monitor(24, len(report["receipts"]))
         assert report == simulate(arm, peak) and report["held"] == [9]

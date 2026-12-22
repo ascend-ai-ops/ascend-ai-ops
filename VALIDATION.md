@@ -2,6 +2,12 @@
 
 [返回项目首页](README.md) · [查看总架构图](docs/overview.png)
 
+## 运营商晚高峰联合演练
+
+[场景、实测对照与限制](docs/operator-scope.md) · [最新运行](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/contract.yml)
+
+运行 `python3 -B -m unittest test_evening` 离线核对第二轮回执及 21 个高峰起点。工作流的 evening 作业在隔离容器运行 Ray，监控服务共享回环网络。新运行的 evening 制品保留 14 天，下载解压后运行 `python3 -B evening_review.py evening.json 完整提交号`。审核器只按照回执核对容量、批次、截止时间和缺项，不执行策略或批准上线。
+
 ## 监控与引擎实验准入
 
 [Prometheus 与 Grafana 隔离联调](observability/README.md)验证了真实查询、缺项告警、中断和恢复。[引擎实验](docs/engine-lab.md)按资源稳定时间、可用槽位、带宽及租约做准入。只使用合成资源历史，未在客户集群分配资源。

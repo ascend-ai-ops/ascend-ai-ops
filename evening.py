@@ -5,7 +5,7 @@ from math import ceil
 
 TICKS = 24
 LIMIT = {"alarm": 1, "api": 4, "train": 24}
-ARMS = ("fifo", "priority", "paired", "balanced")
+ARMS = ("fifo", "priority", "paired", "balanced", "closing")
 
 
 def trace(peak=7):
@@ -25,18 +25,20 @@ def dispatch(waiting, arm, tick):
         # Newly arrived alarms can still meet the deadline. Never drop late alarms.
         waiting.sort(key=lambda j: (j[1] != "alarm", j[1] == "alarm" and j[2] < tick,
                                     j[3], j[0]))
+    protect_train = arm == "balanced" or (
+        arm == "closing" and TICKS - tick <= LIMIT["api"])
     groups = []
     while waiting and len(groups) < 2:
         # A training step can use the second slot while a single API request
         # waits one tick for a compatible neighbour. Never defer an aged API.
-        if (arm == "balanced" and waiting[0][1] == "api" and waiting[0][2] == tick
+        if (protect_train and waiting[0][1] == "api" and waiting[0][2] == tick
                 and any(j[1] == "train" for j in waiting)):
             waiting.insert(0, waiting.pop(next(i for i,j in enumerate(waiting) if j[1] == "train")))
         first = waiting.pop(0)
         group = [first]
-        if arm in ("paired", "balanced") and first[1] == "alarm" and waiting and waiting[0][1:3] == first[1:3]:
+        if arm in ("paired", "balanced", "closing") and first[1] == "alarm" and waiting and waiting[0][1:3] == first[1:3]:
             group.append(waiting.pop(0))
-        if arm == "balanced" and first[1] == "api" and waiting and waiting[0][1] == "api":
+        if arm in ("balanced", "closing") and first[1] == "api" and waiting and waiting[0][1] == "api":
             group.append(waiting.pop(0))
         groups.append(group)
     return groups
@@ -73,9 +75,9 @@ def audit(jobs, receipts, held, arm):
             if type(key) is not int or key not in roster or key in done:
                 raise ValueError("duplicate or foreign job")
             if len(keys) > 1 and not (
-                    (arm in ("paired", "balanced") and roster[key][1] == "alarm"
+                    (arm in ("paired", "balanced", "closing") and roster[key][1] == "alarm"
                      and roster[key][1:3] == roster[keys[0]][1:3])
-                    or (arm == "balanced" and roster[key][1] == roster[keys[0]][1] == "api")):
+                    or (arm in ("balanced", "closing") and roster[key][1] == roster[keys[0]][1] == "api")):
                 raise ValueError("incompatible batch")
             done[key] = tick + 1
     scores = {}
