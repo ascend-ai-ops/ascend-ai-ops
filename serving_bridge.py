@@ -18,7 +18,14 @@ def run(folder):
     from canary import Window
     from canary_review import review
     from canary_audit import read, check
-    raw = read()
+    from gateway_audit import receipt, check_gateway
+    from proxy_review import audit as audit_proxy
+    historical = "349d140d1894c4ff477515cdd6d1ddc31b299b21"
+    previous = read()
+    print("HISTORICAL", review(previous,historical), check(previous,historical))
+    proxy = receipt("proxy")
+    print("GATEWAY", audit_proxy(proxy,pin["commit"]), check_gateway(proxy,pin["commit"]))
+    raw = receipt("canary")
     print("CANARY", review(raw,pin["commit"]), check(raw,pin["commit"]))
     data = json.loads((root/"examples/order-51077227292.json").read_text())
     audit(data,"ddd56d3f131496dfea869ee2b0b461217b002cea","51077227292-1")

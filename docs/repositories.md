@@ -8,7 +8,7 @@
 
 | 责任 | 仓与固定版本 | 变更后核对 | 当前证据范围 |
 |---|---|---|---|
-| 推理部署 | [ascend-serving](https://github.com/ascend-ai-ops/ascend-serving/tree/349d140d1894c4ff477515cdd6d1ddc31b299b21) | 端点白名单、资源余量、工单授权和质量回滚 | [kind CPU 实测与边界](order-serving.md) |
+| 推理部署 | [ascend-serving](https://github.com/ascend-ai-ops/ascend-serving/tree/b7a271f700e4aabd518711d151ea76b7c865b286) | 端点复用、工单授权、双入口共享配额、接管与排空 | [kind CPU 实测与边界](order-serving.md) |
 | 调度、设备与训推 | [ray-ascend](https://github.com/ascend-ai-ops/ray-ascend/tree/17a96663801503e9ecc458a6c31462a819ef40d4) | Ray 环境、Actor 身份、工具租约、训练版本 | 公开分支 codex/site-harness 的 [CPU 基线](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50637177030)。分批解码 575285d 仍是候选 |
 | 跨引擎评测 | [inference-rsi](https://github.com/ascend-ai-ops/inference-rsi/actions/runs/50563853661) | 只保留 9d7c7e5 的历史索引 | 暂停。禁止取源码、调度或以新清单解除限制 |
 | 任务、工具与策略 | [RSI-Harness](https://github.com/ascend-ai-ops/RSI-Harness/tree/c62a2eeb615eef61f4b55f13426370a3aa384afe) | 固定模型，复测电信任务、候选筛选、封存留出集与沙箱接口 | 脚本模型本地复跑两次。历史 [x86 和 Arm 作业](https://github.com/ascend-ai-ops/RSI-Harness/actions/runs/46339671946) |
