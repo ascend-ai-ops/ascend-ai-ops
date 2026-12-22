@@ -1,0 +1,122 @@
+"""Four-cell CPU matrix with a simultaneous on-policy learner."""
+import io
+import json
+import multiprocessing as mp
+import os
+from pathlib import Path
+import time
+
+import numpy as np
+import onnxruntime as ort
+import torch
+from torch import nn
+
+from clock_trial import trainer,until
+from cpu_sequence import SequencePolicy,prompts,target,fingerprint
+from matrix_review import ORDER,admission,arrivals,review
+
+clock=time.monotonic_ns
+
+
+class Greedy(nn.Module):
+    def __init__(self):
+        super().__init__()
+        policy=SequencePolicy()
+        policy.supervised()
+        self.decoder=policy.model
+
+    def forward(self,x):
+        a=self.decoder(x)[:,-1].argmax(-1,keepdim=True)
+        b=self.decoder(torch.cat((x,a),1))[:,-1].argmax(-1,keepdim=True)
+        return torch.cat((a,b),1)
+
+
+class Joint(nn.Module):
+    def __init__(self):
+        super().__init__()
+        torch.manual_seed(1729)
+        self.embed=nn.Embedding(17,16)
+        self.net=nn.Sequential(nn.Flatten(),nn.Linear(64,64),nn.ReLU(),nn.Linear(64,8))
+        opt=torch.optim.Adam(self.parameters(),lr=.01)
+        rows=prompts(False)
+        for _ in range(80):
+            loss=nn.functional.cross_entropy(self.logits(rows).reshape(-1,4),target(rows).flatten())
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+
+    def logits(self,x):
+        return self.net(self.embed(x)).reshape(-1,2,4)
+
+    def forward(self,x):
+        return self.logits(x).argmax(-1)
+
+
+def build(model,rows):
+    model.eval()
+    buf=io.BytesIO()
+    torch.onnx.export(model,rows,buf,input_names=["requests"],opset_version=17,dynamo=False)
+    opts=ort.SessionOptions()
+    opts.intra_op_num_threads=opts.inter_op_num_threads=1
+    session=ort.InferenceSession(buf.getvalue(),opts,providers=["CPUExecutionProvider"])
+    return {"torch":lambda x:model(torch.from_numpy(x)).numpy(),
+            "ort":lambda x:session.run(None,{"requests":x})[0]}
+
+
+def run():
+    gate=admission()
+    if gate["stable"]["mode"]!="experiment" or gate["changing"]["mode"]!="schedule":
+        raise ValueError("pool admission")
+    torch.set_num_threads(1)
+    torch.backends.mha.set_fastpath_enabled(False)
+    models={"decoder":Greedy(),"joint":Joint()}
+    rows=prompts(True)
+    batches=[x.numpy() for x in rows.split(16)]
+    engines={k:build(m,rows[:16]) for k,m in models.items()}
+    ctx=mp.get_context("spawn")
+    pipe,child=ctx.Pipe()
+    proc=ctx.Process(target=trainer,args=(child,None,["mixed"]*len(ORDER)))
+    proc.start()
+    child.close()
+    runs=[]
+    try:
+        with torch.no_grad():
+            for name,engine in ORDER:
+                fn=engines[name][engine]
+                for i in range(20):
+                    fn(batches[i%2])
+                if not pipe.poll(60):
+                    raise TimeoutError("training setup")
+                initial=pipe.recv()
+                start=clock()+100_000_000
+                pipe.send((start,0))
+                records=[]
+                for i,due in enumerate(arrivals()):
+                    until(start+due)
+                    begin=clock()
+                    out=fn(batches[i%2])
+                    finish=clock()
+                    records.append([due,begin-start,finish-start,out.tolist()])
+                if not pipe.poll(30):
+                    raise TimeoutError("training")
+                training=pipe.recv()
+                pipe.send(True)
+                runs.append(dict(model=name,engine=engine,initial=initial,training=training,
+                                 checkpoint=fingerprint(models[name]),records=records))
+        proc.join(15)
+        if proc.exitcode!=0:
+            raise RuntimeError("trainer failed")
+    finally:
+        if proc.is_alive():
+            proc.terminate()
+            proc.join()
+    return dict(commit=os.environ["GITHUB_SHA"],auto_promote=False,admission=gate,
+                torch=torch.__version__,ort=ort.__version__,rows=rows.tolist(),
+                quota=Path("/sys/fs/cgroup/cpu.max").read_text().strip(),
+                cpus=sorted(os.sched_getaffinity(0)),runs=runs)
+
+
+if __name__=="__main__":
+    data=run()
+    Path("matrix.json").write_text(json.dumps(data))
+    print("MATRIX",json.dumps(review(data,os.environ["GITHUB_SHA"])))
