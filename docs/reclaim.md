@@ -38,4 +38,4 @@ python3 -B reclaim_review.py examples/reclaim-51050542272.json dde3d879cc09c21ad
 python3 -B -m unittest test_reclaim test_lease_bill
 ```
 
-[工作流](../.github/workflows/reclaim.yml)勾选 replay_only 只复核既有记录。新试验可出现不同的信号顺序。下一步引入持续在线的受保护任务，验证共享池里其他 Actor 占用容量时，调度器能否准确识别本次释放的资源。
+[工作流](../.github/workflows/reclaim.yml)勾选 replay_only 只复核既有记录。新试验可出现不同的信号顺序。后续[共享池运行](shared-pool.md)保留在线服务，核对旁路容量与训练资源。

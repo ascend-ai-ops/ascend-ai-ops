@@ -1,5 +1,6 @@
 """Review Ray logical resources, continuous service clocks and protected requests."""
 import json
+import re
 from math import ceil
 from pathlib import Path
 import sys
@@ -40,16 +41,20 @@ def audit(d, sha):
             or [r[:3] for r in d["steps"]] != [[1,old,1],[2,old,1],[3,new,3],[4,new,3]]
             or len(set(r[3] for r in d["steps"])) != 4
             or d["restored"] != d["reference"] or d["reference"]["version"] != 5
-            or d["reference"]["exact_matches"] != 32):
+            or d["reference"]["exact_matches"] != 32
+            or not re.fullmatch("[a-f0-9]{64}", d["reference"]["digest"])
+            or not all(re.fullmatch("[a-f0-9]{64}",r[3]) for r in d["steps"])
+            or not 0 <= d["reference"]["expected_reward"] <= 1):
         raise ValueError("wrong progress")
     delays = []
     start, stop = d["window"]
-    if not 0 < start < states[0]["at"] or stop <= states[-1]["at"]:
+    if stop != d["stop_ns"] or not 0 < start < states[0]["at"] or stop <= states[-1]["at"]:
         raise ValueError("coverage")
     if len(d["api"]) != (stop-start+PERIOD-1)//PERIOD:
         raise ValueError("missing request")
     for i,(seq,who,due,sent,begin,end,done,matches) in enumerate(d["api"]):
         if (seq != i or who != service or due != start+i*PERIOD or matches != 4
+                or (i and sent < d["api"][i-1][6])
                 or not due <= sent <= begin < end <= done):
             raise ValueError("invalid inference")
         delays.append(done-due)
@@ -68,7 +73,8 @@ def audit(d, sha):
         alarm_times.append(done-due)
     return dict(batches=len(delays),api_p95_ns=sorted(delays)[ceil(.95*len(delays))-1],
                 api_max_ns=max(delays),alarms=2*len(alarm_times),alarm_ns=alarm_times,
-                late=2*sum(t>LIMIT for t in alarm_times),release=False)
+                late=2*sum(t>LIMIT for t in alarm_times),
+                alarm_budget_met=all(t<=LIMIT for t in alarm_times),release=False)
 
 
 if __name__ == "__main__":
