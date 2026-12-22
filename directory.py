@@ -35,7 +35,7 @@ def render():
     if set(team) != TEAM.keys():
         raise ValueError("missing team repository description")
     lines = [START, "## 全部仓库", "",
-             f"本仓是项目总入口，关联 **{len(team)} 个团队仓** 和 **{len(public)} 个公共上游**。"
+             f"本仓管理 **{len(team)} 个团队仓** 和 **{len(public)} 个公共上游**。"
              "仓名直达项目，短提交号指向复测基点。标注团队权限的仓库对未授权访客可能显示 404。",
              "", "### 团队仓", "", "| 仓库 | 职责与验证范围 | 基点 |", "|---|---|---|"]
     for name, desc in TEAM.items():
@@ -45,7 +45,7 @@ def render():
         lines.append(f"| [{name}]({url}) | {desc} | {ref} |")
     included = []
     for track, title in (("operations", "运行管理"), ("optimization", "训推与算子优化")):
-        lines += ["", "### " + title, "", "| 领域 | 公共上游 |", "|---|---|"]
+        lines += ["", "<details>", "<summary>" + title + " · 展开公共仓库</summary>", "", "### " + title, "", "| 领域 | 公共上游 |", "|---|---|"]
         for domain, roles in GROUPS.items():
             names = [name for name, p in public.items()
                      if p["role"] in roles.split() and p["track"] == track]
@@ -53,6 +53,7 @@ def render():
                 included.extend(names)
                 links = " · ".join(f"[{name}](https://github.com/{name})" for name in names)
                 lines.append(f"| {domain} | {links} |")
+        lines += ["", "</details>"]
     if sorted(included) != sorted(public):
         raise ValueError("missing or duplicated upstream")
     lines += ["", "公共仓按提交跟踪，部署兼容性需另行验收。"
