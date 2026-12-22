@@ -5,7 +5,7 @@
       "branch": "main",
       "state": "kind-cpu",
       "github_id": 1507319582,
-      "commit": "da6b239b61e26f8610d420cdefb6fee6f2bae211"
+      "commit": "fa951f87b014aa2045694051c9488ce3c5fba8e6"
     },
     "inference-rsi": {
       "branch": "codex/service-ops-ci",

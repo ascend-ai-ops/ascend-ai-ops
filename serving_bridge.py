@@ -29,6 +29,10 @@ def run(folder):
     from restart_audit import read_restart, reconcile
     restart = read_restart()
     print("RESTART", review_restart(restart,pin["commit"]), reconcile(restart,proxy,pin["commit"]))
+    from settlement_review import audit as review_usage
+    from usage_audit import audit_usage
+    usage = receipt("settlement")
+    print("USAGE", review_usage(usage,pin["commit"]), audit_usage(usage,restart,pin["commit"]))
     raw = receipt("canary")
     print("CANARY", review(raw,pin["commit"]), check(raw,pin["commit"]))
     data = json.loads((root/"examples/order-51077227292.json").read_text())

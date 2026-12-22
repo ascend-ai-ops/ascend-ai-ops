@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: ascend-ai-ops/ascend-serving
-          ref: da6b239b61e26f8610d420cdefb6fee6f2bae211
+          ref: fa951f87b014aa2045694051c9488ce3c5fba8e6
           path: serving-source
           persist-credentials: false
       - run: python3 -B serving_bridge.py serving-source
