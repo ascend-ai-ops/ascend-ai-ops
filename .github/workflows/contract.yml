@@ -20,3 +20,13 @@ jobs:
           python3 -B -m unittest -v
           python3 -B control.py --changed hccl | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
+  monitoring:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Import Grafana dashboard and replay quota telemetry through Prometheus
+        run: bash observability/live.sh
