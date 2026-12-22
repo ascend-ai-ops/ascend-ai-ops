@@ -38,12 +38,15 @@ jobs:
         run: |
           docker build -t timed -f matrix.Dockerfile .
           trap 'docker rm -f trial >/dev/null 2>&1 || true' EXIT
-          docker run --network none --cpu-period=10000 --cpu-quota=10000 --memory=4g -e GITHUB_SHA --name trial timed python -u matrix_trial.py | tee -a "$GITHUB_STEP_SUMMARY"
-          docker cp trial:/lab/matrix.json matrix.json
-          python3 -B -c 'import os,json,matrix_review as m;print(m.review(json.load(open("matrix.json")),os.environ["GITHUB_SHA"]))'
+          for mode in normal defer; do
+            docker run --network none --cpu-period=10000 --cpu-quota=10000 --memory=4g -e GITHUB_SHA -e GC_MODE="$mode" --name trial timed python -u matrix_trial.py | tee -a "$GITHUB_STEP_SUMMARY"
+            docker cp trial:/lab/matrix.json "matrix-$mode.json"
+            docker rm trial
+          done
+          python3 -B matrix_gc.py | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: matrix
-          path: matrix.json
+          path: matrix-*.json
           retention-days: 14
           if-no-files-found: error

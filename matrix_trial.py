@@ -1,4 +1,5 @@
 """Four-cell CPU matrix with a simultaneous on-policy learner."""
+import gc
 import io
 import json
 import multiprocessing as mp
@@ -13,7 +14,8 @@ from torch import nn
 
 from clock_trial import trainer,until
 from cpu_sequence import SequencePolicy,prompts,target,fingerprint
-from matrix_review import ORDER,admission,arrivals,review
+from matrix_review import ORDER,admission,arrivals
+from matrix_guard import inspect
 
 clock=time.monotonic_ns
 
@@ -79,6 +81,11 @@ def run():
     proc.start()
     child.close()
     runs=[]
+    events=[]
+    def watch(phase,info):
+        events.append([clock(),phase,info["generation"]])
+    gc.callbacks.append(watch)
+    defer=os.environ["GC_MODE"]=="defer"
     try:
         with torch.no_grad():
             for name,engine in ORDER:
@@ -88,6 +95,8 @@ def run():
                 if not pipe.poll(60):
                     raise TimeoutError("training setup")
                 initial=pipe.recv()
+                if defer:
+                    gc.disable()
                 start=clock()+100_000_000
                 pipe.send((start,0))
                 records=[]
@@ -100,9 +109,12 @@ def run():
                 if not pipe.poll(30):
                     raise TimeoutError("training")
                 training=pipe.recv()
+                if defer:
+                    gc.enable()
+                    gc.collect()
                 pipe.send(True)
                 runs.append(dict(model=name,engine=engine,initial=initial,training=training,
-                                 checkpoint=fingerprint(models[name]),records=records))
+                                 start=start,checkpoint=fingerprint(models[name]),records=records))
         proc.join(15)
         if proc.exitcode!=0:
             raise RuntimeError("trainer failed")
@@ -110,7 +122,7 @@ def run():
         if proc.is_alive():
             proc.terminate()
             proc.join()
-    return dict(commit=os.environ["GITHUB_SHA"],auto_promote=False,admission=gate,
+    return dict(gc_mode=os.environ["GC_MODE"],gc_events=events,commit=os.environ["GITHUB_SHA"],auto_promote=False,admission=gate,
                 torch=torch.__version__,ort=ort.__version__,rows=rows.tolist(),
                 quota=Path("/sys/fs/cgroup/cpu.max").read_text().strip(),
                 cpus=sorted(os.sched_getaffinity(0)),runs=runs)
@@ -119,4 +131,4 @@ def run():
 if __name__=="__main__":
     data=run()
     Path("matrix.json").write_text(json.dumps(data))
-    print("MATRIX",json.dumps(review(data,os.environ["GITHUB_SHA"])))
+    print("MATRIX",json.dumps(inspect(data,os.environ["GITHUB_SHA"])))
