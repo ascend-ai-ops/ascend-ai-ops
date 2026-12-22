@@ -752,6 +752,7 @@ if __name__ == "__main__":
     if args.inventory:
         result["repositories"] = inventory(lock)
         result["public_sources"] = public
+        result["monitoring_forks"] = upstreams.OPS_FORKS
     if args.inventory or "RSI-Harness" in result["repository_reviews"]:
         result["sandbox_link"] = sandbox_link.evidence(lock["repositories"])
         result["scripted_harness"] = harness_receipt.validate(

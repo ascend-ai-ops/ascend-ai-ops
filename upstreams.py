@@ -9,6 +9,10 @@ OPERATIONS = "operations"
 TUNING = "optimization"
 VLLM, NPU, SGL = "vllm-project/vllm", "vllm-project/vllm-ascend", "sgl-project/sglang"
 PROM, GRAF = "prometheus/prometheus", "grafana/grafana"
+OPS_FORKS = {
+    PROM: dict(repository="ascend-ai-ops/prometheus", id=1506911738),
+    GRAF: dict(repository="ascend-ai-ops/grafana", id=1506911911),
+}
 # This is the set of repositories to inspect for each family, not confirmed support.
 FAMILIES = {
     "ascend": {VLLM, NPU, SGL, "sgl-project/sgl-kernel-npu", "Ascend/pytorch",

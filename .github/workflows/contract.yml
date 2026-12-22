@@ -30,3 +30,21 @@ jobs:
           persist-credentials: false
       - name: Import Grafana dashboard and replay quota telemetry through Prometheus
         run: bash observability/live.sh
+  engine-lab:
+    needs: [offline, monitoring]
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Replay admission and compare CPU inference and gradient accumulation
+        run: |
+          docker build -t ops-lab - < observability/lab.Dockerfile
+          docker run --rm --network none --cpus=2 --memory=1g --read-only --tmpfs /tmp \
+            -v "$PWD/engine_lab.py:/lab/engine_lab.py:ro" \
+            -v "$PWD/campaign.py:/lab/campaign.py:ro" \
+            -v "$PWD/optimize.py:/lab/optimize.py:ro" \
+            ops-lab | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash

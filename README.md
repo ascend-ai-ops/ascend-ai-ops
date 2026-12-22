@@ -51,6 +51,15 @@
 | [vllm-ascend](https://github.com/ascend-ai-ops/vllm-ascend) | 昇腾引擎 · 团队 fork，已核源码 | [6fd6ea1](https://github.com/ascend-ai-ops/vllm-ascend/tree/6fd6ea161b904ee4b379f6a18bc29d3e076cf25a) |
 | [vllm-ascend-dispatch-ab](https://github.com/ascend-ai-ops/vllm-ascend-dispatch-ab) | 图下发实验 · 旧样例版本不匹配 | [bc2f051](https://github.com/ascend-ai-ops/vllm-ascend-dispatch-ab/tree/bc2f051b79034da94a8a7554731bc61d982ecd8b) |
 
+### 监控开发仓
+
+两份组织 fork 对应下方的官方上游。服务验证使用发布镜像，源码改造另行验收。
+
+- [ascend-ai-ops/grafana](https://github.com/ascend-ai-ops/grafana) · [官方基线 245bff3](https://github.com/grafana/grafana/tree/245bff35ca89776c537c1ed55b659210c4298789)
+- [ascend-ai-ops/prometheus](https://github.com/ascend-ai-ops/prometheus) · [官方基线 032e10b](https://github.com/prometheus/prometheus/tree/032e10b20723050d460ef9c273c4321e5af207b5)
+
+[监控联调](observability/README.md) · [资源调度与训推实验](docs/engine-lab.md)
+
 <details>
 <summary>运行管理 · 展开公共仓库</summary>
 

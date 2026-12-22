@@ -2,6 +2,7 @@
 from pathlib import Path
 
 import control
+import upstreams
 from portfolio import OWNER
 from upstreams import catalog
 
@@ -43,6 +44,14 @@ def render():
         sha = team[name]["commit"]
         ref = f"[{sha[:7]}]({url}/tree/{sha})" if sha else "历史索引"
         lines.append(f"| [{name}]({url}) | {desc} | {ref} |")
+    lines += ["", "### 监控开发仓", "",
+              "两份组织 fork 对应下方的官方上游。服务验证使用发布镜像，源码改造另行验收。", ""]
+    for source, item in sorted(upstreams.OPS_FORKS.items()):
+        name = item["repository"]
+        sha = public[source]["commit"]
+        lines.append(f"- [{name}](https://github.com/{name}) · "
+                     f"[官方基线 {sha[:7]}](https://github.com/{source}/tree/{sha})")
+    lines += ["", "[监控联调](observability/README.md) · [资源调度与训推实验](docs/engine-lab.md)"]
     included = []
     for track, title in (("operations", "运行管理"), ("optimization", "训推与算子优化")):
         lines += ["", "<details>", "<summary>" + title + " · 展开公共仓库</summary>", "", "### " + title, "", "| 领域 | 公共上游 |", "|---|---|"]

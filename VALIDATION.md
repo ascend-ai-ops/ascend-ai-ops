@@ -2,6 +2,10 @@
 
 [返回项目首页](README.md) · [查看总架构图](docs/overview.png)
 
+## 监控与引擎实验准入
+
+[Prometheus 与 Grafana 隔离联调](observability/README.md)验证了真实查询、缺项告警、中断和恢复。[引擎实验](docs/engine-lab.md)按资源稳定时间、可用槽位、带宽及租约做准入。只使用合成资源历史，未在客户集群分配资源。
+
 ## 多仓联合管理
 
 版本清单更新后运行 `python3 -B directory.py` 同步首页。离线回归会检查每个仓库是否在索引中出现一次。
