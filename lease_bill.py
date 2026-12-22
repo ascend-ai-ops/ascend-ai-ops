@@ -56,3 +56,19 @@ def _match(steps, run, lines):
             reversed_ids.add(line.reverses)
         billed[key] += line.units
     return "matched" if billed == expected else "pending"
+
+
+def match_epochs(steps, leases, run, meter):
+    """Validate the owner generation even for attempts later reversed."""
+    released = {(owner,epoch) for owner,epoch,state in leases if state=="released"}
+    if not released or len(released) != len(leases):
+        return "pending"
+    lines = []
+    for row in meter:
+        line = Line(**row["line"])
+        if type(row["epoch"]) is not int or (line.owner,row["epoch"]) not in released:
+            return "invalid"
+        lines.append(line)
+    if any((owner,epoch) not in released for _,owner,epoch,_ in steps):
+        return "invalid"
+    return _match(steps,run,lines)

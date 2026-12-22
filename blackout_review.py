@@ -22,8 +22,8 @@ def recovery(rows):
             and 0 < second["at"]-first["at"] <= 2_000_000_000)
 
 
-def audit(d, revision):
-    summary = pool_audit(d, revision)
+def audit(d, revision, *, new_epoch=3):
+    summary = pool_audit(d, revision, new_epoch=new_epoch)
     readings = d["readings"]
     flap = d.get("flap") is True
     if len(readings) != (7 if flap else 5):

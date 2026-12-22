@@ -21,7 +21,7 @@ def ready(row, owner):
     return not row["alive"] and cpu >= 1 and train == 1
 
 
-def audit(d, sha):
+def audit(d, sha, *, new_epoch=3):
     if (d["commit"] != sha or d["auto_promote"] is not False or d["capacity"] != [3,1,1]
             or len(set(d["owners"])) != 4 or not all(x.isdigit() for x in d["owners"])):
         raise ValueError("wrong pool")
@@ -37,8 +37,8 @@ def audit(d, sha):
                 or (i and row["at"] <= states[i-1]["at"])):
             raise ValueError("wrong transition")
     if (d["early"] != "held" or d["revoke"] != "denied" or d["stale"] != "denied"
-            or d["leases"] != [[old,1,"released"],[new,3,"released"]]
-            or [r[:3] for r in d["steps"]] != [[1,old,1],[2,old,1],[3,new,3],[4,new,3]]
+            or d["leases"] != [[old,1,"released"],[new,new_epoch,"released"]]
+            or [r[:3] for r in d["steps"]] != [[1,old,1],[2,old,1],[3,new,new_epoch],[4,new,new_epoch]]
             or len(set(r[3] for r in d["steps"])) != 4
             or d["restored"] != d["reference"] or d["reference"]["version"] != 5
             or d["reference"]["exact_matches"] != 32

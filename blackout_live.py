@@ -93,7 +93,7 @@ class Monitor:
         d["admitted_ns"] = clock()
 
 
-if __name__ == "__main__":
+def run(order=None, review=audit, output="/tmp/blackout.json"):
     ray.init(num_cpus=3,resources={"training":1,"online":1},
              include_dashboard=False,object_store_memory=128*1024**2)
     try:
@@ -105,10 +105,14 @@ if __name__ == "__main__":
             Thread(target=server.serve_forever,daemon=True).start()
             try:
                 with TemporaryDirectory() as directory, closing(Desk(directory)) as desk:
-                    raw = json.dumps(exercise(Path(directory),desk,Monitor(server)))
-                    print(audit(json.loads(raw),os.environ["GITHUB_SHA"]))
-                    Path("/tmp/blackout.json").write_text(raw)
+                    raw = json.dumps(exercise(Path(directory),desk,Monitor(server),order))
+                    print(review(json.loads(raw),os.environ["GITHUB_SHA"]))
+                    Path(output).write_text(raw)
             finally:
                 server.shutdown()
     finally:
         ray.shutdown()
+
+
+if __name__ == "__main__":
+    run()

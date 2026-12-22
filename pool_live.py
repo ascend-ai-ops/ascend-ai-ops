@@ -146,7 +146,7 @@ def alarm(d, service, phase):
     time.sleep(.2)  # observation interval for the independent API stream
 
 
-def exercise(root, desk, monitor=None):
+def exercise(root, desk, monitor=None, order=None):
     dispatch = monitor.dispatch if monitor else alarm
     desk.configure(SCOPE,"v1")
     ledger = Ledger(desk)
@@ -165,6 +165,8 @@ def exercise(root, desk, monitor=None):
                 raise TimeoutError("API failed to start")
             snapshot(d,old,[0,0,0],True,True)
             token = ledger.issue(old,120_000_000_000)
+            if order:
+                order.open(desk)
             for step in (1,2):
                 if get(a.prepare.remote(token)) != step or get(a.publish.remote()) != "committed":
                     raise ValueError("initial training")
@@ -179,6 +181,8 @@ def exercise(root, desk, monitor=None):
                 d["early"] = "held"
             dispatch(d,service,PHASES[1])
             desk.incident(SCOPE,"alert","security-duty")
+            if order:
+                order.freeze(desk)
             (root/"continue").touch()
             d["revoke"] = get(task)
             a.stop.remote()
@@ -187,12 +191,18 @@ def exercise(root, desk, monitor=None):
             dispatch(d,service,PHASES[2])
             if monitor:
                 monitor.recover(d)
+            if order:
+                order.healthy(desk,ledger)
             desk.incident(SCOPE,"alert","security-backup",True)
+            if order:
+                order.manual(desk,ledger)
             b = factory.remote(str(root))
             new = get(b.identity.remote())
             owners.append(new)
             snapshot(d,new,[1,0,0],True,False)
             fresh = ledger.issue(new,120_000_000_000)
+            if order:
+                order.resumed(desk)
             d["stale"] = get(b.prepare.remote(token))
             for step in (3,4):
                 if get(b.prepare.remote(fresh)) != step or get(b.publish.remote()) != "committed":
@@ -209,6 +219,8 @@ def exercise(root, desk, monitor=None):
         live.result()
     d["steps"] = ledger.receipts()
     d["leases"] = ledger.db.execute("SELECT owner,epoch,closed FROM leases ORDER BY rowid").fetchall()
+    if order:
+        order.finish(desk,d)
     reference = initial()
     for _ in range(4):
         train(reference)
