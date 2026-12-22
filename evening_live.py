@@ -11,6 +11,8 @@ import ray
 from ray_ascend.actor_survey import ActorSurvey
 from ray_ascend.capabilities import snapshot
 from observability.live import api, query, wait
+from uuid import uuid4
+from alarm_reserve import Permit, CASES, observe, alarms, verify
 from evening import ARMS, replay, trace, simulate
 
 STATUS = dict(epoch=0, completed=0, available=True)
@@ -38,6 +40,21 @@ class Slot:
     def __init__(self, role):
         self.role = role
         self.calls = 0
+        self.permit = Permit(role)
+
+    def standby(self, challenge):
+        return dict(actor=self.identity(), role=self.role, calls=self.calls, challenge=challenge)
+
+    def grant(self, case):
+        return self.permit.grant(case, time.monotonic())
+
+    def revoke(self):
+        self.permit.revoke()
+
+    def emergency(self, case, tick, group):
+        if not self.permit.consume(case, tick, group, time.monotonic()):
+            return []
+        return self.work(group)
 
     def identity(self):
         return ray.get_runtime_context().get_actor_id()
@@ -110,12 +127,52 @@ def run():
         assert report == simulate(arm, peak) and report["held"] == [9]
         data["results"][f"{arm}-{peak}"] = report
         print("RESULT", arm, report["scores"], "pending", report["unfinished"], flush=True)
+    data["reserve"] = {}
+    for case in CASES:
+        workers = ("a", "b")
+        initial = dict(zip(workers, ray.get([actors[k].count.remote() for k in workers])))
+        evidence = {}
+        def primary(tick, completed):
+            ok = monitor(tick, completed)
+            if tick == 8:
+                evidence["granted"] = ray.get(actors["a"].grant.remote(case))
+            if tick == 10:
+                evidence["recovery_epochs"] = STATUS["epoch"] - evidence.pop("before_recovery")
+            return ok
+
+        def backup(tick, waiting, receipts):
+            evidence["before_recovery"] = STATUS["epoch"]
+            assert [j for j in waiting if j[1:3] == ("alarm", tick)] == alarms()
+            challenge = uuid4().hex
+            start = time.monotonic()
+            rows = ray.get([actors[k].standby.remote(challenge) for k in workers], timeout=3)
+            if case == "stale":
+                rows[0]["challenge"] = "previous"
+            expected = {k: initial[k] + sum(w == i for _, w, _ in receipts)
+                        for i, k in enumerate(workers)}
+            fresh = observe(rows, {k: ids[k] for k in workers}, challenge,
+                            expected, time.monotonic() - start)
+            evidence.update(fresh=fresh, revoked=case == "revoked")
+            if case == "revoked" or not fresh:
+                ray.get(actors["a"].revoke.remote())
+            def attempt():
+                return ray.get(actors["a"].emergency.remote(case, tick, alarms()), timeout=3)
+            reply = attempt() if fresh else []
+            evidence.update(accepted=bool(reply), replayed=bool(attempt()))
+            return reply
+
+        evidence["report"] = replay("closing", trace(7), execute, primary, backup)
+        monitor(24, len(evidence["report"]["receipts"]))
+        data["reserve"][case] = evidence
+        print("RESERVE", case, evidence["report"]["scores"], flush=True)
+    verify(data["reserve"], data["results"]["closing-7"])
     data["shared_calls"] = sum(ray.get([actors[k].count.remote() for k in ("a", "b")]))
-    assert data["shared_calls"] == sum(len(r["receipts"]) for r in data["results"].values())
+    total = sum(len(r["receipts"]) for r in data["results"].values())
+    assert data["shared_calls"] == total + sum(len(e["report"]["receipts"]) for e in data["reserve"].values())
     data["dedicated_calls"] = ray.get(actors["dedicated"].count.remote())
     assert data["dedicated_calls"] == 0
     data["confirmed_epochs"] = STATUS["epoch"]
-    assert data["confirmed_epochs"] == 25 * len(data["results"])
+    assert data["confirmed_epochs"] == 25 * (len(data["results"]) + len(CASES))
     for actor in actors.values():
         ray.kill(actor)
     wait(lambda: ray.available_resources().get("CPU", 0) == 3)

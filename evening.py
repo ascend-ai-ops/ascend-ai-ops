@@ -44,12 +44,22 @@ def dispatch(waiting, arm, tick):
     return groups
 
 
-def replay(arm, jobs, execute, gate):
+def replay(arm, jobs, execute, gate, reserve=None):
     waiting, receipts, held = [], [], []
     for tick in range(TICKS):
         waiting.extend(j for j in jobs if j[2] == tick)
         if not gate(tick, len(receipts)):
-            held.append(tick)
+            # The normal allocator stays closed even when the reserve is used.
+            reply = reserve(tick, waiting, receipts) if reserve else []
+            if not reply:
+                held.append(tick)
+                continue
+            ready = [j for j in waiting if j[1:3] == ("alarm", tick)]
+            if (tick != 9 or len(ready) != 2
+                    or reply != [(j[0], True) for j in ready]):
+                raise ValueError("unconfirmed alarm reserve")
+            waiting = [j for j in waiting if j not in ready]
+            receipts.append([tick, 0, [j[0] for j in ready]])
             continue
         groups = dispatch(waiting, arm, tick)
         replies = execute(groups)
