@@ -54,9 +54,9 @@ def calibrate(rows):
     return thresholds(measurements(rows, AA, schedule("compressed")))
 
 
-def decide(base, row, limits):
+def decide(base, row, limits, *, placed=False):
     delta = base["peak"] - row["peak"]
-    checks = dict(acted=row["limits"] > 0,
+    checks = dict(acted=placed or row["limits"] > 0,
                   noise=delta > limits["noise_ns"],
                   magnitude=10*delta > base["peak"],
                   progress=row["steps"] >= limits["target"] and 10*row["steps"] >= 9*base["steps"],

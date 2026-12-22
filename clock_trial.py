@@ -20,9 +20,10 @@ def until(deadline):
         time.sleep(left / 1e9)
 
 
-def trainer(pipe, bus, order):
+def trainer(pipe, bus, order, probe=None):
     torch.set_num_threads(1)
     for arm in order:
+        placement = probe.place(arm) if probe else None
         policy = SequencePolicy()
         policy.supervised()
         pipe.send(fingerprint(policy.model))
@@ -57,12 +58,12 @@ def trainer(pipe, bus, order):
                 until(start + min(2*PHASE, b + (b-a)))
         until(start+END)
         used = time.process_time_ns()-cpu
-        pipe.send(dict(updates=updates, reads=reads, trainer_cpu_ns=used, version=policy.version,
+        pipe.send(dict(**({"train_mask": placement} if probe else {}), updates=updates, reads=reads, trainer_cpu_ns=used, version=policy.version,
                        trainer_end=fingerprint(policy.model), final_eval=policy.evaluate()))
         pipe.recv()
 
 
-def trial(pipe, bus, order, timeline, floor=0):
+def trial(pipe, bus, order, timeline, floor=0, probe=None):
     torch.set_num_threads(1)
     policy = SequencePolicy()
     policy.supervised()
@@ -87,6 +88,9 @@ def trial(pipe, bus, order, timeline, floor=0):
         if not pipe.poll(60):
             raise TimeoutError("trainer not ready")
         trainer_start = pipe.recv()
+        extra = {}
+        if probe:
+            extra = dict(infer_mask=probe.place(arm), counters=[probe.sample()], batch_cpu=[])
         bus[:] = [0, 0, 0]
         feedback = Pressure()
         published = []
@@ -98,8 +102,14 @@ def trial(pipe, bus, order, timeline, floor=0):
             until(start+due)
             first.clear()
             begin = clock()
+            if probe:
+                before = time.process_time_ns()
             output = model.generate(chunk, greedy=True)
+            if probe:
+                extra["batch_cpu"].append(time.process_time_ns()-before)
             finish = clock()
+            if probe:
+                extra["counters"].append(probe.sample())
             backlog = max(0, records[-1][2] - due) if records else 0
             high = feedback.observe(backlog)
             with bus.get_lock():
@@ -116,9 +126,11 @@ def trial(pipe, bus, order, timeline, floor=0):
         mismatches = sum(not torch.equal(a, b) for a,b in zip(predictions, expected))
         runs.append(dict(arm=arm, checkpoint=checkpoint, changed=fingerprint(model)!=checkpoint,
                          trainer_start=trainer_start, batches=records, published=published, infer_cpu_ns=infer_cpu,
-                         mismatches=mismatches, matches=base["exact_matches"], **train))
+                         mismatches=mismatches, matches=base["exact_matches"], **train, **extra))
         pipe.send(True)
         print(arm, train["version"], mismatches, flush=True)
+    if probe:
+        probe.place("mixed")
     handle.remove()
     return dict(commit=os.getenv("GITHUB_SHA", "local"), torch=torch.__version__, runs=runs,
                 auto_promote=False)
