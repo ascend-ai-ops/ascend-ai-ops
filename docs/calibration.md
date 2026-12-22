@@ -31,3 +31,9 @@
 ## 复核
 
 从总控仓根目录运行 `python3 -B noise_archive_review.py` 和 `python3 -B -m unittest test_noise`。[索引](../examples/noise-index.json)保留下载时与 GitHub 制品摘要核对过的 ZIP 摘要、原始 JSON 摘要、代码版本和逐组裁决。离线复核校验仓内 JSON 并从计时重算，无法单独认证 GitHub 来源。[工作流](../.github/workflows/noise.yml)选 replay_only 可只跑回归。重新计时会产生新样本。
+
+## 六批超时的时间分解
+
+按计划到达至开始解码、开始至首个 token、首个 token 至结束三个区间分解。六批在开始解码前已经等待 14.924 至 23.225 毫秒，其中三批共 36 条请求在开始前已超过 20 毫秒。六批各自执行均不足 9 毫秒。下一批在 1375 毫秒到达，等待恢复到 0.079 毫秒。时间均为墙钟差值，包含进程被暂停的时间，不能单凭这份记录判断 CPU 调度或算子是根因。
+
+运行 `python3 -B -m unittest test_noise.NoiseTest.test_late_cluster` 可核对分解。下一轮同时记录逐批进程 CPU 时间和容器配额节流变化，区分计算开销与等待。

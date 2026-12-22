@@ -36,3 +36,14 @@ def replay():
 if __name__ == "__main__":
     for run, result in replay().items():
         print(run, result["limits"], diagnostics(result), "release", result["release"])
+
+
+def late_batches(report):
+    """Break down elapsed wall time, without attributing it to a CPU or scheduler."""
+    from noise_review import split, DEADLINE
+    assess(report)
+    for i, row in enumerate(report["comparison"]):
+        for (due, size), (start, first, end) in zip(split(), row["batches"]):
+            if end - due > DEADLINE:
+                yield dict(group=i//3+1, arm=row["arm"], size=size, due=due,
+                           wait=start-due, first=first-start, remaining=end-first)

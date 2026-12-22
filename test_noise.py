@@ -61,3 +61,14 @@ class NoiseTest(unittest.TestCase):
             self.assertFalse(result["release"])
             for group in result["groups"]:
                 self.assertFalse(any(d["eligible"] for d in group["decisions"].values()))
+
+    def test_late_cluster(self):
+        import json
+        from pathlib import Path
+        from noise_archive_review import late_batches
+        report = json.loads((Path(__file__).parent / "examples/noise-51042482712.json").read_text())
+        rows = list(late_batches(report))
+        self.assertEqual({(r["group"], r["arm"]) for r in rows}, {(5, "feedback")})
+        self.assertEqual([r["due"] for r in rows], [i*MS for i in range(1340,1352,2)])
+        self.assertEqual(sum(r["size"] for r in rows if r["wait"] > 20*MS), 36)
+        self.assertTrue(all(r["first"] + r["remaining"] < 9*MS for r in rows))
