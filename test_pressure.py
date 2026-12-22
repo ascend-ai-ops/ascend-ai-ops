@@ -56,3 +56,25 @@ class FeedbackTests(unittest.TestCase):
         row['updates'][1][0] -= 1
         with self.assertRaises(ValueError):
             audit_signals(row,timeline,True)
+
+    def test_audit_without_intervention_is_not_a_win(self):
+        import hashlib
+        import json
+        from pathlib import Path
+        from pressure import assess
+        folder = Path(__file__).with_name("examples")
+        index = json.loads((folder / "pressure-index.json").read_text())
+        self.assertEqual(set(index), {"51037940558","51038163117"})
+        for run, record in index.items():
+            raw = (folder / f"pressure-{run}.json").read_bytes()
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), record["raw"])
+            data = json.loads(raw)
+            self.assertEqual(data["commit"],record["commit"])
+            proof = assess(data)
+            self.assertEqual(proof,record["review"])
+            self.assertFalse(proof["release"])
+            if run == "51037940558":
+                for pair in proof["pairs"]["split"]:
+                    self.assertTrue(pair["floor"])
+                    self.assertFalse(pair["acted"])
+                    self.assertFalse(pair["eligible"])

@@ -2,6 +2,10 @@
 
 [返回项目首页](README.md) · [查看总架构图](docs/overview.png)
 
+## 按实测积压控制训练
+
+[两版控制器与 45 轮复核](docs/pressure.md)检验高峰错位、双峰和压缩负载。新增“必须实际触发限训”的审核条件，排除零干预产生的虚假改进。第二版压缩高峰三对中两对时延退化，保留原基线。
+
 ## 并发训推与真实时钟
 
 [两次运行与原始计时](docs/clock.md)覆盖微型 Transformer 的固定时刻推理请求和并发策略学习。限训降低高峰 P95，但各组超时数相同，训练步数减少。保留原策略。运行 `python3 -B -m unittest test_clock_review` 可离线检查归档计时。[手动工作流](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/clock.yml)勾选 replay_only 可只复核已有证据。

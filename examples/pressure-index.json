@@ -1,0 +1,512 @@
+{
+  "51037940558": {
+    "commit": "e7b9953d48341400ed7f7469ccf0629ee7e7c37f",
+    "raw": "997291253e11975bbd453454942970fe4e0be99b4c3dfd2c9523380c25a10599",
+    "zip": "f7d7d0ea533a0684fe70054d4d3145409f74a5a23bd13afd47594f564f8fe63f",
+    "review": {
+      "pairs": {
+        "early": [
+          {
+            "mixed": {
+              "peak": 949200,
+              "quiet": 2037250,
+              "steps": 92,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "guard": {
+              "peak": 753087,
+              "quiet": 1058382,
+              "steps": 84,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "feedback": {
+              "peak": 4847821,
+              "quiet": 1034455,
+              "steps": 89,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "floor": true,
+            "acted": false,
+            "eligible": false
+          },
+          {
+            "guard": {
+              "peak": 3893496,
+              "quiet": 6156605,
+              "steps": 80,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "feedback": {
+              "peak": 1639203,
+              "quiet": 2241978,
+              "steps": 88,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "mixed": {
+              "peak": 926927,
+              "quiet": 1935773,
+              "steps": 92,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "floor": true,
+            "acted": false,
+            "eligible": false
+          },
+          {
+            "feedback": {
+              "peak": 3427678,
+              "quiet": 2471262,
+              "steps": 86,
+              "limits": 1,
+              "pending": 0,
+              "stale": 1,
+              "late": 0
+            },
+            "mixed": {
+              "peak": 4937866,
+              "quiet": 3260075,
+              "steps": 91,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "guard": {
+              "peak": 1804138,
+              "quiet": 1144630,
+              "steps": 78,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "floor": true,
+            "acted": true,
+            "eligible": false
+          }
+        ],
+        "split": [
+          {
+            "mixed": {
+              "peak": 4873181,
+              "quiet": 1534212,
+              "steps": 85,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "guard": {
+              "peak": 1832613,
+              "quiet": 1116809,
+              "steps": 79,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "feedback": {
+              "peak": 4869389,
+              "quiet": 1257431,
+              "steps": 88,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "floor": true,
+            "acted": false,
+            "eligible": false
+          },
+          {
+            "guard": {
+              "peak": 848752,
+              "quiet": 1180045,
+              "steps": 77,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "feedback": {
+              "peak": 3719645,
+              "quiet": 4537489,
+              "steps": 83,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "mixed": {
+              "peak": 4899603,
+              "quiet": 5119543,
+              "steps": 89,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "floor": true,
+            "acted": false,
+            "eligible": false
+          },
+          {
+            "feedback": {
+              "peak": 999905,
+              "quiet": 1110604,
+              "steps": 90,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "mixed": {
+              "peak": 4080952,
+              "quiet": 4175937,
+              "steps": 81,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "guard": {
+              "peak": 1037180,
+              "quiet": 4003604,
+              "steps": 77,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "floor": true,
+            "acted": false,
+            "eligible": false
+          }
+        ]
+      },
+      "release": false
+    }
+  },
+  "51038163117": {
+    "commit": "b3f846f0d4d6441035b6a65f0c2d2b0df6e747f3",
+    "raw": "e835a513bd2b7a7d4d47b4fc898ec0b3747e0a73ded9f89eeefbc39dac5c74fe",
+    "zip": "ef8cca77525830ff9490169221d74f13ecccb744a4a6e272d826b6c57aea49fb",
+    "review": {
+      "pairs": {
+        "early": [
+          {
+            "mixed": {
+              "peak": 4008951,
+              "quiet": 1221000,
+              "steps": 99,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "guard": {
+              "peak": 809467,
+              "quiet": 1476370,
+              "steps": 83,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "feedback": {
+              "peak": 716288,
+              "quiet": 904385,
+              "steps": 101,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "floor": true,
+            "acted": false,
+            "eligible": false
+          },
+          {
+            "guard": {
+              "peak": 941140,
+              "quiet": 1139672,
+              "steps": 89,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "feedback": {
+              "peak": 3028441,
+              "quiet": 1050388,
+              "steps": 96,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "mixed": {
+              "peak": 4026706,
+              "quiet": 896312,
+              "steps": 105,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "floor": true,
+            "acted": false,
+            "eligible": false
+          },
+          {
+            "feedback": {
+              "peak": 751236,
+              "quiet": 4107137,
+              "steps": 98,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "mixed": {
+              "peak": 1085990,
+              "quiet": 844537,
+              "steps": 104,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "guard": {
+              "peak": 746377,
+              "quiet": 1051318,
+              "steps": 83,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "floor": true,
+            "acted": false,
+            "eligible": false
+          }
+        ],
+        "split": [
+          {
+            "mixed": {
+              "peak": 777290,
+              "quiet": 2196385,
+              "steps": 105,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "guard": {
+              "peak": 3005927,
+              "quiet": 1165494,
+              "steps": 80,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "feedback": {
+              "peak": 2996312,
+              "quiet": 1016987,
+              "steps": 105,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "floor": true,
+            "acted": false,
+            "eligible": false
+          },
+          {
+            "guard": {
+              "peak": 3010505,
+              "quiet": 969208,
+              "steps": 82,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "feedback": {
+              "peak": 3301422,
+              "quiet": 1327585,
+              "steps": 97,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "mixed": {
+              "peak": 791178,
+              "quiet": 2223190,
+              "steps": 100,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "floor": true,
+            "acted": false,
+            "eligible": false
+          },
+          {
+            "feedback": {
+              "peak": 4014324,
+              "quiet": 979111,
+              "steps": 104,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "mixed": {
+              "peak": 3002541,
+              "quiet": 1019608,
+              "steps": 99,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "guard": {
+              "peak": 707436,
+              "quiet": 1120537,
+              "steps": 88,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "floor": true,
+            "acted": false,
+            "eligible": false
+          }
+        ],
+        "compressed": [
+          {
+            "mixed": {
+              "peak": 4628626,
+              "quiet": 1075742,
+              "steps": 97,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "guard": {
+              "peak": 970609,
+              "quiet": 3180025,
+              "steps": 91,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "feedback": {
+              "peak": 7126911,
+              "quiet": 1365664,
+              "steps": 91,
+              "limits": 13,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "floor": true,
+            "acted": true,
+            "eligible": false
+          },
+          {
+            "guard": {
+              "peak": 1046387,
+              "quiet": 1017038,
+              "steps": 91,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "feedback": {
+              "peak": 2109384,
+              "quiet": 979849,
+              "steps": 99,
+              "limits": 2,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "mixed": {
+              "peak": 685407,
+              "quiet": 2435960,
+              "steps": 103,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "floor": true,
+            "acted": true,
+            "eligible": false
+          },
+          {
+            "feedback": {
+              "peak": 3992824,
+              "quiet": 1214426,
+              "steps": 99,
+              "limits": 4,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "mixed": {
+              "peak": 4015416,
+              "quiet": 1292133,
+              "steps": 103,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "guard": {
+              "peak": 4352172,
+              "quiet": 2400633,
+              "steps": 80,
+              "limits": 0,
+              "pending": 0,
+              "stale": 0,
+              "late": 0
+            },
+            "floor": true,
+            "acted": true,
+            "eligible": true
+          }
+        ]
+      },
+      "release": false
+    }
+  }
+}

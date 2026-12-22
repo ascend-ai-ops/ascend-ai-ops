@@ -83,7 +83,8 @@ def audit_signals(row, timeline, bounded=False):
         resume = min(END, at + (pause if mode == "limit" else 0))
         if bounded and mode == "limit":
             left -= pause
-        throttles += mode == "limit" and at < END
+        # A requested pause alone does not establish an observed effect.
+        throttles += mode == "limit" and resume > at
         if i+1 < len(updates) and (stale or updates[i+1][0] < resume):
             raise ValueError("early restart")
     return throttles
@@ -114,7 +115,8 @@ def assess(data):
             group = dict(zip(ORDER[i:i+3], results[i:i+3]))
             base, test = group["mixed"], group["feedback"]
             group["floor"] = base["steps"] > 0 and test["steps"]*10 >= base["steps"]*9
-            group["eligible"] = (group["floor"] and not test["stale"] and not test["pending"]
+            group["acted"] = test["limits"] > 0
+            group["eligible"] = (group["acted"] and group["floor"] and not test["stale"] and not test["pending"]
                                  and test["late"] <= base["late"] and test["peak"] < base["peak"]
                                  and test["quiet"] <= base["quiet"])
             pairs.append(group)
