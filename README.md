@@ -12,20 +12,20 @@
 
 </div>
 
----
+## 七层架构
 
-## 一批算力，两种负载
+从客户的隔离要求、响应时限和训练目标出发，统一调度算力。各层分别优化引擎、算子和运行环境，再按全局收益和风险决定是否采用改动。
 
-白天，在线问答要及时响应。夜里，训练任务要按时交付。如果两者同时进入高峰，怎样分配资源？
+[![七层目标架构与两级 RSI 反馈回路](https://raw.githubusercontent.com/ascend-ai-ops/ascend-ai-ops/codex/platform/docs/overview.png)](https://raw.githubusercontent.com/ascend-ai-ops/ascend-ai-ops/codex/platform/docs/overview.png)
 
-我们先把客户的租户隔离、响应时限和最低训练进度写成约束，再比较调度、推理引擎和算子方案。每次改动都要说明同样的预算能完成多少合格任务，以及效果变差时怎样安全退回。
+## 视频讲解
 
-| 从这里开始 | 可以查看 |
-| --- | --- |
-| [集群运管](observability/README.md) | Ray 如何核对资源租约，监控断开时如何暂停新任务 |
-| [引擎与算子](docs/upstreams.md) | SGLang、vLLM 和昇腾算子的改动会影响哪些工作负载 |
-| [策略演进](docs/rsi-loop.pdf) | 如何分别评估局部优化、全局收益和提出方案的方法 |
-| [运营商场景](docs/operator-scope.md) | 从企业模型接口到算力租赁，客户授权如何限定调度范围 |
+| [![全域算力管理](https://raw.githubusercontent.com/ascend-ai-ops/ascend-ai-ops/codex/films/01-Global-Ops.jpg)](https://ascend-ai-ops.github.io/ascend-ai-ops/#architecture) | [![天翼云的一天](https://raw.githubusercontent.com/ascend-ai-ops/ascend-ai-ops/codex/films/02-CTYun-Day.jpg)](https://ascend-ai-ops.github.io/ascend-ai-ops/#operator) |
+| :--- | :--- |
+| [▶ 架构与运行机制](https://ascend-ai-ops.github.io/ascend-ai-ops/#architecture) · 03:25 | [▶ 天翼云的一天](https://ascend-ai-ops.github.io/ascend-ai-ops/#operator) · 02:33 |
+| 推理与训练争用算力时，如何分配资源、评估收益和切换人工审批？ | 内部装维、企业模型服务和算力租赁，如何分别调度与隔离？ |
+
+两支视频展示目标设计。天翼云场景基于公开资料推演，尚未在客户现场验证。[查看验证进度](https://github.com/ascend-ai-ops/ascend-ai-ops/blob/codex/platform/VALIDATION.md)
 
 ## 一个已验证的例子
 
@@ -82,10 +82,3 @@
 公共仓按提交跟踪，部署兼容性需另行验收。[公共仓版本与复测路线](docs/upstreams.md) · [团队版本与证据](docs/repositories.md) · [全部工作流](https://github.com/ascend-ai-ops/ascend-ai-ops/actions)
 
 <!-- /repository-map -->
-
-<details>
-<summary>展开七层架构图</summary>
-
-![全域管理与联合提效](docs/overview.png)
-
-</details>

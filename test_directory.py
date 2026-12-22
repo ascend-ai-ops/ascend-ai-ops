@@ -8,7 +8,10 @@ class LandingPage(unittest.TestCase):
     def test_all_repositories_visible(self):
         page = (control.ROOT / "README.md").read_text(encoding="utf-8")
         self.assertEqual(directory.refresh(page), page, "regenerate with python3 -B directory.py")
-        self.assertLess(page.index(directory.START), page.index("!["))
+        for asset in ("overview.png", "01-Global-Ops.jpg", "02-CTYun-Day.jpg"):
+            self.assertLess(page.index(asset), page.index(directory.START))
+        for chapter in ("#architecture", "#operator"):
+            self.assertIn("https://ascend-ai-ops.github.io/ascend-ai-ops/" + chapter, page)
         self.assertNotIn("团队权限", directory.render())
         for name in ("ray-ascend", "inference-rsi", "RSI-Harness", "RSI-Infra",
                      "vllm-ascend", "vllm-ascend-dispatch-ab"):
