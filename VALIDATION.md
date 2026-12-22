@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[托管订单与推理部署](docs/order-serving.md)覆盖同一项目工单、训练、计量及独立 kind 服务回滚。
+
 [共享池训练交接与在线服务](docs/shared-pool.md)已同场运行微型推理、告警授权和训练恢复。[两轮采集中断联调](docs/blackout.md)已在同一次训练交接中验证告警保底、过期观测拒绝和恢复后再中断。
 
 [托管训练接管与对账](docs/training-lease.md)已在隔离 CPU 上验证两个 Ray 进程的租约交接。[单槽位回收](docs/reclaim.md)已检查进程退出、Ray 可用容量及新任务准入。安全事件和计费口径为模拟输入，物理设备归还待测。

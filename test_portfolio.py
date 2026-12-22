@@ -18,7 +18,7 @@ class PortfolioTest(unittest.TestCase):
 
     def test_all_pins(self):
         result = portfolio.inventory(self.lock)
-        self.assertEqual(len(result), 6)
+        self.assertEqual(len(result), 7)
         self.assertNotIn("source", result["inference-rsi"])
         for name, row in result.items():
             if name != "inference-rsi":
@@ -40,9 +40,9 @@ class PortfolioTest(unittest.TestCase):
     def test_multiple_sources_union_and_pause(self):
         result = control.plan(self.lock, repositories=["ray-ascend", "vllm-ascend", "vllm-ascend"])
         self.assertEqual(result["changed_repositories"], ["ray-ascend", "vllm-ascend"])
-        self.assertEqual(set(result["review_only"]), {"ray-ascend", "vllm-ascend", "sglang-npu", "mindspeed-rl", "agentrl"})
+        self.assertEqual(set(result["review_only"]), {"ray-ascend", "vllm-ascend", "sglang-npu", "mindspeed-rl", "agentrl", "serving"})
         self.assertEqual(result["blocked_by_pause"], ["inference-rsi", "service-replay"])
-        self.assertEqual(len(result["retest"]), 7)
+        self.assertEqual(len(result["retest"]), 8)
         self.assertFalse(result["release"])
 
     def test_cli_inventory_with_harness(self):
@@ -51,7 +51,7 @@ class PortfolioTest(unittest.TestCase):
             "--repo", "RSI-Harness", "--repo", "vllm-ascend-dispatch-ab"]))
         self.assertIn("agentrl", result["review_only"])
         self.assertNotIn("inference-rsi", result["review_only"])
-        self.assertEqual(len(result["repositories"]), 6)
+        self.assertEqual(len(result["repositories"]), 7)
 
     def test_sandbox_supplier_review(self):
         result = control.plan(self.lock, repositories=["RSI-Infra"])
@@ -129,7 +129,7 @@ class PortfolioTest(unittest.TestCase):
                 data["object"]["sha"] = "a" * 40
             return data
         report = watch.audit(self.lock, ["vllm-ascend"], drift)
-        self.assertEqual(report["review"]["review_only"], ["vllm-ascend"])
+        self.assertEqual(report["review"]["review_only"], ["vllm-ascend", "serving"])
         self.assertEqual(self.lock, control.read())
 
     def test_pause_incomplete_and_redirect(self):

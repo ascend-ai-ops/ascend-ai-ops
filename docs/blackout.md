@@ -35,4 +35,4 @@ python3 -B -m unittest test_blackout test_pool
 python3 -B blackout_review.py examples/blackout-51068681020.json b30b93fa70dab69ba43d624292fad5257ea80327
 ```
 
-下一步在保留训练停机和恢复规则的情况下，把项目侧的工具写入冻结、账务核对和观测缺失关联到同一个订单。需要验证实际工具动作、账单冲正、持续在线任务共享同一授权版本时的故障边界。
+[同一托管订单联调](order-serving.md)已验证本机工单写入、模拟账单冲正与训练恢复的授权边界。

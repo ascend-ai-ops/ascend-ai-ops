@@ -6,6 +6,7 @@ CORE = ("ray-ascend", "inference-rsi")
 # Stable GitHub identity, evidence boundary, and entry points into ascend_target.
 # Review scope is maintained here, never taken from a remote branch or a report.
 COMPANIONS = {
+    "ascend-serving": (1507319582, "kind-cpu", ("serving",)),
     "RSI-Harness": (1475474260, "scripted-smoke", ("harness", "sandbox")),
     "RSI-Infra": (1421771893, "sandbox-package", ("sandbox",)),
     "vllm-ascend": (1346331585, "engine-fork", ("vllm-ascend",)),

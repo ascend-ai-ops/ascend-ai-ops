@@ -13,7 +13,7 @@ class LandingPage(unittest.TestCase):
         for chapter in ("#architecture", "#operator"):
             self.assertIn("https://ascend-ai-ops.github.io/ascend-ai-ops/" + chapter, page)
         self.assertNotIn("团队权限", directory.render())
-        for name in ("ray-ascend", "inference-rsi", "RSI-Harness", "RSI-Infra",
+        for name in ("ascend-serving", "ray-ascend", "inference-rsi", "RSI-Harness", "RSI-Infra",
                      "vllm-ascend", "vllm-ascend-dispatch-ab"):
             self.assertIn(f"](https://github.com/ascend-ai-ops/{name})", directory.render())
 

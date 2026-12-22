@@ -1,6 +1,12 @@
 {
   "schema": "ascend-ai-ops/v2",
   "repositories": {
+    "ascend-serving": {
+      "branch": "main",
+      "state": "kind-cpu",
+      "github_id": 1507319582,
+      "commit": "5e0045e8ecf0ae9f389800a399d9ee5a1b2278f5"
+    },
     "inference-rsi": {
       "branch": "codex/service-ops-ci",
       "state": "paused",
@@ -62,6 +68,7 @@
     "mindspeed-rl": ["torch_npu", "ray-ascend"],
     "agentrl": ["mindspeed-rl", "harness"],
     "harness": ["sandbox"],
+    "serving": ["vllm-ascend", "sglang-npu"],
     "inference-rsi": ["sglang-npu", "vllm-ascend"],
     "service-replay": ["inference-rsi", "agentrl", "mindcluster-exporter"]
   }

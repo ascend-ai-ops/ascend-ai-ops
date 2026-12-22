@@ -9,6 +9,7 @@ from upstreams import catalog
 START = "<!-- repository-map -->"
 END = "<!-- /repository-map -->"
 TEAM = {
+    "ascend-serving": "已有端点接入与 Kubernetes 发布回滚 · CPU 验证",
     "ray-ascend": "调度与设备适配 · CPU 双容器已验证",
     "inference-rsi": "跨引擎实验 · 暂停",
     "RSI-Harness": "固定模型下的 Harness 训练与评测 · 脚本实验",

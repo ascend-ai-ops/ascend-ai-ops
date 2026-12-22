@@ -41,3 +41,43 @@ class OrderTest(unittest.TestCase):
             self.assertEqual(match_epochs(d["steps"],d["leases"],"unit",meter),"invalid")
             with self.assertRaises(ValueError):
                 check_business(order,d["steps"],d["leases"],"unit")
+
+class OrderEvidence(unittest.TestCase):
+    def setUp(self):
+        from pathlib import Path
+        import hashlib
+        from order_review import audit
+        raw = (Path(__file__).parent / "examples" / "order-51077227292.json").read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), "c09c449dd8cac040cbf4627b9f710e52125f3c9f33e14867b289faf868fbc0b6")
+        self.data = json.loads(raw)
+        self.verify = lambda: audit(self.data, "ddd56d3f131496dfea869ee2b0b461217b002cea", "51077227292-1")
+
+    def test_replay(self):
+        result = self.verify()
+        self.assertEqual(result["billing"], ["pending","pending","matched","matched"])
+        self.assertEqual(result["training_units"], 4)
+        self.assertEqual(result["ticket_count"], 3)
+        self.assertFalse(result["release"])
+
+    def test_cross_domain_substitutions(self):
+        d = self.data
+        order = d["order"]
+        for obj,key,value in [
+                (d["leases"][1],1,3),
+                (order["events"][3],"at",d["admitted_ns"]-1),
+                (order["events"][3]["results"],0,"issued"),
+                (order["events"][4]["snapshot"],2,"auto"),
+                (order["incidents"][0],4,"security-duty"),
+                (order["tickets"][1],2,"train-1"),
+                (order["intents"][2],5,"confirmed"),
+                (order["meter"][2],"epoch",5),
+                (order["meter"][4]["line"],"run","stale"),
+                (order["meter"][4]["line"],"tenant","red"),
+                (order["meter"][5]["line"],"reverses","replacement"),
+                (order["outcomes"],0,"matched")]:
+            old = obj[key]
+            with self.subTest(key=key,value=value):
+                obj[key] = value
+                with self.assertRaises(ValueError):
+                    self.verify()
+                obj[key] = old

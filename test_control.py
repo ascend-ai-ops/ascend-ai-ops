@@ -500,7 +500,7 @@ class Integration(unittest.TestCase):
 
     def test_one_engine(self):
         self.assertEqual(plan(self.lock, "sglang-npu")["retest"],
-                         ["sglang-npu", "inference-rsi", "service-replay"])
+                         ["sglang-npu", "serving", "inference-rsi", "service-replay"])
 
     def test_hccl(self):
         tasks = plan(self.lock, "hccl")["retest"]
