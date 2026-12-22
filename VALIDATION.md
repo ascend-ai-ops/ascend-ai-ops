@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[托管训练接管与对账](docs/training-lease.md)已在隔离 CPU 上验证两个 Ray 进程的租约交接。安全事件和计费口径为模拟输入，物理资源回收待测。
+
 [返回项目首页](README.md) · [查看总架构图](docs/overview.png)
 
 ## 企业助手与托管训练联合演练

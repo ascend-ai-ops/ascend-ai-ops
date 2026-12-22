@@ -1,0 +1,45 @@
+"""Synthetic invoice contract: one unit per durable policy update, not per attempt."""
+from collections import Counter
+from dataclasses import dataclass
+from lease_review import audit
+from tenant_drill import JOB
+
+
+@dataclass(frozen=True)
+class Line:
+    event: str
+    tenant: str
+    order: str
+    run: str
+    step: int
+    owner: str
+    units: int
+    reverses: str = ""
+
+
+def settle(data, revision, run, lines):
+    audit(data, revision)
+    expected = Counter((step, owner) for step,owner,_,_ in data["steps"])
+    seen, reversed_ids = {}, set()
+    billed = Counter()
+    # Rebuild from the complete append-only history. Delivery order is irrelevant.
+    for line in lines:
+        if ((line.tenant, line.order, line.run) != (JOB.tenant, JOB.number, run)
+                or not line.event or type(line.units) is not int or type(line.step) is not int
+                or line.step < 1 or line.units not in (-1,1)
+                or bool(line.reverses) != (line.units == -1)):
+            return "invalid"
+        if seen.setdefault(line.event, line) != line:
+            return "conflict"
+    for line in seen.values():
+        key = line.step, line.owner
+        if line.reverses:
+            original = seen.get(line.reverses)
+            if original is None:
+                return "pending"
+            if (original.units != 1 or (original.step,original.owner) != key
+                    or line.reverses in reversed_ids):
+                return "conflict"
+            reversed_ids.add(line.reverses)
+        billed[key] += line.units
+    return "matched" if billed == expected else "pending"
