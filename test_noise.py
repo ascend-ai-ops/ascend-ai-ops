@@ -35,3 +35,29 @@ class NoiseTest(unittest.TestCase):
             audit_signals(row, timeline, True, 50)
         row['reads'][0][2] = "limit"
         self.assertEqual(audit_signals(row, timeline, True, 50), 1)
+
+    def test_reject_changed_threshold_or_promotion(self):
+        import json
+        from pathlib import Path
+        from noise_review import assess
+        report = json.loads((Path(__file__).parent / "examples/noise-51040933505.json").read_text())
+        with self.assertRaisesRegex(ValueError, "invalid study"):
+            assess(dict(report, auto_promote=True))
+        report["limits"]["noise_ns"] -= 1
+        with self.assertRaisesRegex(ValueError, "threshold changed"):
+            assess(report)
+
+    def test_published_decisions(self):
+        from noise_archive_review import diagnostics, replay
+        results = replay()
+        self.assertEqual(set(results), {"51040933505", "51042482712"})
+        a, b = results["51040933505"], results["51042482712"]
+        self.assertEqual([r["limits"]["noise_ns"] for r in (a,b)], [3158846, 11360401])
+        self.assertEqual(diagnostics(a)["impossible"], [2,5])
+        self.assertEqual(diagnostics(b)["impossible"], list(range(1,7)))
+        self.assertEqual(diagnostics(b)["late"], dict(mixed=0, feedback=84, protected=0))
+        self.assertEqual(a["groups"][2]["decisions"]["protected"]["failed"], ["acted"])
+        for result in results.values():
+            self.assertFalse(result["release"])
+            for group in result["groups"]:
+                self.assertFalse(any(d["eligible"] for d in group["decisions"].values()))
