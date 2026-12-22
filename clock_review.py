@@ -20,14 +20,14 @@ def p95(samples):
     return sorted(samples)[math.ceil(.95*len(samples))-1]
 
 
-def review(data):
+def review(data, *, order=ORDER, timeline=None):
     if data.get("auto_promote") is not False:
         raise ValueError("no automatic promotion")
     runs = data["runs"]
-    if [r["arm"] for r in runs] != ORDER or len({r["checkpoint"] for r in runs}) != 1:
+    if [r["arm"] for r in runs] != order or len({r["checkpoint"] for r in runs}) != 1:
         raise ValueError("unpaired run")
     table = []
-    timeline = arrivals()
+    timeline = arrivals() if timeline is None else timeline
     for r in runs:
         rows, updates = r["batches"], r["updates"]
         if (len(rows) != len(timeline) or r["changed"] or r["mismatches"] != 0

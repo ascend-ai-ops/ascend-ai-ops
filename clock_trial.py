@@ -9,6 +9,7 @@ import torch
 from cpu_harness import execute
 from cpu_sequence import SequencePolicy, fingerprint, prompts
 from clock_review import END, MS, ORDER, PHASE, arrivals, summary
+from pressure import MAX_AGE, PEAKS, Pressure, assess, schedule, ORDER as FEEDBACK_ORDER
 
 clock = time.monotonic_ns
 
@@ -18,14 +19,14 @@ def until(deadline):
         time.sleep(left / 1e9)
 
 
-def trainer(pipe):
+def trainer(pipe, bus, order):
     torch.set_num_threads(1)
-    for arm in ORDER:
+    for arm in order:
         policy = SequencePolicy()
         policy.supervised()
         pipe.send(fingerprint(policy.model))
         start = pipe.recv()
-        updates = []
+        updates, reads = [], []
         cpu = time.process_time_ns()
         until(start)
         while arm != "solo" and (a := clock()-start) < END:
@@ -35,16 +36,26 @@ def trainer(pipe):
             if result[0] != "updated":
                 raise RuntimeError(result)
             updates.append([a,b])
+            if arm == "feedback":
+                with bus.get_lock():
+                    count, last, high = bus[:]
+                    now = clock()-start
+                mode = "hold" if now-last >= MAX_AGE else "limit" if high else "run"
+                reads.append([now, count, mode])
+                if mode == "hold":
+                    break
+                if mode == "limit":
+                    until(start + min(END, now + b-a))
             if arm == "guard" and PHASE <= b < 2*PHASE:
                 until(start + min(2*PHASE, b + (b-a)))
         until(start+END)
         used = time.process_time_ns()-cpu
-        pipe.send(dict(updates=updates, trainer_cpu_ns=used, version=policy.version,
+        pipe.send(dict(updates=updates, reads=reads, trainer_cpu_ns=used, version=policy.version,
                        trainer_end=fingerprint(policy.model), final_eval=policy.evaluate()))
         pipe.recv()
 
 
-def trial(pipe):
+def trial(pipe, bus, order, timeline):
     torch.set_num_threads(1)
     policy = SequencePolicy()
     policy.supervised()
@@ -52,7 +63,6 @@ def trial(pipe):
     base = policy.evaluate()
     checkpoint = base["digest"]
     rows = prompts(True)
-    timeline = arrivals()
     batches = [rows[(i % (32//size))*size:(i % (32//size)+1)*size]
                for i, (_, size) in enumerate(timeline)]
     reference = model.generate(rows, greedy=True)
@@ -66,10 +76,13 @@ def trial(pipe):
             first.append(clock())
     handle = model.register_forward_pre_hook(token_hook)
     runs = []
-    for arm in ORDER:
+    for arm in order:
         if not pipe.poll(60):
             raise TimeoutError("trainer not ready")
         trainer_start = pipe.recv()
+        bus[:] = [0, 0, 0]
+        feedback = Pressure()
+        published = []
         start = clock()+100*MS
         pipe.send(start)
         records, predictions = [], []
@@ -80,6 +93,11 @@ def trial(pipe):
             begin = clock()
             output = model.generate(chunk, greedy=True)
             finish = clock()
+            high = feedback.observe(begin - start - due)
+            with bus.get_lock():
+                sent = clock()-start
+                bus[:] = [len(published)+1, sent, int(high)]
+            published.append(sent)
             token, = first
             records.append([begin-start, token-start, finish-start])
             predictions.append(output)
@@ -89,7 +107,7 @@ def trial(pipe):
         train = pipe.recv()
         mismatches = sum(not torch.equal(a, b) for a,b in zip(predictions, expected))
         runs.append(dict(arm=arm, checkpoint=checkpoint, changed=fingerprint(model)!=checkpoint,
-                         trainer_start=trainer_start, batches=records, infer_cpu_ns=infer_cpu,
+                         trainer_start=trainer_start, batches=records, published=published, infer_cpu_ns=infer_cpu,
                          mismatches=mismatches, matches=base["exact_matches"], **train))
         pipe.send(True)
         print(arm, train["version"], mismatches, flush=True)
@@ -101,15 +119,23 @@ def trial(pipe):
 if __name__ == "__main__":
     ctx = mp.get_context("spawn")
     parent, child = ctx.Pipe()
-    proc = ctx.Process(target=trainer, args=(child,))
+    bus = ctx.Array("q", 3)
+    dynamic = os.getenv("PRESSURE") == "1"
+    order = FEEDBACK_ORDER * len(PEAKS) if dynamic else ORDER
+    proc = ctx.Process(target=trainer, args=(child, bus, order))
     proc.start()
     child.close()
     try:
-        report = trial(parent)
+        if dynamic:
+            report = dict(commit=os.environ.get("GITHUB_SHA", "local"), torch=torch.__version__,
+                          auto_promote=False, traces={name: trial(parent, bus, FEEDBACK_ORDER, schedule(name))["runs"]
+                                                      for name in PEAKS})
+        else:
+            report = trial(parent, bus, ORDER, arrivals())
         proc.join(15)
         assert proc.exitcode == 0
         Path("clock.json").write_text(json.dumps(report))
-        print("CLOCK_SUMMARY", json.dumps(summary(report)))
+        print("CLOCK_SUMMARY", json.dumps(assess(report) if dynamic else summary(report)))
     finally:
         if proc.is_alive():
             proc.terminate()
