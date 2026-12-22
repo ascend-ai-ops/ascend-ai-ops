@@ -90,6 +90,21 @@ def summary(data):
     return out
 
 
+
+def tradeoffs(data):
+    """Pair by rotation block. Do not promote on speed alone."""
+    values = review(data)
+    pairs = []
+    for j in range(0, len(ORDER), 3):
+        arms = dict(zip(ORDER[j:j+3], values[j:j+3]))
+        mixed, guard = arms["mixed"], arms["guard"]
+        pairs.append(dict(
+            peak_delta_ns=guard["peak"]["p95_ns"][2] - mixed["peak"]["p95_ns"][2],
+            late_delta=sum(guard[p]["late"]-mixed[p]["late"] for p in PHASES),
+            step_delta=guard["steps"]-mixed["steps"]))
+    return dict(pairs=pairs, release=False)
+
+
 if __name__ == "__main__":
     import json
     from pathlib import Path
@@ -97,4 +112,4 @@ if __name__ == "__main__":
     data = json.loads(Path(sys.argv[1]).read_text())
     if data["commit"] != sys.argv[2]:
         raise ValueError("wrong run revision")
-    print(json.dumps(summary(data)))
+    print(json.dumps(dict(summary=summary(data), comparison=tradeoffs(data))))

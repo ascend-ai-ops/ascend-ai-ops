@@ -2,6 +2,10 @@
 
 [返回项目首页](README.md) · [查看总架构图](docs/overview.png)
 
+## 并发训推与真实时钟
+
+[两次运行与原始计时](docs/clock.md)覆盖微型 Transformer 的固定时刻推理请求和并发策略学习。限训降低高峰 P95，但各组超时数相同，训练步数减少。保留原策略。运行 `python3 -B -m unittest test_clock_review` 可离线检查归档计时。[手动工作流](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/clock.yml)勾选 replay_only 可只复核已有证据。
+
 ## 运营商晚高峰联合演练
 
 [场景、实测对照与限制](docs/operator-scope.md) · [最新运行](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/contract.yml)
@@ -324,7 +328,7 @@ python3 -B control.py --telemetry
 python3 -B control.py --telemetry --archive /path/to/telemetry-cpu-report.zip
 ```
 
-当前只验证采集端和同一容器内的 HTTP 拉取，尚未部署 Prometheus 时序库、Grafana 或 NPU 监控。下一步由独立采集进程观察执行者退出，区分采集失联、租约未归还和业务失败，缺观测时禁止自动扩容。
+上述历史实验只验证同一容器内的 HTTP 拉取。后续隔离环境已通过 Prometheus 和 Grafana 服务联调，未验证 NPU 实机监控。下一步由独立采集进程观察执行者退出，区分采集失联、租约未归还和业务失败，缺观测时禁止自动扩容。
 
 ## 可单独复跑的服务演练
 

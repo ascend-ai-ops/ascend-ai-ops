@@ -39,3 +39,20 @@ class TimedReview(unittest.TestCase):
             self.data["runs"][1] = {**row, **change}
             with self.assertRaises(ValueError):
                 review(self.data)
+
+    def test_retained_runs(self):
+        import hashlib
+        import json
+        from pathlib import Path
+        from clock_review import summary, tradeoffs
+        folder = Path(__file__).with_name("examples")
+        index = json.loads((folder / "clock-index.json").read_text())
+        self.assertEqual(set(index), {"51035640968", "51036294709"})
+        for run, evidence in index.items():
+            payload = (folder / f"clock-{run}.json").read_bytes()
+            self.assertEqual(hashlib.sha256(payload).hexdigest(), evidence["file_sha256"])
+            data = json.loads(payload)
+            self.assertEqual(data["commit"], "ae69d2c23cd1b6da4764eebebfe98be54e37fbf2")
+            self.assertEqual(summary(data), evidence["summary"])
+            self.assertEqual(tradeoffs(data), evidence["comparison"])
+            self.assertFalse(evidence["comparison"]["release"])
