@@ -7,6 +7,7 @@ from delivery_pressure import Pressure,pressure_schedule
 from delivery_turn import Turn
 import pressure_overlap
 import irregular
+import proof_pipeline
 from pressure_retest import SUPPORTED,blocks
 from delivery_lanes import LANES,STALL_MS,lane_schedule
 import json
@@ -104,8 +105,11 @@ def run_case(fixed,scope,case,gen,endpoint,trainer,pool,ledger,writer=None,urgen
     if local and standby!=expected(0):
         raise ValueError("standby probe")
     writes = []
+    pipeline = "pipeline" in fixed
+    pressure = proof_pipeline.Pipeline(mode,writer,urgent,ledger,second) if pipeline else None
     begin = clock()+15*MS
-    pressure = Pressure(mode,writer,urgent,ledger,second,begin) if mode in SUPPORTED else None
+    if not pipeline and mode in SUPPORTED:
+        pressure = Pressure(mode,writer,urgent,ledger,second,begin)
     if case.get("turn"):
         if mode!="shared":
             raise ValueError("ungranted secondary")
@@ -153,16 +157,17 @@ def run_case(fixed,scope,case,gen,endpoint,trainer,pool,ledger,writer=None,urgen
                     event["priority"] = i in case["priority"]
                     if i==15:
                         event.update(notice=case["hint"],due=begin+arrivals[i])
+                if sampled or pipeline:
                     event["rpc"] = clock()
                 ref = endpoint.guarded.remote(gen,epoch,i,limit,hold)
-                if sampled:
+                if sampled or pipeline:
                     event["submitted"] = clock()
                 pending[ref] = event
         if pending:
             for ref in ray.wait(list(pending),num_returns=1,timeout=0)[0]:
                 event = pending.pop(ref)
                 checked,answer,returned = get(ref)
-                if sampled:
+                if sampled or pipeline:
                     event["collected"] = clock()
                 event.update(checked=checked,answer=answer,returned=returned)
                 if answer is None:
@@ -173,6 +178,10 @@ def run_case(fixed,scope,case,gen,endpoint,trainer,pool,ledger,writer=None,urgen
                     if mode is None:
                         status,stamp = ledger.accept(ledger.scope,*args)
                         event.update(state=status,consumed=stamp)
+                    elif pipeline:
+                        site = "flush" if i in (case["at"],case["at"]+1) else "quiet"
+                        lag = case["proof_ms"] if i==case["proof_at"] else 0
+                        pressure.submit(event,args,site,case["ms"],lag)
                     elif pressure:
                         if case.get("second_ms") and i==case["at"]+1:
                             pressure.submit(event,args,case["site"],case["second_ms"])
@@ -232,7 +241,9 @@ def produce(fixed):
 
 
 def run_static(fixed,seed,bound,endpoint,trainer):
-    if "irregular" in fixed:
+    if "pipeline" in fixed:
+        work = list(proof_pipeline.schedule(seed))
+    elif "irregular" in fixed:
         work = list(irregular.schedule(seed))
     elif "overlap" in fixed:
         work = list(pressure_overlap.blocks(seed))
@@ -291,7 +302,7 @@ def consume(fixed,source,grant):
             or grant["boot"]==boot(fixed) or grant["release"] is not False):
         raise ValueError("wrong assignment")
     from handoff_review import source_review
-    profile = ("irregular" if "irregular" in fixed else "turn" if "restricted" in fixed else "overlap" if "overlap" in fixed else "live" if "steering" in fixed else "retest" if "plan" in fixed else "confirmed" if fixed.get("confirmed") else "pressure" if "pressure" in fixed
+    profile = ("pipeline" if "pipeline" in fixed else "irregular" if "irregular" in fixed else "turn" if "restricted" in fixed else "overlap" if "overlap" in fixed else "live" if "steering" in fixed else "retest" if "plan" in fixed else "confirmed" if fixed.get("confirmed") else "pressure" if "pressure" in fixed
                else "lanes" if "stall_ms" in fixed else "modes" in fixed)
     validated,_ = source_review(fixed,source,fixed["commit"],fixed["run"],paired=profile)
     if grant!=validated:
