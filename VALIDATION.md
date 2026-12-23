@@ -1,6 +1,6 @@
 # Ascend AI Ops · 联调与验证记录
 
-[晚高峰联合验收](docs/outage.md)运行 `python3 -B outage_evidence.py`，重算两个监控进程分别中断、两批告警共用一次未完成查询、训练交接、模拟冲正和全程时限。
+[晚高峰联合验收](docs/outage.md)运行 `python3 -B outage_evidence.py` 和 `python3 -B outage_states.py`，重算两个监控进程分别中断、两批告警共用一次未完成查询、训练交接、模拟冲正和全程时限。第三轮额外复算四个实际检查点的读回状态与两台 CPU 的差异，候选机暂缓迁移。
 
 [工单接收、旧副本与计量争议](docs/recipient.md)运行 `python3 -B recipient_evidence.py`，重算服务仓 kind 演练、总控接收对账和两轮监控回放。仓库首页的跨仓专项验证单独固定代码版本和原始证据摘要。
 

@@ -50,13 +50,25 @@ flowchart TD
 
 两轮各自的恢复结果与本机连续训练基准一致。两台执行环境都命中 32 个样本，但最终模型摘要不同，期望奖励相差约 5.96 × 10⁻⁸。两轮没有记录处理器型号和每步优化器状态，无法据此确定差异来源。按精确再现合同保留迁移限制。既有的[跨 CPU 数值对照](cpu-drift.md)和[换机验收](replacement.md)提供了独立试验方法。
 
-后续工作流在源端读回所有已提交的检查点，逐步核对模型、Adam 和随机数状态。另一台执行机独立运行相同合成训练任务，只传递校准摘要。一次校准不一致就暂缓迁移。即使完全一致，仍须另行核对身份、文件和授权。
+[第三轮运行](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/51408484254)在源端读回所有已提交的检查点，逐步核对模型、Adam 和随机数状态。另一台执行机独立运行相同合成训练任务，只传递校准摘要。一次校准不一致就暂缓迁移。即使完全一致，仍须另行核对身份、文件和授权。
+
+[第三轮留存回执](../examples/state-51408484254.json)中，Intel Xeon Platinum 8573C 的四个检查点都与本机从头连续训练的结果一致。AMD EPYC 9V74 仅运行同一合成任务。两端均为 PyTorch 2.7.1+cpu、单线程、AVX512。两边源码与固定版本相符，启动周期不同。下表是两台执行机之间的比较。
+
+| 更新步 | 模型摘要 | Adam 摘要 | 随机数状态 | 两边各自命中 | 期望奖励 |
+| --- | --- | --- | --- | ---: | --- |
+| 1 至 3，每步 | 不同 | 不同 | 相同 | 32 / 32 | 完全相同 |
+| 4 | 不同 | 不同 | 相同 | 32 / 32 | 相差约 5.96 × 10⁻⁸ |
+
+若只查命中数，四步都看不出差异。若只查奖励，前三步也看不出差异。按本次精确复现条件，候选机的校准结论为 `hold`，未传输训练检查点。源端四步仍可据实对账。该结论仅针对这次组合，不能推断所有同类处理器的行为或判定差异的根因。
+
+这次同一监控查询再次阻塞约 2.53 秒。两批受影响的告警分别用 90.42 和 11.09 毫秒取得回执。四批八条均按时，同时完成 952 条普通请求，批次 P95 为 3.41 毫秒。独立校准在另一台执行机运行，没有占用订单容器预算。
 
 ## 复查与下一步
 
 ```sh
 python3 -B outage_evidence.py
-python3 -B -m unittest test_alarm_watch test_blackout test_order_dispatch test_order_flow
+python3 -B outage_states.py
+python3 -B -m unittest test_outage_states test_alarm_watch test_blackout test_order_dispatch test_order_flow
 ```
 
 [跨仓工作流](../.github/workflows/outage.yml)固定 Ray-Ascend 和 Ascend Serving 的提交。选择 `burst=false` 演练两个进程分别中断，选择 `burst=true` 演练同一查询跨批次未返回。另一台执行机只读取留存记录，重建告警时钟和业务流水。实验中部署提案从未应用。

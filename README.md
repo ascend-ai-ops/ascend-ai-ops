@@ -27,11 +27,11 @@
 
 两支视频展示目标设计。天翼云场景基于公开资料推演，尚未在客户现场验证。[查看验证进度](https://github.com/ascend-ai-ops/ascend-ai-ops/blob/codex/platform/VALIDATION.md)
 
-## 一个已验证的例子
+## 晚高峰联合演练
 
-在单机双容器的 CPU 实验中，头节点跨容器读取了 13 次指标。11 次与工作节点记录一致，2 次因主动关闭端口而被拒绝。采集恢复后，连续两次核对通过才允许开启下一个任务窗口。
+Grafana 查询阻塞 2.54 秒期间，两批受保护告警分别在 **96.03 和 10.81 毫秒**内取得推理回执。训练等待主监控恢复和独立复核后才续跑。四步训练的模拟账单经冲正后对平。两轮的本机恢复均通过，但跨轮模型摘要有差异，不能据此批准迁移。
 
-[查看实验摘要](examples/peer-candidate.json) · [查看总控回归](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/contract.yml)
+[查看时序与验收边界](docs/outage.md) · [重放跨仓实验](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/outage.yml) · [早期双容器观测](examples/peer-candidate.json) · [总控回归](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/contract.yml)
 
 当前验证使用合成任务。昇腾实机性能与客户现场运行效果仍待验证。
 
