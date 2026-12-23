@@ -7,8 +7,12 @@ from pathlib import Path
 from threading import Thread
 from urllib.parse import urlencode
 
-from live import api, wait, query
-from paths import CASES, History, decode, sample
+if __package__:
+    from .live import api, wait, query
+    from .paths import CASES, History, decode, sample
+else:
+    from live import api, wait, query
+    from paths import CASES, History, decode, sample
 
 index = 0
 
@@ -32,15 +36,16 @@ class PathExporter(BaseHTTPRequestHandler):
         self.wfile.write(("\n".join(lines)+"\n").encode())
 
 
-def run():
+def run(on_frame=None):
     global index
+    index = 0
     server = ThreadingHTTPServer(("127.0.0.1",8101), PathExporter)
     Thread(target=server.serve_forever,daemon=True).start()
     try:
         raw = Path(__file__).with_name("paths.json").read_text()
         board = json.loads(raw.replace("${DS_PROMETHEUS}", "ops-prom"))
         board.pop("__inputs")
-        uid = api("dashboards/db", {"dashboard":board, "overwrite":False})["uid"]
+        uid = api("dashboards/db", {"dashboard":board, "overwrite":on_frame is not None})["uid"]
         panels = api("dashboards/uid/"+uid)["dashboard"]["panels"]
         exprs = [p["targets"][0]["expr"] for p in panels]
         expr = '{job="ascend-ops-path",__name__=~"up|ascend_ops_path_.*"}'
@@ -67,8 +72,12 @@ def run():
                 print("PATH",case,mode,route,count,"series",lengths,"write",result["apply"],flush=True)
                 return True
             wait(ready)
+            if on_frame is not None:
+                on_frame(index, records[-1])
         data = dict(commit=os.environ.get("GITHUB_SHA","local"), events=records, release=False)
-        Path("/tmp/pathtrace.json").write_text(json.dumps(data))
+        if on_frame is None:
+            Path("/tmp/pathtrace.json").write_text(json.dumps(data))
+        return data
     finally:
         server.shutdown()
 
