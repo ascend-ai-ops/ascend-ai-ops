@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[双容器分片恢复](docs/training-lease.md)已在隔离 CPU 网络完成。7 次计算形成 6 步有效进度。运行 `python3 -B -m unittest test_shards test_shard_archive` 核查回执，再运行 `python3 -B lease_questions.py` 复测授权反例。
+
 [训练状态与续训结果](docs/training-lease.md)已在单机 Ray 交接后复算 18 个隔离样本。运行 `python3 -B -m unittest test_resume_archive` 可核验留存的租约、模型摘要与故障回执。
 
 [跨域检查点实测与边界](docs/domain-evolution.md)覆盖本机 TCP、临时文件回读和合成故障。[两轮等预算评测](docs/held-method.md)共 144 个 CPU 窗口，未升级提案器。运行 `python3 -B -m unittest test_domain_ops test_holdout test_held_archive test_domain_archive` 离线复核。
