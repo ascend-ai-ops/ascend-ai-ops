@@ -43,7 +43,8 @@ def checks(data,stalled=False):
         phase,_,probe,_,_,receipt,_,_ = data["alarms"][i]
         start,end = data["states"][i]["at"],data["states"][i+1]["at"]
         due,at = row["due"],row["at"]
-        require(phase==row["phase"] and start<due<at<=probe<receipt<end,"alarm clock")
+        require(all(type(n) is int for n in (start,due,at,probe,receipt,end))
+                and phase==row["phase"] and start<due<at<=probe<receipt<end,"alarm clock")
         if stalled and i in (1,2):
             # Both head-of-line delays are derived from the one outstanding call.
             blocked.append(late-due)
@@ -95,7 +96,15 @@ def checks(data,stalled=False):
 def audit(data,sha,run,*,stalled=False):
     summary = audit_order(data,sha,run,stalled=stalled)
     result = checks(data,stalled)
-    return dict(summary,**result,all_within_budget=result["missed_including_monitor"]==0)
+    if "state_audit" in data or run not in ("51406401589-1","51407173711-1"):
+        from order_compat import source
+        source(data)
+    intervals = result["including_monitor_ns"]
+    missed = result["missed_including_monitor"]
+    # Consumers of the original fields must see the same verdict as the CLI.
+    return dict(summary,**result,dispatch_only_ns=summary["alarm_ns"],
+                alarm_ns=intervals,restarted_pair_ns=intervals[1],late=missed,
+                alarm_budget_met=missed==0,all_within_budget=missed==0)
 
 
 if __name__=="__main__":

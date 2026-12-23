@@ -16,12 +16,13 @@ jobs:
   actors:
     if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: python3 -B -m unittest -v test_alarm_watch test_blackout test_order_dispatch test_order_flow
+      - run: python3 -B -m unittest -v
+      - run: python3 -B outage_evidence.py
       - if: inputs.replay_only != true
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -48,9 +49,42 @@ jobs:
           path: order.json
           retention-days: 14
           if-no-files-found: error
+  calibration:
+    if: inputs.replay_only != true && github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - if: inputs.replay_only != true
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ray-ascend
+          ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
+          path: ray-source
+          persist-credentials: false
+      - if: inputs.replay_only != true
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ascend-serving
+          ref: fa951f87b014aa2045694051c9488ce3c5fba8e6
+          path: serving-source
+          persist-credentials: false
+      - name: Recompute only the synthetic training task before seeing order receipts
+        run: |
+          docker build -f order.Dockerfile -t check-cpu .
+          docker run --name independent --network none --cpus=2 --memory=6g check-cpu python order_state.py /tmp/cpu.json "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          docker cp independent:/tmp/cpu.json cpu.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cpu
+          path: cpu.json
+          retention-days: 14
+          if-no-files-found: error
   order-review:
     if: inputs.replay_only != true
-    needs: actors
+    needs: [actors, calibration]
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     permissions:
@@ -62,6 +96,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: order
+      - uses: actions/download-artifact@v4
+        with:
+          name: cpu
+      - run: python3 -B order_compat.py order.json cpu.json
       - name: Reconcile online clocks and durable alarm receipts without Ray
         shell: bash
         run: python3 -B outage_review.py order.json "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --deadline ${{ inputs.burst && '--stalled' || '' }} | tee -a "$GITHUB_STEP_SUMMARY"

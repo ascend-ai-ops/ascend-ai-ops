@@ -1,5 +1,7 @@
 # Prometheus 与 Grafana 服务联调
 
+[监控进程中断演练](../docs/outage.md)分别核对 Grafana 暂停、Prometheus 退出、导出端返回 503 和迟到的健康答复。主监控没有应答时保留未知状态，避免将无数据转换成零负载。
+
 [工单接收与计量](recipient.json)通过 [recipient 工作流](../.github/workflows/recipient.yml) 复核十二个阶段。新旧接收端证据、获批补发、已入账争议单分别统计。工单侧不可达和监控抓取失败是两种独立状态。详见[恢复演练](../docs/recipient.md)。
 
 [交付与确认监控](service-confirmation.json)增加了待核对记录、误重发或计费、数量不平三类告警。18 项面板的前 12 项来自开发轮，后 6 项来自进程退出演练。运行 [handoff-monitor](../.github/workflows/handoff-monitor.yml) 可复测。[验收说明](../docs/confirmation.md)列出七个阶段及口径。

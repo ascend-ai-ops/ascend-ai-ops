@@ -14,4 +14,8 @@ if __name__ == "__main__":
     elif os.environ.get("ORDER_OUTAGE")=="1":
         from outage_live import Outage
         factory = Outage
-    run(LiveOrder(key),lambda data,sha: audit(data,sha,key,stalled=stalled),"/tmp/order.json",factory)
+    order = LiveOrder(key)
+    order.inspect_states = factory is not Monitor
+    if order.inspect_states:
+        from outage_review import audit
+    run(order,lambda data,sha: audit(data,sha,key,stalled=stalled),"/tmp/order.json",factory)

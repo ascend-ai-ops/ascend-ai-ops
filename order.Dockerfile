@@ -10,3 +10,4 @@ COPY alarm_journal.py alarm_review.py ./
 COPY serving-source/serving.py order_planning.py planning_review.py ./
 COPY serving-source/site.json serving-source/deploy.json serving-source/adopt.json placement/
 COPY alarm_watch.py outage_live.py ./
+COPY order_state.py recovery_profile.py order_compat.py outage_review.py ./

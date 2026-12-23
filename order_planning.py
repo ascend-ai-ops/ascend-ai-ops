@@ -91,5 +91,8 @@ class LiveOrder(OrderFlow):
 
     def finish(self,desk,d):
         super().finish(desk,d)
+        if getattr(self,"inspect_states",False):
+            from order_state import inspect_order
+            d["state_audit"] = inspect_order(desk)
         d["planning"] = dict(compiler=self.compiler_hash,readings=self.readings,track=self.track,
                              apply=False)
