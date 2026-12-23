@@ -37,3 +37,23 @@ class Paths(unittest.TestCase):
         d["held"][0]["resumed"]=[0,0]
         with self.assertRaises(ValueError):
             audit(d,"local")
+
+    def test_observation_does_not_grant_ownership(self):
+        from site_probe import read_site
+        import os
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as folder:
+            root=Path(folder)
+            st=root.stat()
+            dev=f"{os.major(st.st_dev)}:{os.minor(st.st_dev)}"
+            (root/"dev/block"/dev).mkdir(parents=True)
+            (root/"block/disk").mkdir(parents=True)
+            (root/"class/net/port").mkdir(parents=True)
+            (root/"class/net/port/operstate").write_text("up")
+            mount=root/"mounts"
+            mount.write_text(f"1 2 {dev} / / rw - ext4 /dev/test rw")
+            data=read_site(root,root,mount)
+            self.assertTrue(data["root_block_link"])
+            self.assertFalse(data["write_allowed"])
+            self.assertEqual(data["mode"],"hold")

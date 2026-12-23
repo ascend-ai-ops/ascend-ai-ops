@@ -18,6 +18,17 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -B -m unittest -v
+      - name: Observe a read-only isolated container without device credentials
+        shell: bash
+        run: |
+          docker run --rm --read-only --network none --cap-drop=ALL --security-opt=no-new-privileges --user 65534:65534 --tmpfs /tmp:rw,size=8m -w /tmp -e GITHUB_SHA -v "$PWD/site_probe.py:/site_probe.py:ro" python:3.11-slim python -B -c 'import sys,json,os;sys.path.insert(0,"/");from site_probe import read_site;print(json.dumps(dict(read_site(),commit=os.environ["GITHUB_SHA"])))' > site-probe.json
+          cat site-probe.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-probe
+          path: site-probe.json
+          retention-days: 14
+          if-no-files-found: error
       - run: python3 -B checkpoint_lab.py
       - run: python3 -B checkpoint_review.py "$GITHUB_SHA"
       - uses: actions/upload-artifact@v4
