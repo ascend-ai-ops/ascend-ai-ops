@@ -60,6 +60,8 @@ class Burst(Outage):
         if phase=="other_free":
             signal("burst-inject")
             d["interruption"] = dict(fault=receive("burst-ready"))
+            if hasattr(self,"before_probe"):
+                self.before_probe()
             signal("burst-begin")
         sample = self.watch.sample(phase,primary)
         d["primary_checks"].append(sample)
@@ -75,6 +77,8 @@ class Burst(Outage):
         if phase=="other_free":
             for negative in ("expired","revoked"):
                 Monitor.attempt(self,d,service,negative)
+            if hasattr(self,"unlock"):
+                self.unlock()
         sleep(.2)
 
     def recover(self,d):

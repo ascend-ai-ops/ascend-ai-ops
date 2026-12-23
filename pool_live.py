@@ -177,7 +177,9 @@ def alarm(d, service, phase):
 
 def exercise(root, desk, monitor=None, order=None):
     dispatch = monitor.dispatch if monitor else alarm
-    desk.configure(SCOPE,"v1", reviewers=("security-duty","security-backup"))
+    joint = order is not None and hasattr(monitor,"bind")
+    duty,reviewer = ("ops-duty","ops-reviewer") if joint else ("security-duty","security-backup")
+    desk.configure(SCOPE,"v1", reviewers=(duty,reviewer))
     ledger = Ledger(desk)
     journal = None
     if order:
@@ -193,6 +195,8 @@ def exercise(root, desk, monitor=None, order=None):
     old = owners[-1]
     d = dict(commit=os.environ["GITHUB_SHA"],auto_promote=False,owners=owners,
              capacity=[ray.cluster_resources()[k] for k in RESOURCES],api=[],states=[],alarms=[])
+    if joint:
+        monitor.bind(root,desk,order,d)
     started, finish = Event(), Event()
     with ThreadPoolExecutor(max_workers=1) as pool:
         live = pool.submit(traffic,service,d,started,finish)
@@ -207,7 +211,7 @@ def exercise(root, desk, monitor=None, order=None):
                 if get(a.prepare.remote(token)) != step or get(a.publish.remote()) != "committed":
                     raise ValueError("initial training")
             dispatch(d,service,PHASES[0])
-            task = a.interrupt.remote(token,"stop")
+            task = a.interrupt.remote(token,"inflight" if joint else "stop")
             wait_for(root/"ready")
             peer.stop.remote()
             snapshot(d,old,[1,0,0],True,False)
@@ -216,11 +220,17 @@ def exercise(root, desk, monitor=None, order=None):
             except RuntimeError:
                 d["early"] = "held"
             dispatch(d,service,PHASES[1])
-            desk.incident(SCOPE,"alert","security-duty")
+            if joint:
+                attempt = get(task)
+                monitor.settle(desk,attempt)
+                d["revoke"] = attempt["status"]
+            else:
+                desk.incident(SCOPE,"alert",duty)
             if order:
                 order.freeze(desk)
-            (root/"continue").touch()
-            d["revoke"] = get(task)
+            if not joint:
+                (root/"continue").touch()
+                d["revoke"] = get(task)
             a.stop.remote()
             snapshot(d,old,[2,1,0],False,False)
             ledger.close(token,old)
@@ -229,7 +239,9 @@ def exercise(root, desk, monitor=None, order=None):
                 monitor.recover(d)
             if order:
                 order.healthy(desk,ledger)
-            desk.incident(SCOPE,"alert","security-backup",True)
+            desk.incident(SCOPE,"alert",reviewer,True)
+            if joint:
+                monitor.release(desk)
             if order:
                 order.manual(desk,ledger)
             b = factory.remote(str(root))

@@ -17,6 +17,8 @@ def refusal(fn, *args):
 
 
 class OrderFlow:
+    duty = "security-duty"
+
     def __init__(self, run):
         self.run = run
         self.events = []
@@ -46,7 +48,7 @@ class OrderFlow:
     def healthy(self, desk, ledger):
         self.mark(desk,"telemetry_restored",refusal(ledger.issue,"early",1000),
                   refusal(desk.submit,SCOPE,"repair"),
-                  refusal(desk.incident,SCOPE,"alert","security-duty",True))
+                  refusal(desk.incident,SCOPE,"alert",self.duty,True))
 
     def manual(self, desk, ledger):
         self.mark(desk,"reviewed",refusal(ledger.issue,"early",1000),

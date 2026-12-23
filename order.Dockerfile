@@ -12,3 +12,5 @@ COPY serving-source/site.json serving-source/deploy.json serving-source/adopt.js
 COPY alarm_watch.py outage_live.py ./
 COPY order_state.py recovery_profile.py order_compat.py outage_review.py ./
 COPY checkpoint_start.py order_apply.py ./
+
+COPY handover_stop.py inflight_live.py ./

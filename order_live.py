@@ -11,6 +11,9 @@ if __name__ == "__main__":
     if stalled:
         from outage_live import Burst
         factory = Burst
+        if os.environ.get("INFLIGHT")=="1":
+            from inflight_live import Joint
+            factory = Joint
     elif os.environ.get("ORDER_OUTAGE")=="1":
         from outage_live import Outage
         factory = Outage

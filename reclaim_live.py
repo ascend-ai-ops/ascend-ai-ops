@@ -33,6 +33,13 @@ class Trainer(Worker):
         (root/"writing").write_text(str(step))
         (root/"writing").replace(root/"ready")
         wait_for(root/"continue")
+        if case == "inflight":
+            from hashlib import sha256
+            when = time.monotonic_ns()
+            (root/"publishing").touch()
+            status = self.publish()
+            return dict(owner=self.owner,step=step,digest=sha256(self.pending[2]).hexdigest(),
+                        start=when,finish=time.monotonic_ns(),status=status)
         if case == "stop":
             return self.publish()
         if case == "lost":

@@ -38,6 +38,17 @@ class Desk:
               id INTEGER PRIMARY KEY, tenant TEXT, project TEXT, request TEXT,
               version TEXT, asset TEXT, UNIQUE(tenant,project,request))""")
 
+        if self.has_stop():
+            from handover_stop import attach
+            try:
+                attach(self.control,directory)
+            except Exception:
+                self.close()
+                raise
+
+    def has_stop(self):
+        return bool(self.control.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='bound_stop'").fetchone())
+
     def close(self):
         self.control.close()
         self.tool.close()
@@ -95,6 +106,9 @@ class Desk:
 
     def current(self, scope):
         version, enabled, mode, epoch, frozen = self.snapshot(scope)
+        if self.has_stop():
+            from handover_stop import permitted
+            permitted(self.control,scope,epoch)
         if enabled != 1 or frozen:
             raise PermissionError("revoked or frozen project")
         return version, mode, epoch

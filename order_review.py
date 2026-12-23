@@ -8,7 +8,7 @@ from lease_bill import match_epochs
 from tenant_drill import JOB
 
 
-def check_business(order, steps, leases, run):
+def check_business(order, steps, leases, run, *, held=False):
     scope = [JOB.tenant, JOB.number]
     peer = [JOB.tenant,"west"]
     if order["contract"] != asdict(JOB) or order["run"] != run or not run:
@@ -27,7 +27,8 @@ def check_business(order, steps, leases, run):
             or type(e["at"]) is not int or (i and events[i-1]["at"] >= e["at"])
             for i,(e,spec) in enumerate(zip(events,expected)))):
         raise ValueError("wrong policy event")
-    if (order["incidents"] != [[*scope,"alert","security-duty","security-backup"]]
+    roles = ("ops-duty","ops-reviewer") if held else ("security-duty","security-backup")
+    if (order["incidents"] != [[*scope,"alert",*roles]]
             or order["tickets"] != [[1,*scope,"prior","v1","valve"],
                                      [2,*peer,"repair","v1","pump"],
                                      [3,*scope,"fresh","v1","pump"]]
@@ -49,7 +50,7 @@ def audit(d, revision, run, *, stalled=False):
     result = review_pool(d, revision, new_epoch=5, stalled=stalled)
     if not d["flap"]:
         raise ValueError("missing second interruption")
-    t = check_business(d["order"],d["steps"],d["leases"],run)
+    t = check_business(d["order"],d["steps"],d["leases"],run,held="inflight" in d)
     a,b,c,e,f = [s["at"] for s in d["states"]]
     if not (a < t[0] < b < d["alarms"][1][5] < t[1] < t[2] < c
             < d["admitted_ns"] < t[3] < t[4] < t[5] < e < t[6] < d["alarms"][3][2] < f):
