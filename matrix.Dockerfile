@@ -6,3 +6,4 @@ COPY ray-source/ci/cpu_sequence.py ray-source/ci/cpu_harness.py clock_trial.py c
 COPY command_reuse.py command_runner.py ./
 COPY dispatch_policy.py dispatch_runner.py ./
 COPY dispatch_restore.py restore_runner.py ./
+COPY rollback_cross.py ./
