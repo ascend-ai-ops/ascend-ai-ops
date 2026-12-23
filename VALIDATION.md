@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[训练订单跨机核账](docs/closed-order.md)运行 `python3 -B cut_evidence.py`，根据保留的订单重建 SQLite 文件，复现共同回退后的多计与封账副本的只读恢复。
+
 [计量进程接替与流水回退](docs/meter-takeover.md)执行 `python3 -B takeover_evidence.py`，核对 12 份在线订单和独立三卷实验。进程方案因内存被否决，受限容器方案完成两轮对照。
 
 [多租户回执与计量竞争](docs/receipt-contention.md)运行 `python3 -B meter_evidence.py`，核对两种文件布局、分批写入、故障回读、计量可见性和普通请求时延。

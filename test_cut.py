@@ -72,3 +72,11 @@ class ClosedOrder(unittest.TestCase):
         with sqlite3.connect(ref.journal) as db:
             db.execute("UPDATE records SET line=? WHERE seq=5",(canonical(line),))
         self.assertRaises(Fenced,lookup,ref,*self.args,self.query)
+
+
+class ArchivedOrder(unittest.TestCase):
+    def test_approved_for_receipt_lookup_only(self):
+        from cut_evidence import replay
+        report = replay()
+        self.assertEqual((report["effective"],report["extra"],report["denials"]),(4,0,11))
+        self.assertFalse(report["release"])
