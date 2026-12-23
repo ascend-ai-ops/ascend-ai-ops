@@ -1,5 +1,7 @@
 # 一笔托管训练订单，从发布、断链到恢复验收
 
+[跨主机恢复](replacement.md)在订单交付完成后独立演练迁移，先在候选主机复算公开合成任务，再允许下载检查点。接收端独立检查挂载、授权与最后一次提交。源订单的账单和迁移试验分开记录。
+
 [首次记录](../examples/journey-51312011017.json) · [首次运行](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/51312011017) · [绑定审核轮次后复测](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/51312676969) · [原始记录](../examples/journey-51312676969.json) · [独立审核](../journey_review.py) · [工作流](../.github/workflows/journey.yml)
 
 对运营商托管的训练作业，平台发布成功与租户可继续训练是两种交付条件。实验在同一笔合成订单上记录两种约定各自在什么时刻满足。同一模拟数据库按两种口径分账，不能把两边的数量相加，也不向客户出账。
