@@ -33,10 +33,18 @@ def paired():
                     "25d7b7643ecbd763eccd6b074f42fab0e1110fba1b0700679e7a45c143cc13c0",review)
 
 
+def combined():
+    from slot_pair import merged
+    return archived("51364699722","2ebfe6faaed1fdfdc2f24864d32aeb8ea2d68255",
+                    "d312203cc01ed66200d0e5b9bd4b4876fcaed592a3b8cd3cfa86d830b03fb061",merged)
+
+
 if __name__=="__main__":
-    from slot_diagnostics import diagnose
-    for replay in (development,paired):
+    from slot_diagnostics import diagnose, ordinary_review
+    for replay in (development,paired,combined):
         seal,a,b,summary = replay()
+        if "sites" in summary:
+            summary["ordinary"] = ordinary_review(a,b,summary)
         print(json.dumps(dict(run=seal["run"],summary=summary,
                 latency={k:[diagnose(raw,k)["all"] for raw in (a,b)]
                          for k in ("rows","priority_rows") if k in a}),indent=2))
