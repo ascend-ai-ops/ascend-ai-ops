@@ -1,0 +1,81 @@
+name: Concurrent metering and protected alarm delivery
+on:
+  workflow_dispatch:
+    inputs:
+      replay_only:
+        description: Only verify retained checkpoints and regression tests
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  actors:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [A, B]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - if: inputs.replay_only && matrix.group == 'A'
+        run: python3 -B -m unittest -v
+      - if: inputs.replay_only != true
+        run: python3 -B -m unittest -v test_handover_stop test_order_flow test_meter_overlap
+      - if: inputs.replay_only != true
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ray-ascend
+          ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
+          path: ray-source
+          persist-credentials: false
+      - if: inputs.replay_only != true
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ascend-serving
+          ref: fa951f87b014aa2045694051c9488ce3c5fba8e6
+          path: serving-source
+          persist-credentials: false
+      - name: Reproduce a delayed commit and change only the file layout
+        if: inputs.replay_only != true
+        env:
+          ORDER_OUTAGE: '2'
+          INFLIGHT: '1'
+          STOP_PATH: parallel
+          METER_GROUP: ${{ matrix.group }}
+        shell: bash
+        run: |
+          mkdir results
+          sequence="shared separate"
+          if [[ "$METER_GROUP" == B ]]; then sequence="separate shared"; fi
+          for layout in $sequence; do
+            METER_LAYOUT="$layout" bash order.sh
+            mv order.json "results/$layout.json"
+          done
+      - if: always() && inputs.replay_only != true
+        uses: actions/upload-artifact@v4
+        with:
+          name: meter-${{ matrix.group }}
+          path: results/*.json
+          retention-days: 14
+          if-no-files-found: error
+  order-review:
+    if: inputs.replay_only != true
+    needs: actors
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: meter-*
+      - name: Independently compare both hosts and check the ordinary queue
+        run: python3 -B meter_review.py . "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" compare | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash

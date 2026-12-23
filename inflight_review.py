@@ -8,7 +8,9 @@ from lease_ledger import SCOPE
 from outage_review import audit as inspect_outage
 
 
-def audit(data,revision,run,expected=None):
+def audit(data,revision,run,expected=None,*,meter_trial=False):
+    require(meter_trial==("meter_overlap" in data) and
+            (not meter_trial or expected=="parallel"),"bind the meter review")
     report = inspect_outage(data,revision,run,stalled=True)
     row = data["inflight"]
     first,second = row["intake"],row["projection"]
@@ -46,6 +48,10 @@ def audit(data,revision,run,expected=None):
                   task["start"],row["ready"]]
         if expected=="inline":
             prefix.extend([primary,receipt])
+        elif meter_trial:
+            # The unrelated writer is injected only after inference, before the receipt.
+            require(arrival<primary<data["alarms"][1][4]<tx["ending"] and receipt<row["locked"],
+                    "model did not overlap the prior transaction")
         else:
             require(arrival<primary<receipt<tx["ending"],"alarm waited for the project write")
         business[1] = receipt-arrival

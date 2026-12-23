@@ -37,10 +37,14 @@ class Service:
         self.examples = prompts(True)
         self.permit = Permit("a")
         self.dispatch = None
+        self.meter = None
         if journal is not None:
             from alarm_journal import Dispatch
             if not guarded:
                 raise ValueError("missing monitor")
+            if os.environ.get("METER_LAYOUT"):
+                from meter_overlap import Meter
+                self.meter = Meter(os.environ["METER_LAYOUT"],*journal)
             self.dispatch = Dispatch(*journal)
         self.guarded = guarded
         self.count = 0
@@ -82,6 +86,9 @@ class Service:
         else:
             self.permit.revoke()
 
+    def meter_report(self):
+        return self.meter.collect()
+
     def close_dispatch(self):
         if self.dispatch.stop()!=0:
             raise RuntimeError("dispatch process failed")
@@ -116,11 +123,19 @@ class Service:
         return self.identity,grant,end,ids,retry
 
     def _execute(self, phase, key=None):
+        trace = self.meter is not None and phase=="other_free"
+        if trace:
+            from meter_overlap import model_sample
+            before = model_sample()
         rows = self.examples[:2]
         if int(score(rows,self.model.generate(rows,greedy=True)).sum()) != 2:
             raise ValueError("wrong alarm output")
         if self.dispatch:
-            receipt = self.dispatch.complete(key,clock(),[r[0] for r in alarms()])
+            after = model_sample() if trace else None
+            result_at = clock()
+            if trace:
+                self.meter.overlap(key[1],before,after)
+            receipt = self.dispatch.complete(key,result_at,[r[0] for r in alarms()])
             return receipt["end"],receipt["ids"],False
         return (clock(),[r[0] for r in alarms()],
                 self.permit.consume(phase,9,alarms(),clock()/1e9))
@@ -280,6 +295,8 @@ def exercise(root, desk, monitor=None, order=None):
     d["steps"] = ledger.receipts()
     d["leases"] = ledger.db.execute("SELECT owner,epoch,closed FROM leases ORDER BY rowid").fetchall()
     if order:
+        if os.environ.get("METER_LAYOUT"):
+            d["meter_overlap"] = get(service.meter_report.remote())
         exits = get(service.close_dispatch.remote())
         d["dispatch"] = dict(read(path),exits=exits)
         order.finish(desk,d)

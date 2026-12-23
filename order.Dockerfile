@@ -13,4 +13,5 @@ COPY alarm_watch.py outage_live.py ./
 COPY order_state.py recovery_profile.py order_compat.py outage_review.py ./
 COPY checkpoint_start.py order_apply.py ./
 
+COPY meter_overlap.py meter_review.py ./
 COPY handover_stop.py inflight_live.py inflight_review.py ./

@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 name=evening-$$
+key="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+if [[ -n "${METER_LAYOUT:-}" ]]; then
+  [[ "$METER_LAYOUT" =~ ^(shared|separate)$ && "$METER_GROUP" =~ ^(A|B)$ ]]
+  [[ "$STOP_PATH" == parallel && "$INFLIGHT" == 1 && "$ORDER_OUTAGE" == 2 ]]
+  key="$key-$METER_GROUP-$METER_LAYOUT"
+fi
 secret=$(openssl rand -hex 20)
 signals=$(mktemp -d)
 trap 'docker unpause "$name-grafana" >/dev/null 2>&1 || true; rm -rf "$signals"; docker rm -f "$name-grafana" "$name-prom" "$name" >/dev/null 2>&1 || true' EXIT
 docker build -f order.Dockerfile -t "$name" .
-docker run -d --name "$name" -v "$signals:/signals" -e STOP_PATH="${STOP_PATH:-}" -e INFLIGHT="${INFLIGHT:-0}" -e ORDER_OUTAGE="${ORDER_OUTAGE:-0}" --network none --init --cpus=2 --memory=6g --shm-size=512m \
-  -e ORDER_RUN="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" -e GITHUB_SHA="$GITHUB_SHA" -e GF_SECURITY_ADMIN_PASSWORD="$secret" "$name" sleep 540
+docker run -d --name "$name" -v "$signals:/signals" -e METER_LAYOUT="${METER_LAYOUT:-}" -e STOP_PATH="${STOP_PATH:-}" -e INFLIGHT="${INFLIGHT:-0}" -e ORDER_OUTAGE="${ORDER_OUTAGE:-0}" --network none --init --cpus=2 --memory=6g --shm-size=512m \
+  -e ORDER_RUN="$key" -e GITHUB_SHA="$GITHUB_SHA" -e GF_SECURITY_ADMIN_PASSWORD="$secret" "$name" sleep 540
 docker run -d --name "$name-prom" --network "container:$name" \
   -v "$PWD/evening.yml:/etc/prom.yml:ro" prom/prometheus:v3.5.0 \
   --config.file=/etc/prom.yml --storage.tsdb.path=/prometheus
@@ -27,5 +33,9 @@ docker cp "$name:/tmp/order.json" order.json
 if [[ "${INFLIGHT:-0}" == 1 && "${ORDER_OUTAGE:-0}" == 2 ]]; then
   review=inflight_review.py
   flags=("${STOP_PATH:-}")
+  if [[ -n "${METER_LAYOUT:-}" ]]; then
+    review=meter_review.py
+    flags=("$METER_LAYOUT")
+  fi
 fi
-python3 -B "$review" order.json "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "${flags[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+python3 -B "$review" order.json "$GITHUB_SHA" "$key" "${flags[@]}" | tee -a "$GITHUB_STEP_SUMMARY"

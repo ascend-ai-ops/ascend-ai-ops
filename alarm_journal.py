@@ -40,7 +40,11 @@ def connect(path):
 def operate(path,scope,phase,nonce,seen,op,receipt=None):
     with closing(connect(path)) as db,db:
         db.execute("PRAGMA synchronous=FULL")
-        db.execute("BEGIN IMMEDIATE")
+        if op=="finish" and phase=="other_free" and os.environ.get("METER_LAYOUT"):
+            from meter_overlap import begin_finish
+            begin_finish(db,nonce)
+        else:
+            db.execute("BEGIN IMMEDIATE")
         bound,last = db.execute("SELECT * FROM binding").fetchone()
         at = monotonic_ns()
         if (bound!=packed(scope) or at<=last or phase not in PHASES or not nonce

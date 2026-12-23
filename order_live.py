@@ -23,6 +23,9 @@ if __name__ == "__main__":
         from outage_review import audit
     def review(data,sha):
         if stalled and os.environ.get("INFLIGHT")=="1":
+            if os.environ.get("METER_LAYOUT"):
+                from meter_review import inspect_order
+                return inspect_order(data,sha,key,os.environ["METER_LAYOUT"])
             from inflight_review import audit as check_order
             return check_order(data,sha,key,os.environ.get("STOP_PATH") or None)
         return audit(data,sha,key,stalled=stalled)
