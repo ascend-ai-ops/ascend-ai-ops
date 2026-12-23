@@ -37,6 +37,7 @@ jobs:
         run: |
           docker build -t handover -f lease.Dockerfile .
           trap 'docker rm -f handover >/dev/null 2>&1 || true' EXIT
+          docker run --rm --network none --cpus 2 --memory 5g handover python -u restore_faults.py
           docker run --network none --cpus 2 --memory 5g --shm-size 512m -e GITHUB_SHA --name handover handover python -u lease_live.py
           docker cp handover:/lab/lease.json lease.json
           docker cp handover:/lab/resume.json resume.json
