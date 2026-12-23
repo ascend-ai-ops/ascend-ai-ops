@@ -39,10 +39,25 @@ def receive(listener, path, phase):
             connection.sendall(b"K")
 
 
-def transfer(data, path, phase, mode, notify, service_ns=SERVICE_NS):
-    if mode not in ("fifo","priority"):
+def block_size(mode, service_ns):
+    """Largest power-of-two quantum reserving 150ms for processing and jitter."""
+    if type(service_ns) is not int or not 0<=service_ns<=400_000_000:
+        raise ValueError("service estimate")
+    if mode in ("fifo","priority"):
+        return CHUNK
+    if mode!="bounded":
         raise ValueError("unknown policy")
-    blocks = deque((b"D",data[j:j+CHUNK]) for j in range(0,len(data),CHUNK))
+    size = CHUNK
+    while size*service_ns > CHUNK*100_000_000:
+        size //= 2
+    return size
+
+
+def transfer(data, path, phase, mode, notify, service_ns=SERVICE_NS, proportional=False):
+    size = block_size(mode,service_ns)
+    if mode=="bounded" and not proportional:
+        raise ValueError("byte pacing required")
+    blocks = deque((b"D",data[j:j+size]) for j in range(0,len(data),size))
     alarm = (b"A",phase.encode())
     packets = []
     if not blocks:
@@ -59,9 +74,10 @@ def transfer(data, path, phase, mode, notify, service_ns=SERVICE_NS):
                 if not packets:
                     arrival = clock()
                     if kind == b"D":
-                        (blocks.appendleft if mode=="priority" else blocks.append)(alarm)
+                        (blocks.appendleft if mode!="fifo" else blocks.append)(alarm)
                 if kind == b"D":
-                    sleep(service_ns/1e9)
+                    delay = (len(raw)*service_ns+CHUNK-1)//CHUNK if proportional else service_ns
+                    sleep(delay/1e9)
                 channel.sendall(HEADER.pack(kind,len(raw))+raw)
                 if channel.recv(1)!=b"K":
                     raise IOError("no packet acknowledgement")

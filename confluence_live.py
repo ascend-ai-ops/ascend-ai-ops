@@ -5,6 +5,7 @@ from dataclasses import asdict
 import json
 import os
 from pathlib import Path
+from secrets import randbelow
 from tempfile import TemporaryDirectory
 from threading import Event
 from uuid import uuid4
@@ -22,6 +23,9 @@ from shared_link import transfer
 
 @ray.remote(num_cpus=1,resources={"training":1},max_restarts=0,max_task_retries=0)
 class Job(Worker):
+    def warm(self):
+        initial()
+
     def begin(self, directory):
         self.directory = directory
         self.pending = None
@@ -52,12 +56,12 @@ class Job(Worker):
         return results
 
 
-def exercise(root, desk, service, job, mode):
+def exercise(root, desk, service, job, mode, arm, rates):
     get(job.begin.remote(str(root)))
     pid, worker = get(service.pid.remote()), get(job.identity.remote())
     ledger = Ledger(desk)
     desk.configure(SCOPE, "v1")
-    trial = dict(mode=mode, api=[], service=pid, worker=worker, events=[], meter=[])
+    trial = dict(mode=mode, arm=arm, api=[], service=pid, worker=worker, events=[], meter=[])
     token = route = pending = None
     started, finished = Event(), Event()
 
@@ -70,7 +74,7 @@ def exercise(root, desk, service, job, mode):
         return [phase,who,seen,total,grant,checked,decision,response,done]
 
     def line(name, step, reversal=""):
-        trial["meter"].append(asdict(Line(name,*SCOPE,mode,step,worker,-1 if reversal else 1,reversal)))
+        trial["meter"].append(asdict(Line(name,*SCOPE,arm,step,worker,-1 if reversal else 1,reversal)))
 
     def observe(i, frame):
         nonlocal token, route, pending
@@ -103,7 +107,8 @@ def exercise(root, desk, service, job, mode):
             data = (root/"frame-0").read_bytes()
             purpose = "replica"
         event.update(kind=purpose,progress=len(ledger.receipts()),
-                     link=transfer(data,replica,f"{mode}-{i}",mode,notify))
+                     service_ns=rates[i],
+                     link=transfer(data,replica,f"{arm}-{i}",mode,notify,rates[i],proportional=True))
         trial["events"].append(event)
 
     with ThreadPoolExecutor(1) as senders:
@@ -138,11 +143,19 @@ def main():
         for _ in range(2):
             train(control)
         proof = dict(commit=os.environ["GITHUB_SHA"],release=False,control=control.evaluate(),trials=[])
-        for mode in ("fifo","priority"):
-            with TemporaryDirectory() as directory, closing(Desk(directory)) as desk:
-                row = exercise(Path(directory),desk,service,trainer,mode)
-                proof["trials"].append(row)
-                print(mode,"requests",len(row["api"]),"progress",len(row["steps"]))
+        get(trainer.warm.remote())
+        proof["design"] = "service-budget-v1"
+        # Generate the schedules only on the runner. Both arms receive the
+        # same byte rates. The policy can see only its current service estimate.
+        for pair, modes in enumerate((("bounded","priority"),("priority","bounded"))):
+            rates = [(260+randbelow(131) if i in (2,3) else 20+randbelow(41))*1_000_000
+                     for i in range(11)]
+            for mode in modes:
+                arm = f"{pair}-{mode}"
+                with TemporaryDirectory() as directory, closing(Desk(directory)) as desk:
+                    row = exercise(Path(directory),desk,service,trainer,mode,arm,rates)
+                    proof["trials"].append(row)
+                    print(arm,"batches",len(row["api"]),"progress",len(row["steps"]))
         Path("/tmp/confluence.json").write_text(json.dumps(proof))
     finally:
         ray.shutdown()
