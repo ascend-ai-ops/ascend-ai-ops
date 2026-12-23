@@ -3,7 +3,7 @@ set -euo pipefail
 name=evening-$$
 key="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
 if [[ -n "${METER_LAYOUT:-}" ]]; then
-  [[ "$METER_LAYOUT" =~ ^(shared|separate)$ && "$METER_GROUP" =~ ^(A|B)$ ]]
+  [[ "$METER_LAYOUT" =~ ^(shared|separate|sliced)$ && "$METER_GROUP" =~ ^(A|B)$ ]]
   [[ "$STOP_PATH" == parallel && "$INFLIGHT" == 1 && "$ORDER_OUTAGE" == 2 ]]
   key="$key-$METER_GROUP-$METER_LAYOUT"
 fi

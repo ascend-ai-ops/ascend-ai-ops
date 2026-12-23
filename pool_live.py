@@ -136,6 +136,8 @@ class Service:
             if trace:
                 self.meter.overlap(key[1],before,after)
             receipt = self.dispatch.complete(key,result_at,[r[0] for r in alarms()])
+            if trace:
+                self.meter.replied()
             return receipt["end"],receipt["ids"],False
         return (clock(),[r[0] for r in alarms()],
                 self.permit.consume(phase,9,alarms(),clock()/1e9))

@@ -36,18 +36,23 @@ def begin_finish(db,key):
 
 class Meter:
     def __init__(self,layout,path,scope):
-        if layout not in ("shared","separate"):
+        if layout not in ("shared","separate","sliced"):
             raise ValueError("unknown meter layout")
         self.path = Path(path)
-        self.meter = self.path if layout=="shared" else self.path.with_name("usage.db")
+        self.meter = self.path if layout!="separate" else self.path.with_name("usage.db")
         if layout=="separate":
             self.meter.touch(exist_ok=False)
         self.scope = scope
         with closing(connect(self.path)) as db,db:
             db.execute("CREATE TABLE finish_clock(nonce TEXT PRIMARY KEY,pid,attempt,busy,locked)")
-        with closing(connect(self.meter)) as db,db:
-            db.execute("""CREATE TABLE usage(tenant TEXT,job TEXT,run TEXT,seq INTEGER,units INTEGER,
-                          PRIMARY KEY(tenant,job,run,seq))""")
+        self.reply = Event()
+        if layout=="sliced":
+            from meter_batch import install
+            install(self.meter,scope[2])
+        else:
+            with closing(connect(self.meter)) as db,db:
+                db.execute("""CREATE TABLE usage(tenant TEXT,job TEXT,run TEXT,seq INTEGER,units INTEGER,
+                              PRIMARY KEY(tenant,job,run,seq))""")
         self.pool = ThreadPoolExecutor(1)
         self.ready = Event()
         self.data = dict(layout=layout,scope=scope,pid=str(os.getpid()),
@@ -78,10 +83,19 @@ class Meter:
         if hasattr(self,"writer"):
             raise RuntimeError("multiple competing writes")
         self.data.update(nonce=nonce,before=before,after=after)
-        self.writer = self.pool.submit(self.hold)
+        if self.data["layout"]=="sliced":
+            from meter_batch import write_batch
+            self.writer = self.pool.submit(write_batch,self.meter,self.scope[2],self.ready,self.reply)
+        else:
+            self.writer = self.pool.submit(self.hold)
         if not self.ready.wait(3):
             raise TimeoutError("missing usage transaction")
         self.data["ready"] = now()
+
+    def replied(self):
+        if self.data["layout"]=="sliced":
+            self.data["ack"] = now()
+            self.reply.set()
 
     def collect(self):
         self.data["writer"] = self.writer.result(timeout=5)
