@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[训练检查点跨容器读取](docs/checkpoint-delivery.md)用 `python3 -B -m unittest test_checkpoint_delivery` 检查读取长度、传输授权、客户副本和下一步更新的一致性。
+
 [文件交付中断](docs/file-delivery.md)运行 `python3 -B -m unittest test_delivery` 验证端点提交、发送中断、客户端退出、重复读取与两次模拟入账。
 
 [同轮监控与文件授权](docs/site-window.md)用 `python3 -B -m unittest test_site_window` 复核 22 帧和独立文件端回执。运行 `python3 -B window_questions.py` 复查跨域取样策略的反例。
