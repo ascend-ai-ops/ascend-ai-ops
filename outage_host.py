@@ -12,7 +12,7 @@ def docker(*args):
     return subprocess.check_output(["docker",*args],text=True,timeout=25).strip()
 
 
-def control(name,folder):
+def control(name,folder,burst):
     proc = subprocess.Popen(["docker","exec",name,"python","-u","order_live.py"])
 
     def await_marker(marker):
@@ -33,15 +33,18 @@ def control(name,folder):
         tmp.replace(folder/destination)
 
     try:
-        for phase,sidecar,action,restore in [
+        events = [
                 ("other_free","grafana","pause","unpause"),
-                ("moving","prom","kill","start")]:
+                ("moving","prom","kill","start")]
+        if burst:
+            events = [("burst","grafana","pause","unpause")]
+        for phase,sidecar,action,restore in events:
             await_marker(phase+"-inject")
             target = name+"-"+sidecar
             change(target,action,phase+"-ready")
             await_marker(phase+"-begin")
             # The outage duration does not depend on the alarm completing.
-            time.sleep(.50)
+            time.sleep(2.5 if burst else .50)
             change(target,restore,phase+"-restored")
         if proc.wait(timeout=150):
             raise RuntimeError("order failed")
@@ -52,4 +55,4 @@ def control(name,folder):
 
 
 if __name__=="__main__":
-    control(sys.argv[1],Path(sys.argv[2]))
+    control(sys.argv[1],Path(sys.argv[2]),sys.argv[3]=="2")

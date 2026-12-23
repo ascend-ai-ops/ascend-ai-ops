@@ -50,3 +50,42 @@ class Outage(Monitor):
         d.setdefault("primary_checks",[]).append(row)
         if phase=="resumed":
             self.watch.close()
+
+
+class Burst(Outage):
+    """Two dispatches, no advance exporter outage, a single delayed primary read."""
+    def dispatch(self,d,service,phase):
+        if phase not in ("other_free","moving"):
+            return super().dispatch(d,service,phase)
+        if phase=="other_free":
+            signal("burst-inject")
+            d["interruption"] = dict(fault=receive("burst-ready"))
+            signal("burst-begin")
+        sample = self.watch.sample(phase,primary)
+        d["primary_checks"].append(sample)
+        if phase=="other_free":
+            if sample["decision"]!="timeout":
+                raise RuntimeError("proxy did not stall")
+            # Absence of an answer is different from an observed zero.
+            d["readings"].append(dict(up=[],epoch=[],online=[],training=[],
+                                      failed=self.server.failed,at=sample["at"]))
+        elif sample["decision"]!="busy":
+            raise RuntimeError("expected original pending query")
+        Monitor.attempt(self,d,service,phase)
+        if phase=="other_free":
+            for negative in ("expired","revoked"):
+                Monitor.attempt(self,d,service,negative)
+        sleep(.2)
+
+    def recover(self,d):
+        # Drain the outstanding observation only on the recovery path.
+        event = d["interruption"]
+        event["primary"] = self.watch.pending.result(timeout=6)
+        event["restart"] = receive("burst-restored")
+        # A late positive 'up' contains neither a new generation nor a free slot.
+        from blackout_review import recovery
+        event["admitted_after_late"] = recovery(d["readings"])
+        if event["admitted_after_late"]:
+            raise RuntimeError("late liveness unlocked training")
+        event["checked"] = monotonic_ns()
+        super().recover(d)

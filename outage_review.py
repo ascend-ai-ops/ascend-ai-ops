@@ -8,18 +8,54 @@ from order_review import audit as audit_order
 NS = 1_000_000
 
 
-def checks(data):
+def check_stall(data):
+    event = data["interruption"]
+    before,after,remote = (event[k] for k in ("fault","restart","primary"))
+    a,b = data["primary_checks"][1:3]
+    start = data["states"][1]["at"]
+    require(before["component"]==after["component"]=="grafana" and
+            before["status"]=="paused" and after["status"]=="running" and
+            before["pid"]==after["pid"]>0 and before["exit"]==after["exit"]==0 and
+            (before["action"],after["action"])==("pause","unpause"),"wrong stalled process")
+    require(start<before["start"]<before["end"]<a["due"]<=remote["start"]<a["at"]
+            ==data["readings"][1]["at"] and a["at"]-a["due"]>=40*NS and
+            a["decision"]=="timeout" and b["decision"]=="busy" and
+            all(set(r)=={"phase","due","at","decision"} for r in (a,b)),
+            "unexpected query or warning before arrival")
+    require(data["alarms"][2][5]<after["start"]<=remote["end"]<event["checked"]
+            and after["start"]-before["end"]>=2500*NS and after["start"]<after["end"]
+            <event["checked"]<data["readings"][2]["at"] and
+            remote["status"]==200 and remote["values"]==[1] and
+            event["admitted_after_late"] is False,"late positive unlocked training")
+    require(data["alarms"][1][5]<data["probes"][2]["due"],"alarm delivery order")
+    return remote["end"],after["start"]
+
+
+def checks(data,stalled=False):
     rows = data["primary_checks"]
     require([r["phase"] for r in rows]==["busy","other_free","moving","resumed"],"check coverage")
+    if stalled:
+        late,restoring = check_stall(data)
+    else:
+        require("interruption" not in data,"wrong fault protocol")
     durations,blocked,normal = [],[],[]
     for i,row in enumerate(rows):
         phase,_,probe,_,_,receipt,_,_ = data["alarms"][i]
         start,end = data["states"][i]["at"],data["states"][i+1]["at"]
         due,at = row["due"],row["at"]
+        require(phase==row["phase"] and start<due<at<=probe<receipt<end,"alarm clock")
+        if stalled and i in (1,2):
+            # Both head-of-line delays are derived from the one outstanding call.
+            blocked.append(late-due)
+            require(blocked[-1]>250*NS,"serial wait would not miss deadline")
+            until = rows[2]["due"] if i==1 else restoring
+            normal.append(sum(due<=a[2] and a[6]<=until for a in data["api"]))
+            require(normal[-1]>0,"missing inference during stall")
+            durations.append(receipt-due)
+            continue
         remote = row["primary"]
         call,reply,status,values = (remote[k] for k in ("start","end","status","values"))
-        require(phase==row["phase"] and start<due<at<=probe<receipt<end
-                and due<=call<reply<end,"watch clock")
+        require(due<=call<reply<end,"watch clock")
         require(status==200 and values in ([0],[1]) or
                 (status==0 or 500<=status<=599) and values is None,"unclassified response")
         if at-due>=40*NS:
@@ -56,14 +92,14 @@ def checks(data):
                 missed_including_monitor=2*sum(v>250*NS for v in durations))
 
 
-def audit(data,sha,run):
-    summary = audit_order(data,sha,run)
-    result = checks(data)
+def audit(data,sha,run,*,stalled=False):
+    summary = audit_order(data,sha,run,stalled=stalled)
+    result = checks(data,stalled)
     return dict(summary,**result,all_within_budget=result["missed_including_monitor"]==0)
 
 
 if __name__=="__main__":
-    result = audit(json.loads(Path(sys.argv[1]).read_bytes()),sys.argv[2],sys.argv[3])
+    result = audit(json.loads(Path(sys.argv[1]).read_bytes()),sys.argv[2],sys.argv[3],stalled="--stalled" in sys.argv[4:])
     print(json.dumps(result,sort_keys=True))
     if "--deadline" in sys.argv[4:] and not result["all_within_budget"]:
         raise SystemExit("alarm deadline including telemetry missed")

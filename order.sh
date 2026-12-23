@@ -13,10 +13,12 @@ docker run -d --name "$name-prom" --network "container:$name" \
 docker run -d --name "$name-grafana" --network "container:$name" \
   -e GF_SECURITY_ADMIN_PASSWORD="$secret" -e GF_ANALYTICS_REPORTING_ENABLED=false \
   -e GF_ANALYTICS_CHECK_FOR_UPDATES=false -e GF_PLUGINS_PREINSTALL_DISABLED=true grafana/grafana:12.1.0
-if [[ "${ORDER_OUTAGE:-0}" == 1 ]]; then
-  python3 -B outage_host.py "$name" "$signals"
+flags=()
+if [[ "${ORDER_OUTAGE:-0}" == 2 ]]; then flags+=(--stalled); fi
+if [[ "${ORDER_OUTAGE:-0}" != 0 ]]; then
+  python3 -B outage_host.py "$name" "$signals" "$ORDER_OUTAGE"
 else
   docker exec "$name" python -u order_live.py
 fi
 docker cp "$name:/tmp/order.json" order.json
-python3 -B order_review.py order.json "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" | tee -a "$GITHUB_STEP_SUMMARY"
+python3 -B order_review.py order.json "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "${flags[@]}" | tee -a "$GITHUB_STEP_SUMMARY"

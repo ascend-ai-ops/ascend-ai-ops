@@ -45,8 +45,8 @@ def check_business(order, steps, leases, run):
     return [e["at"] for e in events]
 
 
-def audit(d, revision, run):
-    result = review_pool(d, revision, new_epoch=5)
+def audit(d, revision, run, *, stalled=False):
+    result = review_pool(d, revision, new_epoch=5, stalled=stalled)
     if not d["flap"]:
         raise ValueError("missing second interruption")
     t = check_business(d["order"],d["steps"],d["leases"],run)
@@ -70,7 +70,7 @@ def audit(d, revision, run):
 
 
 if __name__ == "__main__":
-    summary = audit(json.loads(Path(sys.argv[1]).read_bytes()),sys.argv[2],sys.argv[3])
+    summary = audit(json.loads(Path(sys.argv[1]).read_bytes()),sys.argv[2],sys.argv[3],stalled="--stalled" in sys.argv[4:])
     print(summary)
     if "--deadline" in sys.argv[4:] and not summary["alarm_budget_met"]:
         raise SystemExit("alarm deadline missed")

@@ -2,6 +2,10 @@ name: Protect alarms through stalled and stopped monitoring processes
 on:
   workflow_dispatch:
     inputs:
+      burst:
+        description: Keep one primary query outstanding across two dispatches
+        type: boolean
+        default: true
       replay_only:
         description: Only verify retained checkpoints and regression tests
         type: boolean
@@ -32,10 +36,10 @@ jobs:
           ref: fa951f87b014aa2045694051c9488ce3c5fba8e6
           path: serving-source
           persist-credentials: false
-      - name: Pause Grafana and kill Prometheus during the same order
+      - name: Inject the selected monitoring faults during the shared order
         if: inputs.replay_only != true
         env:
-          ORDER_OUTAGE: '1'
+          ORDER_OUTAGE: ${{ inputs.burst && '2' || '1' }}
         run: bash order.sh
       - if: always() && inputs.replay_only != true
         uses: actions/upload-artifact@v4
@@ -60,4 +64,4 @@ jobs:
           name: order
       - name: Reconcile online clocks and durable alarm receipts without Ray
         shell: bash
-        run: python3 -B outage_review.py order.json "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --deadline | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python3 -B outage_review.py order.json "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --deadline ${{ inputs.burst && '--stalled' || '' }} | tee -a "$GITHUB_STEP_SUMMARY"

@@ -7,7 +7,11 @@ from order_review import audit
 if __name__ == "__main__":
     key = os.environ["ORDER_RUN"]
     factory = Monitor
-    if os.environ.get("ORDER_OUTAGE")=="1":
+    stalled = os.environ.get("ORDER_OUTAGE")=="2"
+    if stalled:
+        from outage_live import Burst
+        factory = Burst
+    elif os.environ.get("ORDER_OUTAGE")=="1":
         from outage_live import Outage
         factory = Outage
-    run(LiveOrder(key),lambda data,sha: audit(data,sha,key),"/tmp/order.json",factory)
+    run(LiveOrder(key),lambda data,sha: audit(data,sha,key,stalled=stalled),"/tmp/order.json",factory)

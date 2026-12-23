@@ -22,7 +22,7 @@ def recovery(rows):
             and 0 < second["at"]-first["at"] <= 2_000_000_000)
 
 
-def audit(d, revision, *, new_epoch=3):
+def audit(d, revision, *, new_epoch=3, stalled=False):
     summary = pool_audit(d, revision, new_epoch=new_epoch)
     readings = d["readings"]
     flap = d.get("flap") is True
@@ -43,7 +43,9 @@ def audit(d, revision, *, new_epoch=3):
     if (first["up"] != [1] or first["epoch"] != [1] or first["training"] != [0]
             or first["online"] != [0] or first["failed"] != 0):
         raise ValueError("missing healthy start")
-    for row in (down,absent):
+    if stalled and down != dict(up=[],epoch=[],online=[],training=[],failed=0,at=down["at"]):
+        raise ValueError("proxy silence is not a scrape failure")
+    for row in ((absent,) if stalled else (down,absent)):
         if (row["up"] != [0] or row["failed"] < 1
                 or any(row[k] for k in ("epoch","training","online"))):
             raise ValueError("did not observe missing exporter")
@@ -56,7 +58,8 @@ def audit(d, revision, *, new_epoch=3):
             absent["at"] < one["at"] < two["at"] < d["admitted_ns"] < states[3]):
         raise ValueError("wrong monitoring order")
     probes = d["probes"]
-    if [r["phase"] for r in probes] != list(ORDER) or len({r["nonce"] for r in probes}) != 6:
+    expected = ["busy","other_free","expired","revoked","moving","resumed"] if stalled else list(ORDER)
+    if [r["phase"] for r in probes] != expected or len({r["nonce"] for r in probes}) != 6:
         raise ValueError("missing or reused challenge")
     accepted = {r[0]:r for r in d["alarms"]}
     prior = 0
