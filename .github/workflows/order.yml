@@ -50,6 +50,12 @@ jobs:
           ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
           path: ray-source
           persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ascend-serving
+          ref: fa951f87b014aa2045694051c9488ce3c5fba8e6
+          path: serving-source
+          persist-credentials: false
       - name: Link tool freeze, training, live telemetry and corrected meter
         run: bash order.sh
       - uses: actions/upload-artifact@v4

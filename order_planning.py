@@ -1,0 +1,95 @@
+"""Feed actual pool occupancy and business transitions into a pinned, plan-only compiler."""
+from hashlib import sha256
+import json
+from pathlib import Path
+from time import monotonic_ns
+
+from lease_ledger import SCOPE
+from order_flow import OrderFlow
+
+
+def stable(points,now):
+    if len(points)!=2:
+        return False
+    first,last = points
+    return (0<last["at"]-first["at"]<=2_000_000_000 and 0<=now-last["at"]<1_000_000_000
+            and first["failed"]==last["failed"] and first["epoch"]==[5] and last["epoch"]==[6]
+            and all(s["up"]==[1] and s["training"]==[1] and s["online"]==[0] and s["free"]==[2,1,0]
+                    for s in points))
+
+
+def plans(compiler,site,requests,snapshot,free,returning,steady):
+    _,enabled,mode,epoch,frozen = snapshot
+    available = free[0]
+    def apply(req,reserve,volatile):
+        current = dict(site,epoch=epoch,mode=mode,security="clear" if enabled and not frozen else "hold",
+                       free=available,reserve=reserve,volatile=volatile)
+        try:
+            plan = compiler(current,dict(req,epoch=epoch))
+        except PermissionError:
+            return "hold"
+        except ValueError as error:
+            if str(error)!="cannot fit while retaining active and protected capacity":
+                raise
+            return "capacity"
+        if plan["auto_apply"] is not False or plan["epoch"]!=epoch:
+            raise ValueError("unexpected plan")
+        return plan
+    deploy,adopt = requests
+    protected = site["reserve"]
+    return dict(snapshot_only=apply(deploy,protected,False),
+                deploy=apply(deploy,protected+returning,not steady),
+                adopt=apply(adopt,protected+returning,not steady))
+
+
+class LiveOrder(OrderFlow):
+    def __init__(self,run):
+        super().__init__(run)
+        from serving import compile_plan
+        self.compiler = compile_plan
+        folder = Path("/lab/placement")
+        self.site,self.deploy,self.adopt = [json.loads((folder/f"{name}.json").read_bytes())
+                                           for name in ("site","deploy","adopt")]
+        self.track = []
+        self.readings = []
+        self.returning = 0
+        self.compiler_hash = sha256(Path("/lab/serving.py").read_bytes()).hexdigest()
+
+    @staticmethod
+    def free():
+        import ray
+        rays = ray.available_resources()
+        return [rays.get(k,0) for k in ("CPU","training","online")]
+
+    def sample(self,name,snapshot):
+        start = monotonic_ns()
+        free = self.free()
+        steady = stable(self.readings,monotonic_ns())
+        decisions = plans(self.compiler,self.site,[self.deploy,self.adopt],snapshot,free,self.returning,steady)
+        self.track.append(dict(name=name,policy=snapshot,free=free,returning=self.returning,
+                               steady=steady,start=start,end=monotonic_ns(),plans=decisions))
+
+    def mark(self,desk,name,*results):
+        super().mark(desk,name,*results)
+        self.sample(name,self.events[-1]["snapshot"])
+
+    def healthy(self,desk,ledger):
+        # One training lease is scheduled to return after project approval.
+        self.returning = 1
+        super().healthy(desk,ledger)
+
+    def resumed(self,desk):
+        self.returning = 0
+        super().resumed(desk)
+
+    def drained(self,desk,monitor):
+        self.sample("released",desk.snapshot(SCOPE))
+        for epoch in (5,6):
+            monitor.observe(dict(readings=self.readings),epoch)
+            self.readings[-1]["free"] = self.free()
+            self.sample("frame-"+str(epoch),desk.snapshot(SCOPE))
+
+    def finish(self,desk,d):
+        super().finish(desk,d)
+        d["planning"] = dict(compiler=self.compiler_hash,readings=self.readings,track=self.track,
+                             apply=False)

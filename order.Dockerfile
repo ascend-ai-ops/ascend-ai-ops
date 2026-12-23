@@ -7,3 +7,5 @@ COPY observability/live.py observability/
 COPY examples/load-candidate.json examples/
 COPY lease_bill.py lease_review.py order_flow.py order_review.py order_live.py ./
 COPY alarm_journal.py alarm_review.py ./
+COPY serving-source/serving.py order_planning.py planning_review.py ./
+COPY serving-source/site.json serving-source/deploy.json serving-source/adopt.json placement/

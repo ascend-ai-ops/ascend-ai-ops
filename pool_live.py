@@ -248,6 +248,8 @@ def exercise(root, desk, monitor=None, order=None):
             b.stop.remote()
             snapshot(d,new,[2,1,0],False,False)
             ledger.close(fresh,new)
+            if order:
+                order.drained(desk,monitor)
             time.sleep(.2)
         finally:
             d["stop_ns"] = clock()

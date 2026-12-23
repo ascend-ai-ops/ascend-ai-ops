@@ -62,6 +62,9 @@ def audit(d, revision, run):
     if (revision,run) not in prior or "dispatch" in d:
         from alarm_review import audit as check_dispatch
         result.update(check_dispatch(d,run))
+    if (revision,run) not in prior|{("3277e25ed466b1090d104d611a0f8d66f17c227c","51358527103-1")} or "planning" in d:
+        from planning_review import audit as check_plans
+        result.update(check_plans(d))
     return dict(result,order=JOB.number,training_units=len(d["steps"]),
                 ticket_count=len(d["order"]["tickets"]),billing=d["order"]["outcomes"])
 
