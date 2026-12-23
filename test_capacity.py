@@ -71,3 +71,14 @@ class Capacity(TestCase):
             changed[i] += "-new"
             self.assertFalse(valid_entry(entry,binding(*changed),95))
         self.assertFalse(valid_entry(None,key,92))
+
+    def test_every_load_has_both_first_positions_and_both_trial_orders(self):
+        from collections import Counter
+        from capacity_cache import CACHE_ARMS
+        for site in ("a","b"):
+            trials = list(design(2026,site,CACHE_ARMS,rotate=True))
+            self.assertEqual(len(trials),24)
+            for load in ("quiet","peak","surge"):
+                sample = Counter((j%4,case["order"][0]) for j,case in enumerate(trials) if case["load"]==load)
+                self.assertEqual(sample,Counter((j,arm) for j in range(3) for arm in CACHE_ARMS))
+            self.assertTrue(all(case["manual"]==(i%4==3) for i,case in enumerate(trials)))

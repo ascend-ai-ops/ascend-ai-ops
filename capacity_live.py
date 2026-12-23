@@ -202,10 +202,13 @@ def window(case,arm,rules,key,main,extra,reference,blobs,root,desk):
 
 
 def run(site,commit,trial):
-    if os.environ.get("REUSE")=="1":
+    rotate = os.environ.get("REUSE")=="rotate"
+    if os.environ.get("REUSE")=="1" or rotate:
         from capacity_cache import CACHE_ARMS,TTL
         arms,rules = CACHE_ARMS,{}
         seal = dict(arms=arms,ttl=TTL)
+        if rotate:
+            seal["rotation"] = 6
     elif site=="return":
         from capacity_revert import decisions,activate
         seal = decisions()
@@ -230,7 +233,7 @@ def run(site,commit,trial):
                   cases=[],release=False)
     if site=="return":
         report["withdrawals"] = []
-    for j,case in enumerate(design(seed,site,arms)):
+    for j,case in enumerate(design(seed,site,arms,rotate)):
         series = []
         for arm in case["order"]:
             key = f"{trial}/{site}/{j}/{arm}"

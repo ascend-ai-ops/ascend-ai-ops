@@ -54,7 +54,7 @@ jobs:
         run: |
           cat order.Dockerfile capacity.Dockerfile | docker build -t capacity -f - .
           trap 'docker rm -f trial >/dev/null 2>&1 || true' EXIT
-          docker run -e REUSE=1 --name trial --network none --cpus=2 --memory=6g --shm-size=512m --init -e SITE -e GITHUB_SHA -e TRIAL capacity python -Bu capacity_live.py
+          docker run -e REUSE=rotate --name trial --network none --cpus=2 --memory=6g --shm-size=512m --init -e SITE -e GITHUB_SHA -e TRIAL capacity python -Bu capacity_live.py
           docker cp trial:/tmp/result.json capacity-$SITE.json
       - uses: actions/upload-artifact@v4
         with:

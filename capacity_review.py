@@ -118,7 +118,7 @@ def inference(row,case,workers):
     return result
 
 
-def audit(raw,site,commit,trial,arms=ARMS,rules=None):
+def audit(raw,site,commit,trial,arms=ARMS,rules=None,rotate=False):
     require(raw["commit"]==commit and raw["trial"]==trial and raw["site"]==site and
             raw["runtime"]=="2.56.0" and raw["free"]==0 and raw["cpu"]=="200000 100000" and
             raw["release"] is False,"execution budget")
@@ -128,7 +128,7 @@ def audit(raw,site,commit,trial,arms=ARMS,rules=None):
     require(len(actors)==len(set(actors))==2 and all(a.isdigit() for a in actors) and
             same(raw["workers"][0][1],raw["workers"][1][1]) and
             raw["workers"][0][1]["exact_matches"]==32,"replicas")
-    cases = list(design(raw["seed"],site,arms))
+    cases = list(design(raw["seed"],site,arms,rotate))
     require(len(cases)==len(raw["cases"]),"trial count")
     results = []
     last = 0
@@ -158,7 +158,8 @@ def compare(data,commit,trial):
             data["a"]["seed"]!=data["b"]["seed"],"reused host or arrivals")
     arms,rules = ARMS,{}
     from capacity_cache import CACHE_ARMS,TTL,verify_cache
-    cache = data["a"].get("proposals")==sha(dict(arms=CACHE_ARMS,ttl=TTL))
+    rotate = data["a"].get("proposals")==sha(dict(arms=CACHE_ARMS,ttl=TTL,rotation=6))
+    cache = rotate or data["a"].get("proposals")==sha(dict(arms=CACHE_ARMS,ttl=TTL))
     if cache:
         require(data["b"]["proposals"]==data["a"]["proposals"],"cache contract")
         arms = CACHE_ARMS
@@ -168,10 +169,17 @@ def compare(data,commit,trial):
         require(all(data[k]["proposals"]==sha(seal) for k in ("a","b")),"policy drift")
         require(all(data[k]["seed"] not in seal["base_seeds"] for k in ("a","b")),"training data reused")
         arms,rules = seal["arms"],seal["rules"]
-    groups = {}
+    groups,cohorts = {},{}
     losses = {a:[] for a in arms[1:]}
     for site in ("a","b"):
-        result = audit(data[site],site,commit,trial,arms,rules)
+        result = audit(data[site],site,commit,trial,arms,rules,rotate)
+        if rotate:
+            for (load,records),case in zip(result,data[site]["cases"]):
+                row = next(r for r in case["series"] if r["arm"]=="cached")
+                status = "manual" if load=="manual" else ("hit" if row["service"]["cache"][2] else "miss")
+                by_arm = cohorts.setdefault(load+"/"+status,{k:Counter() for k in arms})
+                for arm in arms:
+                    by_arm[arm].update(records[arm])
         for load in LOADS:
             key = site+"/"+load
             arm_rows = {arm:Counter() for arm in arms}
@@ -185,6 +193,8 @@ def compare(data,commit,trial):
                     if arm_rows[arm][k]>arm_rows["demand"][k]:
                         losses[arm].append([key,k])
     report = dict(groups=groups,losses=losses,release=False)
+    if rotate:
+        report["cohorts"] = cohorts
     if cache:
         report["reuse"] = {site:verify_cache(data[site]) for site in ("a","b")}
     if rules:
