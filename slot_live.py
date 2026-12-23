@@ -17,8 +17,7 @@ from slot_protocol import bounded_first, design, MS, SPAN, SLO, sha
 clock = time.monotonic_ns
 
 
-@ray.remote(num_cpus=1,max_restarts=0,max_task_retries=0)
-class Worker:
+class WorkerCore:
     def __init__(self,role):
         self.role = role
         self.policy = initial()
@@ -83,6 +82,9 @@ class Worker:
         return dict(start=start,initial=initial_digest,steps=steps,result=result,end=clock())
 
 
+Worker = ray.remote(num_cpus=1,max_restarts=0,max_task_retries=0)(WorkerCore)
+
+
 def get(ref):
     return ray.get(ref,timeout=45)
 
@@ -91,10 +93,13 @@ def ready(ref):
     return bool(ray.wait([ref],timeout=0)[0])
 
 
-def window(case,arm,online,shared,bounded,prioritize=True,merge=True):
+def window(case,arm,online,shared,bounded,prioritize=True,merge=True,router=None):
     slots,observations = [],[]
-    queue = Queue(len(case["due"]),bounded,clock,ready,online.infer.remote,shared.infer.remote,
-                  online.merge.remote if merge else None,prioritize)
+    submit = (online.infer.remote,shared.infer.remote,online.merge.remote)
+    if router is not None:
+        submit = router.single,router.replica,router.pair
+    queue = Queue(len(case["due"]),bounded,clock,ready,submit[0],submit[1],
+                  submit[2] if merge else None,prioritize)
     begin = clock()+25*MS
     due = begin+case["arrival"]
     stop = begin+SPAN
@@ -126,6 +131,8 @@ def window(case,arm,online,shared,bounded,prioritize=True,merge=True):
     for i,offset in enumerate(case["due"]):
         planned = begin+offset
         sleep_until(planned)
+        if router is not None:
+            router.tick(i,offset)
         now = clock()
         if active() and slots[-1]["serial"]==1 and (now>=cutoff or (arm=="yield" and now>=due)):
             drain()

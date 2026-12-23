@@ -50,7 +50,7 @@ def verify_queue(row):
     return passed
 
 
-def one(case,row,base):
+def one(case,row,base,replica_digest=None):
     arm = row["arm"]
     begin,end = row["begin"],row["finish"]
     due = begin+case["arrival"]
@@ -86,7 +86,7 @@ def one(case,row,base):
     for k,s in slots.items():
         index,start,ready,digest = s["launch"]
         integer(index,start,ready,s["sent"],s["close"],s["drained"])
-        need(index==k and digest==base and previous<=s["sent"]<=start<ready<=s["drained"]<=end
+        need(index==k and digest==(base if replica_digest is None else replica_digest) and previous<=s["sent"]<=start<ready<=s["drained"]<=end
              and s["sent"]<=s["close"]<=s["drained"],"lifecycle")
         if "available" in s:
             need(ready<=s["available"]<=s["close"],"premature serving")
