@@ -82,3 +82,53 @@ class ReplicaTest(unittest.TestCase):
             with self.assertRaises(Fenced):
                 commit(self.j,book,self.first,1,anchor,self.msg)
         self.assertEqual(inspect(self.j,self.book),all_rows)
+
+
+class ArchiveTest(unittest.TestCase):
+    def setUp(self):
+        from hashlib import sha256
+        raw = Path(__file__).with_name("examples").joinpath("fork-51300143809.json").read_bytes()
+        self.assertEqual(sha256(raw).hexdigest(),
+                         "2ef6b5ba9e0c5d4f4d547e0de526683cbf2fba917d68114f6a15c8aca89b6dc0")
+        self.data = json.loads(raw)
+
+    def audit(self,report):
+        from fork_review import audit
+        return audit(report,"a43364312cb30f98f633d51664ac8fc8de04fc19","51300143809")
+
+    def test_proof(self):
+        result = self.audit(self.data)
+        self.assertEqual(result,dict(crashes=12,attempts=7,published=3,deliveries=14,unique=11,
+                         units=3,bytes_retained=408288,release=False,replayed=8,denied=7,
+                         probe_conflicts=1))
+
+    def test_false_claims(self):
+        from copy import deepcopy
+        for keys,value in [
+                (("nodes","spare","volume"),"meter-data"),(("seed",0),7),(("lost",0),8),
+                (("epochs",1),1),(("late",0,0),200),(("offline",1,0),200),
+                (("inflight","message","compute"),1),(("resume","point"),"timeout"),
+                (("held",2,0),15),(("caught",0,1,"visits"),[]),(("final",0,0),17),
+                (("records",14,0),1),(("records",16,2,"compute"),1),
+                (("online",2,0),200),(("online",4,1,"events"),[])]:
+            with self.subTest(keys=keys):
+                altered = deepcopy(self.data)
+                dst = altered["fork"]
+                for k in keys[:-1]:
+                    dst = dst[k]
+                dst[keys[-1]] = value
+                with self.assertRaises(ValueError):
+                    self.audit(altered)
+
+    def test_shadow_cannot_replace_check_at_commit(self):
+        from fork_questions import study
+        result = study(self.data["receiver"]["events"][0])
+        self.assertEqual(result["ambiguous"],4)
+        self.assertEqual(result["baseline"],["valid_order","writer","epoch","prefix"])
+        self.assertEqual(result["candidate"],["valid_order","late_writer","late_epoch","late_prefix"])
+        self.assertEqual((result["held"],result["accepted"]),(10,2))
+        self.assertEqual(result["before"],dict(false_accept=8,false_reject=1))
+        self.assertEqual(result["after"],dict(false_accept=0,false_reject=0))
+        self.assertEqual(result["boundary"],dict(false_accept=1,false_reject=0))
+        self.assertTrue(result["unresolved"])
+        self.assertFalse(result["release"])

@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[计量分叉与网络隔离](docs/meter-fork.md)用 `python3 -B -m unittest test_fork` 检查三卷接管证据，运行 `python3 -B fork_questions.py` 复核延后检查仍会失效的反例。
+
 [跨 CPU 数值差异](docs/cpu-drift.md)使用 `python3 -B -m unittest test_numeric_trace` 校验首批和末步选取的浮点向量、观测边界与同机重复。运行 `python3 -B drift_questions.py` 核验四机末步参数与两类反例。
 
 [计量端持久卷接管](docs/meter-volume.md)的五代容器记录由 `python3 -B -m unittest test_meter_volume` 复核。跨主机故障仍待验收。
