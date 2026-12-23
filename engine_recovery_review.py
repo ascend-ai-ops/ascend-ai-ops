@@ -12,9 +12,9 @@ from slot_review import need,integer
 
 def check_journal(row,fixed,sample,seed,generation):
     label = row["treatment"]
-    path,fault = label.split("@")
+    path,fault = label.split("@")[:2]
     data = row["journal"]
-    need(label in TREATMENTS and row["path"]==path,"wrong treatment")
+    need(label in fixed.get("treatments",TREATMENTS) and row["path"]==path,"wrong treatment")
     if fault=="direct":
         need(data is None,"direct path")
         return

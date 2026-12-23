@@ -1,6 +1,7 @@
 """Ray workers keep both CPU backends warm. Only checked paths see service work."""
 from hashlib import sha256
 from contextlib import nullcontext
+from concurrent.futures import ThreadPoolExecutor
 import io
 import json
 import os
@@ -127,7 +128,9 @@ class Service(WorkerCore):
 
 
 class Router:
-    def __init__(self,online,shared,generation,path,authority=None):
+    def __init__(self,online,shared,generation,path,authority=None,timer=False,pool=None):
+        self.pool,self.pending = pool,None
+        self.timer = timer
         self.authority = authority
         self.online,self.shared = online,shared
         self.generation = generation
@@ -137,11 +140,22 @@ class Router:
         self.ready = get([worker.begin_window.remote(generation,path) for worker in (online,shared)])
 
     def tick(self,i,offset):
+        if self.pending is not None:
+            future,prefix,checksum = self.pending
+            if not future.done():
+                return
+            self.epoch = future.result()
+            self.changes.append([*prefix,clock(),checksum])
+            self.pending = None
         phase = self.epoch
         if phase>=len(self.thresholds) or offset<self.thresholds[phase]:
             return
         sent = clock()
         start,done,result = get(self.online.probe.remote(self.generation,phase))
+        if self.pool is not None and phase==0:
+            task = self.pool.submit(self.authority.decide,phase,result)
+            self.pending = (task,[i,sent,start,done],result)
+            return
         self.epoch = (self.authority.decide(phase,result) if self.authority else after_probe(phase,result))
         if self.epoch==phase:
             self.thresholds = ()
@@ -171,16 +185,21 @@ def experiment(fixed,sample):
         from engine_authority import Authority
         from engine_restart import restart_schedule,scope
         scenarios = restart_schedule
+        if "quiet_ns" in fixed:
+            from engine_idle import idle_schedule
+            scenarios = idle_schedule
     for case in scenarios(seed,sample):
         trials = []
         for label in case["order"]:
             generation += 1
-            path,_,fault = label.partition("@")
+            path,_,suffix = label.partition("@")
+            fault,_,trigger = suffix.partition("@")
             context = nullcontext()
             if recovery and fault!="direct":
-                context = Authority(scope(fixed,sample,seed,generation,label),fault)
-            with context as authority:
-                router = Router(online,shared,generation,path,authority)
+                context = Authority(scope(fixed,sample,seed,generation,label),fault,fixed.get("approval_ms",0))
+            pool_context = ThreadPoolExecutor(max_workers=1) if trigger.startswith("serve@") else nullcontext()
+            with context as authority,pool_context as pool:
+                router = Router(online,shared,generation,path,authority,trigger.endswith("timer"),pool)
                 row = window(case,"reserve",online,shared,True,case["shape"]=="burst",True,router)
                 if recovery:
                     row.update(treatment=label,journal=authority.snapshot() if authority else None)

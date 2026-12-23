@@ -130,6 +130,13 @@ def window(case,arm,online,shared,bounded,prioritize=True,merge=True,router=None
     sent = None
     for i,offset in enumerate(case["due"]):
         planned = begin+offset
+        if router is not None and router.timer and router.epoch==1:
+            # Wake independently of the next request. Do not spin through an idle gap.
+            for deadline in router.thresholds[router.epoch:]:
+                if deadline>offset:
+                    break
+                sleep_until(begin+deadline)
+                router.tick(i,deadline)
         sleep_until(planned)
         if router is not None:
             router.tick(i,offset)

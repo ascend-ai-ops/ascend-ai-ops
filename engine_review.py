@@ -37,11 +37,15 @@ def transitions(case,row,generation):
     routes = versions(row["path"])
     changes = row["changes"]
     need(len(changes)==len(routes)-1,"probe count")
+    serving = "@serve@" in row.get("treatment","")
     prior = row["begin"]
     for phase,(i,sent,start,done,changed,result) in enumerate(changes):
         integer(sent,start,done,changed)
+        timed = phase==1 and row.get("treatment","").endswith("@timer")
+        due = AT[phase] if timed else case["due"][i]
         need(i==bisect_left(case["due"],AT[phase]) and prior<sent
-             and row["begin"]+case["due"][i]<=sent<=start<done<=changed<=row["admissions"][i]
+             and row["begin"]+due<=sent<=start<done<=changed
+             and (done if serving and phase==0 else changed)<=row["admissions"][i]
              and row["admissions"][i-1]<=sent and result==expected(0,phase==1),"probe evidence")
         prior = changed
     first = [None]*len(routes)
@@ -55,7 +59,8 @@ def transitions(case,row,generation):
         phase = sum(sent>=x[4] for x in changes)
         need(epoch==phase and key==routes[phase],"stale runtime")
         for j,change in enumerate(changes):
-            need(not change[1]<=sent<change[4],"dispatch during probe")
+            blocked_until = change[3] if serving and j==0 else change[4]
+            need(not change[1]<=sent<blocked_until,"dispatch during probe")
             if sent<change[4]<done:
                 drains[j] += 1
             if actor==0:
@@ -81,6 +86,9 @@ def audit(raw,fixed,sample,recovery=False):
         from engine_restart import restart_schedule
         from engine_recovery_review import check_journal
         scenarios,label = restart_schedule,"treatment"
+        if "quiet_ns" in fixed:
+            from engine_idle import idle_schedule
+            scenarios = idle_schedule
     blocks = list(scenarios(raw["seed"],sample))
     need(len(raw["rows"])==len(blocks)==8,"incomplete schedule")
     previous = generation = 0
@@ -103,6 +111,15 @@ def audit(raw,fixed,sample,recovery=False):
             if recovery:
                 check_journal(row,fixed,sample,raw["seed"],generation)
                 stats.update(treatment=row["treatment"])
+                if "quiet_ns" in fixed:
+                    i,sent,_,_,changed,_ = row["changes"][1]
+                    start = row["begin"]
+                    approval = row["journal"]["events"][0]
+                    need(approval["end"]-approval["begin"]>=fixed["approval_ms"]*MS,"delay not applied")
+                    stats.update(during=sum(approval["begin"]<=c[2]<c[3]<=approval["end"] and c[7]==0
+                                            for c in row["calls"]),wakeup=sent-start-AT[1],restored=changed-start-AT[1],
+                                 next_request=case["due"][i]-AT[1],
+                                 resumed=row["calls"][i][3]-start-case["due"][i])
             records.append(stats)
     return weights,records
 

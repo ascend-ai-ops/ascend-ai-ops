@@ -8,7 +8,7 @@ import sqlite3
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
-from time import monotonic_ns as clock
+from time import monotonic_ns as clock,sleep
 
 from engine_path import after_probe
 from slot_protocol import sha
@@ -59,7 +59,13 @@ def decision(path,scope,phase,checksum,fault="none"):
 def worker(path):
     print(os.getpid(),flush=True)
     for msg in sys.stdin:
-        answer = decision(path,**json.loads(msg))
+        args = json.loads(msg)
+        delay = args.pop("delay_ms",0)
+        if not 0<=delay<=200:
+            raise ValueError("outside lab delay")
+        if delay:
+            sleep(delay/1000)
+        answer = decision(path,**args)
         print(json.dumps(answer),flush=True)
 
 
@@ -71,7 +77,8 @@ def read_line(child):
 
 
 class Authority:
-    def __init__(self,scope,fault):
+    def __init__(self,scope,fault,delay_ms=0):
+        self.delay_ms = delay_ms
         self.scope,self.fault = scope,fault
         self.children = []
         self.events = []
@@ -107,7 +114,7 @@ class Authority:
         self.storage.cleanup()
 
     def decide(self,phase,checksum):
-        args = dict(scope=self.scope,phase=phase,checksum=checksum,
+        args = dict(scope=self.scope,phase=phase,checksum=checksum,delay_ms=self.delay_ms if phase==0 else 0,
                     fault=self.fault if phase==1 else "none")
         begin = clock()
         result = dict(begin=begin)

@@ -38,3 +38,24 @@ class EnginePath(unittest.TestCase):
         calls[2][7:9] = [1,"joint-ort"]
         with self.assertRaisesRegex(ValueError,"stale runtime"):
             transitions(case,row,1)
+
+    def test_quiet_gap_and_independent_wakeup(self):
+        from engine_idle import GAP,idle_schedule,PAIRS
+        for sample in ("a","b"):
+            trials = list(idle_schedule(33,sample))
+            for case in trials:
+                self.assertFalse(any(AT[1]<=v<AT[1]+GAP for v in case["due"]))
+                self.assertTrue(max(case["due"])>AT[1]+GAP)
+            for label in PAIRS:
+                self.assertEqual(sorted(x["order"].index(label) for x in trials),list(range(8)))
+        path = "decoder-replace"
+        case = dict(due=[0,AT[0],AT[1]+GAP])
+        changes = [[k,t+3,t+4,t+5,t+6,expected(0,k==2)] for k,t in enumerate(AT,1)]
+        row = dict(path=path,begin=1,changes=changes,treatment=path+"@before@timer",
+                   admissions=[t+9 for t in case["due"]],
+                   calls=[[t+10,0,t+11,t+12,64,i,1,i,versions(path)[i],expected(i)]
+                          for i,t in enumerate(case["due"])])
+        self.assertEqual(transitions(case,row,1)["first_ns"][1],GAP+11)
+        row["treatment"] = path+"@before@arrival"
+        with self.assertRaisesRegex(ValueError,"probe evidence"):
+            transitions(case,row,1)
