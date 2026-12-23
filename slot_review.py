@@ -25,6 +25,7 @@ def verify_queue(row):
     calls = row["calls"]
     need(len(admissions)==len(calls),"incomplete admissions")
     upcoming = deque(i for i,x in enumerate(calls) if x[1]==0)
+    prioritize = row.get("prioritize",True)
     urgent,normal,inflight = deque(),deque(),deque()
     last = 0
     passed = 0
@@ -34,11 +35,11 @@ def verify_queue(row):
         sent,_,begin,end,_ = calls[i]
         while upcoming and admissions[upcoming[0]]<=sent:
             j = upcoming.popleft()
-            (urgent if j%16==0 else normal).append(j)
+            (urgent if prioritize and j%16==0 else normal).append(j)
         if i%16==0 and normal and normal[0]<i:
             passed += 1
         need((urgent or normal) and (urgent or normal).popleft()==i,"priority order")
-        if row.get("merge_limit")==2 and i%16 and normal:
+        if row.get("merge_limit")==2 and i%16 and normal and normal[0]%16:
             j = normal.popleft()
             need(ordered and ordered.popleft()==j and calls[j][:4]==calls[i][:4],"invalid merge")
         while inflight and inflight[0]<=sent:
@@ -139,7 +140,7 @@ def one(case,row,base):
                 ready_ns=sum(x["launch"][2]-x["sent"] for x in slots.values()))
 
 
-def audit(report,seal,sample):
+def header(report,seal,sample):
     seed = report["seed"]
     need(report["seal"]==sha(seal) and report["sample"]==sample and sample in ("a","b")
          and type(seed)==int and 0<=seed<2**48 and report["release"] is False,"identity")
@@ -149,7 +150,12 @@ def audit(report,seal,sample):
     need(first[0]!=second[0] and first[1]=="online" and second[1]=="shared"
          and first[2]==second[2] and first[2]["version"]==1 and first[2]["exact_matches"]==32
          and re.fullmatch("[a-f0-9]{64}",first[2]["digest"]),"worker baseline")
-    design_rows = design(seed,sample)
+    return first[2]["digest"]
+
+
+def audit(report,seal,sample):
+    base = header(report,seal,sample)
+    design_rows = design(report["seed"],sample)
     need(len(report["rows"])==len(design_rows)==8,"missing scenario")
     previous = 0
     tables = []
@@ -161,7 +167,7 @@ def audit(report,seal,sample):
         for x in trials:
             need(previous<x["begin"],"overlapping windows")
             previous = x["finish"]
-            table[x["arm"]] = one(case,x,first[2]["digest"])
+            table[x["arm"]] = one(case,x,base)
         tables.append((case["scenario"],table))
     return tables
 

@@ -91,9 +91,10 @@ def ready(ref):
     return bool(ray.wait([ref],timeout=0)[0])
 
 
-def window(case,arm,online,shared,bounded):
+def window(case,arm,online,shared,bounded,prioritize=True,merge=True):
     slots,observations = [],[]
-    queue = Queue(len(case["due"]),bounded,clock,ready,online.infer.remote,shared.infer.remote,online.merge.remote)
+    queue = Queue(len(case["due"]),bounded,clock,ready,online.infer.remote,shared.infer.remote,
+                  online.merge.remote if merge else None,prioritize)
     begin = clock()+25*MS
     due = begin+case["arrival"]
     stop = begin+SPAN
@@ -167,7 +168,7 @@ def window(case,arm,online,shared,bounded):
     row = dict(arm=arm,begin=begin,finish=clock(),train_sent=sent,training=training,
                 slots=slots,observations=observations,calls=calls)
     if bounded:
-        row["merge_limit"] = 2
+        row["merge_limit"] = 2 if merge else 1
         row["admissions"] = queue.admissions
     return row
 
