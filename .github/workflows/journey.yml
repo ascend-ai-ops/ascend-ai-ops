@@ -75,6 +75,14 @@ jobs:
         env:
           EXHAUST_SITES: ${{ inputs.exhaust_sites }}
         run: python3 -B recovery_site.py prepare
+      - name: Verify a versioned copy before and after isolated CPU recovery
+        run: python3 -B version_trial.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: version-check
+          path: version-check.json
+          retention-days: 14
+          if-no-files-found: error
       - id: replica
         uses: actions/upload-artifact@v4
         with:
@@ -129,6 +137,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: journey
+      - uses: actions/download-artifact@v4
+        with:
+          name: version-check
+      - run: python3 -B version_review.py "$GITHUB_SHA" "$GITHUB_RUN_ID" "$SOURCE_ANCHOR" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
       - run: python3 -B journey_review.py "$GITHUB_SHA" "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
       - uses: actions/download-artifact@v4
