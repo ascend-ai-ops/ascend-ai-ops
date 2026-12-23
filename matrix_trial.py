@@ -86,9 +86,14 @@ def run():
         events.append([clock(),phase,info["generation"]])
     gc.callbacks.append(watch)
     defer=os.environ["GC_MODE"]=="defer"
+    compact=os.environ["GC_MODE"]=="buffer"
+    timeline=arrivals()
+    if compact:
+        samples=np.empty((len(ORDER),len(timeline),16,2),dtype=np.int64)
+        times=np.empty((len(ORDER),len(timeline),3),dtype=np.int64)
     try:
         with torch.no_grad():
-            for name,engine in ORDER:
+            for window,(name,engine) in enumerate(ORDER):
                 fn=engines[name][engine]
                 for i in range(20):
                     fn(batches[i%2])
@@ -100,12 +105,16 @@ def run():
                 start=clock()+100_000_000
                 pipe.send((start,0))
                 records=[]
-                for i,due in enumerate(arrivals()):
+                for i,due in enumerate(timeline):
                     until(start+due)
                     begin=clock()
                     out=fn(batches[i%2])
                     finish=clock()
-                    records.append([due,begin-start,finish-start,out.tolist()])
+                    if compact:
+                        times[window,i]=(due,begin-start,finish-start)
+                        samples[window,i]=out
+                    else:
+                        records.append([due,begin-start,finish-start,out.tolist()])
                 if not pipe.poll(30):
                     raise TimeoutError("training")
                 training=pipe.recv()
@@ -122,6 +131,10 @@ def run():
         if proc.is_alive():
             proc.terminate()
             proc.join()
+    gc.callbacks.remove(watch)
+    if compact:
+        for n,r in enumerate(runs):
+            r["records"]=[[*t,out] for t,out in zip(times[n].tolist(),samples[n].tolist())]
     return dict(gc_mode=os.environ["GC_MODE"],gc_events=events,commit=os.environ["GITHUB_SHA"],auto_promote=False,admission=gate,
                 torch=torch.__version__,ort=ort.__version__,rows=rows.tolist(),
                 quota=Path("/sys/fs/cgroup/cpu.max").read_text().strip(),

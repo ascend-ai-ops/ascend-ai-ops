@@ -19,7 +19,7 @@ def analyze(data,sha,mode):
             if b[1]!="stop" or a[2]!=b[2]:
                 raise ValueError("collection phase")
             intervals.append((a[0],b[0],a[2]))
-    if not intervals:
+    if not intervals and mode!="buffer":
         raise ValueError("missing collection probe")
     stalls=[]
     for i,r in enumerate(data["runs"],1):
@@ -36,6 +36,6 @@ def analyze(data,sha,mode):
 
 
 if __name__=="__main__":
-    for mode in ("normal","defer"):
+    for mode in ("normal","defer","buffer"):
         d=json.loads(Path(f"matrix-{mode}.json").read_bytes())
         print("GC_AUDIT",analyze(d,os.environ["GITHUB_SHA"],mode))
