@@ -24,6 +24,18 @@ def acquire(seq,expected,size,key,tracking):
     return dict(status=status,bytes=len(body),object=digest(body),duplicate=again)
 
 
+def verified_copy(db,row):
+    """Verify and return the same immutable bytes the consumer will use."""
+    found = db.execute("SELECT body FROM copies WHERE seq=? AND tracking=?",
+                       (row["seq"],row["tracking"])).fetchone()
+    if found is None or not isinstance(found[0],bytes):
+        raise ValueError("missing local copy")
+    data = found[0]
+    if len(data)!=row["size"] or digest(data)!=row["expected"]:
+        raise ValueError("local copy changed")
+    return data
+
+
 def export():
     orders = recover(DB)
     if [r["seq"] for r in orders]!=[1,2,3]:
@@ -34,11 +46,7 @@ def export():
         db.execute("BEGIN")
         for row in orders:
             seq = row["seq"]
-            data, = db.execute("SELECT body FROM copies WHERE seq=? AND tracking=?",
-                               (seq,row["tracking"])).fetchone()
-            if len(data)!=row["size"] or digest(data)!=row["expected"]:
-                raise ValueError("local copy changed")
-            (out/f"{seq}.pt").write_bytes(data)
+            (out/f"{seq}.pt").write_bytes(verified_copy(db,row))
     return orders
 
 
