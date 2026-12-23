@@ -55,7 +55,10 @@ def _match(steps, run, lines):
                 return "conflict"
             reversed_ids.add(line.reverses)
         billed[key] += line.units
-    return "matched" if billed == expected else "pending"
+    # A fully reversed attempt has no outstanding units. Keep negative entries
+    # visible and compare the exact key set independently of Counter semantics.
+    outstanding = {key: units for key, units in billed.items() if units != 0}
+    return "matched" if outstanding == dict(expected) else "pending"
 
 
 def match_epochs(steps, leases, run, meter):

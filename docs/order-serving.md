@@ -102,3 +102,9 @@
 python3 -B -m unittest test_order_flow test_canary_audit test_gateway_audit test_restart_audit test_usage_audit test_dispute
 python3 -B control.py --inventory --repo ascend-serving
 ```
+
+## 训练恢复校验与冲正一致性
+
+[训练入口故障复测](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/51271810019)和[同一提交的订单联调](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/51272153856)分开运行。异常 Adam 状态在训练前被拒绝，未追加错误更新。订单作业记录 184 个推理批次，其中 26 个完整落在两次缺测读数之间。4 次采集失败，4 批共 8 条告警均在批次时限内完成，4 个训练单位经模拟冲正后对平。该结果只代表此次 CPU 演练。
+
+[订单回执](../examples/order-51272153856.json)揭示一个离线复核偏差。已冲正的旧执行者仍留有零余额键，Python 3.9 将其与无此键的账本判为不同，Python 3.12 判为相等。现在先校验原始事件、租户、租约和冲正唯一性，再仅过滤零余额，逐键比较未结单位，不丢弃负余额。两版均运行 `python3 -B -m unittest test_order_balance test_lease_bill`，同时检查冲正早到、缺失和重复。

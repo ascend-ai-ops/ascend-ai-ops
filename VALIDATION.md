@@ -361,3 +361,5 @@ python3 -B control.py --telemetry --archive /path/to/telemetry-cpu-report.zip
 ## 可单独复跑的服务演练
 
 [企业助手换版、租户中断与对账](docs/operator-scope.md)使用[两项并行作业](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/service-drills.yml)。不同场景的成功记录各自保留，不能替代相同运行环境下的端到端证据。晚高峰最新版本要求额外核对预授权、撤权、旧观测三个场景，历史版回执请使用对应提交的复核器。
+
+[恢复校验与订单冲正](docs/order-serving.md)已对同一原始回执做 Python 3.9、3.12 局部交叉回归。仅覆盖订单余额与租约计量测试，完整离线套件在 Python 3.12 上运行。
