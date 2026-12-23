@@ -15,6 +15,8 @@ def selection(source,report,candidates):
     rows = reference["calibration"]
     require(len(rows)==4 and same([r["reference"] for r in rows[:3]],
             [p["reference"] for p in source["proofs"]]),"source steps")
+    from screening_review import candidate_check, validate
+    validate(rows)
     seen = {report["origin"]}
     for i,candidate in enumerate(candidates,1):
         cpu = candidate["cpu"]
@@ -23,9 +25,12 @@ def selection(source,report,candidates):
                 candidate["anchor"]==report["anchor"] and type(candidate["slot"])==int and
                 candidate["slot"]==i,"invalid selection path")
         seen.add(node)
-        require(cpu["cpu"] and len(cpu["calibration"])==4 and all(
-            re.fullmatch("[0-9a-f]{64}",r[key]) for r in cpu["calibration"] for key in ("adam","rng")),
-            "missing measurements")
+        require(cpu["cpu"] and set(cpu)==set(reference),"missing measurements")
+        if source["run"]=="51321754395":
+            require(len(cpu["calibration"])==4,"incomplete original probe")
+            validate(cpu["calibration"])
+        else:
+            candidate_check(rows,candidate)
         match = same(dict(cpu,cpu=""),dict(reference,cpu=""))
         require(candidate["eligible"] is match and match==(i==len(candidates)),"wrong allocation")
     require(same(report["replay_cpu"],candidates[-1]["cpu"]) and
@@ -109,7 +114,13 @@ def audit(raw,report,commit,run,anchor,origin,candidates):
     require(ops[-1]["at"]<rollback["at"]<t5["expires"] and same(rollback,dict(
             at=rollback["at"],rejected="stale authority snapshot",instance=winner,
             result=clean,snapshot=digest(ops[:14]),confirmed=digest(ops))),"snapshot replay")
-    return dict(sites_screened=len(candidates),blocked_rollback=1,replicas=2,revocations=2,computed_batches=2,rejected=8,accepted_batches=1,
+    extra = {}
+    if (commit,run)!=("02e4ac1c08007b6be5d1ef0bb2caf48713c09b22","51321754395"):
+        from screening_review import study,candidate_check
+        rows = source["replay_cpu"]["calibration"]
+        extra = dict(study=study(rows,source["screening"]),
+                     probes=[candidate_check(rows,c) for c in candidates])
+    return dict(**extra,sites_screened=len(candidates),blocked_rollback=1,replicas=2,revocations=2,computed_batches=2,rejected=8,accepted_batches=1,
                 checkpoints=len(files),release=False)
 
 

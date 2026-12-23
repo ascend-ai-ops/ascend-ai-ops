@@ -36,12 +36,23 @@ def profile():
     return result
 
 
+def isolated(script,data,*args):
+    return json.loads(docker("run","--rm","-i","--network","none","--read-only",
+        "--cap-drop","ALL","--security-opt","no-new-privileges","--user","65534:65534",
+        "--tmpfs","/tmp:rw,noexec,nosuid,size=64m,mode=1777","--cpus","2","--memory","4g",
+        "usage-lab","python","-B",script,*args,stdin=json.dumps(data),timeout=120))
+
+
 def prepare():
     evidence = Path("journey.json")
     record = json.loads(evidence.read_bytes())
     record["replay_cpu"] = profile()
     check([r["reference"] for r in record["replay_cpu"]["calibration"][:3]]==
           [r["reference"] for r in record["proofs"]],"source calibration")
+    from screening_review import study
+    reference = record["replay_cpu"]["calibration"]
+    record["screening"] = isolated("screening_trial.py",reference)
+    print("paired trials",study(reference,record["screening"]),flush=True)
     evidence.write_text(json.dumps(record))
     run,anchor,files,_ = inputs()
     out = Path("synthetic-replica")
@@ -89,9 +100,14 @@ def select(origin,expected,slot):
     site = boot(run)
     check(anchor==expected and site!=origin and slot in ("1","2","3"),"origin or candidate")
     source = json.loads(Path("journey.json").read_bytes())["replay_cpu"]
-    cpu = profile()
-    eligible = {k:v for k,v in cpu.items() if k!="cpu"}=={k:v for k,v in source.items() if k!="cpu"}
-    result = dict(slot=int(slot),site=site,anchor=anchor,cpu=cpu,eligible=eligible)
+    from screening_review import candidate_check
+    from restart_review import same
+    start = monotonic_ns()
+    probe = isolated("recovery_profile.py",source,"screen")
+    result = dict(slot=int(slot),site=site,anchor=anchor,container_ns=monotonic_ns()-start,**probe)
+    print("screen",candidate_check(source["calibration"],result),flush=True)
+    eligible = same(dict(result["cpu"],cpu=""),dict(source,cpu=""))
+    check(result["eligible"] is eligible,"disputed screening decision")
     Path("candidate-"+slot+".json").write_text(json.dumps(result))
     with open(os.environ["GITHUB_OUTPUT"],"a") as stream:
         print("eligible="+str(eligible).lower(),file=stream)
@@ -103,8 +119,13 @@ def run_site(origin,expected,slot):
     local = boot(run)
     cpu = profile()
     candidate = json.loads(Path("candidate-"+slot+".json").read_bytes())
-    check(candidate==dict(slot=int(slot),site=local,anchor=anchor,cpu=cpu,eligible=True)
-          and origin!=local and anchor==expected,"unapproved site")
+    from restart_review import same
+    from screening_review import candidate_check
+    source = json.loads(Path("journey.json").read_bytes())["replay_cpu"]
+    candidate_check(source["calibration"],candidate)
+    check(same(candidate,dict(candidate,slot=int(slot),site=local,anchor=anchor,cpu=cpu,eligible=True))
+          and same(dict(source,cpu=""),dict(cpu,cpu="")) and origin!=local and anchor==expected,
+          "unapproved site")
     db = Path("replacement.db")
     initialize(db,anchor,fingerprint(ref))
     volumes = ["recovery-"+uuid4().hex for _ in range(2)]
