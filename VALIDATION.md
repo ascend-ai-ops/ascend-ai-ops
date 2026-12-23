@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[重复对照](docs/paired-control.md)用 `python3 -B paired_evidence.py` 重放 36 窗。[调度策略与提案方法](docs/dispatch-policy.md)用 `python3 -B proposal_replay.py` 核验 72 窗和撤回依据，`python3 -B question_candidates.py` 输出待审问题。`python3 -B withdrawal_evidence.py` 独立核对两种顺序的 8 次回退、960 次尝试和 720 个原始批次。
+
 [跨机收件与接替](docs/remote-post.md)运行 `python3 -B remote_evidence.py` 复核 4 个执行环境的九份消息。[企业助手预测复用](docs/command-reuse.md)运行 `python3 -B command_evidence.py`，重算两轮并发推理、按时回执、训练进度和容器开销。
 
 [告警预留与计量等待](docs/wait-policy.md)运行 `python3 -B wait_evidence.py`，复核 4 笔跨仓订单、36 轮单独写入对照及上一轮的 8 个样本。[提交中断与冲销](docs/receipt-restart.md)运行 `python3 -B receipt_evidence.py`，核对原始记录并在新进程重演两种退出位置。

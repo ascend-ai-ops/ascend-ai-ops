@@ -51,3 +51,16 @@ class Withdrawals(unittest.TestCase):
             q.trace[-1][1] = q.trace[-2][1]
             with self.assertRaises(ValueError):
                 check(items,q.trace,records,log,first,self.decision)
+
+    def test_live_rollback(self):
+        from withdrawal_evidence import audit,read,replay as verify
+        b = read()
+        result = verify(b)
+        self.assertEqual((result["attempts"],result["unique"],result["withdrawals"]),(960,720,8))
+        self.assertEqual(sum(v["timely"] for v in result["cells"].values()),572)
+        self.assertFalse(result["release"])
+        b["result"]["withdrawals"][0][0]["valid"]["policy"] = True
+        with self.assertRaises(ValueError):
+            verify(b)
+        with self.assertRaises(ValueError):
+            audit(b["result"],b["sha"],b["key"])
