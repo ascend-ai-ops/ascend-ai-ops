@@ -1,0 +1,73 @@
+name: Recover a committed sharing veto across controller loss and host replacement
+on:
+  workflow_dispatch:
+    inputs:
+      replay_only:
+        description: Only verify saved windows and regression tests
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  replay:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - if: inputs.replay_only
+        run: python3 -B -m unittest -v
+      - run: |
+          python3 -B -m unittest test_sharing_authority test_sharing_gate test_cpu_sharing test_paired_archives
+          python3 -B sharing_evidence.py
+          python3 -B sharing_repeat.py
+          python3 -B watch_evidence.py
+      - if: inputs.replay_only != true
+        run: WATCH_PROGRAM=sharing_control.py bash observability/sharing.sh
+      - if: inputs.replay_only != true
+        uses: actions/upload-artifact@v4
+        with:
+          name: watch
+          path: watch.json
+          retention-days: 14
+          if-no-files-found: error
+  audit:
+    needs: replay
+    if: inputs.replay_only != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: watch
+      - run: python3 -B sharing_control_review.py "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: decision
+          path: decision.json
+          retention-days: 14
+          if-no-files-found: error
+  restore:
+    needs: audit
+    if: inputs.replay_only != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - run: python3 -B sharing_handoff.py "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: handoff
+          path: handoff.json
+          retention-days: 14
+          if-no-files-found: error

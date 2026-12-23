@@ -56,17 +56,17 @@ class Export(BaseHTTPRequestHandler):
         self.wfile.write(("\n".join(lines(values))+"\n").encode())
 
 
-def live():
+def live(manager=None):
     from observability.live import api,wait,query
     expected = table(replay(load()))
     denied = denied_table()
+    gate = Gate(expected,denied) if manager is None else manager.connect(expected,denied)
     server = Collector(("127.0.0.1",8102),Export)
     server.stage,server.verified = (WITH_VETO[0],0),expected
     server.denied = denied
     Thread(target=server.serve_forever,daemon=True).start()
     proc = None
     events = []
-    gate = Gate(expected,server.denied)
     try:
         wait(lambda:api("health")["database"]=="ok")
         api("datasources",dict(uid="ops-prom",name="Ops",type="prometheus",access="proxy",url="http://127.0.0.1:9090"))
@@ -102,6 +102,8 @@ def live():
                        stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,env={"PATH":os.environ["PATH"]})
                 receipt = json.loads(proc.stdout.readline())
                 require(receipt["pid"]==proc.pid and receipt["table"]==fingerprint(expected),"wrong reader")
+                if manager is not None:
+                    manager.accept()
             elif decision["action"]=="drain":
                 require(proc is not None,"no reader")
                 if proc.poll() is None:
@@ -110,11 +112,15 @@ def live():
                 receipt = json.loads(proc.stdout.readline())
                 require(proc.wait(timeout=5)==0,"reader exit")
                 proc = None
+                if manager is not None:
+                    manager.retire(receipt)
             events.append(dict(case=case,rows=rows,now=now,gauges=gauges,decision=decision,receipt=receipt))
             print(case,decision,flush=True)
         require(proc is None,"orphan reader")
         require(server.failures==0,"exporter connection failure")
         out = dict(events=events,rev=os.environ["GITHUB_SHA"],key=os.environ["RUN_KEY"],exprs=exprs,release=False)
+        if manager is not None:
+            out["authority"] = manager.report()
         Path("/tmp/watch.json").write_text(json.dumps(out,separators=(",",":")))
     finally:
         if proc is not None:
