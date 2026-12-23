@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[主备与换机](docs/sharing-control.md)用 `python3 -B controller_evidence.py` 重放。旧控制器错误开启一次，恢复回执后零次。[同预算提案对照](docs/sharing-method.md)用 `python3 -B method_evidence.py` 从 18 个容器复算 72 窗、失败清单与三台执行机的训练范围。两项候选均否决，保留旧提案方法。
+
 [同核与训练优先级复测](docs/cpu-sharing.md)共 128 窗。运行 `python3 -B sharing_repeat.py` 重建原始配对、训练门槛和失败清单。`python3 -B watch_evidence.py` 核对 [Prometheus 与 Grafana](observability/README.md) 的两次采集回放、只读进程和复测否决。
 
 [两种撤回顺序与两条对照路径](docs/rollback-cross.md)及[同模型推理优化](docs/query-pair.md)各有 64 窗，运行 `python3 -B paired_archives.py`。用 `python3 -B query_work.py` 复算矩阵乘加量。独立的双节点报告使用 `python3 -B ray_query_receipt.py ../ray-ascend` 核验，子仓提交为 `5b1b39b`。[配额周期](docs/quota-cadence.md)运行 `python3 -B cadence_evidence.py`。
