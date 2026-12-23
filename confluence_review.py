@@ -51,7 +51,7 @@ def link_stats(link, mode, i, pid, lower, upper, arm, rate, estimate):
     return done-due
 
 
-def trial(row, commit, reference, paired=False, drift=False):
+def trial(row, commit, reference, paired=False, drift=False, burst=None):
     mode = row["mode"]
     arm = row["arm"] if paired else mode
     verify_frames(row["frames"],commit)
@@ -76,6 +76,7 @@ def trial(row, commit, reference, paired=False, drift=False):
     require(len(events)==11,"frame count")
     units, alarms, traffic = [], [], 0
     active_ns = 0
+    late_frames = []
     for i, (frame,event) in enumerate(zip(frames,events)):
         lower = frame["time_ns"]
         upper = frames[i+1]["time_ns"] if i<10 else stop
@@ -116,8 +117,14 @@ def trial(row, commit, reference, paired=False, drift=False):
             reserve = mode=="reserve" or (mode=="validated" and i in (2,3))
             estimate = 400_000_000 if reserve else 36_000_000
             require(event["signal"]==signal and event["estimate"]==estimate,"invalid signal or rate decision")
-        alarms.append(link_stats(link,mode,i,service,boundary,upper,arm,
-                                 event["service_ns"] if paired else None,estimate))
+        if burst:
+            durations = burst(event,mode,i,service,boundary,upper,arm)
+        else:
+            durations = [link_stats(link,mode,i,service,boundary,upper,arm,
+                                    event["service_ns"] if paired else None,estimate)]
+        alarms.extend(durations)
+        if any(t>250_000_000 for t in durations):
+            late_frames.append(i)
     require(row["steps"]==[[j,worker,1,events[k]["link"]["digest"]] for j,k in ((1,0),(2,9))],
             "committed payloads")
     require(row["meter"]==[asdict(x) for x in units] and _match(row["steps"],arm,units)=="matched",
@@ -127,7 +134,7 @@ def trial(row, commit, reference, paired=False, drift=False):
                 alarm_late=2*sum(a>250_000_000 for a in alarms),alarm_total=2*len(alarms),
                 replica_ms=round((events[3]["link"]["complete"]-events[3]["link"]["arrival"])/1e6,3),
                 data_packets=sum(p[0]=="D" for e in events for p in e["link"]["packets"]),
-                late_frames=[i for i,delay in enumerate(alarms) if delay>250_000_000],
+                late_frames=late_frames,
                 attempts=4,charged=sum(u.units for u in units),training_bytes_per_step=traffic/2,
                 compute_ms_per_step=round(active_ns/2e6,3))
 

@@ -12,5 +12,5 @@ docker run -d --name "$name-prom" --network "container:$name" \
 docker run -d --name "$name-grafana" --network "container:$name" \
   -e GF_SECURITY_ADMIN_PASSWORD="$secret" -e GF_ANALYTICS_REPORTING_ENABLED=false \
   -e GF_ANALYTICS_CHECK_FOR_UPDATES=false -e GF_PLUGINS_PREINSTALL_DISABLED=true grafana/grafana:12.1.0
-docker exec "$name" python -u confluence_live.py
+docker exec -e BURST="${BURST:-0}" "$name" python -u confluence_live.py
 docker cp "$name:/tmp/confluence.json" confluence.json

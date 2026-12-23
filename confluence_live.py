@@ -57,7 +57,7 @@ class Job(Worker):
         return results
 
 
-def exercise(root, desk, service, job, mode, arm, rates):
+def exercise(root, desk, service, job, mode, arm, rates, burst=False):
     get(job.begin.remote(str(root)))
     pid, worker = get(service.pid.remote()), get(job.identity.remote())
     ledger = Ledger(desk)
@@ -107,20 +107,25 @@ def exercise(root, desk, service, job, mode, arm, rates):
             # scratch replica. This is maintenance traffic, never training.
             data = (root/"frame-0").read_bytes()
             purpose = "replica"
-        # A prior observation is deliberately misbound during failover,
-        # stale during rebuild, and timely but optimistic on restoration.
-        now = frame["time_ns"]
-        channel = route or "maintenance"
-        epoch = 1 if i<2 else 2 if i<9 else 3
-        signal = Observation("east" if i==2 else channel, 1 if i==2 else epoch,
-                             now-(2_000_000_000 if i==3 else 50_000_000),36_000_000)
-        selected = choose(mode,channel,epoch,now,signal,400_000_000)
-        if selected is None:
-            raise ValueError("no valid transfer envelope")
-        event.update(kind=purpose,progress=len(ledger.receipts()),
-                     service_ns=rates[i],signal=asdict(signal),estimate=selected,
-                     link=transfer(data,replica,f"{arm}-{i}","bounded",notify,rates[i],
-                                   proportional=True,estimate=selected))
+        if burst:
+            from burst_link import transfer as repeated
+            event.update(kind=purpose,progress=len(ledger.receipts()),scenario=rates[i],
+                         link=repeated(data,replica,f"{arm}-{i}",mode,notify,rates[i]))
+        else:
+            # A prior observation is deliberately misbound during failover,
+            # stale during rebuild, and timely but optimistic on restoration.
+            now = frame["time_ns"]
+            channel = route or "maintenance"
+            epoch = 1 if i<2 else 2 if i<9 else 3
+            signal = Observation("east" if i==2 else channel, 1 if i==2 else epoch,
+                                 now-(2_000_000_000 if i==3 else 50_000_000),36_000_000)
+            selected = choose(mode,channel,epoch,now,signal,400_000_000)
+            if selected is None:
+                raise ValueError("no valid transfer envelope")
+            event.update(kind=purpose,progress=len(ledger.receipts()),
+                         service_ns=rates[i],signal=asdict(signal),estimate=selected,
+                         link=transfer(data,replica,f"{arm}-{i}","bounded",notify,rates[i],
+                                       proportional=True,estimate=selected))
         trial["events"].append(event)
 
     with ThreadPoolExecutor(1) as senders:
@@ -156,15 +161,24 @@ def main():
             train(control)
         proof = dict(commit=os.environ["GITHUB_SHA"],release=False,control=control.evaluate(),trials=[])
         get(trainer.warm.remote())
-        proof["design"] = "rate-drift-v1"
-        # All three policies see the same reports. The hidden rates drive the queue only.
-        for pair, modes in enumerate((("last","validated","reserve"),("reserve","validated","last"))):
-            rates = [(260+randbelow(131) if i in (2,3,9) else 20+randbelow(41))*1_000_000
-                     for i in range(11)]
+        burst = os.environ.get("BURST")=="1"
+        proof["design"] = "midstream-v1" if burst else "rate-drift-v1"
+        if burst:
+            from burst_link import MODES
+            order = MODES
+        else:
+            order = ("last","validated","reserve")
+        for pair, modes in enumerate((order, order[::-1])):
+            if burst:
+                rates = [[32768*(1+randbelow(2)),(24+randbelow(25))*1_000_000,
+                          (310+randbelow(81))*1_000_000] for _ in range(11)]
+            else:
+                rates = [(260+randbelow(131) if i in (2,3,9) else 20+randbelow(41))*1_000_000
+                         for i in range(11)]
             for mode in modes:
                 arm = f"{pair}-{mode}"
                 with TemporaryDirectory() as directory, closing(Desk(directory)) as desk:
-                    row = exercise(Path(directory),desk,service,trainer,mode,arm,rates)
+                    row = exercise(Path(directory),desk,service,trainer,mode,arm,rates,burst)
                     proof["trials"].append(row)
                     print(arm,"batches",len(row["api"]),"progress",len(row["steps"]))
         Path("/tmp/confluence.json").write_text(json.dumps(proof))
