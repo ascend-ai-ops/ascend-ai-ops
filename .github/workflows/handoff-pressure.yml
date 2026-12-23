@@ -2,10 +2,16 @@ name: Compare adaptive queue relief across writer file and transport waits
 on:
   workflow_dispatch:
     inputs:
+      confirmed:
+        description: Reopen both sealed partitions and verify post-commit accounting
+        type: boolean
+        default: true
       replay_only:
         description: Only verify retained checkpoints and regression tests
         type: boolean
         default: false
+env:
+  PROFILE: ${{ inputs.confirmed && 'confirmed' || 'pressure' }}
 permissions:
   contents: read
 jobs:
@@ -18,7 +24,14 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -B -m unittest -v
-      - run: python3 -B delivery_pressure.py "$GITHUB_SHA" "$GITHUB_RUN_ID"
+      - run: python3 -B handoff_interruption.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: interruption
+          path: interruption.json
+          retention-days: 14
+          if-no-files-found: error
+      - run: python3 -B delivery_pressure.py "$GITHUB_SHA" "$GITHUB_RUN_ID" "$PROFILE"
       - uses: actions/upload-artifact@v4
         with:
           name: slot-seal
@@ -77,7 +90,7 @@ jobs:
           pattern: slot-*
           merge-multiple: true
       - shell: bash
-        run: python3 -B handoff_review.py grant-pressure "$GITHUB_SHA" "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python3 -B handoff_review.py grant-"$PROFILE" "$GITHUB_SHA" "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: slot-grant
@@ -137,4 +150,4 @@ jobs:
           pattern: slot-*
           merge-multiple: true
       - shell: bash
-        run: python3 -B handoff_review.py audit-pressure "$GITHUB_SHA" "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python3 -B handoff_review.py audit-"$PROFILE" "$GITHUB_SHA" "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"

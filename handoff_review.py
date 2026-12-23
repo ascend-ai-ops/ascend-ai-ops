@@ -9,8 +9,8 @@ import sys
 
 from engine_path import expected,versions
 from delivery_protocol import delivery_contract,schedule
-from delivery_pressure import ARMS,pressure_contract,pressure_schedule
-from pressure_review import decisions as pressure_decisions,verify_pressure
+from delivery_pressure import ARMS,confirmed_contract,pressure_contract,pressure_schedule
+from pressure_review import accounting,verify_manifests,decisions as pressure_decisions,verify_pressure
 from delivery_lanes import LANES,STALL_MS,lane_contract,lane_schedule
 from handoff_contract import ARRIVALS,ASK,DELAYS,EXPIRES,MS,REVOKE,ROLLBACK,SLO,cases,contract
 from slot_protocol import sha
@@ -163,21 +163,25 @@ def validate_case(case,row,bound,gen,base,previous):
 
 
 def source_review(fixed,source,commit,run,paired=False):
-    rule = pressure_contract if paired=="pressure" else lane_contract if paired=="lanes" else delivery_contract if paired else contract
+    pressure = paired in ("pressure","confirmed")
+    rule = {"confirmed":confirmed_contract,"pressure":pressure_contract,"lanes":lane_contract,
+            True:delivery_contract,False:contract}[paired]
     need(sha(fixed)==sha(rule(commit,run)),"changed experiment")
     base = header(source,fixed,"a")
     identity = checkpoint(source)
     need(re.fullmatch("[0-9a-f]{64}",source["boot"]),"host")
-    draw = pressure_schedule if paired=="pressure" else lane_schedule if paired=="lanes" else schedule if paired else cases
+    draw = pressure_schedule if pressure else lane_schedule if paired=="lanes" else schedule if paired else cases
     work = list(draw(source["seed"]))
     bound = sha([sha(fixed),source["seed"],"source"])
     previous = 0
-    need(len(work)==len(source["records"])==(144 if paired=="pressure" else 96 if paired else 18),"incomplete schedule")
+    need(len(work)==len(source["records"])==(144 if pressure else 96 if paired else 18),"incomplete schedule")
     billed,outstanding = [],[]
     totals,decisions,groups = Counter(),Counter(),{}
     methods = {}
     for generation,(case,row) in enumerate(zip(work,source["records"]),1):
         choice,counts,accepted,pending = validate_case(case,row,bound,generation,base,previous)
+        if paired=="confirmed":
+            counts.update(accounting(row))
         billed.extend(accepted)
         outstanding.extend(pending)
         previous = row["finish"]
@@ -187,19 +191,21 @@ def source_review(fixed,source,commit,run,paired=False):
         if paired:
             methods.setdefault(case["mode"],Counter()).update(counts)
             name += "/"+case["mode"]
-            if paired=="pressure":
+            if pressure:
                 name = case["site"]+"/"+name
-            if (generation-1)%(3 if paired=="pressure" else 4):
+            if (generation-1)%(3 if pressure else 4):
                 need(row["training"]["result"]==source["records"][generation-2]["training"]["result"],
                      "paired training drift")
         groups.setdefault(name,Counter()).update(counts)
     need(sorted(billed)==source["accepted"] and source["closed"]>=previous,"unsealed ledger")
     need(billed and outstanding and totals["rollback_crossing"] and totals["revocation_crossing"]
          and set(decisions)=={"active","expired_at_issue","expired_at_use"},"unexercised boundary")
+    if paired=="confirmed":
+        verify_manifests(bound,work,billed,outstanding,source.get("manifests"))
     order = dict(seal=sha(fixed),source=sha(source),boot=source["boot"],owner="successor",
                  keys=outstanding,weights=identity,backend="joint-torch",generation=2,release=False)
     report = dict(totals=totals,decisions=decisions,groups=groups)
-    if paired=="pressure":
+    if pressure:
         report["reviews"] = pressure_decisions(groups)
     elif paired:
         report["modes"] = methods
@@ -260,8 +266,9 @@ if __name__=="__main__":
     def read(tag):
         return json.loads(Path("slot-"+tag+".json").read_bytes())
     fixed,source = read("seal"),read("a")
-    paired = "pressure" if sys.argv[1].endswith("-pressure") else "lanes" if sys.argv[1].endswith("-lanes") else sys.argv[1].endswith("-paired")
-    if sys.argv[1] in ("grant","grant-paired","grant-lanes","grant-pressure"):
+    paired = {"pressure":"pressure","confirmed":"confirmed","lanes":"lanes","paired":True,
+              "":False}[sys.argv[1].partition("-")[2]]
+    if sys.argv[1].partition("-")[0]=="grant":
         permit,stats = source_review(fixed,source,*sys.argv[2:],paired=paired)
         Path("slot-grant.json").write_text(json.dumps(permit,sort_keys=True)+"\n")
         print(json.dumps(stats,indent=2))

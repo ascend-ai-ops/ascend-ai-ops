@@ -74,6 +74,8 @@ def decisions(groups):
             totals[policy] = t
         reasons = []
         auto = totals["adaptive"]
+        if auto["posting_crossed"] or auto["posted_priority_late"]:
+            reasons.append("late accounting")
         if auto["priority_missed"] or auto["train_late"]:
             reasons.append("service floor")
         for policy in ("shared","dedicated"):
@@ -90,3 +92,34 @@ def decisions(groups):
         out[site] = dict(results=totals,reasons=reasons,status="reject" if reasons else "review",
                          restore="shared",release=False)
     return out
+
+
+def verify_manifests(bound,work,billed,pending,manifests):
+    def mode(key):
+        return work[int(key.split("/")[0])-1]["mode"]
+    expected = {}
+    for policy in ARMS:
+        accepted = sorted(row for row in billed if mode(row[0])==policy)
+        waiting = sorted(k for k in pending if mode(k)==policy)
+        all_keys = sorted(waiting+[row[0] for row in accepted])
+        identity = sha([bound,policy,all_keys])
+        expected[policy] = sha(dict(accepted=accepted,unconfirmed=[],pending=waiting,
+                                   partitions=[sha([identity,i]) for i in (0,1)],release=False))
+    need(manifests==expected,"partition manifest")
+
+
+def accounting(row):
+    costs = Counter()
+    for e in row["events"]:
+        if e.get("answer") is None:
+            need("accounted" not in e,"unearned receipt")
+            continue
+        posted = e["accounted"]
+        need(e["finished"]<=posted<=e["released"],"confirmation clock")
+        if e["state"]=="accept":
+            due = row["begin"]+10*MS*e["index"]
+            costs["proof_ns"] += posted-e["finished"]
+            costs["posted_late"] += int(posted>due+25*MS)
+            costs["posting_crossed"] += int(e["limit"] is not None and posted>=e["limit"])
+            costs["posted_priority_late"] += int(e["index"]%16==0 and posted>due+100*MS)
+    return costs

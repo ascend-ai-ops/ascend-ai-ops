@@ -1,5 +1,7 @@
 """Run model requests across revocation, then carry only the remaining work to a new job."""
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
+from handoff_pair import pair,reconcile
 from threading import get_native_id
 from delivery_pressure import ARMS,Pressure,pressure_schedule
 from delivery_lanes import LANES,STALL_MS,lane_schedule
@@ -192,17 +194,40 @@ def produce(fixed):
         for i in range(len(ARRIVALS)):
             priority = (name in ARMS or name in LANES and name.startswith("split")) and i%16==0
             keys.setdefault((name,priority),[]).append(f"{gen}/{i}")
-    stores = {(name,lane):Ledger(f"/tmp/source-{name}-{lane}.db",bound,allowed,
-                                "writer" if name in LANES+ARMS else name)
-              for (name,lane),allowed in keys.items()}
-    with ThreadPoolExecutor(1) as pool,ThreadPoolExecutor(1) as writer,ThreadPoolExecutor(1) as urgent:
-        records = [run_case(fixed,sha([bound,i]),item,i,endpoint,trainer,pool,
-                            stores[item.get("mode"),False],writer,urgent,stores.get((item.get("mode"),True)))
-                   for i,item in enumerate(work,1)]
-    accepted = sorted(row for db in stores.values() for row in db.seal())
-    for db in stores.values():
-        db.close()
-    return dict(seal=sha(fixed),seed=seed,workers=workers,catalog=catalog,weights=weights,
+    stores = {}
+    manifests = {}
+    with ExitStack() as stack:
+        if fixed.get("confirmed"):
+            for name in ARMS:
+                root = Path("/tmp")/name
+                root.mkdir()
+                participants = keys[name,False]+keys[name,True]
+                shards = stack.enter_context(pair(root,bound,name,participants,create=True))
+                stores[name,False],stores[name,True] = shards
+        else:
+            for (name,lane),allowed in keys.items():
+                db = Ledger(f"/tmp/source-{name}-{lane}.db",bound,allowed,
+                            "writer" if name in LANES+ARMS else name)
+                stack.callback(db.close)
+                stores[name,lane] = db
+        with ThreadPoolExecutor(1) as pool,ThreadPoolExecutor(1) as writer,ThreadPoolExecutor(1) as urgent:
+            records = [run_case(fixed,sha([bound,i]),item,i,endpoint,trainer,pool,
+                                stores[item.get("mode"),False],writer,urgent,stores.get((item.get("mode"),True)))
+                       for i,item in enumerate(work,1)]
+        accepted = sorted(row for db in stores.values() for row in db.seal())
+    if fixed.get("confirmed"):
+        restored = []
+        for name in ARMS:
+            participants = keys[name,False]+keys[name,True]
+            with pair(Path("/tmp")/name,bound,name,participants) as shards:
+                summary = reconcile(shards,bound,name,participants)
+                if summary["unconfirmed"]:
+                    raise ValueError("uncertain service")
+                manifests[name] = sha(summary)
+                restored.extend(summary["accepted"])
+        if sorted(restored)!=accepted:
+            raise ValueError("reopen mismatch")
+    return dict(**({"manifests":manifests} if manifests else {}),seal=sha(fixed),seed=seed,workers=workers,catalog=catalog,weights=weights,
                 sample="a",boot=boot(fixed),records=records,accepted=accepted,closed=clock(),
                 runtime=[torch.__version__,ray.__version__],remaining=ray.available_resources()["CPU"],
                 quota=Path("/sys/fs/cgroup/cpu.max").read_text().strip(),release=False)
@@ -213,7 +238,9 @@ def consume(fixed,source,grant):
             or grant["boot"]==boot(fixed) or grant["release"] is not False):
         raise ValueError("wrong assignment")
     from handoff_review import source_review
-    validated,_ = source_review(fixed,source,fixed["commit"],fixed["run"],paired="pressure" if "pressure" in fixed else "lanes" if "stall_ms" in fixed else "modes" in fixed)
+    profile = ("confirmed" if fixed.get("confirmed") else "pressure" if "pressure" in fixed
+               else "lanes" if "stall_ms" in fixed else "modes" in fixed)
+    validated,_ = source_review(fixed,source,fixed["commit"],fixed["run"],paired=profile)
     if grant!=validated:
         raise ValueError("changed successor grant")
     scope = sha(grant)

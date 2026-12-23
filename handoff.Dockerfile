@@ -3,3 +3,4 @@ COPY delivery_protocol.py ./
 COPY handoff_review.py slot_review.py ./
 COPY delivery_lanes.py ./
 COPY delivery_pressure.py pressure_review.py ./
+COPY handoff_pair.py ./

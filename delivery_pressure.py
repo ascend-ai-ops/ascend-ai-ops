@@ -27,6 +27,10 @@ def pressure_contract(commit,run):
                 copies=len(PROBES),priority_db="fixed",release=False)
 
 
+def confirmed_contract(commit,run):
+    return dict(pressure_contract(commit,run),confirmed=True,accounting="witness-after-service")
+
+
 def pressure_schedule(seed):
     rng = Random(seed+1)
     blocks = [(c,s) for c in cases(seed,rounds=len(PROBES)) for s in SITES]
@@ -141,4 +145,5 @@ class Pressure:
 
 
 if __name__=="__main__":
-    Path("slot-seal.json").write_text(json.dumps(pressure_contract(*sys.argv[1:]),sort_keys=True)+"\n")
+    rule = confirmed_contract if sys.argv[3:]==["confirmed"] else pressure_contract
+    Path("slot-seal.json").write_text(json.dumps(rule(*sys.argv[1:3]),sort_keys=True)+"\n")
