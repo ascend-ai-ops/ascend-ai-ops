@@ -109,3 +109,46 @@ class VolumeTest(unittest.TestCase):
         _,new,start = self.launch(4,"normal",anchor)
         self.assertEqual(start["main"]["visits"][-1],[self.msg["event"],"conflict"])
         self.assertEqual(send(new,"/snapshot/"+self.run)[1]["events"],[self.msg])
+
+
+class ContainerRecovery(unittest.TestCase):
+    def setUp(self):
+        from hashlib import sha256
+        raw = Path(__file__).with_name("examples").joinpath("volume-51295846134.json").read_bytes()
+        self.assertEqual(sha256(raw).hexdigest(),"07b5e0c52fc174ea54b2b02c6f28a2d99eb3dc2e38b6787e4fc7aaa7362d26ff")
+        self.d = json.loads(raw)
+
+    def review(self,d):
+        from volume_review import audit
+        return audit(d,"b529613f6765d9be3a5955581d8d16b275158bf4","51295846134")
+
+    def test_independent_book(self):
+        results = self.review(self.d)
+        self.assertEqual((results["units"],results["deliveries"],results["meter_generations"]),(3,14,5))
+        self.assertEqual(results["probe"],"disputed")
+
+    def test_evidence(self):
+        from copy import deepcopy
+        for change in ("mount","lost","highwater","fresh","fence","conflict","isolation","exit","retry"):
+            d = deepcopy(self.d)
+            h = d["handover"]
+            if change=="mount":
+                h["nodes"][1]["mount"][1]="other"
+            if change=="lost":
+                h["nodes"][1]["main"]["visits"].pop()
+            if change=="highwater":
+                h["nodes"][3]["anchor"][0]-=1
+            if change=="fresh":
+                h["nodes"][4]["container"]=h["nodes"][1]["container"]
+            if change=="fence":
+                h["stale"][2][0]=200
+            if change=="conflict":
+                h["dispute"]["visits"].pop()
+            if change=="isolation":
+                h["final"]["events"][0]["run"]+="-probe"
+            if change=="exit":
+                h["exits"][2]["oom"]=True
+            if change=="retry":
+                h["nodes"][2]["probe"]["events"][0]["units"]=-1
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                self.review(d)
