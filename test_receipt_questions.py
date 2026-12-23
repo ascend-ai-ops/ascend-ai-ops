@@ -10,6 +10,16 @@ from receipt_questions import conflicts, digest, source, study
 
 
 class ReceiptQuestions(unittest.TestCase):
+    def test_repeat_order(self):
+        from journey_review import audit
+        raw = Path(__file__).with_name("examples").joinpath("journey-51317434889.json").read_bytes()
+        self.assertEqual(digest(raw),"b16353bd5f3d5efee8c06daed1a8bcc1c2ea353f7fed3450a7be22129c959b75")
+        data = json.loads(raw)
+        result = audit(data,"11e323737e32b1fd5eac6ababcd3e1952f6e33f7","51317434889")
+        self.assertEqual((result["verified_before_retry"],result["verified_after_retry"]),(2,3))
+        self.assertFalse(result["release"])
+        self.assertEqual(conflicts(data["journey"]),conflicts(source()))
+
     def test_match_requires_same_authority_and_path(self):
         flow = source()
         self.assertEqual([r["windows"] for r in conflicts(flow)],[[3,4]])

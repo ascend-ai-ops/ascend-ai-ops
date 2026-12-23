@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[客户回执与文件可用性](docs/receipt-questions.md)通过 `python3 -B -m unittest -v test_receipt_questions` 复核 3 个开发样本、7 个挑战样本与实际导出校验。
+
 [主控退出与额度接管](docs/budget-recovery.md)使用 `python3 -B -m unittest test_durable_budget test_journey_budget test_journey` 复核事务中断、两进程竞争、客户回执缺失和恢复机会防重。
 
 [受限重试与恢复](docs/retry-budget.md)运行 `python3 -B journey_policy_replay.py` 查看预算、授权或回执缺失对继续条件的影响。端点及独立审核记录由 `python3 -B -m unittest test_journey_budget` 复核。
