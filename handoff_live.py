@@ -1,0 +1,182 @@
+"""Run model requests across revocation, then carry only the remaining work to a new job."""
+from concurrent.futures import ThreadPoolExecutor
+import json
+import os
+from pathlib import Path
+import secrets
+from time import sleep
+
+import ray
+import torch
+
+from cpu_sequence import fingerprint
+from engine_live import ServiceCore,digest
+from engine_path import expected
+from handoff_contract import ARRIVALS,ASK,DELAYS,MS,authorize,cases,route
+from handoff_store import Ledger
+from slot_live import Worker,clock,get
+from slot_protocol import sha
+
+
+@ray.remote(num_cpus=1,max_restarts=0,max_task_retries=0)
+class Endpoint(ServiceCore):
+    def export_joint(self):
+        return {k:v.tolist() for k,v in self.models["joint"].state_dict().items()}
+
+    def guarded(self,gen,epoch,i,limit,hold):
+        checked = clock()
+        if limit is not None and checked>=limit:
+            return [checked,None,clock()]
+        result = self.serve(gen,epoch,(i,))[0]
+        if hold:
+            sleep(max(0,(hold-clock())/1e9))
+        return [checked,result,clock()]
+
+    def install(self,weights,identity,scope,allowed):
+        model = self.models["joint"]
+        model.load_state_dict({k:torch.tensor(v,dtype=torch.float32) for k,v in weights.items()},strict=True)
+        if fingerprint(model)!=identity:
+            raise ValueError("different checkpoint")
+        check = digest(self.predict("joint-torch",self.rows))
+        if check!=expected(0):
+            raise ValueError("target preflight failed")
+        self.scope,self.allowed = scope,frozenset(allowed)
+        return dict(weights=identity,probe=check,key="joint-torch",ready=clock())
+
+    def recover(self,scope,key):
+        if scope!=self.scope or key not in self.allowed:
+            return None
+        i = int(key.split("/")[-1])
+        begin = clock()
+        result = digest(self.predict("joint-torch",self.rows.roll(i%32,0)))
+        return [key,begin,clock(),result]
+
+
+def boot(fixed):
+    return sha([fixed["run"],Path("/proc/sys/kernel/random/boot_id").read_text().strip()])
+
+
+def issue(scope,approval,probe):
+    a,b = DELAYS[approval]
+    asked = clock()
+    sleep(a/1000)
+    issued = clock()
+    sleep(b/1000)
+    return dict(scope=scope,asked=asked,issued=issued,sent=clock(),probe=probe)
+
+
+def run_case(fixed,scope,case,gen,endpoint,trainer,pool,ledger):
+    ready = get(endpoint.begin_window.remote(gen,"decoder-replace"))
+    probe = get(endpoint.probe.remote(gen,0))
+    begin = clock()+15*MS
+    pending,events = {},[]
+    job = train = approval = None
+    applied = False
+    next_index = 0
+    while pending or next_index<len(ARRIVALS) or not applied:
+        now = clock()
+        if train is None and now>=begin+case["train"]:
+            train_sent = clock()
+            train = trainer.resume.remote()
+        if job is None and now>=begin+ASK:
+            job = pool.submit(issue,scope,case["approval"],probe[2])
+        if not applied and job is not None and job.done():
+            approval = job.result()
+            used = clock()
+            decision = authorize(scope,approval,used,begin)
+            applied = True
+        if next_index<len(ARRIVALS) and now>=begin+ARRIVALS[next_index]:
+            i = next_index
+            next_index += 1
+            dispatched = clock()
+            epoch,limit = route(case,begin,dispatched,applied and decision=="active")
+            event = dict(index=i,dispatch=dispatched,epoch=epoch,limit=limit)
+            events.append(event)
+            if epoch is None:
+                event["state"] = "frozen"
+            else:
+                hold = begin+fixed["holds"][str(i)] if (i,epoch) in ((18,0),(39,1)) else None
+                ref = endpoint.guarded.remote(gen,epoch,i,limit,hold)
+                pending[ref] = event
+        if pending:
+            for ref in ray.wait(list(pending),num_returns=1,timeout=0)[0]:
+                event = pending.pop(ref)
+                checked,answer,returned = get(ref)
+                event.update(checked=checked,answer=answer,returned=returned)
+                if answer is None:
+                    event.update(state="stopped",consumed=clock())
+                else:
+                    i = event["index"]
+                    status,stamp = ledger.accept(ledger.scope,f"{gen}/{i}",i,answer[-1],event["limit"])
+                    event.update(state=status,consumed=stamp)
+        if next_index==len(ARRIVALS) or clock()<begin+ARRIVALS[next_index]:
+            sleep(.00045)
+    training = get(train)
+    return dict(input=sha(case),ready=ready,probe=probe,begin=begin,finish=clock(),approval=approval,
+                decision=decision,applied=used,train_sent=train_sent,training=training,events=events)
+
+
+def produce(fixed):
+    seed = secrets.randbits(48)
+    endpoint = Endpoint.remote("online")
+    trainer = Worker.remote("shared")
+    workers = get([endpoint.identity.remote(),trainer.identity.remote()])
+    catalog = get(endpoint.catalog.remote())
+    weights = get(endpoint.export_joint.remote())
+    work = list(cases(seed))
+    bound = sha([sha(fixed),seed,"source"])
+    keys = [f"{i}/{j}" for i in range(1,len(work)+1) for j in range(len(ARRIVALS))]
+    ledger = Ledger("/tmp/source.db",bound,keys)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        records = [run_case(fixed,sha([bound,i]),item,i,endpoint,trainer,pool,ledger)
+                   for i,item in enumerate(work,1)]
+    accepted = ledger.seal()
+    ledger.close()
+    return dict(seal=sha(fixed),seed=seed,workers=workers,catalog=catalog,weights=weights,
+                sample="a",boot=boot(fixed),records=records,accepted=accepted,closed=clock(),
+                runtime=[torch.__version__,ray.__version__],remaining=ray.available_resources()["CPU"],
+                quota=Path("/sys/fs/cgroup/cpu.max").read_text().strip(),release=False)
+
+
+def consume(fixed,source,grant):
+    if (grant["owner"]!="successor" or grant["source"]!=sha(source) or grant["seal"]!=sha(fixed)
+            or grant["boot"]==boot(fixed) or grant["release"] is not False):
+        raise ValueError("wrong assignment")
+    scope = sha(grant)
+    target = Endpoint.remote("online")
+    keys = grant["keys"]
+    setup = get(target.install.remote(source["weights"],grant["weights"],scope,keys))
+    denied = get([target.recover.remote(grant["source"],keys[0]),
+                  target.recover.remote(scope,source["accepted"][0][0])])
+    if denied!=[None,None]:
+        raise ValueError("resurrected source grant")
+    path = "/tmp/handoff.db"
+    ledger = Ledger(path,scope,keys)
+    responses = []
+    for base in range(0,len(keys),16):
+        refs = [target.recover.remote(scope,key) for key in keys[base:base+16]]
+        for key,start,done,body in get(refs):
+            state,stamp = ledger.accept(scope,key,int(key.split("/")[-1]),body)
+            responses.append([key,start,done,body,state,stamp])
+    ledger.close()
+    # Lost delivery acknowledgement: reopen the same ledger, retry every receipt.
+    ledger = Ledger(path,scope,keys)
+    repeats = [list(ledger.accept(scope,k,int(k.split("/")[-1]),digest))
+               for k,_,_,digest,_,_ in responses]
+    receipts = ledger.seal()
+    ledger.close()
+    return dict(grant=scope,boot=boot(fixed),setup=setup,denied=denied,results=responses,
+                repeats=repeats,accepted=receipts,closed=clock(),release=False,
+                quota=Path("/sys/fs/cgroup/cpu.max").read_text().strip(),runtime=[torch.__version__,ray.__version__])
+
+
+if __name__=="__main__":
+    def read(file):
+        return json.loads(Path("/"+file+".json").read_bytes())
+    ray.init(num_cpus=3,include_dashboard=False,object_store_memory=128*1024**2)
+    try:
+        fixed = read("seal")
+        result = produce(fixed) if os.environ["SAMPLE"]=="a" else consume(fixed,read("source"),read("grant"))
+        Path("/tmp/result.json").write_text(json.dumps(result,separators=(",",":")))
+    finally:
+        ray.shutdown()

@@ -37,8 +37,7 @@ def compile_ort(model,rows):
     return session,sha256(buf.getvalue()).hexdigest()
 
 
-@ray.remote(num_cpus=1,max_restarts=0,max_task_retries=0)
-class Service(WorkerCore):
+class ServiceCore(WorkerCore):
     def __init__(self,role):
         super().__init__(role)
         torch.backends.mha.set_fastpath_enabled(False)
@@ -125,6 +124,9 @@ class Service(WorkerCore):
     @ray.method(num_returns=2)
     def merge(self,generation,epoch,i,j):
         return self.serve(generation,epoch,(i,j))
+
+
+Service = ray.remote(num_cpus=1,max_restarts=0,max_task_retries=0)(ServiceCore)
 
 
 class Router:
