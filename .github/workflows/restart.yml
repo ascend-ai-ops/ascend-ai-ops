@@ -1,0 +1,72 @@
+name: Controller restart and isolated usage delivery
+on:
+  workflow_dispatch:
+    inputs:
+      replay_only:
+        description: Only verify retained checkpoints and regression tests
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  receipts:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest -v
+  actors:
+    needs: receipts
+    if: inputs.replay_only != true && github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ray-ascend
+          ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
+          path: ray-source
+          persist-credentials: false
+      - name: Restart the controller while the separate meter stays online
+        shell: bash
+        run: |
+          docker build -t restart-lab -f files.Dockerfile .
+          docker network create --internal restart-net
+          trap 'docker rm -f trainers meter >/dev/null 2>&1 || true; docker network rm restart-net || true' EXIT
+          docker run -d --network restart-net --cpus 0.5 --memory 256m --name meter -e GITHUB_RUN_ID restart-lab python -B meter_service.py /tmp/meter.db
+          docker run --network restart-net --cpus 2 --memory 5g --shm-size 512m -e GITHUB_SHA -e GITHUB_RUN_ID --name trainers restart-lab python -u -c 'from functools import partial; from restart_trial import exercise; from file_live import run; run(partial(exercise,address="meter:8127"))'
+          docker cp trainers:/lab/export export
+          docker exec meter python -c 'from meter_service import snapshot; import os,json; print(json.dumps(snapshot("/tmp/meter.db",os.environ["GITHUB_RUN_ID"])))' >meter.json
+          docker run --rm --network none --cpus 2 --memory 4g -v "$PWD/export:/export:ro" restart-lab python -u file_live.py verify >recovered.json
+          python3 -B - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("recovered.json").read_bytes())
+          report["receiver"] = json.loads(Path("meter.json").read_bytes())
+          Path("restart.json").write_text(json.dumps(report))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: restart
+          path: restart.json
+          retention-days: 14
+          if-no-files-found: error
+  independent-review:
+    needs: actors
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: restart
+      - run: python3 -B restart_review.py "$GITHUB_SHA" "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash

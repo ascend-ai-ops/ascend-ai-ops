@@ -87,7 +87,7 @@ def verify(out):
     return report
 
 
-def run():
+def run(experiment=exercise):
     import ray
     ray.init(num_cpus=2,include_dashboard=False,object_store_memory=128*1024**2)
     try:
@@ -97,7 +97,7 @@ def run():
             owners = ray.get([worker.warm.remote() for worker in workers],timeout=90)
             def produce(index,grant):
                 return ray.get(workers[index].produce.remote(grant),timeout=30)
-            report = exercise(directory,os.environ["GITHUB_RUN_ID"],os.environ["GITHUB_SHA"],
+            report = experiment(directory,os.environ["GITHUB_RUN_ID"],os.environ["GITHUB_SHA"],
                               owners,produce)
             export(directory,Path("export"),report)
     finally:
