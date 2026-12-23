@@ -36,10 +36,24 @@ jobs:
         run: |
           python3 -B handoff_metrics.py --confirmed
           bash observability/handoff.sh --confirmed
+      - name: Interrupt confirmation workers and check service and recovery panels
+        run: |
+          mv delivery-metrics.json confirmed-metrics.json
+          mv handoff-trace.json confirmed-trace.json
+          python3 -B proof_crash.py "$GITHUB_SHA" "$GITHUB_RUN_ID"
+          python3 -B proof_monitor.py
+          bash observability/handoff.sh --pipeline
+          mv delivery-metrics.json proof-metrics.json
+          mv handoff-trace.json proof-trace.json
+          mv confirmed-metrics.json delivery-metrics.json
+          mv confirmed-trace.json handoff-trace.json
       - uses: actions/upload-artifact@v4
         with:
           name: handoff-observation
           path: |
+            proof-crash.json
+            proof-metrics.json
+            proof-trace.json
             baseline-metrics.json
             baseline-trace.json
             delivery-proof.json

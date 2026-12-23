@@ -17,3 +17,11 @@ groups:
         expr: |
           sum by(mode) (ascend_handoff_events{kind="confirmed",job="handoff"})
             != sum by(mode) (ascend_handoff_events{kind="source",job="handoff"})
+      - alert: HandoffHeld
+        expr: sum by(mode) (ascend_handoff_events{job="handoff",kind="cut_held"}) > 0
+      - alert: HandoffHeldReuse
+        expr: sum by(mode) (ascend_handoff_events{job="handoff",kind=~"cut_retry|cut_bill"}) > 0
+      - alert: HandoffCutMismatch
+        expr: |
+          sum by(mode) (ascend_handoff_events{job="handoff",kind="cut_total"})
+            != sum by(mode) (ascend_handoff_events{job="handoff",kind=~"cut_confirmed|cut_held|cut_waiting"})

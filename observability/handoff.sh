@@ -20,4 +20,8 @@ docker cp "$runner:/tmp/handoff-trace.json" handoff-trace.json
 if [[ "${1:-}" == "--confirmed" ]]; then
   docker cp "$runner:/tmp/delivery-proof.json" delivery-proof.json
 fi
-python3 -B handoff_panel_review.py | tee -a "$GITHUB_STEP_SUMMARY"
+if [[ "${1:-}" == "--pipeline" ]]; then
+  python3 -B proof_monitor.py verify | tee -a "$GITHUB_STEP_SUMMARY"
+else
+  python3 -B handoff_panel_review.py | tee -a "$GITHUB_STEP_SUMMARY"
+fi

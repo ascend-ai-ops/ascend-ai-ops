@@ -16,11 +16,27 @@ if confirmed:
     sequence = sequence[:3]+("unconfirmed",)+sequence[3:]
 missing = "flush/adaptive" if confirmed else "standby"
 extra = "writer/shared" if confirmed else "writer"
+pipeline = "before_commit" in snapshot
+if pipeline:
+    sequence = ("normal","before_commit","missing","reuse","mismatch","down","after_commit")
 stage = 0
 
 
 def export(index):
     mode = sequence[index]
+    if pipeline:
+        dataset = snapshot[mode if mode in ("normal","after_commit") else "before_commit"]
+        lines = [f"ascend_handoff_frame {index}","ascend_handoff_expected 72"]
+        for policy,values in dataset.items():
+            for field,value in values.items():
+                if mode=="missing" and policy=="decoupled" and field=="cut_retry":
+                    continue
+                if mode=="reuse" and (policy,field) in (("pruned","cut_retry"),("capped","cut_bill")):
+                    value += 1
+                if mode=="mismatch" and policy=="serial" and field=="cut_total":
+                    value += 1
+                lines.append(f'ascend_handoff_events{{mode="{policy}",kind="{field}"}} {value}')
+        return ("\n".join(lines)+"\n").encode()
     lines = [f"ascend_handoff_frame {index}",f"ascend_handoff_expected {144 if confirmed else 36}"]
     for name,counts in snapshot.items():
         for kind,v in counts.items():
@@ -87,6 +103,8 @@ def main():
         for panel in dashboard["panels"]:
             panel["gridPos"].update(y=(panel["id"]-1)//3*11,h=11)
         Path("/tmp/delivery-proof.json").write_text(json.dumps(dashboard,indent=2,ensure_ascii=False)+"\n")
+    if pipeline:
+        dashboard = json.loads((ROOT/"service-confirmation.json").read_bytes())
     uid = api("dashboards/db",dict(dashboard=dashboard,overwrite=False))["uid"]
     board = api("dashboards/uid/"+uid)["dashboard"]
     trace = []
@@ -100,6 +118,12 @@ def main():
               [["HandoffScrapeDown",""]],[]]
     if confirmed:
         checks.insert(3,[["HandoffProofMismatch","transport/dedicated"]])
+    if pipeline:
+        held = [["HandoffHeld",m] for m in sorted(snapshot["before_commit"])]
+        checks = [[],held,sorted(held+[["HandoffReceiptMissing",""]]),
+                  sorted(held+[["HandoffHeldReuse","capped"],["HandoffHeldReuse","pruned"]]),
+                  sorted(held+[["HandoffCutMismatch","serial"]]),[["HandoffScrapeDown",""]],
+                  [alert for alert in held if alert[1]!="serial"]]
     for stage,desired in enumerate(checks):
         wait(ready)
         data = panels(board)
