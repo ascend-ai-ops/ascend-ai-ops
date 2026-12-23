@@ -37,12 +37,32 @@ def connect(path):
     return sqlite3.connect(Path(path).resolve().as_uri()+"?mode=rw",uri=True,timeout=2)
 
 
+def begin_observed(db,seen):
+    # Competing slices yield for 5 ms. Only retry lock acquisition, never a dispatch.
+    db.execute("PRAGMA busy_timeout=2")
+    try:
+        while monotonic_ns()-seen<AGE:
+            try:
+                db.execute("BEGIN IMMEDIATE")
+                return
+            except sqlite3.OperationalError as exc:
+                if exc.sqlite_errorcode!=sqlite3.SQLITE_BUSY:
+                    raise
+    finally:
+        db.execute("PRAGMA busy_timeout=2000")
+    # Preserve the normal journal entry even when the observation is already stale.
+    db.execute("BEGIN IMMEDIATE")
+
+
 def operate(path,scope,phase,nonce,seen,op,receipt=None):
     with closing(connect(path)) as db,db:
         db.execute("PRAGMA synchronous=FULL")
         if op=="finish" and phase=="other_free" and os.environ.get("METER_LAYOUT"):
             from meter_overlap import begin_finish
             begin_finish(db,nonce)
+        elif (op in ("reserve","claim") and os.environ.get("METER_LAYOUT")=="sliced"
+              and type(seen)==int and 0<seen<=monotonic_ns()):
+            begin_observed(db,seen)
         else:
             db.execute("BEGIN IMMEDIATE")
         bound,last = db.execute("SELECT * FROM binding").fetchone()

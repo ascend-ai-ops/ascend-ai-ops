@@ -72,7 +72,8 @@ class Service:
         if self.dispatch:
             result = self.dispatch.ask(self.pending,"reserve")
             if result["outcome"]!="reserved":
-                raise PermissionError("alarm already handled")
+                age = result["at"]-self.pending[2]
+                raise PermissionError(f"reserve {phase} {result['outcome']} observation_age_ns={age}")
             return result["at"]
         grant = clock()
         if not self.permit.grant(phase,grant/1e9):

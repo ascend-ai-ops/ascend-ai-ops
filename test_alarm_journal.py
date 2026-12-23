@@ -23,6 +23,25 @@ class Journal(unittest.TestCase):
     def action(self,key,op):
         return operate(self.path,self.scope,*key,op)["outcome"]
 
+    @patch.dict("os.environ",METER_LAYOUT="sliced")
+    def test_short_lock_wait_stays_bound_to_original_probe(self):
+        from contextlib import closing
+        from time import sleep
+        from alarm_journal import connect
+        with closing(connect(self.path)) as holder, ThreadPoolExecutor(1) as executor:
+            holder.execute("BEGIN IMMEDIATE")
+            key = self.key()
+            call = executor.submit(self.action,key,"reserve")
+            sleep(.035)
+            holder.rollback()
+            self.assertEqual(call.result(),"reserved")
+        self.assertEqual(self.action(key,"reserve"),"duplicate")
+        self.assertEqual(self.action(("busy",key[1],monotonic_ns()),"reserve"),"reused")
+        expired = ("moving",uuid4().hex,monotonic_ns()-AGE)
+        self.assertEqual(self.action(expired,"reserve"),"expired")
+        self.assertEqual(self.action(expired,"claim"),"refused")
+        self.assertEqual(len(read(self.path)["events"]),5)
+
     def test_reconcile_after_exit(self):
         service = Dispatch(self.path,self.scope)
         try:
