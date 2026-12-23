@@ -5,3 +5,4 @@ COPY delivery_lanes.py ./
 COPY delivery_pressure.py pressure_review.py ./
 COPY handoff_pair.py ./
 COPY pressure_retest.py ./
+COPY delivery_gate.py delivery_gate_live.py ./

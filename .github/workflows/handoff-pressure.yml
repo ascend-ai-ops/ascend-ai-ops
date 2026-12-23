@@ -2,6 +2,10 @@ name: Compare adaptive queue relief across writer file and transport waits
 on:
   workflow_dispatch:
     inputs:
+      live_gate:
+        description: Drive a single source session with live observations and simulated operator decisions
+        type: boolean
+        default: false
       retest:
         description: Repeat confirmed ordinary losses with mirrored ordering and fixed grants
         type: boolean
@@ -15,7 +19,7 @@ on:
         type: boolean
         default: false
 env:
-  PROFILE: ${{ inputs.retest && 'retest' || inputs.confirmed && 'confirmed' || 'pressure' }}
+  PROFILE: ${{ inputs.live_gate && 'live' || inputs.retest && 'retest' || inputs.confirmed && 'confirmed' || 'pressure' }}
 permissions:
   contents: read
 jobs:
@@ -35,9 +39,11 @@ jobs:
           path: interruption.json
           retention-days: 14
           if-no-files-found: error
-      - if: inputs.retest
+      - if: inputs.live_gate
+        run: python3 -B delivery_gate.py "$GITHUB_SHA" "$GITHUB_RUN_ID"
+      - if: inputs.retest && inputs.live_gate != true
         run: python3 -B pressure_retest.py "$GITHUB_SHA" "$GITHUB_RUN_ID"
-      - if: inputs.retest != true
+      - if: inputs.retest != true && inputs.live_gate != true
         run: python3 -B delivery_pressure.py "$GITHUB_SHA" "$GITHUB_RUN_ID" "$PROFILE"
       - uses: actions/upload-artifact@v4
         with:
@@ -75,6 +81,10 @@ jobs:
           SAMPLE: a
         run: |
           cat order.Dockerfile slots.Dockerfile engine.Dockerfile handoff.Dockerfile | docker build -t slot-lab -f - .
+          if [[ "$PROFILE" == live ]]; then
+            bash delivery_gate.sh
+            exit 0
+          fi
           trap 'docker rm -f slots >/dev/null 2>&1 || true' EXIT
           docker run --name slots --network none --cpus=2 --memory=6g --shm-size=512m --init -e SAMPLE -v "$PWD/slot-seal.json:/seal.json:ro" slot-lab python -Bu handoff_live.py
           docker cp slots:/tmp/result.json slot-$SAMPLE.json

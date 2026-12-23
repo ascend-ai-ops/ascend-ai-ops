@@ -182,6 +182,23 @@ def produce(fixed):
     workers = get([endpoint.identity.remote(),trainer.identity.remote()])
     catalog = get(endpoint.catalog.remote())
     weights = get(endpoint.export_joint.remote())
+    bound = sha([sha(fixed),seed,"source"])
+    if "steering" in fixed:
+        from delivery_gate_live import exercise
+        keys = [f"{gen}/{i}" for gen in range(1,len(fixed["steering"])+1) for i in range(len(ARRIVALS))]
+        with ThreadPoolExecutor(1) as pool,ThreadPoolExecutor(1) as writer,ThreadPoolExecutor(1) as urgent:
+            def invoke(n,item,stores):
+                return run_case(fixed,sha([bound,n]),item,n,endpoint,trainer,pool,stores[0],writer,urgent,stores[1])
+            records,accepted,manifests = exercise(bound,keys,[endpoint,trainer],workers,invoke)
+    else:
+        records,accepted,manifests = run_static(fixed,seed,bound,endpoint,trainer)
+    return dict(**({"manifests":manifests} if manifests else {}),seal=sha(fixed),seed=seed,workers=workers,catalog=catalog,weights=weights,
+                sample="a",boot=boot(fixed),records=records,accepted=accepted,closed=clock(),
+                runtime=[torch.__version__,ray.__version__],remaining=ray.available_resources()["CPU"],
+                quota=Path("/sys/fs/cgroup/cpu.max").read_text().strip(),release=False)
+
+
+def run_static(fixed,seed,bound,endpoint,trainer):
     if "plan" in fixed:
         work = list(blocks(seed,fixed))
     elif "pressure" in fixed:
@@ -190,7 +207,6 @@ def produce(fixed):
         work = list(lane_schedule(seed))
     else:
         work = list(schedule(seed) if "modes" in fixed else cases(seed))
-    bound = sha([sha(fixed),seed,"source"])
     keys = {}
     for gen,c in enumerate(work,1):
         name = c.get("mode")
@@ -230,10 +246,7 @@ def produce(fixed):
                 restored.extend(summary["accepted"])
         if sorted(restored)!=accepted:
             raise ValueError("reopen mismatch")
-    return dict(**({"manifests":manifests} if manifests else {}),seal=sha(fixed),seed=seed,workers=workers,catalog=catalog,weights=weights,
-                sample="a",boot=boot(fixed),records=records,accepted=accepted,closed=clock(),
-                runtime=[torch.__version__,ray.__version__],remaining=ray.available_resources()["CPU"],
-                quota=Path("/sys/fs/cgroup/cpu.max").read_text().strip(),release=False)
+    return records,accepted,manifests
 
 
 def consume(fixed,source,grant):
@@ -241,7 +254,7 @@ def consume(fixed,source,grant):
             or grant["boot"]==boot(fixed) or grant["release"] is not False):
         raise ValueError("wrong assignment")
     from handoff_review import source_review
-    profile = ("retest" if "plan" in fixed else "confirmed" if fixed.get("confirmed") else "pressure" if "pressure" in fixed
+    profile = ("live" if "steering" in fixed else "retest" if "plan" in fixed else "confirmed" if fixed.get("confirmed") else "pressure" if "pressure" in fixed
                else "lanes" if "stall_ms" in fixed else "modes" in fixed)
     validated,_ = source_review(fixed,source,fixed["commit"],fixed["run"],paired=profile)
     if grant!=validated:

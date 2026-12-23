@@ -30,6 +30,9 @@ class WorkerCore:
         warm = deepcopy(self.policy)
         train(warm)
 
+    def pulse(self,challenge):
+        return [challenge,os.getpid(),self.role]
+
     def identity(self):
         return [os.getpid(),self.role,self.policy.evaluate()]
 

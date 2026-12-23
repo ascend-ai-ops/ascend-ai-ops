@@ -9,6 +9,7 @@ import sys
 
 from engine_path import expected,versions
 from delivery_protocol import delivery_contract,schedule
+from delivery_gate import contract as live_contract,audit_frames
 from pressure_retest import TRIAL,blocks,retest_contract,target_record,verdict
 from delivery_pressure import confirmed_contract,pressure_contract,pressure_schedule
 from pressure_review import accounting,verify_manifests,decisions as pressure_decisions,verify_pressure
@@ -164,25 +165,29 @@ def validate_case(case,row,bound,gen,base,previous):
 
 
 def source_review(fixed,source,commit,run,paired=False):
+    live = paired=="live"
     repeat = paired=="retest"
     pressure = paired in ("pressure","confirmed","retest")
-    rule = {"retest":lambda c,r:retest_contract(c,r,fixed["plan"]),"confirmed":confirmed_contract,"pressure":pressure_contract,"lanes":lane_contract,
+    rule = {"live":live_contract,"retest":lambda c,r:retest_contract(c,r,fixed["plan"]),"confirmed":confirmed_contract,"pressure":pressure_contract,"lanes":lane_contract,
             True:delivery_contract,False:contract}[paired]
     need(sha(fixed)==sha(rule(commit,run)),"changed experiment")
     base = header(source,fixed,"a")
     identity = checkpoint(source)
     need(re.fullmatch("[0-9a-f]{64}",source["boot"]),"host")
     draw = pressure_schedule if pressure else lane_schedule if paired=="lanes" else schedule if paired else cases
-    work = list(blocks(source["seed"],fixed) if repeat else draw(source["seed"]))
     bound = sha([sha(fixed),source["seed"],"source"])
+    if live:
+        work,transitions = audit_frames(source,bound)
+    else:
+        work = list(blocks(source["seed"],fixed) if repeat else draw(source["seed"]))
     previous = 0
-    need(len(work)==len(source["records"])==(144 if pressure else 96 if paired else 18),"incomplete schedule")
+    need(len(work)==len(source["records"])==(len(fixed["steering"]) if live else 144 if pressure else 96 if paired else 18),"incomplete schedule")
     billed,outstanding = [],[]
     totals,decisions,groups = Counter(),Counter(),{}
     methods,orders,strata = {},{},{}
     for generation,(case,row) in enumerate(zip(work,source["records"]),1):
         choice,counts,accepted,pending = validate_case(case,row,bound,generation,base,previous)
-        if paired in ("confirmed","retest"):
+        if paired in ("confirmed","retest","live"):
             counts.update(accounting(row))
         if repeat:
             counts.update(target_record(case,row))
@@ -200,7 +205,7 @@ def source_review(fixed,source,commit,run,paired=False):
             name += "/"+case["mode"]
             if pressure:
                 name = case.get("stratum",case["site"])+"/"+name
-            if (generation-1)%(3 if pressure and not repeat else 4):
+            if not live and (generation-1)%(3 if pressure and not repeat else 4):
                 need(row["training"]["result"]==source["records"][generation-2]["training"]["result"],
                      "paired training drift")
         groups.setdefault(name,Counter()).update(counts)
@@ -209,10 +214,15 @@ def source_review(fixed,source,commit,run,paired=False):
          and set(decisions)=={"active","expired_at_issue","expired_at_use"},"unexercised boundary")
     if paired in ("confirmed","retest"):
         verify_manifests(bound,work,billed,outstanding,source.get("manifests"),fixed["modes"])
+    if live:
+        verify_manifests(bound,[dict(mode="routing") for _ in work],billed,outstanding,
+                         source.get("manifests"),fixed["modes"])
     order = dict(seal=sha(fixed),source=sha(source),boot=source["boot"],owner="successor",
                  keys=outstanding,weights=identity,backend="joint-torch",generation=2,release=False)
     report = dict(totals=totals,decisions=decisions,groups=groups)
-    if repeat:
+    if live:
+        report.update(transitions=transitions,modes=methods)
+    elif repeat:
         report["reviews"] = verdict(strata,methods,orders)
         report["modes"] = methods
     elif pressure:
@@ -276,7 +286,7 @@ if __name__=="__main__":
     def read(tag):
         return json.loads(Path("slot-"+tag+".json").read_bytes())
     fixed,source = read("seal"),read("a")
-    paired = {"retest":"retest","pressure":"pressure","confirmed":"confirmed","lanes":"lanes","paired":True,
+    paired = {"live":"live","retest":"retest","pressure":"pressure","confirmed":"confirmed","lanes":"lanes","paired":True,
               "":False}[sys.argv[1].partition("-")[2]]
     if sys.argv[1].partition("-")[0]=="grant":
         permit,stats = source_review(fixed,source,*sys.argv[2:],paired=paired)
