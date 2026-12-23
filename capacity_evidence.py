@@ -13,6 +13,8 @@ REUSED = ("51423086103","49c27a45c793250c249ea2169e852ce3cadabd59",
           "92ef917ef7302f6793f3dca2d696e00adeb74209a1c44e71d0ee20ccbe97e26b")
 ROTATED = ("51423744602","4e13c9d1d1e8321fff6b8fa4b6258c80a8972f8c",
            "586834e5e09fa4fd15836cf5187664f4b29c834214addc75d9bcf1f6999e2781")
+WRITES = ("51425196972","817508d9fd7ac4361885580462b508cf3f58bfa3",
+          "5ac7ad0fd7480881b7d5224d39d7f8be6f34f03120a1f97d0ea88e29ebac00b4")
 RESTORED = ("51422320073","ac3eaa32fc1d2c49fac998e726a3ee98d7c4d452",
             "638bb555f5398bfb7b4a25ffe1229c2d0590ea38812ce37c46ac6c77bbbd4a02")
 
@@ -59,16 +61,34 @@ def control_stalls(data):
     return cases
 
 
+def controls(data):
+    from control_wait import WAYS,DELAYS
+    result = {}
+    for delay in DELAYS+["all"]:
+        result[str(delay)] = {}
+        for arm in WAYS:
+            total = Counter()
+            for key,group in data["review"]["groups"].items():
+                if delay=="all" or key.split("/")[-1]==str(delay):
+                    total.update(group[arm])
+            require(total["windows"]==(16 if delay=="all" else 4) and total["updates"]==0
+                    and total["billed"]==total["windows"]*2,"control order")
+            result[str(delay)][arm] = total
+    return result
+
+
 def study():
     development = replay(*DEVELOPMENT)
     held = replay(*HELD)
     reused = replay(*REUSED)
     rotated = replay(*ROTATED)
-    batches = [development,held,reused,rotated]
+    writes = replay(*WRITES)
+    batches = [development,held,reused,rotated,writes]
     seeds = [d[k]["seed"] for d in batches for k in ("a","b")]
-    require(len(set(seeds))==8,"reused arrivals")
+    require(len(set(seeds))==10,"reused arrivals")
     report = rotated["review"]
-    return dict(stalls=control_stalls(rotated),rotation=summarize(rotated,3),cohorts=report["cohorts"],
+    return dict(writes=controls(writes),write_losses=writes["review"]["losses"],
+                stalls=control_stalls(rotated),rotation=summarize(rotated,3),cohorts=report["cohorts"],
                 rotation_regressions=report["losses"],rotation_counts=report["reuse"],
                 initial=summarize(development),held=summarize(held),verdict=held["review"]["review"],
                 caching=summarize(reused),cache_counts=reused["review"]["reuse"],

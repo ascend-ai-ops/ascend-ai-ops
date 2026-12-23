@@ -130,3 +130,26 @@ class ReuseEvidence(TestCase):
         first["service"]["cache"][2] = True
         with self.assertRaises(ValueError):
             verify_cache(raw)
+
+
+class ControlWriteEvidence(TestCase):
+    def test_control_transaction_must_precede_grant_attempt(self):
+        from capacity_evidence import WRITES,controls
+        from capacity_review import audit
+        from control_wait import WAYS
+        data = replay(*WRITES)
+        rows = controls(data)["all"]
+        self.assertEqual(len({rows[arm]["batches"] for arm in WAYS}),1)
+        self.assertEqual(rows["inline"]["concurrent"],0)
+        self.assertGreater(rows["offload"]["concurrent"],0)
+        self.assertGreater(rows["serve"]["concurrent"],0)
+        run,commit,_ = WRITES
+        for field in ("drain","interval","released"):
+            sample = deepcopy(data["a"])
+            row = sample["cases"][2]["series"][0]
+            if field=="interval":
+                row["marks"]["interval"][1] = row["marks"]["interval"][0]+10
+            else:
+                row["marks"][field] = row["service"]["begin"]+1
+            with self.subTest(field=field),self.assertRaises(ValueError):
+                audit(sample,"a",commit,run+"-1",WAYS)
