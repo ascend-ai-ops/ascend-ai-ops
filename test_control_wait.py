@@ -29,6 +29,7 @@ class DelayedControl(TestCase):
         for site in ("a","b"):
             batches = list(schedules(55,site))
             self.assertEqual(len(batches),8)
+            self.assertTrue(all(b["load"]=="manual" and b["manual"] for b in batches))
             for old,new in zip(batches[:4],batches[4:]):
                 self.assertEqual(set(old["order"]),set(WAYS))
                 self.assertEqual(old["order"],new["order"][::-1])

@@ -27,7 +27,7 @@ def schedules(seed,site):
                 t += (rng.randint(1250,1850) if 530*MS<=t<1350*MS else rng.randint(7500,11000))*1000
             pivot = (i+int(site=="b"))%3
             order = WAYS[pivot:]+WAYS[:pivot]
-            yield dict(due=offsets,cut=rng.randint(950,1070)*MS,manual=True,delay=delay,
+            yield dict(load="manual",due=offsets,cut=rng.randint(950,1070)*MS,manual=True,delay=delay,
                        order=order[::-1] if block else order)
 
 
