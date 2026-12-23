@@ -50,3 +50,40 @@ class LiveComparison(unittest.TestCase):
                 if key=="release":
                     data["release"]=True
                 audit(data,BASE)
+
+
+class RateChange(unittest.TestCase):
+    def load(self):
+        raw = Path(__file__).with_name("examples").joinpath("confluence-51280498543.json").read_bytes()
+        self.assertEqual(sha256(raw).hexdigest(),"37981a9f0e17ae8ea812086a10498bb775623f076ae42946c21e39095dd46050")
+        return json.loads(raw)
+
+    def test_reverse(self):
+        from queue_questions import PAIRED,study
+        result = audit(self.load(),PAIRED)
+        self.assertTrue(result["protected_met"])
+        for pair in ("0","1"):
+            self.assertEqual(result["results"][pair+"-priority"]["late_frames"],[2,3])
+        finding = study()
+        self.assertEqual(finding["updated"]["candidate"],["can_interrupt_queue","packet_budget"])
+        self.assertEqual(finding["before"]["false_accept"],2)
+        self.assertEqual(finding["after"],dict(false_accept=0,false_reject=0))
+        self.assertFalse(finding["release"])
+
+    def test_budget(self):
+        from queue_questions import PAIRED
+        for case in ("rate","order","clock","quantum","pair"):
+            with self.subTest(case=case),self.assertRaises(ValueError):
+                data=self.load()
+                trial=data["trials"][0]
+                if case=="rate":
+                    trial["events"][2]["service_ns"]=0
+                if case=="clock":
+                    trial["events"][2]["link"]["packets"][0][3]-=50_000_000
+                if case=="quantum":
+                    trial["events"][2]["link"]["packets"][0][1]=16384
+                if case=="pair":
+                    trial["events"][5]["service_ns"]+=1_000_000
+                if case=="order":
+                    data["trials"].reverse()
+                audit(data,PAIRED)

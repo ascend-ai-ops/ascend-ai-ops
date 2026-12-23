@@ -53,8 +53,10 @@ def block_size(mode, service_ns):
     return size
 
 
-def transfer(data, path, phase, mode, notify, service_ns=SERVICE_NS, proportional=False):
-    size = block_size(mode,service_ns)
+def transfer(data, path, phase, mode, notify, service_ns=SERVICE_NS, proportional=False, estimate=None):
+    if not 0<=service_ns<=400_000_000:
+        raise ValueError("invalid emulated rate")
+    size = block_size(mode,service_ns if estimate is None else estimate)
     if mode=="bounded" and not proportional:
         raise ValueError("byte pacing required")
     blocks = deque((b"D",data[j:j+size]) for j in range(0,len(data),size))

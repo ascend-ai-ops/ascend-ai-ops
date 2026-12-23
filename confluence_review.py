@@ -17,16 +17,16 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def link_stats(link, mode, i, pid, lower, upper, arm, rate):
+def link_stats(link, mode, i, pid, lower, upper, arm, rate, estimate):
     size = link["bytes"]
     require(type(size) is int and 0 <= size <= 4194304, "payload size")
     phase = f"{arm}-{i}"
     quantum = 16384
     if rate is not None:
-        low,high = (260,390) if i in (2,3) else (20,60)
+        low,high = (260,390) if i in (2,3) or (i==9 and estimate) else (20,60)
         require(type(rate) is int and rate%1_000_000==0 and low*1e6<=rate<=high*1e6,"service contract")
-        if mode=="bounded":
-            quantum = max(q for q in (4096,8192,16384) if rate*q<=100_000_000*16384)
+        if mode=="bounded" or estimate:
+            quantum = max(q for q in (4096,8192,16384) if (estimate or rate)*q<=100_000_000*16384)
     packets = link["packets"]
     expected = [["D", min(quantum,size-j)] for j in range(0,size,quantum)]
     expected.insert(1 if mode!="fifo" else len(expected),["A",len(phase)])
@@ -51,7 +51,7 @@ def link_stats(link, mode, i, pid, lower, upper, arm, rate):
     return done-due
 
 
-def trial(row, commit, reference, paired=False):
+def trial(row, commit, reference, paired=False, drift=False):
     mode = row["mode"]
     arm = row["arm"] if paired else mode
     verify_frames(row["frames"],commit)
@@ -108,7 +108,16 @@ def trial(row, commit, reference, paired=False):
             original = events[0]["link"]
             require((link["digest"],link["bytes"])==(original["digest"],original["bytes"]),
                     "wrong replica")
-        alarms.append(link_stats(link,mode,i,service,boundary,upper,arm,event["service_ns"] if paired else None))
+        estimate = None
+        if drift:
+            signal = dict(route="east" if i==2 else event["route"] or "maintenance",
+                          epoch=1 if i<=2 else 2 if i<9 else 3,
+                          at_ns=lower-(2_000_000_000 if i==3 else 50_000_000),ns_per_16k=36_000_000)
+            reserve = mode=="reserve" or (mode=="validated" and i in (2,3))
+            estimate = 400_000_000 if reserve else 36_000_000
+            require(event["signal"]==signal and event["estimate"]==estimate,"invalid signal or rate decision")
+        alarms.append(link_stats(link,mode,i,service,boundary,upper,arm,
+                                 event["service_ns"] if paired else None,estimate))
     require(row["steps"]==[[j,worker,1,events[k]["link"]["digest"]] for j,k in ((1,0),(2,9))],
             "committed payloads")
     require(row["meter"]==[asdict(x) for x in units] and _match(row["steps"],arm,units)=="matched",
@@ -117,6 +126,8 @@ def trial(row, commit, reference, paired=False):
                 api_max_ms=round(max(delays)/1e6,3),alarm_max_ms=round(max(alarms)/1e6,3),
                 alarm_late=2*sum(a>250_000_000 for a in alarms),alarm_total=2*len(alarms),
                 replica_ms=round((events[3]["link"]["complete"]-events[3]["link"]["arrival"])/1e6,3),
+                data_packets=sum(p[0]=="D" for e in events for p in e["link"]["packets"]),
+                late_frames=[i for i,delay in enumerate(alarms) if delay>250_000_000],
                 attempts=4,charged=sum(u.units for u in units),training_bytes_per_step=traffic/2,
                 compute_ms_per_step=round(active_ns/2e6,3))
 
@@ -128,19 +139,23 @@ def audit(data,commit):
             and re.fullmatch("[0-9a-f]{64}",ref["digest"]),"control model")
     rows = data["trials"]
     if "design" in data:
-        require(data["design"]=="service-budget-v1","unknown design")
-        require([(r["arm"],r["mode"]) for r in rows]==[
-            ("0-bounded","bounded"),("0-priority","priority"),
-            ("1-priority","priority"),("1-bounded","bounded")],"order")
-        result = {r["arm"]:trial(r,commit,ref,True) for r in rows}
+        drift = data["design"]=="rate-drift-v1"
+        require(drift or data["design"]=="service-budget-v1","unknown design")
+        order = ["last","validated","reserve"] if drift else ["bounded","priority"]
+        schedule = [(f"{i}-{mode}",mode) for i,modes in enumerate((order,order[::-1])) for mode in modes]
+        require([(r["arm"],r["mode"]) for r in rows]==schedule,"order")
+        result = {r["arm"]:trial(r,commit,ref,True,drift) for r in rows}
         for left,right in zip(rows,rows[1:]):
             require(left["window"][1]<right["window"][0] and left["service"]==right["service"]
                     and left["worker"]==right["worker"],"comparison environment")
-        for a,b in ((rows[0],rows[1]),(rows[2],rows[3])):
+        for j,(a,b) in enumerate(zip(rows,rows[1:]),1):
+            if j==len(order):
+                continue
             for x,y in zip(a["events"],b["events"]):
                 require(x["service_ns"]==y["service_ns"]
                         and x["link"]["bytes"]==y["link"]["bytes"],"unmatched service budget")
-        protected = all(result[f"{i}-bounded"]["alarm_late"]==0 for i in (0,1))
+        candidate = "reserve" if drift else "bounded"
+        protected = all(result[f"{i}-{candidate}"]["alarm_late"]==0 for i in (0,1))
         return dict(results=result,protected_met=protected,release=False)
     require([r["mode"] for r in rows]==["fifo","priority"],"policy pair")
     result = {row["mode"]:trial(row,commit,ref) for row in rows}
