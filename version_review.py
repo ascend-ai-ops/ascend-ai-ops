@@ -13,10 +13,10 @@ def digest(data):
     return sha256(json.dumps(data,sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest()
 
 
-def check_calls(report,scope,proofs,files):
+def check_calls(report,scope,proofs,files,*,legacy=False):
     size = sum(f[0] for f in files)
     good = [f[1] for f in files]
-    require(report["release"] is False and len(report["trail"])==31,"release or event count")
+    require(report["release"] is False and len(report["trail"])==(31 if legacy else 34),"release or event count")
     trail = iter(report["trail"])
     grants,answers = {},{}
     when = epoch = 0
@@ -24,8 +24,10 @@ def check_calls(report,scope,proofs,files):
     left = 3
     used = False
     final = bad = None
+    held = False
+    measured = []
     def step(op,code=204,key=None,result=None,stale=False):
-        nonlocal when,epoch,head,left,used,final,bad
+        nonlocal when,epoch,head,left,used,final,bad,held
         event = next(trail)
         at = event["at"]
         require(type(at)==int and at>when,"invalid time")
@@ -35,12 +37,15 @@ def check_calls(report,scope,proofs,files):
         if op in ("same","different","restore"):
             head += 1
             publication = good
+            held = False
             if op=="different":
                 first = event["publication"][0]
                 require(re.fullmatch("[0-9a-f]{64}",first) and first!=good[0]
                         and bad in (None,first),"not a repeatable change")
                 bad = first
                 publication = [first]+good[1:]
+        elif op=="media_fault":
+            pass
         elif op=="revoke":
             epoch += 1
         elif op=="issue":
@@ -66,6 +71,15 @@ def check_calls(report,scope,proofs,files):
         expected = dict(op=op,publication=publication,at=at,epoch=epoch,head=head,observed=observed,
                         status=code,used=used,left=left,accepted=final,sent=sent,ticket=ticket,
                         submission=submitted)
+        if not legacy:
+            recheck = None
+            if op=="finish" and (code==200 or (key==8 and code==422)):
+                elapsed = event["recheck"]["ns"]
+                require(type(elapsed)==int and elapsed>0,"invalid read cost")
+                measured.append(elapsed)
+                held = code!=200
+                recheck = dict(ns=elapsed,size=size,digests=([bad]+good[1:] if held else good))
+            expected.update(recheck=recheck,held=held)
         require(same(event,expected),"wrong storage transition "+op+" at epoch "+str(epoch))
 
     step("issue")
@@ -90,7 +104,13 @@ def check_calls(report,scope,proofs,files):
     step("finish",403,6,6)
     step("issue")
     step("fetch",200,8)
-    step("same")
+    if legacy:
+        step("same")
+    else:
+        step("media_fault")
+        step("finish",422,8,8)
+        step("finish",503,8,8)
+        step("restore")
     step("finish",412,8,8)
     step("issue")
     step("finish",409,9,8)
@@ -99,7 +119,7 @@ def check_calls(report,scope,proofs,files):
     step("finish",422,9,8)
     step("finish",200,9,9)
     step("finish",409,9,9)
-    require(len(report["reads"])==9 and len(report["submissions"])==6,"response count")
+    require(len(report["reads"])==9 and len(report["submissions"])==(6 if legacy else 8),"response count")
     def verify(response,status,amount):
         elapsed = response["elapsed_ns"]
         require(type(elapsed)==int and elapsed>0 and
@@ -116,9 +136,10 @@ def check_calls(report,scope,proofs,files):
         require(same(entry["answer"],answers[(6,8,9)[i-6]] if i>=6 else None),"wrong recovered state")
         if i>=6:
             times.append([calls[0]["elapsed_ns"]]+millis)
-    for reply,status in zip(report["submissions"],[403,412,409,422,200,409]):
+    codes = [403]+([] if legacy else [422,503])+[412,409,422,200,409]
+    for reply,status in zip(report["submissions"],codes):
         verify(reply,status,0)
-    return dict(generations=head,transferred=3*size,batches=3,accepted=1,remaining=left,
+    return dict(storage_recheck_ns=measured,generations=head,transferred=3*size,batches=3,accepted=1,remaining=left,
                 fetch_verify_compute_ns=times,release=False)
 
 
@@ -133,7 +154,8 @@ def audit(raw,report,commit,run,anchor):
             and same(reader,dict(id=b,network="container:"+a,mounts=[],readonly=True)),"isolation")
     proofs = [{k:v for k,v in row.items() if k!="binding"} for row in doc["proofs"]]
     files = [[r["size"],r["digest"]] for r in doc["journey"]["lines"]]
-    return check_calls(report,anchor,proofs,files)
+    original = (commit,run)==("cd35f35317720a41cf6c32917ff0e9f3aa548eb5","51334017815")
+    return check_calls(report,anchor,proofs,files,legacy=original)
 
 
 if __name__=="__main__":

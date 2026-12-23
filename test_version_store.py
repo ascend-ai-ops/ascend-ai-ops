@@ -65,7 +65,7 @@ class VersionStore(unittest.TestCase):
         self.assertEqual([[c["status"] for c in v["calls"]] for v in result["reads"][:-1]],
                          [[403],[412],[503],[403],[422],[412],[200],[200]])
         self.assertEqual(sorted(c["status"] for c in result["reads"][-1]["calls"]),[200,409])
-        self.assertEqual([r["status"] for r in result["submissions"]],[403,412,409,422,200,409])
+        self.assertEqual([r["status"] for r in result["submissions"]],[403,422,503,412,409,422,200,409])
         from version_review import check_calls
         from copy import deepcopy
         def review(data):
@@ -73,7 +73,8 @@ class VersionStore(unittest.TestCase):
         self.assertEqual(review(result)["accepted"],1)
         for path,value in [(("trail",5,"observed"),2),(("trail",2,"publication",0),"0"*64),
                            (("reads",6,"answer","proofs"),[1,2]),(("submissions",1,"status"),200),
-                           (("trail",30,"left"),1),(("reads",8,"calls",0,"elapsed_ns"),0),
+                           (("trail",33,"left"),1),(("trail",23,"held"),False),
+                           (("trail",23,"recheck","ns"),0),(("reads",8,"calls",0,"elapsed_ns"),0),
                            (("release",),True)]:
             edited = deepcopy(result)
             ptr = edited
@@ -82,3 +83,15 @@ class VersionStore(unittest.TestCase):
             ptr[path[-1]] = value
             with self.subTest(field=path),self.assertRaises(ValueError):
                 review(edited)
+
+    def test_first_order(self):
+        from version_review import audit
+        from test_recovery_site import archive
+        import json
+        anchor = "6d50117f1d5e19fa7407ae5a299066b6bdbc035d981ebb353481fc85a5fd2bde"
+        raw = archive("journey-51334017815.json",anchor)
+        v = json.loads(archive("version-check-51334017815.json",
+                      "f2c04bc2123f5ed7b2bd498cadd4165f74f6b38278f122b2120f299bb1be5e10"))
+        result = audit(raw,v,"cd35f35317720a41cf6c32917ff0e9f3aa548eb5","51334017815",anchor)
+        self.assertEqual((result["accepted"],result["transferred"],result["storage_recheck_ns"]),
+                         (1,1224864,[]))

@@ -4,9 +4,9 @@
 
 # Ascend AI Ops
 
-**按客户的安全边界和服务承诺，统一运营网络、存储、文件系统、异构算力与 AI 业务。**
+**统一运营网络、存储、文件系统、异构算力与 AI 业务，持续提升每笔订单的交付质量与资源效率。**
 
-优先适配昇腾。覆盖[安全运营、训练、推理、Agent 与成本治理](docs/business-ops.md)，当前处于分项验证阶段。
+优先适配昇腾。覆盖[资源调度、训练、推理、Agent 与成本治理](docs/business-ops.md)。权限、租户隔离和审计贯穿各层。当前处于分项验证阶段。
 
 [跨域架构与六层 RSI](docs/domain-evolution.md)　·　[系统架构](docs/global-ops.md)　·　[全部仓库](#全部仓库)　·　[验证记录](VALIDATION.md)　·　[项目路线](docs/AI-Ops.md)
 

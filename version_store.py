@@ -34,7 +34,7 @@ def install(board,config,blob):
         db.execute("INSERT INTO clock VALUES(?,?)",(boot(),monotonic_ns()))
         db.execute("CREATE TABLE trail(body TEXT)")
         db.execute("CREATE TABLE state(body TEXT)")
-        state = dict(config=config,head=1,epoch=0,left=3,ticket=None,used=False,accepted=None)
+        state = dict(config=config,head=1,epoch=0,left=3,held=False,ticket=None,used=False,accepted=None)
         db.execute("INSERT INTO state VALUES(?)",(packed(state),))
 
 
@@ -71,12 +71,22 @@ def operate(board,op,request=None):
         status = 204
         response = {}
         publication = None
-        if op in ("same","different","restore"):
-            if not valid or state["accepted"]:
+        recheck = None
+        if op=="media_fault":
+            # Simulate a failed medium at a fixed generation. No change to the catalog.
+            blob, = db.execute("SELECT body FROM objects.versions WHERE id=?",(current,)).fetchone()
+            db.execute("UPDATE objects.versions SET body=? WHERE id=?",
+                       (bytes([blob[0]^1])+blob[1:],current))
+        elif op in ("same","different","restore"):
+            if not valid or state["accepted"] or (state["held"] and op!="restore"):
                 raise ValueError("unsafe publication")
             # Restoring an old payload creates a new generation. IDs never rewind.
             parent = 1 if op=="restore" else current
             blob, = db.execute("SELECT body FROM objects.versions WHERE id=?",(parent,)).fetchone()
+            if op=="restore":
+                if sha256(blob).hexdigest()!=cfg["digest"]:
+                    raise ValueError("unavailable recovery source")
+                state["held"] = False
             if op=="different":
                 blob = bytes([blob[0]^1])+blob[1:]
             cursor = 0
@@ -87,7 +97,7 @@ def operate(board,op,request=None):
             state["head"] += 1
             db.execute("INSERT INTO objects.versions VALUES(?,?)",(state["head"],blob))
         elif op=="issue":
-            if not valid or state["accepted"]:
+            if not valid or state["accepted"] or state["held"]:
                 raise ValueError("no new reader")
             state["epoch"] += 1
             ticket = dict(scope=cfg["scope"],epoch=state["epoch"],head=current,
@@ -102,7 +112,7 @@ def operate(board,op,request=None):
                 status = 403
             elif state["accepted"]:
                 status = 409
-            elif not valid:
+            elif not valid or state["held"]:
                 status = 503
             elif ticket["head"]!=current:
                 status = 412
@@ -123,11 +133,24 @@ def operate(board,op,request=None):
                     proofs=cfg["proofs"],anchor=cfg["scope"],challenge=ticket["challenge"])):
                 status = 422
             else:
-                state["accepted"] = fingerprint(request["answer"])
-                status = 200
+                # A correct computation alone does not prove continued recoverability.
+                start = monotonic_ns()
+                blob, = db.execute("SELECT body FROM objects.versions WHERE id=?",(current,)).fetchone()
+                cursor = 0
+                digests = []
+                for size,_ in cfg["files"]:
+                    digests.append(sha256(blob[cursor:cursor+size]).hexdigest())
+                    cursor += size
+                recheck = dict(digests=digests,size=len(blob),ns=monotonic_ns()-start)
+                if cursor!=len(blob) or digests!=[d for _,d in cfg["files"]]:
+                    state["held"] = True
+                    status = 422
+                else:
+                    state["accepted"] = fingerprint(request["answer"])
+                    status = 200
         else:
             raise ValueError("unknown operation")
-        entry = dict(op=op,publication=publication,at=now,epoch=state["epoch"],head=state["head"],observed=current,
+        entry = dict(op=op,recheck=recheck,held=state["held"],publication=publication,at=now,epoch=state["epoch"],head=state["head"],observed=current,
                      status=status,left=state["left"],used=state["used"],accepted=state["accepted"],sent=len(data),
                      ticket=response if op=="issue" else request.get("ticket"),
                      submission=fingerprint(request.get("answer")) if op=="finish" else None)
