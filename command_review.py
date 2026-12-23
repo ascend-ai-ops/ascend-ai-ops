@@ -16,6 +16,9 @@ GROUPS = {"A":["direct","reuse"],"B":["reuse","direct"]}
 ROTATION = {"A":["direct","reuse","native"],"B":["reuse","native","direct"],"C":["native","direct","reuse"]}
 
 
+CONTROL = {g:["again" if arm=="reuse" else arm for arm in seq] for g,seq in ROTATION.items()}
+
+
 def check_trace(items,events,records,mode):
     pending = {}
     hits,cpu = 0,0
@@ -44,8 +47,8 @@ def check_trace(items,events,records,mode):
     return dict(hits=hits,calls=len(items)-hits,thread_ns=cpu,p95_ns=p95(latency))
 
 
-def compare(samples,rev,key,*,rotation=False):
-    groups = ROTATION if rotation else GROUPS
+def compare(samples,rev,key,*,rotation=False,control=False):
+    groups = CONTROL if control else ROTATION if rotation else GROUPS
     require(set(samples)==set(groups),"missing host")
     hosts,seeds = set(),set()
     summary,veto = {},[]
@@ -87,7 +90,7 @@ def compare(samples,rev,key,*,rotation=False):
                 records = window["records"]
                 end = window["start"]+max(records[-1][2],window["training"]["updates"][-1][1])
                 require(end<r["end"],"truncated training or service")
-                metrics[model+"-"+engine] = dict(**measurements,**check_trace(items,trace,records,mode))
+                metrics[model+"-"+engine] = dict(**measurements,**check_trace(items,trace,records,"direct" if mode=="again" else mode))
             require(len(set(seen.values()))>=2,"collapsed model assignment")
             result[mode] = dict(metrics=metrics,elapsed=stop-begin,peak=trial["peak"])
             if rotation:
@@ -96,6 +99,8 @@ def compare(samples,rev,key,*,rotation=False):
                         and all(len(row)==3 and type(row[2])==int and row[2]>0 for row in probe),
                         "missing key measurements")
                 result[mode]["probe"] = probe
+        if control:
+            continue
         for variant in (("reuse","native") if rotation else ("reuse",)):
             base,new = result["direct"],result[variant]
             for name,row in new["metrics"].items():
