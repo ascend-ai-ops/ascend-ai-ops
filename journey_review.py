@@ -120,12 +120,18 @@ def audit(d,commit,run):
         lines.append(dict(event,size=proof["size"]))
     require(len(lines)==len(flow["first_restore"])==3 and same(flow["lines"],lines),"wrong order")
     check_receipts(flow,lines)
-    for p,clean in zip(flow["first_restore"],d["proofs"]):
+    first,last = flow["challenges"]
+    require(first!=last and all(re.fullmatch("[0-9a-f]{32}",k) for k in (first,last))
+            and flow["stale_attempt"]=="unbound, foreign or replayed recovery evidence","review replay")
+    for p,clean,line in zip(flow["first_restore"],d["proofs"],lines):
+        subject = {key:line[key] for key in "run tenant order event lease_id compute storage step digest".split()}
+        require(same(clean["binding"],dict(subject,challenge=last))
+                and same(p["binding"],dict(subject,challenge=first)),"review subject")
         probe = p["random_probe"]
         require(len(probe)==2 and all(re.fullmatch("[0-9a-f]{64}",x) for x in probe)
                 and (probe[0]!=probe[1])==(p["step"]==3),"ambient RNG")
         fields = dict(clean["fields"],rng=p["step"]!=3)
-        require(same(p,dict(clean,fields=fields,random_probe=probe)),"state vs next update")
+        require(same(p,dict(clean,fields=fields,random_probe=probe,binding=p["binding"])),"state vs next update")
     check_bills(flow,lines)
     return dict(**result,samples=16,short_bytes=4096,verified_before_retry=2,
                 verified_after_retry=3,retention_byte_ns=flow["retention_byte_ns"])

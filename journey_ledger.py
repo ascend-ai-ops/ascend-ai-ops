@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import sqlite3
+from uuid import uuid4
 from time import monotonic_ns
 
 MODES = ("published","verified")
@@ -59,9 +60,26 @@ def initialize(path,lines):
         db.executescript("""
             CREATE TABLE contract(singleton INTEGER PRIMARY KEY CHECK(singleton=1),body TEXT);
             CREATE TABLE posted(mode TEXT,event TEXT,seq INTEGER,PRIMARY KEY(mode,event));
+            CREATE TABLE reviews(stage INTEGER PRIMARY KEY, challenge TEXT UNIQUE NOT NULL);
             CREATE TABLE snapshots(stage INTEGER PRIMARY KEY,body TEXT);
         """)
         db.execute("INSERT INTO contract VALUES(1,?)",(canonical(lines),))
+
+
+def request_review(path,stage):
+    if type(stage)!=int or stage<1:
+        raise ValueError("unknown stage")
+    with closing(sqlite3.connect(Path(path).resolve().as_uri()+"?mode=rw",uri=True)) as db,db:
+        db.execute("BEGIN IMMEDIATE")
+        if db.execute("SELECT COALESCE(MAX(stage),0) FROM snapshots").fetchone()!=(stage-1,):
+            raise ValueError("review out of sequence")
+        db.execute("INSERT OR IGNORE INTO reviews VALUES(?,?)",(stage,uuid4().hex))
+        return db.execute("SELECT challenge FROM reviews WHERE stage=?",(stage,)).fetchone()[0]
+
+
+def binding(line,challenge):
+    keys = ("tenant","order","run","lease_id","event","compute","storage","step","digest")
+    return dict(challenge=challenge,**{k:line[k] for k in keys})
 
 
 def close_stage(path,lines,stage,orders,proofs):
@@ -76,6 +94,12 @@ def close_stage(path,lines,stage,orders,proofs):
         db.execute("BEGIN IMMEDIATE")
         if db.execute("SELECT body FROM contract").fetchone()!=(canonical(lines),):
             raise ValueError("terms changed")
+        issued = db.execute("SELECT challenge FROM reviews WHERE stage=?",(stage,)).fetchone()
+        if proofs or issued:
+            if not issued or len(proofs)!=len(lines) or any(
+                    canonical(p.get("binding"))!=canonical(binding(line,issued[0]))
+                    for line,p in zip(lines,proofs)):
+                raise ValueError("unbound, foreign or replayed recovery evidence")
         last = db.execute("SELECT stage,body FROM snapshots ORDER BY stage DESC LIMIT 1").fetchone()
         payload = canonical([orders,proofs])
         if last!=(stage,payload):

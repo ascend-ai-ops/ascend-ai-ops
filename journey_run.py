@@ -7,7 +7,7 @@ from time import monotonic_ns
 from uuid import uuid4
 
 from checkpoint_bridge import export_received
-from journey_ledger import close_stage, initialize, manifest
+from journey_ledger import close_stage, initialize, manifest, request_review
 from site_live import observe
 from site_trial import LOCK, SIDES
 from site_window import TTL, compatible
@@ -77,8 +77,8 @@ def attempt(scope,seq,line,stimulus):
     return dict(step=step,stimulus=stimulus,first=first,last=last,armed=armed,reply=response)
 
 
-def restore(fault):
-    script = ["journey_restore.py"] if fault else ["file_live.py","verify"]
+def restore(mode,challenge):
+    script = ["journey_restore.py",mode,challenge]
     return json.loads(docker("run","--rm","--network","none","--cpus","2","--memory","4g",
                              "-v",str(Path("received").resolve())+":/export:ro",IMAGE,
                              "python","-Bu",*script,timeout=100))
@@ -124,12 +124,19 @@ def experiment():
     stages.append(close_stage(BOOK,lines,3,orders,[]))
     export_received("client",orders)
     copyfile(ROOT/"trace.json","received/trace.json")
-    failed = restore(True)
+    challenges = [request_review(BOOK,4)]
+    flow["challenges"] = challenges
+    failed = restore("fault",challenges[0])
     flow["first_restore"] = failed
     stages.append(close_stage(BOOK,lines,4,orders,failed))
-    verified = restore(False)
-    proofs = verified.pop("proofs")
-    check(verified==json.loads((ROOT/"trace.json").read_bytes()),"different training trace")
+    challenges.append(request_review(BOOK,5))
+    proofs = restore("clean",challenges[1])
+    try:
+        close_stage(BOOK,lines,5,orders,failed)
+    except ValueError as exc:
+        flow["stale_attempt"] = str(exc)
+    else:
+        raise RuntimeError("obsolete review was accepted")
     report["proofs"] = proofs
     for _ in range(2):
         stages.append(close_stage(BOOK,lines,5,orders,proofs))
