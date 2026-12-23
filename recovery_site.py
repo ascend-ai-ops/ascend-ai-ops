@@ -40,6 +40,8 @@ def prepare():
     evidence = Path("journey.json")
     record = json.loads(evidence.read_bytes())
     record["replay_cpu"] = profile()
+    check([r["reference"] for r in record["replay_cpu"]["calibration"][:3]]==
+          [r["reference"] for r in record["proofs"]],"source calibration")
     evidence.write_text(json.dumps(record))
     run,anchor,files,_ = inputs()
     out = Path("synthetic-replica")
@@ -82,11 +84,27 @@ print(json.dumps([sha256(p.read_bytes()).hexdigest() for p in sorted(Path('/copy
     return result
 
 
-def run_site(origin,expected):
+def select(origin,expected,slot):
+    run,anchor,_,_ = inputs()
+    site = boot(run)
+    check(anchor==expected and site!=origin and slot in ("1","2","3"),"origin or candidate")
+    source = json.loads(Path("journey.json").read_bytes())["replay_cpu"]
+    cpu = profile()
+    eligible = {k:v for k,v in cpu.items() if k!="cpu"}=={k:v for k,v in source.items() if k!="cpu"}
+    result = dict(slot=int(slot),site=site,anchor=anchor,cpu=cpu,eligible=eligible)
+    Path("candidate-"+slot+".json").write_text(json.dumps(result))
+    with open(os.environ["GITHUB_OUTPUT"],"a") as stream:
+        print("eligible="+str(eligible).lower(),file=stream)
+    print("eligible",eligible)
+
+
+def run_site(origin,expected,slot):
     run,anchor,files,ref = inputs()
     local = boot(run)
     cpu = profile()
-    check(origin!=local and anchor==expected,"same boot or changed anchor")
+    candidate = json.loads(Path("candidate-"+slot+".json").read_bytes())
+    check(candidate==dict(slot=int(slot),site=local,anchor=anchor,cpu=cpu,eligible=True)
+          and origin!=local and anchor==expected,"unapproved site")
     db = Path("replacement.db")
     initialize(db,anchor,fingerprint(ref))
     volumes = ["recovery-"+uuid4().hex for _ in range(2)]
@@ -174,5 +192,7 @@ def run_site(origin,expected):
 if __name__=="__main__":
     if sys.argv[1:]==["prepare"]:
         prepare()
+    elif sys.argv[1]=="select":
+        select(*sys.argv[2:])
     else:
         Path("replacement.json").write_text(json.dumps(run_site(*sys.argv[1:])))

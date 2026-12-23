@@ -80,41 +80,32 @@ jobs:
           path: journey.json
           retention-days: 14
           if-no-files-found: error
-  replacement:
+  site1:
     needs: actors
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    env:
-      SOURCE_ANCHOR: ${{ needs.actors.outputs.anchor }}
-      SOURCE_BOOT: ${{ needs.actors.outputs.origin }}
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          repository: ascend-ai-ops/ray-ascend
-          ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
-          path: ray-source
-          persist-credentials: false
-      - run: cat files.Dockerfile recovery_cpu.Dockerfile | docker build -t usage-lab -f - .
-      - uses: actions/download-artifact@v4
-        with:
-          name: journey
-      - uses: actions/download-artifact@v4
-        with:
-          name: synthetic-replica
-          path: synthetic-replica
-      - name: Change volumes, withdraw permissions and resume on a fresh runner
-        run: python3 -B recovery_site.py "$SOURCE_BOOT" "$SOURCE_ANCHOR"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: replacement
-          path: replacement.json
-          retention-days: 14
-          if-no-files-found: error
+    uses: ./.github/workflows/recovery-candidate.yml
+    with:
+      slot: "1"
+      anchor: ${{ needs.actors.outputs.anchor }}
+      origin: ${{ needs.actors.outputs.origin }}
+  site2:
+    needs: [actors, site1]
+    if: needs.site1.outputs.eligible == 'false'
+    uses: ./.github/workflows/recovery-candidate.yml
+    with:
+      slot: "2"
+      anchor: ${{ needs.actors.outputs.anchor }}
+      origin: ${{ needs.actors.outputs.origin }}
+  site3:
+    needs: [actors, site2]
+    if: needs.site2.outputs.eligible == 'false'
+    uses: ./.github/workflows/recovery-candidate.yml
+    with:
+      slot: "3"
+      anchor: ${{ needs.actors.outputs.anchor }}
+      origin: ${{ needs.actors.outputs.origin }}
   independent-review:
-    needs: [actors, replacement]
+    needs: [actors, site1, site2, site3]
+    if: always() && !cancelled() && needs.actors.result == 'success' && !contains(needs.*.result, 'failure')
     env:
       SOURCE_ANCHOR: ${{ needs.actors.outputs.anchor }}
       SOURCE_BOOT: ${{ needs.actors.outputs.origin }}
@@ -132,5 +123,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: replacement
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: candidate-*
+          path: candidates
+          merge-multiple: true
       - run: python3 -B recovery_review.py "$GITHUB_SHA" "$GITHUB_RUN_ID" "$SOURCE_ANCHOR" "$SOURCE_BOOT" | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash

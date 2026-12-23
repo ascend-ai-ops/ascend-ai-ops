@@ -9,9 +9,33 @@ from journey_review import audit as order_audit
 from restart_review import require, same
 
 
-def audit(raw,report,commit,run,anchor,origin):
+def selection(source,report,candidates):
+    require(1<=len(candidates)<=3,"site count")
+    reference = source["replay_cpu"]
+    rows = reference["calibration"]
+    require(len(rows)==4 and same([r["reference"] for r in rows[:3]],
+            [p["reference"] for p in source["proofs"]]),"source steps")
+    seen = {report["origin"]}
+    for i,candidate in enumerate(candidates,1):
+        cpu = candidate["cpu"]
+        node = candidate["site"]
+        require(node not in seen and re.fullmatch("[0-9a-f]{64}",node) and
+                candidate["anchor"]==report["anchor"] and type(candidate["slot"])==int and
+                candidate["slot"]==i,"invalid selection path")
+        seen.add(node)
+        require(cpu["cpu"] and len(cpu["calibration"])==4 and all(
+            re.fullmatch("[0-9a-f]{64}",r[key]) for r in cpu["calibration"] for key in ("adam","rng")),
+            "missing measurements")
+        match = same(dict(cpu,cpu=""),dict(reference,cpu=""))
+        require(candidate["eligible"] is match and match==(i==len(candidates)),"wrong allocation")
+    require(same(report["replay_cpu"],candidates[-1]["cpu"]) and
+            report["site"]==candidates[-1]["site"],"different executor")
+
+
+def audit(raw,report,commit,run,anchor,origin,candidates):
     source = json.loads(raw)
     order_audit(source,commit,run)
+    selection(source,report,candidates)
     require(sha256(raw).hexdigest()==anchor==report["anchor"] and report["run"]==run
             and report["release"] is False,"batch anchor")
     site = report["site"]
@@ -85,10 +109,11 @@ def audit(raw,report,commit,run,anchor,origin):
     require(ops[-1]["at"]<rollback["at"]<t5["expires"] and same(rollback,dict(
             at=rollback["at"],rejected="stale authority snapshot",instance=winner,
             result=clean,snapshot=digest(ops[:14]),confirmed=digest(ops))),"snapshot replay")
-    return dict(blocked_rollback=1,replicas=2,revocations=2,computed_batches=2,rejected=8,accepted_batches=1,
+    return dict(sites_screened=len(candidates),blocked_rollback=1,replicas=2,revocations=2,computed_batches=2,rejected=8,accepted_batches=1,
                 checkpoints=len(files),release=False)
 
 
 if __name__=="__main__":
     print(json.dumps(audit(Path("journey.json").read_bytes(),json.loads(Path("replacement.json").read_bytes()),
-                           *sys.argv[1:])))
+                           *sys.argv[1:],candidates=[json.loads(p.read_bytes()) for p in
+                           sorted(Path("candidates").glob("candidate-*.json"))])))
