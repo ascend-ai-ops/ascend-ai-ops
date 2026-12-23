@@ -13,7 +13,7 @@ from lease_bill import match_epochs
 class OrderTest(unittest.TestCase):
     def test_order_with_drill_ledger(self):
         with TemporaryDirectory() as folder, closing(Desk(folder)) as desk:
-            desk.configure(SCOPE,"v1")
+            desk.configure(SCOPE,"v1", reviewers=("security-duty","security-backup"))
             ledger = Ledger(desk)
             flow = OrderFlow("unit")
             token = ledger.issue("a",10**10)

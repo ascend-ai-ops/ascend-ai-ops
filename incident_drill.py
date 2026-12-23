@@ -37,7 +37,7 @@ def blocked(fn, *args):
 def drill():
     with TemporaryDirectory() as directory, closing(Desk(directory)) as admin:
         for scope in (TARGET, OTHER):
-            admin.configure(scope, "v1")
+            admin.configure(scope, "v1", reviewers=("ops-duty","ops-reviewer"))
             admin.open_request(scope, "repair", "pump")
         old = admin.current(TARGET)[2]
         pending, proceed = Event(), Event()
@@ -64,7 +64,7 @@ def drill():
                     raise RuntimeError("missing worker failure")
                 known, trace = map(json.loads, proc.stdout.splitlines())
                 raw = (Path(directory)/"checkpoint").read_bytes()
-                admin.incident(TARGET, "alert", "security-duty")
+                admin.incident(TARGET, "alert", "ops-duty")
                 admin.change(TARGET, "v2", mode="manual")
                 _, _, mode, epoch, frozen = admin.snapshot(TARGET)
                 policy = Policy(epoch, "investigating" if frozen else "clear", mode == "manual",
@@ -72,9 +72,9 @@ def drill():
                 decision = review(Request(*TARGET, "candidate", "pinned", "planner"),
                                   [], {TARGET:policy}, 99)
                 blocked(resume, admin, TARGET, old, raw, known)
-                blocked(admin.incident, TARGET, "alert", "security-duty", True)
+                blocked(admin.incident, TARGET, "alert", "ops-duty", True)
                 neighbour = admin.submit(OTHER, "repair")
-                admin.incident(TARGET, "alert", "security-backup", True)
+                admin.incident(TARGET, "alert", "ops-reviewer", True)
                 blocked(resume, admin, TARGET, admin.current(TARGET)[2], raw, known)
                 admin.change(TARGET, "v1", mode="auto")
                 blocked(resume, admin, TARGET, old, raw, known)

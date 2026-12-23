@@ -87,7 +87,7 @@ def exercise(stream, directory):
     peer = rpc("probe")
     manifests, attempts = [], []
     with closing(Desk(directory)) as desk:
-        desk.configure(SCOPE, "v1")
+        desk.configure(SCOPE, "v1", reviewers=("ops-duty","ops-reviewer"))
         ledger = Ledger(desk)
         worker = Worker(directory)
         worker.owner = "origin"
@@ -149,9 +149,9 @@ def exercise(stream, directory):
                              outcome, len(ledger.receipts())])
 
         stale = transfer(True)
-        desk.incident(SCOPE, "freeze", "security-duty")
+        desk.incident(SCOPE, "freeze", "ops-duty")
         publish(4, stale)
-        desk.incident(SCOPE, "freeze", "security-backup", True)
+        desk.incident(SCOPE, "freeze", "ops-reviewer", True)
         publish(4, stale)
         ledger.close(token, "restore")
         token = ledger.issue("restore", ttl)

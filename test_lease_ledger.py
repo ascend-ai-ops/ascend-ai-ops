@@ -10,7 +10,7 @@ class LeaseTest(unittest.TestCase):
         self.addCleanup(d.cleanup)
         self.desk = Desk(d.name)
         self.addCleanup(self.desk.close)
-        self.desk.configure(SCOPE, "v1")
+        self.desk.configure(SCOPE, "v1", reviewers=("ops-duty","ops-reviewer"))
         self.now = 0
         self.ledger = Ledger(self.desk, lambda: self.now)
         self.token = self.ledger.issue("a", 100)
@@ -30,8 +30,8 @@ class LeaseTest(unittest.TestCase):
         self.assertEqual(self.ledger.receipts(), [])
 
     def test_stale_after_resolution(self):
-        self.desk.incident(SCOPE, "event", "security-duty")
-        self.desk.incident(SCOPE, "event", "security-backup", True)
+        self.desk.incident(SCOPE, "event", "ops-duty")
+        self.desk.incident(SCOPE, "event", "ops-reviewer", True)
         with self.assertRaises(PermissionError):
             self.ledger.read(self.token,"a")
         with self.assertRaises(PermissionError):

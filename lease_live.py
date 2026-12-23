@@ -12,7 +12,7 @@ from lease_review import audit
 
 def exercise(directory, a, b, call):
     with closing(Desk(directory)) as desk:
-        desk.configure(SCOPE, "v1")
+        desk.configure(SCOPE, "v1", reviewers=("ops-duty","ops-reviewer"))
         ledger = Ledger(desk)
         old, new = [call(w, "identity") for w in (a,b)]
         token = ledger.issue(old, 60_000_000_000)
@@ -26,10 +26,10 @@ def exercise(directory, a, b, call):
             invoke(a, "publish")
         invoke(a, "publish")
         invoke(a, "prepare", token)
-        desk.incident(SCOPE, "freeze", "security-duty")
+        desk.incident(SCOPE, "freeze", "ops-duty")
         invoke(a, "publish")
         invoke(a, "prepare", token)
-        desk.incident(SCOPE, "freeze", "security-backup", True)
+        desk.incident(SCOPE, "freeze", "ops-reviewer", True)
         invoke(a, "publish")
         try:
             ledger.issue(new, 60_000_000_000)

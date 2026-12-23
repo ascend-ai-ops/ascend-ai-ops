@@ -78,7 +78,7 @@ def reclaim(ledger, token, pid, proof, start):
 
 
 def exercise(case, root, desk):
-    desk.configure(SCOPE,"v1")
+    desk.configure(SCOPE,"v1", reviewers=("ops-duty","ops-reviewer"))
     ledger = Ledger(desk)
     a, first, old_exit = start_worker(str(root))
     old = ledger.issue(first, 120_000_000_000)
@@ -90,7 +90,7 @@ def exercise(case, root, desk):
     prepared = int((root/"ready").read_text())
     before = len(ledger.receipts())
     if case == "stop":
-        desk.incident(SCOPE,case,"security-duty")
+        desk.incident(SCOPE,case,"ops-duty")
     start = time.monotonic_ns()
     (root/"continue").touch()
     try:
@@ -100,8 +100,8 @@ def exercise(case, root, desk):
     if case == "stop":
         a.stop.remote()
     else:
-        desk.incident(SCOPE,case,"security-duty")
-    desk.incident(SCOPE,case,"security-backup",True)
+        desk.incident(SCOPE,case,"ops-duty")
+    desk.incident(SCOPE,case,"ops-reviewer",True)
     try:
         ledger.issue("early",1000)
     except RuntimeError:

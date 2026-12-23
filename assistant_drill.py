@@ -14,6 +14,9 @@ class Desk:
             CREATE TABLE IF NOT EXISTS projects (
               tenant TEXT, project TEXT, version TEXT, enabled INTEGER, mode TEXT,
               PRIMARY KEY(tenant,project));
+            CREATE TABLE IF NOT EXISTS project_reviewers (
+              tenant TEXT, project TEXT, reviewer TEXT NOT NULL,
+              PRIMARY KEY(tenant,project,reviewer));
             CREATE TABLE IF NOT EXISTS incidents (
               tenant TEXT, project TEXT, event TEXT, actor TEXT NOT NULL, reviewer TEXT,
               PRIMARY KEY(tenant,project,event));
@@ -39,9 +42,15 @@ class Desk:
         self.control.close()
         self.tool.close()
 
-    def configure(self, scope, version):
+    def configure(self, scope, version, *, reviewers=()):
+        """The project's review roster is supplied by the operator at setup."""
+        if not isinstance(reviewers, (tuple,list)) or any(
+                not isinstance(name,str) or not name.strip() or name!=name.strip() for name in reviewers):
+            raise ValueError("invalid project reviewers")
         with self.control:
             self.control.execute("INSERT INTO projects VALUES(?,?,?,1,'auto',1)", (*scope, version))
+            self.control.executemany("INSERT INTO project_reviewers VALUES(?,?,?)",
+                                     ((*scope,name) for name in reviewers))
             for index in ("v1", "v2"):
                 self.control.execute("INSERT INTO manuals VALUES(?,?,?,?)",
                                      (*scope, index, "/".join((*scope, index))))
@@ -60,7 +69,8 @@ class Desk:
             self.control.execute("BEGIN IMMEDIATE")
             self.snapshot(scope)
             if resolve:
-                if actor not in {"security-duty", "security-backup"}:
+                if not self.control.execute("""SELECT 1 FROM project_reviewers
+                        WHERE tenant=? AND project=? AND reviewer=?""", (*scope,actor)).fetchone():
                     raise PermissionError("not a reviewer")
                 changed = self.control.execute("""UPDATE incidents SET reviewer=?
                     WHERE tenant=? AND project=? AND event=? AND actor<>? AND reviewer IS NULL""",

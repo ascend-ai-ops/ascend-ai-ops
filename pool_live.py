@@ -177,7 +177,7 @@ def alarm(d, service, phase):
 
 def exercise(root, desk, monitor=None, order=None):
     dispatch = monitor.dispatch if monitor else alarm
-    desk.configure(SCOPE,"v1")
+    desk.configure(SCOPE,"v1", reviewers=("security-duty","security-backup"))
     ledger = Ledger(desk)
     journal = None
     if order:

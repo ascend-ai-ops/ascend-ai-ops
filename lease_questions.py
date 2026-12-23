@@ -42,13 +42,13 @@ def development(data):
 def challenge(faults, slack):
     """The clock and principal are synthetic. SQLite makes the actual commit decision."""
     with TemporaryDirectory() as directory, closing(Desk(directory)) as desk:
-        desk.configure(SCOPE, "v1")
+        desk.configure(SCOPE, "v1", reviewers=("ops-duty","ops-reviewer"))
         now = 1000
         ledger = Ledger(desk, clock=lambda: now)
         token = ledger.issue("restore", 100)
         if "same_epoch" in faults:
-            desk.incident(SCOPE, "hold", "security-duty")
-            desk.incident(SCOPE, "hold", "security-backup", True)
+            desk.incident(SCOPE, "hold", "ops-duty")
+            desk.incident(SCOPE, "hold", "ops-reviewer", True)
         if "open" in faults:
             ledger.close(token, "restore")
             ledger.issue("restore", 100)
