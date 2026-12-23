@@ -52,6 +52,8 @@
 | [vllm-ascend](https://github.com/ascend-ai-ops/vllm-ascend) | 昇腾引擎 · 团队 fork，已核源码 | [6fd6ea1](https://github.com/ascend-ai-ops/vllm-ascend/tree/6fd6ea161b904ee4b379f6a18bc29d3e076cf25a) |
 | [vllm-ascend-dispatch-ab](https://github.com/ascend-ai-ops/vllm-ascend-dispatch-ab) | 图下发实验 · 旧样例版本不匹配 | [bc2f051](https://github.com/ascend-ai-ops/vllm-ascend-dispatch-ab/tree/bc2f051b79034da94a8a7554731bc61d982ecd8b) |
 
+**跨仓专项验证**　[工单接收与 Pod 替换](docs/recipient.md) · [54fdb0d](https://github.com/ascend-ai-ops/ascend-serving/tree/54fdb0dee364e1e5cf14d463beefce0e182f9409) · [CI](https://github.com/ascend-ai-ops/ascend-serving/actions/runs/51400868680)　｜　[双节点调用计时](docs/irregular.md) · [de511ca](https://github.com/ascend-ai-ops/ray-ascend/tree/de511ca906b36322e703402f69d5d68170c8ac8a) · [CI](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/51392255920)
+
 ### 监控开发仓
 
 两份组织 fork 对应下方的官方上游。服务验证使用发布镜像，源码改造另行验收。

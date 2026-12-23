@@ -19,11 +19,26 @@ extra = "writer/shared" if confirmed else "writer"
 pipeline = "before_commit" in snapshot
 if pipeline:
     sequence = ("normal","before_commit","missing","reuse","mismatch","down","after_commit")
+workorders = "blind" in snapshot
+if workorders:
+    sequence = ("open","blind","missing","repeat_attempt","known","review","recovered",
+                "extra_charge","late","conflict","down","restored")
 stage = 0
 
 
 def export(index):
     mode = sequence[index]
+    if workorders:
+        source = {"missing":"blind","repeat_attempt":"blind","extra_charge":"recovered","restored":"conflict"}
+        values = snapshot[source.get(mode,mode)]
+        lines = [f"ascend_handoff_frame {index}","ascend_handoff_expected 12"]
+        for field,value in values.items():
+            if mode=="missing" and field=="w_unavailable":
+                continue
+            value += int(mode=="repeat_attempt" and field=="w_reissued")
+            value += int(mode=="extra_charge" and field=="w_posted")
+            lines.append(f'ascend_handoff_events{{mode="desk",kind="{field}"}} {value}')
+        return ("\n".join(lines)+"\n").encode()
     if pipeline:
         dataset = snapshot[mode if mode in ("normal","after_commit") else "before_commit"]
         lines = [f"ascend_handoff_frame {index}","ascend_handoff_expected 72"]
@@ -105,6 +120,8 @@ def main():
         Path("/tmp/delivery-proof.json").write_text(json.dumps(dashboard,indent=2,ensure_ascii=False)+"\n")
     if pipeline:
         dashboard = json.loads((ROOT/"service-confirmation.json").read_bytes())
+    if workorders:
+        dashboard = json.loads((ROOT/"recipient.json").read_bytes())
     uid = api("dashboards/db",dict(dashboard=dashboard,overwrite=False))["uid"]
     board = api("dashboards/uid/"+uid)["dashboard"]
     trace = []
@@ -124,6 +141,12 @@ def main():
                   sorted(held+[["HandoffHeldReuse","capped"],["HandoffHeldReuse","pruned"]]),
                   sorted(held+[["HandoffCutMismatch","serial"]]),[["HandoffScrapeDown",""]],
                   [alert for alert in held if alert[1]!="serial"]]
+    if workorders:
+        pending = ["WorkOrderPending","desk"]
+        dispute = ["WorkOrderDispute","desk"]
+        checks = [[pending],[pending],[["HandoffReceiptMissing",""],pending],
+                  [pending,["WorkOrderRetry","desk"]],[["WorkOrderReview","desk"]],[],[],
+                  [["WorkOrderBilling","desk"]],[],[dispute],[["HandoffScrapeDown",""]],[dispute]]
     for stage,desired in enumerate(checks):
         wait(ready)
         data = panels(board)

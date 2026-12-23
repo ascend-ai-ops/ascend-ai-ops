@@ -22,6 +22,8 @@ if [[ "${1:-}" == "--confirmed" ]]; then
 fi
 if [[ "${1:-}" == "--pipeline" ]]; then
   python3 -B proof_monitor.py verify | tee -a "$GITHUB_STEP_SUMMARY"
+elif [[ "${1:-}" == "--recipient" ]]; then
+  python3 -B recipient_watch.py verify | tee -a "$GITHUB_STEP_SUMMARY"
 else
   python3 -B handoff_panel_review.py | tee -a "$GITHUB_STEP_SUMMARY"
 fi

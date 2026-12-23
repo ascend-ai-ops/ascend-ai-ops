@@ -25,3 +25,17 @@ groups:
         expr: |
           sum by(mode) (ascend_handoff_events{job="handoff",kind="cut_total"})
             != sum by(mode) (ascend_handoff_events{job="handoff",kind=~"cut_confirmed|cut_held|cut_waiting"})
+      - alert: WorkOrderPending
+        expr: sum by(mode) (ascend_handoff_events{job="handoff",kind="w_unknown"}) > 0
+      - alert: WorkOrderReview
+        expr: sum by(mode) (ascend_handoff_events{job="handoff",kind="w_review"}) > 0
+      - alert: WorkOrderDispute
+        expr: sum by(mode) (ascend_handoff_events{job="handoff",kind="w_disputes"}) > 0
+      - alert: WorkOrderRetry
+        expr: |
+          sum by(mode) (ascend_handoff_events{job="handoff",kind="w_reissued"})
+            > sum by(mode) (ascend_handoff_events{job="handoff",kind="w_authorized"})
+      - alert: WorkOrderBilling
+        expr: |
+          sum by(mode) (ascend_handoff_events{job="handoff",kind="w_posted"})
+            != sum by(mode) (ascend_handoff_events{job="handoff",kind="w_delivered"})

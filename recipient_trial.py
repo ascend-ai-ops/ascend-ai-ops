@@ -85,6 +85,7 @@ def trial(commit,run,folder):
         trace["recovered"] = client("recover",q)
         trace["duplicate"] = client("recover",q)
         trace["late"] = client("late",dict(p,late=trace["known"]["probes"][2]))
+        trace["conflict"] = client("conflict",dict(p,original=trace["known"]["probes"][1]))
         trace["sealed_again"] = [close(p),close(q)]
     return trace
 

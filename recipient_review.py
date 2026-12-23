@@ -75,6 +75,11 @@ def audit(trace,commit,run):
     check("recovered",after,["posted"],"final")
     check("duplicate",after,["duplicate"],"final")
     need(sha(trace["late"])==sha(dict(outcome="duplicate",state=state("final"))),"late evidence changed accounting")
+    if commit!="91af455db4f211c1918471d6802d168e30f0b05f":
+        challenged = state("final")
+        challenged["phases"][1][2] = "dispute"
+        need(sha(trace["conflict"])==sha(dict(probe=dict(seen[1],ticket=102),
+             attempts=["dispute","dispute",None],state=challenged)),"lost dispute or double charge")
     return dict(requests=6,first_accepted=4,proved_absent=2,blind_held=6,
                 approved_retries=1,cancelled=1,posted=5,duplicate_units=0,release=False)
 

@@ -1,4 +1,6 @@
 """Render the public landing page's repository map from both version locks."""
+from hashlib import sha256
+import json
 from pathlib import Path
 
 import control
@@ -29,9 +31,38 @@ GROUPS = {
 }
 
 
+EVIDENCE = {
+    "ascend-serving": ("recipient","工单接收与 Pod 替换","docs/recipient.md"),
+    "ray-ascend": ("cpu-report","双节点调用计时","docs/irregular.md"),
+}
+
+
+def verified_trials(lock):
+    records = lock["verified_trials"]
+    if set(records)!=set(EVIDENCE):
+        raise ValueError("trial registry")
+    links = {}
+    for name,(prefix,title,doc) in EVIDENCE.items():
+        row = records[name]
+        run = row["run"]
+        if type(run) is not int or run<=0:
+            raise ValueError("invalid trial run")
+        raw = (control.ROOT/"examples"/f"{prefix}-{run}.json").read_bytes()
+        data = json.loads(raw)
+        if (sha256(raw).hexdigest()!=row["sha256"] or data["commit"]!=row["commit"]
+                or str(data.get("run",run))!=str(run)):
+            raise ValueError("trial evidence mismatch")
+        url = f"https://github.com/{OWNER}/{name}"
+        commit = row["commit"]
+        links[name] = (f"[{title}]({doc}) · [{commit[:7]}]({url}/tree/{commit}) · "
+                       f"[CI]({url}/actions/runs/{run})")
+    return links
+
+
 def render():
     lock = control.read()
     control.plan(lock)
+    trials = verified_trials(lock)
     team = lock["repositories"]
     public = catalog()
     if set(team) != TEAM.keys():
@@ -45,7 +76,8 @@ def render():
         sha = team[name]["commit"]
         ref = f"[{sha[:7]}]({url}/tree/{sha})" if sha else "历史索引"
         lines.append(f"| [{name}]({url}) | {desc} | {ref} |")
-    lines += ["", "### 监控开发仓", "",
+    lines += ["","**跨仓专项验证**　" + "　｜　".join(trials.values()),""]
+    lines += ["### 监控开发仓", "",
               "两份组织 fork 对应下方的官方上游。服务验证使用发布镜像，源码改造另行验收。", ""]
     for source, item in sorted(upstreams.OPS_FORKS.items()):
         name = item["repository"]

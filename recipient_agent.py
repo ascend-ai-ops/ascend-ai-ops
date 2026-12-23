@@ -52,6 +52,12 @@ def run(action,p):
             votes = [vote(0,"retry"),vote(2,"retry","stale"),vote(2,"retry",reviewer="ops"),
                      vote(2,"retry"),vote(2,"retry"),vote(4,"cancel")]
             return dict(votes=votes,state=ledger.snapshot())
+        if action=="conflict":
+            prior = p["original"]
+            key = prior["order"][2]
+            altered = dict(prior,ticket=prior["ticket"]+100)
+            return dict(probe=altered,attempts=[ledger.observe(epoch,key,altered),
+                        ledger.observe(epoch,key,prior),ledger.claim(epoch,key)],state=ledger.snapshot())
         if action=="late":
             original = p["late"]
             return dict(outcome=ledger.observe(1,original["order"][2],original),state=ledger.snapshot())

@@ -1,5 +1,17 @@
 {
   "schema": "ascend-ai-ops/v2",
+  "verified_trials": {
+    "ascend-serving": {
+      "commit": "54fdb0dee364e1e5cf14d463beefce0e182f9409",
+      "run": 51400868680,
+      "sha256": "30aebc58cfc22e51ea3a3650ed3a26b71ae5f020d8ba2958fd8a13619c62fc7a"
+    },
+    "ray-ascend": {
+      "commit": "de511ca906b36322e703402f69d5d68170c8ac8a",
+      "run": 51392255920,
+      "sha256": "232579569e8129c3f33cf24df690fb7aff4086e572527deacec6b08b21494788"
+    }
+  },
   "repositories": {
     "ascend-serving": {
       "branch": "main",
