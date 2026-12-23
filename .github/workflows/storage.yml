@@ -1,0 +1,43 @@
+name: Competing storage grants and drain receipts
+on:
+  workflow_dispatch:
+    inputs:
+      replay_only:
+        description: Only run the offline regression suite
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  trial:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest -v
+      - if: inputs.replay_only != true
+        run: python3 -B storage_trial.py "$GITHUB_SHA"
+      - if: inputs.replay_only != true
+        uses: actions/upload-artifact@v4
+        with:
+          name: storage
+          path: storage.json
+          retention-days: 14
+          if-no-files-found: error
+  review:
+    needs: trial
+    if: inputs.replay_only != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: storage
+      - run: python3 -B storage_review.py "$GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
