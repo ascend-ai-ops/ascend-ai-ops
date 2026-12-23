@@ -114,6 +114,8 @@ def transaction(path,book):
         if managed:
             attach(db,path)
         db.execute("BEGIN IMMEDIATE")
+        if db.execute("SELECT 1 FROM main.sqlite_master WHERE name='archive_only'").fetchone():
+            raise Fenced("closed copy requires independent receipt")
         if requires_witness(db)!=managed:
             raise Fenced("witness binding mismatch")
         if managed:

@@ -1,0 +1,144 @@
+name: Reconcile a closed Ray training order across four CPU runners
+on:
+  workflow_dispatch:
+    inputs:
+      replay_only:
+        description: Only verify retained checkpoints and regression tests
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  actors:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - if: inputs.replay_only
+        run: |
+          python3 -B -m unittest -v
+          python3 -B meter_evidence.py
+          python3 -B takeover_evidence.py
+      - if: inputs.replay_only != true
+        run: python3 -B -m unittest -v test_handover_stop test_order_flow test_meter_overlap test_meter_batch test_meter_takeover test_cut test_journal_rewind
+      - if: inputs.replay_only != true
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ray-ascend
+          ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
+          path: ray-source
+          persist-credentials: false
+      - if: inputs.replay_only != true
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ascend-serving
+          ref: fa951f87b014aa2045694051c9488ce3c5fba8e6
+          path: serving-source
+          persist-credentials: false
+      - name: Run a training handover and reproduce duplicate billing after a joint rollback
+        if: inputs.replay_only != true
+        env:
+          ORDER_OUTAGE: '2'
+          INFLIGHT: '1'
+          STOP_PATH: parallel
+          METER_BOUNDED: '1'
+          METER_PROTOCOL: slices
+          METER_GROUP: A
+          METER_LAYOUT: sliced
+          METER_RECOVERY: warm
+        shell: bash
+        run: |
+          mkdir results
+          bash order.sh
+          python3 -B cut_trial.py capture "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - if: inputs.replay_only != true
+        uses: actions/upload-artifact@v4
+        with:
+          name: sender
+          path: packet.json
+          retention-days: 14
+          if-no-files-found: error
+      - if: inputs.replay_only != true
+        uses: actions/upload-artifact@v4
+        with:
+          name: stale
+          path: stale/*.db
+          retention-days: 14
+          if-no-files-found: error
+  issue:
+    needs: actors
+    if: inputs.replay_only != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    outputs:
+      pin: ${{ steps.freeze.outputs.pin }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: sender
+      - id: freeze
+        run: python3 -B cut_trial.py issue "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seal
+          path: cut.json
+          retention-days: 14
+          if-no-files-found: error
+  recover:
+    needs: issue
+    if: inputs.replay_only != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: seal
+      - uses: actions/download-artifact@v4
+        with:
+          name: stale
+          path: stale
+      - env:
+          PIN: ${{ needs.issue.outputs.pin }}
+        run: python3 -B cut_trial.py recover "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resolution
+          path: result.json
+          retention-days: 14
+          if-no-files-found: error
+  audit:
+    needs: [issue, recover]
+    if: inputs.replay_only != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: sender
+      - uses: actions/download-artifact@v4
+        with:
+          name: seal
+      - uses: actions/download-artifact@v4
+        with:
+          name: resolution
+      - env:
+          PIN: ${{ needs.issue.outputs.pin }}
+        run: python3 -B cut_review.py "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$PIN"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: review
+          path: audit.json
+          retention-days: 14
+          if-no-files-found: error
