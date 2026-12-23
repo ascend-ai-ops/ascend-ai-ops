@@ -51,3 +51,29 @@ class ReceiptRestart(TestCase):
             for message in (events[-1],events[1],dict(events[0],storage=2)):
                 self.assertRaises(Fenced,post,path,state,head([]),message)
             self.assertEqual(current(path,book),(state,[]))
+
+    def test_archive_and_repeated_faults(self):
+        from receipt_evidence import replay
+        self.assertFalse(replay()["release"])
+
+    def test_common_rollback_still_forgets_a_committed_event(self):
+        # Preserve the counterexample. Two accepted responses can escape the lab
+        # if the recipient and all writer files are rewound to the same point.
+        from closed_book import files
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            receiver = root/"recipient"
+            book,a,_,events = inputs()
+            initialize(receiver,book,a,events)
+            grant = current(receiver,book)[0]
+            ref = store(root)
+            projection(ref,book)
+            paths = (receiver,*files(ref))
+            for f in paths:
+                backup(f,f.with_suffix(".old"))
+            first = sync(ref,receiver,grant,events[0])["receipt"]
+            for f in paths:
+                backup(f.with_suffix(".old"),f)
+            second = sync(ref,receiver,grant,events[0])["receipt"]
+            self.assertEqual([first["delta"],second["delta"]],[1,1])
+            self.assertEqual(len(current(receiver,book)[1]),1)

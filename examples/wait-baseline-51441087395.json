@@ -1,0 +1,79 @@
+{
+  "job": 158958308263,
+  "run": 51441087395,
+  "rev": "2c41aac027ec5d85ff6c2c4d73dd1be493c8e526",
+  "samples": [
+    {
+      "age_ns": 529430147,
+      "batch_ns": 466103836,
+      "mode": "default",
+      "outcome": "expired",
+      "overlap": true,
+      "response_ns": 613025688,
+      "slot": 0
+    },
+    {
+      "age_ns": 40825903,
+      "batch_ns": 507626393,
+      "mode": "short",
+      "outcome": "reserved",
+      "overlap": true,
+      "response_ns": 41738904,
+      "slot": 0
+    },
+    {
+      "age_ns": 38677356,
+      "batch_ns": 359852797,
+      "mode": "short",
+      "outcome": "reserved",
+      "overlap": true,
+      "response_ns": 39522988,
+      "slot": 0
+    },
+    {
+      "age_ns": 179007243,
+      "batch_ns": 387309074,
+      "mode": "default",
+      "outcome": "reserved",
+      "overlap": true,
+      "response_ns": 179875979,
+      "slot": 0
+    },
+    {
+      "age_ns": 129059979,
+      "batch_ns": 355729347,
+      "mode": "default",
+      "outcome": "reserved",
+      "overlap": true,
+      "response_ns": 129924850,
+      "slot": 1
+    },
+    {
+      "age_ns": 38732828,
+      "batch_ns": 345384147,
+      "mode": "short",
+      "outcome": "reserved",
+      "overlap": true,
+      "response_ns": 39580794,
+      "slot": 1
+    },
+    {
+      "age_ns": 38728331,
+      "batch_ns": 387585963,
+      "mode": "short",
+      "outcome": "reserved",
+      "overlap": true,
+      "response_ns": 39627993,
+      "slot": 1
+    },
+    {
+      "age_ns": 129070714,
+      "batch_ns": 354283403,
+      "mode": "default",
+      "outcome": "reserved",
+      "overlap": true,
+      "response_ns": 130073097,
+      "slot": 1
+    }
+  ]
+}

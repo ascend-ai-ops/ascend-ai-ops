@@ -28,3 +28,11 @@ class WaitPolicy(TestCase):
         self.assertEqual(parts["total"],402596960)
         chunks[1]["start"] = chunks[0]["committed"]-1
         self.assertRaises(ValueError,split,chunks,start)
+
+    def test_pair_and_previous_exceptions(self):
+        from wait_evidence import replay
+        summary = replay()
+        self.assertTrue(summary["paired_gate"])
+        self.assertEqual(summary["regressions"],[["B","protected"],["B","billing"]])
+        self.assertEqual(len(summary["previous_misses"]),2)
+        self.assertFalse(summary["release"])
