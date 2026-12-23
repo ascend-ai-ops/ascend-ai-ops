@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[文件发布、恢复与计量](docs/file-publication.md)在授权变更和发布进程退出后核对可见对象。运行 `python3 -B -m unittest test_file_gate test_publication_bill test_storage_grants` 和 `python3 -B file_questions.py`。张量复验需重跑工作流。
+
 [共享存储并发授权](docs/storage.md)复用监控归档中的稳定帧。运行 `python3 -B -m unittest test_storage_grants` 复测两租户争用、撤权、排空、恢复和回执篡改。
 
 [传输中途降速与方法留出](docs/burst.md)使用回环 TCP、Ray、Prometheus、Grafana 和受控接收端延时。运行 `python3 -B -m unittest test_burst test_burst_archive test_link_held test_margin_archive` 离线复核分片决策、告警授权、对照组和独立抽样。额外通路占用更多资源，未进入同预算比较。

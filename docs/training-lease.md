@@ -2,6 +2,8 @@
 
 [GitHub 双进程实测](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/51049161102) · [原始回执](../examples/lease-51049161102.json) · [运行代码](https://github.com/ascend-ai-ops/ascend-ai-ops/tree/e6ea8cf07fedeae390ae02bc5306cb0696c05318)
 
+[存储联合发布试验](file-publication.md)在此基础上加入独立写入进程、文件同步、存储授权和每次尝试的计量。出现应答丢失时，先由新读者复核发布目录，再判断哪条记录需要冲正。
+
 ## 可复现实验
 
 [工作流](../.github/workflows/lease.yml)固定使用 [Ray-Ascend 的微型 Transformer](https://github.com/ascend-ai-ops/ray-ascend/blob/dbdc8aecfba3b31fe9623f4668debd2d9c938a26/ci/cpu_sequence.py)与同期工具 Harness。GitHub 单机无外网运行容器，两个逻辑 CPU 配额、两个 Ray Actor、一个可提交的逻辑训练槽。每次更新都从最近持久状态重新构造策略。采样按策略版本设种子，检查点另保存权重、Adam 状态、随机数状态和版本。未测任意随机数据游标。

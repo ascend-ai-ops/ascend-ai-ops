@@ -92,3 +92,51 @@ class FileBill(unittest.TestCase):
                 d["schema"]=2
             with self.subTest(fault=fault),self.assertRaises(ValueError):
                 audit(d,BASE,FIRST)
+
+
+class SeparateAuthorities(unittest.TestCase):
+    def setUp(self):
+        self.run = "51291429807"
+        self.sha = "05feec8c5f254fd8d7df6f86ece6be5133e1b7e7"
+        self.d = read(self.run,"38fc4f93eb7c79fd78e8eabd0f2337772e4bd9a306f670f690ebb6c4b17241a0")
+
+    def check(self,lines):
+        d = self.d
+        return reconcile(self.run,d["steps"],d["leases"],d["attempts"],lines)
+
+    def test_retained(self):
+        summary = audit(self.d,self.sha,self.run)
+        self.assertEqual((summary["bytes_written"],summary["bytes_removed"],summary["bytes_retained"]),
+                         (952672,544384,408288))
+        meter = self.d["meter"]
+        self.assertEqual((meter[9]["epoch"],meter[9]["storage"]),(11,13))
+        self.assertEqual(self.check(meter[::-1]+meter),"matched")
+        self.assertEqual(self.check(meter[:1]+meter[3:]),"pending")
+        for i in range(len(meter)):
+            self.assertNotEqual(self.check(meter[:i]+meter[i+1:]),"matched")
+
+    def test_corrupt_fields(self):
+        for i,r in enumerate(self.d["meter"]):
+            for key,bad in (("epoch",r["epoch"]+2),("storage",r["storage"]+2),("name","0"*32)):
+                d = deepcopy(self.d)
+                d["meter"][i][key]=bad
+                with self.subTest(index=i,key=key):
+                    self.assertEqual(self.check(d["meter"]),"conflict")
+                    with self.assertRaises(ValueError):
+                        audit(d,self.sha,self.run)
+        self.d["attempts"][5][3]=11
+        self.assertEqual(self.check(self.d["meter"]),"conflict")
+        with self.assertRaises(ValueError):
+            audit(self.d,self.sha,self.run)
+
+    def test_shadow(self):
+        from file_questions import study
+        r = study()
+        self.assertEqual(r["digest"],dict(false_accept=4,false_reject=0))
+        self.assertEqual(r["ack"],dict(false_accept=0,false_reject=1))
+        self.assertEqual(r["proposal"]["candidate"],["digest","compute_epoch"])
+        self.assertEqual(r["changed"]["false_accept"],0)
+        self.assertEqual(r["held"]["false_accept"],1)
+        self.assertIsNone(r["gap"]["candidate"])
+        self.assertEqual(r["expanded"]["candidate"],["digest","compute_epoch","storage_epoch"])
+        self.assertFalse(r["release"])
