@@ -59,6 +59,49 @@ class Replacement(unittest.TestCase):
             self.assertEqual(act(a,dict(t,**{field:value}),"w","first"),"obsolete")
         with patch("recovery_fence.monotonic_ns",return_value=t["expires"]):
             self.assertEqual(act(a,t,"w","first"),"expired")
+        with self.assertRaisesRegex(ValueError,"site clock"):
+            act(a,t,"w","first")
+
+    def test_reboot_or_expiry_during_execution(self):
+        a,t = self.db,self.ticket
         self.assertEqual(act(a,t,"w","first"),"claimed")
+        with patch("recovery_fence.boot",return_value="new boot"):
+            with self.assertRaisesRegex(ValueError,"site clock"):
+                act(a,t,"w","first",self.answer(t))
+            with self.assertRaisesRegex(ValueError,"site clock"):
+                govern(a,1)
         with patch("recovery_fence.monotonic_ns",return_value=t["expires"]):
             self.assertEqual(act(a,t,"w","first",self.answer(t)),"expired")
+
+    def test_clock_before_grant_cannot_claim(self):
+        at = history(self.db)[-1]["at"]
+        with patch("recovery_fence.monotonic_ns",return_value=at-1):
+            with self.assertRaisesRegex(ValueError,"site clock"):
+                act(self.db,self.ticket,"early","first")
+        self.assertEqual(len(history(self.db)),1)
+
+    def test_restored_control_file_and_missing_witness(self):
+        from shutil import copyfile
+        import sqlite3
+        from recovery_fence import witness
+        a,t = self.db,self.ticket
+        self.assertEqual(act(a,t,"w","first"),"claimed")
+        old = a.with_suffix(".prior")
+        copyfile(a,old)
+        self.assertEqual(act(a,t,"w","first",self.answer(t)),"verified")
+        copyfile(old,a)
+        with self.assertRaisesRegex(ValueError,"stale authority"):
+            act(a,t,"w","first",self.answer(t))
+        with self.assertRaisesRegex(ValueError,"stale authority"):
+            govern(a,1)
+        witness(a).unlink()
+        with self.assertRaises(sqlite3.OperationalError):
+            history(a)
+        self.assertFalse(witness(a).exists())
+
+    def test_incomplete_authority_transaction(self):
+        from recovery_fence import transaction
+        with self.assertRaises(RuntimeError),transaction(self.db) as db:
+            db.execute("DELETE FROM state")
+            raise RuntimeError("abort")
+        self.assertEqual(act(self.db,self.ticket,"w","first"),"claimed")

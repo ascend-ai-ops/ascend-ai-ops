@@ -18,6 +18,9 @@ def train(policy):
 
 
 def initial():
+    if os.environ.get("OPS_REPLAY_PROFILE"):
+        from recovery_profile import configure
+        configure(torch)
     torch.set_num_threads(1)
     policy = SequencePolicy()
     policy.supervised()

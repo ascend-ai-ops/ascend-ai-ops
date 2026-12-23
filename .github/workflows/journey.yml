@@ -39,7 +39,7 @@ jobs:
       - name: Train, interrupt, receive, verify and compare contract outcomes
         shell: bash
         run: |
-          docker build -t usage-lab -f files.Dockerfile .
+          cat files.Dockerfile recovery_cpu.Dockerfile | docker build -t usage-lab -f - .
           cleanup() {
             docker rm -f client copy-east copy-west site-grafana site-prom monitor meter spare journal reader trainers >/dev/null 2>&1 || true
             docker network rm net-east net-west usage-net journal-net || true
@@ -97,7 +97,7 @@ jobs:
           ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
           path: ray-source
           persist-credentials: false
-      - run: docker build -t usage-lab -f files.Dockerfile .
+      - run: cat files.Dockerfile recovery_cpu.Dockerfile | docker build -t usage-lab -f - .
       - uses: actions/download-artifact@v4
         with:
           name: journey

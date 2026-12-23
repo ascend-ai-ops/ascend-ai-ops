@@ -74,7 +74,18 @@ def audit(raw,report,commit,run,anchor,origin):
     action(13,5,winner,t5,"wrong-result",late)
     action(14,5,winner,t5,"verified",clean)
     action(15,5,winner,t5,"closed",clean)
-    return dict(replicas=2,revocations=2,computed_batches=2,rejected=8,accepted_batches=1,
+    for cpu in (source["replay_cpu"],report["replay_cpu"]):
+        require(cpu["cpu"] and cpu["dispatch"] and cpu["torch"]=="2.7.1+cpu" and
+                cpu["mkl"]=="COMPATIBLE" and cpu["threads"]==1 and cpu["mkldnn"] is False
+                and cpu["fastpath"] is False and cpu["flash"] is False and cpu["math"] is True,"CPU profile")
+    require(source["replay_cpu"]["dispatch"]==report["replay_cpu"]["dispatch"],"dispatch mismatch")
+    rollback = report["rollback"]
+    def digest(value):
+        return sha256(json.dumps(value,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+    require(ops[-1]["at"]<rollback["at"]<t5["expires"] and same(rollback,dict(
+            at=rollback["at"],rejected="stale authority snapshot",instance=winner,
+            result=clean,snapshot=digest(ops[:14]),confirmed=digest(ops))),"snapshot replay")
+    return dict(blocked_rollback=1,replicas=2,revocations=2,computed_batches=2,rejected=8,accepted_batches=1,
                 checkpoints=len(files),release=False)
 
 

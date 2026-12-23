@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import sys
 from threading import Barrier
+from shutil import copyfile
 from time import monotonic_ns
 from uuid import uuid4
 
@@ -28,7 +29,18 @@ def inputs():
     return run,sha256(raw).hexdigest(),files,ref
 
 
+def profile():
+    result = json.loads(docker("run","--rm","--network","none","usage-lab",
+                               "python","-B","recovery_profile.py"))
+    print("replay profile",result,flush=True)
+    return result
+
+
 def prepare():
+    evidence = Path("journey.json")
+    record = json.loads(evidence.read_bytes())
+    record["replay_cpu"] = profile()
+    evidence.write_text(json.dumps(record))
     run,anchor,files,_ = inputs()
     out = Path("synthetic-replica")
     out.mkdir()
@@ -73,6 +85,7 @@ print(json.dumps([sha256(p.read_bytes()).hexdigest() for p in sorted(Path('/copy
 def run_site(origin,expected):
     run,anchor,files,ref = inputs()
     local = boot(run)
+    cpu = profile()
     check(origin!=local and anchor==expected,"same boot or changed anchor")
     db = Path("replacement.db")
     initialize(db,anchor,fingerprint(ref))
@@ -129,10 +142,27 @@ def run_site(origin,expected):
         check(sorted(codes)==["claimed","occupied"],"contention")
         owner = (b,c)[codes.index("claimed")]
         attempt(five,owner,"wrong-result",late)
+        # Only the board is rolled back. No live writers or open connections during replacement.
+        copyfile(db,"before-submit.db")
         clean = compute(five,owner)
         attempt(five,owner,"verified",clean)
         attempt(five,owner,"closed",clean)
+        copyfile(db,"confirmed.db")
+        previous = history(db)
+        copyfile("before-submit.db",db)
+        try:
+            act(db,five,owner,measure(owner),clean)
+        except ValueError as exc:
+            rollback = dict(at=monotonic_ns(),rejected=str(exc),instance=owner,
+                            result=fingerprint(clean),snapshot=fingerprint(previous[:14]),
+                            confirmed=fingerprint(previous))
+        else:
+            raise RuntimeError("old board admitted a replay")
+        finally:
+            copyfile("confirmed.db",db)
+        check(history(db)==previous,"recovery failed")
         return dict(run=run,anchor=anchor,origin=origin,site=local,replicas=mounts,workers=workers,
+                    rollback=rollback,replay_cpu=cpu,
                     preview=preview,trail=history(db),outputs=outputs,release=False)
     finally:
         for cid in workers:
