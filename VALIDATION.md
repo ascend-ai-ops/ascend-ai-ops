@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[主控恢复与独立计量](docs/controller-recovery.md)在本机用 `python3 -B -m unittest test_restart` 复核进程退出、断连、冲正和争议记录。完整实验需重跑隔离容器工作流。
+
 [文件发布、恢复与计量](docs/file-publication.md)在授权变更和发布进程退出后核对可见对象。运行 `python3 -B -m unittest test_file_gate test_publication_bill test_storage_grants` 和 `python3 -B file_questions.py`。张量复验需重跑工作流。
 
 [共享存储并发授权](docs/storage.md)复用监控归档中的稳定帧。运行 `python3 -B -m unittest test_storage_grants` 复测两租户争用、撤权、排空、恢复和回执篡改。

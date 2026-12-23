@@ -106,3 +106,57 @@ class Restart(unittest.TestCase):
         self.assertEqual(sha256(data).hexdigest(),"7f3744644ae8b372149bd8fc0d4923897ac2775e1af2a5c01a705c18b55fc672")
         result = audit(json.loads(data),"ee1ef9ae9804853531f11b5ab6a63f3353d01d7e","51293256042")
         self.assertEqual((result["crashes"],result["units"]),(9,3))
+
+
+class RestartArchive(unittest.TestCase):
+    def setUp(self):
+        raw = Path(__file__).with_name("examples").joinpath("restart-51294078014.json").read_bytes()
+        self.assertEqual(sha256(raw).hexdigest(),"1ebf73da1a16f3ccbcd3a13afa598ccd62ad775ad20141244f89373c6cf6e5b2")
+        self.d = json.loads(raw)
+
+    def review(self,data):
+        from restart_review import audit
+        return audit(data,"cceb538b28802c868340ebf9f5fa7637e4e643f4","51294078014")
+
+    def test_three_sides(self):
+        self.assertEqual(self.review(self.d),dict(crashes=12,attempts=7,published=3,deliveries=14,
+                        unique=11,units=3,bytes_retained=408288,release=False))
+        self.assertEqual(settlement(self.d["run"],self.d["records"],self.d["receiver"]),"matched")
+
+    def test_reject_corruptions(self):
+        for fault in ("orphan","snapshot","duplicate","lookup","actor","meter","reversal","held",
+                      "attempt","sent","lease","tensor","manual","step","body"):
+            d = deepcopy(self.d)
+            if fault=="orphan":
+                d["exits"][0]["evidence"]["active"]=1
+            if fault=="snapshot":
+                d["exits"][4]["evidence"]["out"]+=1
+            if fault=="duplicate":
+                d["receiver"]["visits"].pop(1)
+            if fault=="lookup":
+                d["lookups"][0][-1]="0"*64
+            if fault=="actor":
+                d["training"].append(d["training"][2])
+            if fault=="meter":
+                del d["receiver"]["events"][1:3]
+                del d["inbox"]["events"][1:3]
+            if fault=="reversal":
+                d["receiver"]["events"][1]["reverses"]=d["receiver"]["events"][0]["event"]
+            if fault=="held":
+                d["retained"][2]+=1
+            if fault=="attempt":
+                d["assignments"][2][2]=0
+            if fault=="sent":
+                d["outbox"][4][1]=0
+            if fault=="lease":
+                d["records"][2][1]=d["records"][0][1]
+            if fault=="tensor":
+                d["proofs"][1]["next_state"]["adam"]=False
+            if fault=="manual":
+                d["observed"].remove(["approved","manual"])
+            if fault=="step":
+                d["steps"][1][0]=1
+            if fault=="body":
+                d["receiver"]["events"][0]["units"]=True
+            with self.subTest(fault=fault),self.assertRaises(ValueError):
+                self.review(d)
