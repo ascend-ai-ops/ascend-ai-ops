@@ -34,29 +34,37 @@ def inspect(data,label,rev,key,decision):
     seed = data["seed"]
     require(data["label"]==label and data["key"]==key and data["rev"]==rev and data["ray"]==RAY
             and type(seed)==int and 0<=seed<2**52 and len(data["trials"])==4,"wrong experiment")
+    return inspect_runs(data,decision,[(p,str(p)) for p in PERIODS[label]],plan)
+
+
+def inspect_runs(data,decision,assignments,arm_plan,observe=None):
+    rev,seed=data["rev"],data["seed"]
+    require(len(data["trials"])==len(assignments),"wrong trial count")
     rows = [[a,b+4,c+8,16] for a,b,c in product(range(4),range(4),range(8)) if (a+b+c)%4==0]
     items = simultaneous(seed)
     checks,pairs = {},{}
     previous = 0
-    for i,(period,t) in enumerate(zip(PERIODS[label],data["trials"])):
+    for i,((period,mode),t) in enumerate(zip(assignments,data["trials"])):
         r = t["receipt"]
         require(r["trial"]==i and r["commit"]==rev and r["seed"]==seed and same(r["decision"],decision)
                 and r["auto_promote"] is False and same(r["rows"],rows) and r["gc_mode"]=="buffer"
                 and r["torch"]=="2.7.1+cpu" and r["ort"]=="1.22.1" and r["admission"]==admission()
                 and 0<t["peak"]<=r["limit"]==4*2**30 and r["quota"]==f"{period} {period}"
-                and len(r["cpus"])>=2 and r["cpus"]==data["trials"][0]["receipt"]["cpus"]
+                and (observe is not None or (len(r["cpus"])>=2 and r["cpus"]==data["trials"][0]["receipt"]["cpus"]))
                 and previous<t["start"]<r["begin"]<r["end"]<t["stop"]
                 and 4*END<t["stop"]-t["start"]<100_000_000_000 and len(r["runs"])==4,"runtime mismatch")
         validate_commands(r["commands"])
         previous = t["stop"]
         last = r["begin"]
-        for arm,w in zip(plan(seed,i),r["runs"]):
+        for arm,w in zip(arm_plan(seed,i),r["runs"]):
             require(w["model"]=="last" and w["engine"]=="ort" and w["arm"]==arm and w["start"]>last
                     and all(w[k] and checks.setdefault(k,w[k])==w[k] for k in ("checkpoint","initial")),
                     "mispaired window")
             result,last = audit_window(w,arm,items,decision)
             result.update(counters(w,items),peak=t["peak"],elapsed=t["stop"]-t["start"])
-            pairs.setdefault(arm,{}).setdefault(str(period),[]).append(result)
+            if observe is not None:
+                result.update(observe(r,w,mode))
+            pairs.setdefault(arm,{}).setdefault(mode,[]).append(result)
         require(last<r["end"],"window overrun")
     return pairs
 

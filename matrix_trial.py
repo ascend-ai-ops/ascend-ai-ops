@@ -65,7 +65,8 @@ def build(model,rows):
             "ort":lambda x:session.run(None,{"requests":x})[0]}
 
 
-def run(order=ORDER,items=None,adapter=None,dispatcher=None,thread_clock=False,decoder_pair=False,meter=None):
+def run(order=ORDER,items=None,adapter=None,dispatcher=None,thread_clock=False,decoder_pair=False,meter=None,
+        training_probe=None):
     if dispatcher is not None and (adapter is not None or items is None):
         raise ValueError("dispatch experiment requires direct, identified predictions")
     gate=admission()
@@ -91,7 +92,7 @@ def run(order=ORDER,items=None,adapter=None,dispatcher=None,thread_clock=False,d
                     commands[model+"/"+runtime]=[pair for x in examples.split(16) for pair in fn(x.numpy()).tolist()]
     ctx=mp.get_context("spawn")
     pipe,child=ctx.Pipe()
-    proc=ctx.Process(target=trainer,args=(child,None,["mixed"]*len(order)))
+    proc=ctx.Process(target=trainer,args=(child,None,["mixed"]*len(order),training_probe))
     proc.start()
     child.close()
     runs=[]
@@ -114,6 +115,8 @@ def run(order=ORDER,items=None,adapter=None,dispatcher=None,thread_clock=False,d
                 if not pipe.poll(60):
                     raise TimeoutError("training setup")
                 initial=pipe.recv()
+                if training_probe is not None:
+                    meter.worker_pid=proc.pid
                 if defer:
                     gc.disable()
                 start=clock()+100_000_000

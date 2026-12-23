@@ -11,15 +11,15 @@ from cut_review import boot
 from quota_cadence import PERIODS
 
 
-def execute(trial,period,seed):
+def execute(trial,period,seed,runner="quota_cadence.py",extra=()):
     name = f"period-{trial}"
     with TemporaryDirectory() as tmp:
         try:
             begin = time.monotonic_ns()
             docker("run","--name",name,"--network","none","--memory=4g","--memory-swap=4g",
                    "--cpu-period="+str(period),"--cpu-quota="+str(period),"-e","GITHUB_SHA",
-                   "-e","GC_MODE=buffer","-e","TRIAL="+str(trial),"-e","SEED="+str(seed),
-                   "-e","ROLLBACK="+Path("rollback.json").read_text(),"query","python","-B","quota_cadence.py")
+                   *extra,"-e","GC_MODE=buffer","-e","TRIAL="+str(trial),"-e","SEED="+str(seed),
+                   "-e","ROLLBACK="+Path("rollback.json").read_text(),"query","python","-B",runner)
             for f in ("trial.json","peak.txt"):
                 docker("cp",name+":/lab/"+f,str(Path(tmp)/f))
             return dict(receipt=json.loads((Path(tmp)/"trial.json").read_bytes()),
