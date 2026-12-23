@@ -20,7 +20,7 @@ def valid_clock(series):
                 "local clock discontinuity")
 
 
-def audit(data,sha,run,*,warm=False):
+def audit(data,sha,run,*,warm=False,standby=False):
     old,new,check,permit,host = (data[k] for k in ("source","target","screen","grant","host"))
     seal(old,sha,run)
     machine = check["machine"]
@@ -71,7 +71,28 @@ def audit(data,sha,run,*,warm=False):
                      metadata=host["build_start"][0]-host["target_start"][0],
                      build=host["built"][0]-host["build_start"][0],
                      calibration=host["transfer_start"][0]-host["built"][0])
-    valid_clock(local+[b[k] for k in ("boot","ray","actor","lease","loaded","step3","step4","settled")])
+    if standby:
+        require(warm and check["owner"]==owner and type(check["child"]) is int and
+                check["child"]==new["child"]>0 and check["active_leases"]==0,"unbound standby")
+        local[4:4] = [b[k] for k in ("boot","ray","actor")]
+        local.append(b["pickup"])
+        extra["reserved_ns"] = b["lease"][0]-b["actor"][0]
+    else:
+        local.extend(b[k] for k in ("boot","ray","actor"))
+    local.extend(b[k] for k in ("lease","loaded","step3"))
+    early = {("e59657cc2c7fce7ef5449ca625a02c70581c455e","51415660789-1"),
+             ("355c3cc1c8f488d26b2fcfa1e1aebf0267371460","51416484726-1")}
+    if standby or (sha,run) not in early or "readback" in new:
+        stored = new["readback"]
+        require(len(stored)==2,"missing committed payload")
+        for step,record in enumerate(stored,3):
+            require(record["step"]==step and record["digest"]==steps[step-1][3] and
+                    same(record["state"],new["states"][step-2]),"readback differs")
+        local.extend([stored[0]["at"],b["step4"],stored[1]["at"]])
+        extra["first_readback_ns"] = stored[0]["at"][0]-b["step3"][0]
+    else:
+        local.append(b["step4"])
+    valid_clock(local+[b["settled"]])
     if warm or "contract" in check:
         fresh(check,b["lease"][0],sha,run)
     parts.update(transfer=host["transferred"][0]-host["transfer_start"][0],
@@ -100,5 +121,5 @@ if __name__=="__main__":
         warm = os.environ.get("EARLY_SCREEN")=="1"
         if warm:
             rows["wait"] = json.loads(Path("out/wait.json").read_bytes())
-        print(json.dumps(audit(rows,os.environ["GITHUB_SHA"],os.environ["TRIAL"],warm=warm),sort_keys=True))
+        print(json.dumps(audit(rows,os.environ["GITHUB_SHA"],os.environ["TRIAL"],warm=warm,standby=os.getenv("STANDBY")=="1"),sort_keys=True))
         Path("relay.json").write_text(json.dumps(rows,indent=1,sort_keys=True)+"\n")

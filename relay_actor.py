@@ -45,7 +45,20 @@ class Slot:
         boot = sha256(Path("/proc/sys/kernel/random/boot_id").read_bytes()).hexdigest()
         return boot+"/"+str(os.getpid())
 
+    def standby(self):
+        env = dict(os.environ)
+        env["EMULATOR"] = subprocess.check_output(["qemu-x86_64","--version"],text=True).splitlines()[0]
+        self.child = subprocess.Popen(["qemu-x86_64","-cpu","Nehalem",sys.executable,
+                                      "relay_compute.py","standby"],stdin=subprocess.PIPE,
+                                      stdout=subprocess.PIPE,env=env,text=True)
+        return json.loads(self.child.stdout.readline())
+
     def execute(self,action,token,machine):
+        if hasattr(self,"child"):
+            message = json.dumps(dict(owner=self.identity(),token=token,machine=machine))
+            stdout,_ = self.child.communicate(message+"\n",timeout=120)
+            require(self.child.returncode==0,"standby child failed")
+            return json.loads(stdout)
         return compute(action,dict(owner=self.identity(),token=token,machine=machine))
 
 
@@ -113,13 +126,27 @@ def bill(rows,leases):
     return meter,[match_epochs(rows,leases,RUN,meter[:n]) for n in (5,6,7)]
 
 
-def receive(desk,ledger,clocks):
+def receive(desk,ledger,clocks,standby=False):
+    desk.change(SCOPE,"v1",mode="manual")
+    job,owner,slots = start(clocks)
+    if standby:
+        begin = stamp()
+        screen = ray.get(job.standby.remote(),timeout=180)
+        if ledger.receipts() or ledger.db.execute("SELECT 1 FROM leases").fetchone():
+            raise RuntimeError("standby has prior authority")
+        write("screen",dict(screen,begin=begin,end=stamp(),contract=contract(SHA,RUN),
+                            owner=owner,active_leases=0))
+        (OUT/"ready").touch()
+        until = time.monotonic()+240
+        while not (OUT/"transferred").is_file():
+            if time.monotonic()>until:
+                raise TimeoutError("no handoff")
+            time.sleep(.025)
+        clocks["pickup"] = stamp()
     source = load("source")
     machine = load("screen")["machine"]
     grant = load("grant")
     blobs = [Path("/transfer",f"step-{n}.pt").read_bytes() for n in (1,2)]
-    desk.change(SCOPE,"v1",mode="manual")
-    job,owner,slots = start(clocks)
     def issue():
         return accept(ledger,source,machine,grant,blobs,SHA,RUN,owner)
     fresh(load("screen"),time.monotonic_ns(),SHA,RUN)
@@ -154,7 +181,12 @@ def main(action):
         clocks["ray"] = stamp()
         with closing(Desk(WORK)) as desk:
             desk.configure(SCOPE,"v1")
-            result = (source if action=="source" else receive)(desk,Ledger(desk),clocks)
+            ledger = Ledger(desk)
+            if action=="source":
+                result = source(desk,ledger,clocks)
+            else:
+                result = receive(desk,ledger,clocks,action=="standby")
+                action = "target"
             write(action,result)
             print(action,result["owner"],result["slot"],result["receipts"])
     finally:

@@ -1,6 +1,7 @@
 """The Ray actor launches this single-threaded child under the order's CPU profile."""
 from contextlib import closing
 from io import BytesIO
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -55,6 +56,7 @@ def run(action,context):
         if states[0]!=rows[1]:
             raise ValueError("unexpected checkpoint state")
         clocks = dict(loaded=stamp())
+        verified = []
         for n in (3,4):
             train(policy)
             states.append(observation(policy))
@@ -64,8 +66,24 @@ def run(action,context):
             receipts.append(journal.commit(token,actor,n,payload))
             clocks["step"+str(n)] = stamp()
             receipts.append(journal.commit(token,actor,n,payload))
-        return dict(receipts=receipts,states=states,clocks=clocks)
+            # Re-open the committed bytes. Step four must use this reconstruction.
+            stored,blob = journal.read(token,actor)
+            if stored!=n or payload!=blob:
+                raise ValueError("bad post-commit read")
+            policy = empty_policy()
+            restore(policy,decode(),n)
+            validate_loaded(policy,decode())
+            checked = observation(policy)
+            if checked!=rows[n-1]:
+                raise ValueError("readback mismatch")
+            verified.append(dict(step=n,digest=sha256(blob).hexdigest(),state=checked,at=stamp()))
+        return dict(receipts=receipts,states=states,clocks=clocks,readback=verified,
+                    child=os.getpid())
 
 
 if __name__=="__main__":
-    print(json.dumps(machine() if sys.argv[1]=="screen" else run(sys.argv[1],json.load(sys.stdin))))
+    if sys.argv[1]=="standby":
+        print(json.dumps(dict(child=os.getpid(),machine=machine())),flush=True)
+        print(json.dumps(run("target",json.loads(sys.stdin.readline()))))
+    else:
+        print(json.dumps(machine() if sys.argv[1]=="screen" else run(sys.argv[1],json.load(sys.stdin))))
