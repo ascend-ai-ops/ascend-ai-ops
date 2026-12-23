@@ -1,0 +1,77 @@
+"""Rebuild the two host timelines, first durable update and net billed steps."""
+import json
+import os
+from pathlib import Path
+import sys
+from alarm_review import require,same
+from lease_bill import match_epochs
+from lease_ledger import SCOPE
+from relay_contract import claim,stamp,seal
+
+ORDER = ("target_start","download_start","downloaded","build_start","built","screen_start","screened",
+         "transfer_start","transferred","start_actor")
+
+
+def valid_clock(series):
+    for row in series:
+        require(len(row)==2 and all(type(t) is int and t>0 for t in row),"clock format")
+    for x,y in zip(series,series[1:]):
+        require(0<x[0]<y[0] and 0<x[1]<y[1] and abs((y[1]-x[1])-(y[0]-x[0]))<100_000_000,
+                "local clock discontinuity")
+
+
+def audit(data,sha,run):
+    old,new,check,permit,host = (data[k] for k in ("source","target","screen","grant","host"))
+    seal(old,sha,run)
+    machine = check["machine"]
+    require(same(claim(old,machine,sha,run),permit) and same(old["contract"],new["contract"]),
+            "grant binding")
+    require(old["receipts"]==["committed"]*2 and old["blocked"]=="denied","source continuation")
+    owner = new["owner"]
+    require(owner.startswith(machine["boot"]+"/") and owner.split("/")[-1].isdigit() and
+            new["closed"]==old["closed"]+[[owner,3,"released"]] and new["slot"]==[1,0,1],
+            "wrong slot")
+    steps = new["steps"]
+    require(steps[:2]==old["steps"] and [r[:3] for r in steps[2:]]==[[3,owner,3],[4,owner,3]]
+            and len({r[3] for r in steps})==4 and all(len(r[3])==64 for r in steps),"wrong progress")
+    require(new["receipts"]==["committed","duplicate"]*2 and new["denied"]==["denied"]*3 and
+            same(new["states"],old["machine"]["baseline"][1:]),"incorrect recovery")
+    meter = new["meter"]
+    require(len(meter)==7 and same(meter[-1],meter[-2]),"meter redelivery")
+    for event,(name,n,units,reverse,epoch) in zip(meter,
+        [("step-1",1,1,"",1),("step-2",2,1,"",1),("dropped",3,1,"",1),
+         ("step-3",3,1,"",3),("step-4",4,1,"",3),("reverse",3,-1,"dropped",1)]):
+        key = old["owner"] if epoch==1 else owner
+        require(same(event,dict(epoch=epoch,line=dict(event=name,tenant=SCOPE[0],order=SCOPE[1],
+                run=run,step=n,owner=key,units=units,reverses=reverse))),"wrong charge")
+    balance = [match_epochs(steps,new["closed"],run,meter[:n]) for n in (5,6,7)]
+    require(balance==new["balance"]==["pending","matched","matched"],"wrong balance")
+    a,b = old["clocks"],new["clocks"]
+    valid_clock([a[k] for k in ("boot","ray","actor","cut","free","sealed")])
+    valid_clock([host[k] for k in ORDER[:6]]+[check["begin"],check["end"]]+[host[k] for k in ORDER[6:]]
+                +[b[k] for k in ("boot","ray","actor","lease","loaded","step3","step4","settled")])
+    require(a["sealed"][1]<host["target_start"][1],"host clock order")
+    # Compare UTC only for the interval between runners. No shared monotonic origin assumed.
+    parts = dict(release=a["sealed"][0]-a["cut"][0],between_hosts=host["target_start"][1]-a["sealed"][1],
+                 metadata=host["build_start"][0]-host["target_start"][0],
+                 build=host["built"][0]-host["build_start"][0],
+                 calibration=host["transfer_start"][0]-host["built"][0],
+                 transfer=host["transferred"][0]-host["transfer_start"][0],
+                 launch=b["lease"][0]-host["transferred"][0],
+                 restore=b["loaded"][0]-b["lease"][0],update=b["step3"][0]-b["loaded"][0])
+    require(abs(sum(parts.values())-(b["step3"][1]-a["cut"][1]))<150_000_000,"inconsistent clocks")
+    return dict(source=old["machine"]["cpu"],target=machine["cpu"],bytes=sum(old["sizes"]),
+                parts_ns=parts,estimated_ns=sum(parts.values()),units=4,net_old=2,net_new=2,
+                lost_updates=1,duplicate_units=0,release=False)
+
+
+if __name__=="__main__":
+    if len(sys.argv)>1:
+        p = Path("out/host.json")
+        points = json.loads(p.read_bytes()) if p.exists() else {}
+        points[sys.argv[1]] = stamp()
+        p.write_text(json.dumps(points))
+    else:
+        rows = {n:json.loads(Path("out",n+".json").read_bytes()) for n in ("source","target","screen","grant","host")}
+        print(json.dumps(audit(rows,os.environ["GITHUB_SHA"],os.environ["TRIAL"]),sort_keys=True))
+        Path("relay.json").write_text(json.dumps(rows,indent=1,sort_keys=True)+"\n")
