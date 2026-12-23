@@ -33,6 +33,26 @@ def capacity(items,work):
     return dict(cpu_ns=spent,fit=fit)
 
 
+def audit_window(w,arm,items,decision):
+    records,log = w["records"],w["switches"]
+    if arm in ("protected","fifo"):
+        require(log==[],"switch in control")
+        ordered = unchanged(items,w["dispatch"],records,arm)
+    else:
+        ordered = changed(items,w["dispatch"],records,log,arm,decision)
+    metric = measure(w,ordered)
+    d = deliveries(ordered,records)
+    cap = capacity(ordered,w["work_ns"])
+    require(sum(w["work_ns"])<=sum(b-a for _,a,b,_ in records) and d["unique"]==180
+            and d["lost"]==60 and metric["matches"]==32,"CPU or delivery")
+    last = w["start"]+max(records[-1][2],w["training"]["updates"][-1][1])
+    missing = set(d["missing"])
+    tenants = [sum(i%2==k and i not in missing for i in range(180)) for k in range(2)]
+    return dict(**cap,steps=metric["steps"],tenants=tenants,
+        timely=d["timely"],protected=d["protected"],retry=d["retried_on_time"],p95_ns=d["p95_ns"],
+        switched_ns=[records[e["index"]][1]-e["tick"] for e in log]),last
+
+
 def audit(r,rev,key,label,decision,*,decoder_pair=False):
     seed = r["seed"]
     rows = [[a,b+4,c+8,16] for a,b,c in product(range(4),range(4),range(8)) if (a+b+c)%4==0]
@@ -53,23 +73,8 @@ def audit(r,rev,key,label,decision,*,decoder_pair=False):
         require((w["model"],w["engine"],w["arm"])==(model,engine,arm) and w["start"]>last,"assignment")
         for name,value in (("learner",w["initial"]),(model,w["checkpoint"])):
             require(value and checkpoints.setdefault(name,value)==value,"unpaired checkpoints")
-        records,log = w["records"],w["switches"]
-        if arm in ("protected","fifo"):
-            require(log==[],"switch in control")
-            ordered = unchanged(items,w["dispatch"],records,arm)
-        else:
-            ordered = changed(items,w["dispatch"],records,log,arm,decision)
-        metric = measure(w,ordered)
-        d = deliveries(ordered,records)
-        cap = capacity(ordered,w["work_ns"])
-        require(sum(w["work_ns"])<=sum(b-a for _,a,b,_ in records) and d["unique"]==180
-                and d["lost"]==60 and metric["matches"]==32,"CPU or delivery")
-        last = w["start"]+max(records[-1][2],w["training"]["updates"][-1][1])
-        missing = set(d["missing"])
-        tenants = [sum(i%2==k and i not in missing for i in range(180)) for k in range(2)]
-        pairs[model+"/"+engine][arm].append(dict(**cap,steps=metric["steps"],tenants=tenants,
-            timely=d["timely"],protected=d["protected"],retry=d["retried_on_time"],p95_ns=d["p95_ns"],
-            switched_ns=[records[e["index"]][1]-e["tick"] for e in log]))
+        metrics,last = audit_window(w,arm,items,decision)
+        pairs[model+"/"+engine][arm].append(metrics)
     require(last<r["end"],"incomplete run")
     if decoder_pair:
         require(checkpoints["decoder"]==checkpoints["last"],"decoder weights changed")

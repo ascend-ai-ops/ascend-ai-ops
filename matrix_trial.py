@@ -65,7 +65,7 @@ def build(model,rows):
             "ort":lambda x:session.run(None,{"requests":x})[0]}
 
 
-def run(order=ORDER,items=None,adapter=None,dispatcher=None,thread_clock=False,decoder_pair=False):
+def run(order=ORDER,items=None,adapter=None,dispatcher=None,thread_clock=False,decoder_pair=False,meter=None):
     if dispatcher is not None and (adapter is not None or items is None):
         raise ValueError("dispatch experiment requires direct, identified predictions")
     gate=admission()
@@ -131,6 +131,8 @@ def run(order=ORDER,items=None,adapter=None,dispatcher=None,thread_clock=False,d
                         due=timeline[index]
                     else:
                         until(start+due)
+                    if meter is not None:
+                        meter.before(window,index,start)
                     begin=clock()
                     if thread_clock:
                         cpu=time.thread_time_ns()
@@ -138,6 +140,8 @@ def run(order=ORDER,items=None,adapter=None,dispatcher=None,thread_clock=False,d
                     if thread_clock:
                         work.append(time.thread_time_ns()-cpu)
                     finish=clock()
+                    if meter is not None:
+                        meter.after(window,index,start)
                     if compact:
                         times[window,i]=(due,begin-start,finish-start)
                         samples[window,i]=out
