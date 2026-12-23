@@ -6,13 +6,15 @@
 
 **网络运营的判断依据。** 网元接口拥塞时，先沿订单路径核对带宽、队列、存储读写和任务等待。若时间耗在推理进程前的[请求排队](queue-priority.md)，由调度器调整提交顺序。若瓶颈位于链路，由网管在授权路径内调整流量。平台每次动作都检查租户范围、权限期限、影响面与回退条件。权限缺失就暂停该动作并通知责任人，相关记录交客户既有系统处理。
 
+**资源域如何分工**　以[企业助手换版](delivery-handoff.md)为例，网管提供路径与队列，存储团队提供卷和文件同步时间，模型服务报告计算时间，业务方核对按时交付和补做。只在有证据的环节调整资源。权限、隔离、审计与回退作为每种操作的共同条件，由客户既有体系授予或撤销。
+
 以下是公开资料对照和拟议设计。没有接入客户环境，也没有获得客户的内部规划。文献结论不计入本项目验收。
 
 ## 外部证据与设计取舍
 
 | 公开依据 | 影响本项目的决策 |
 | --- | --- |
-| [中国电信 2026 年上半年经营情况](https://www.chinatelecom.com.cn/ct/news/jtxw/168254.html)披露息壤异构调度、星辰 TokenHub、行业智能体与云网安全建设。[TM Forum L4 目标架构摘要](https://www.tmforum.org/resources/how-to-guide/ig1251c-an-level-4-target-architecture-v2-0-0/)从业务、服务、资源分解职能 | 以订单贯通三层。按场景验收自治权限，不宣称全平台已达到 L4 |
+| [中国电信 2026 年上半年经营情况](https://www.chinatelecom.com.cn/ct/news/jtxw/168254.html)披露息壤异构调度、星辰 TokenHub、行业智能体等业务。[TM Forum L4 目标架构摘要](https://www.tmforum.org/resources/how-to-guide/ig1251c-an-level-4-target-architecture-v2-0-0/)从业务、服务、资源分解职能 | 以订单贯通三层。按场景验收自治权限，不宣称全平台已达到 L4 |
 | [Microsoft Agent 365 的 Ignite 2026 公告](https://techcommunity.microsoft.com/blog/agent-365-blog/whats-new-in-microsoft-agent-365-ignite-2026/4571753)强调跨平台身份和可观测性 | 每个 Agent 登记责任人、作用范围、到期与撤权记录。提出变更和批准变更由不同角色完成 |
 | [昇腾 MindCluster](https://www.hiascend.com/cn/developer/software/mindcluster)分别提供训练续跑和推理故障隔离迁移等能力。[AWS HyperPod](https://docs.aws.amazon.com/us_en/sagemaker/latest/dg/hyperpod-observability-goodput-metrics.html)按训练过程记录有效进度和损失 | 现场先发现已有恢复控制器。给同一故障指定唯一执行者，避免 Ray 与集群控制器重复重启。将恢复后的重算与新增进度分账 |
 | [504 GPU 训练集群实证研究](https://arxiv.org/abs/2605.09370)联合分析训练日志、Prometheus 和检查点存储路径 | 用工作负载、节点、训练步和检查点编号关联存储吞吐、通信等待与重启耗时。单有卡利用率不能判定训练健康 |

@@ -64,4 +64,4 @@ python3 -B -m unittest test_engine_path test_engine_authority test_engine_archiv
 
 计时工作流分别为[服务路径](../.github/workflows/engine-path.yml)、[回执恢复](../.github/workflows/engine-restart.yml)和[静默时段](../.github/workflows/engine-idle.yml)。独立审核作业按提交和运行标识校验，不能替代客户审批。所有决定均未自动发布。
 
-下一轮先验证批准有效期和迟到的决定。在模拟旧版仍获授权、旧版已撤权两种条件下分别核对继续服务与冻结请求。将控制响应、可用性和业务首批分开记录，保留客户原指标。进程退出试验仍局限于单机决策进程，不代表 Ray 派发器、数据库或整机故障恢复。昇腾设备、真实推理引擎、跨机拓扑和运营商现场验收仍然待做。
+[后续三轮](delivery-handoff.md)已在旧版保留与撤权条件下核对批准有效期、继续服务、冻结、源端封账和接替补做。将控制响应、可用性和业务首批分开记录，保留客户原指标。进程退出试验仍局限于单机决策进程，不代表 Ray 派发器、数据库或整机故障恢复。昇腾设备、真实推理引擎、跨机拓扑和运营商现场验收仍然待做。

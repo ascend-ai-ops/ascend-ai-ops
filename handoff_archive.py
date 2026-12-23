@@ -33,5 +33,12 @@ def paired():
     return replay(*SECOND,grant_fn=partial(source_review,paired=True),review=partial(compare,paired=True))
 
 
+THIRD = ("51379356612","722e2e3e855d319a2e2dc47a748fb41514483fb0","e10ddca7c4fbde8bddcfdc283bd857173c3598a4b9aff07758584c4f3a615296")
+
+
+def lanes():
+    return replay(*THIRD,grant_fn=partial(source_review,paired="lanes"),review=partial(compare,paired="lanes"))
+
+
 if __name__=="__main__":
-    print(json.dumps(dict(first=replay(*FIRST)[-1],paired=paired()[-1]),indent=2))
+    print(json.dumps(dict(first=replay(*FIRST)[-1],paired=paired()[-1],lanes=lanes()[-1]),indent=2))

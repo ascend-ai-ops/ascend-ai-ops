@@ -145,6 +145,8 @@ def validate_case(case,row,bound,gen,base,previous):
         elif mode:
             counts["ordinary_missed"] += int(state!="accept" or finished>begin+offset+25*MS)
     if mode in LANES:
+        need(counts["seen16"]==1 and counts["injected"]==int(mode.endswith("_delay")),
+             "incomplete writer comparison")
         for intervals in lane_clocks.values():
             prev_end = 0
             for _,started,finished in sorted(intervals):

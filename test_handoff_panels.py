@@ -4,7 +4,7 @@ import unittest
 
 from handoff_archive import paired
 from handoff_metrics import FIELDS,metrics
-from handoff_panel_review import verify
+from handoff_panel_review import archived,verify
 
 
 class Monitor(unittest.TestCase):
@@ -26,3 +26,15 @@ class Monitor(unittest.TestCase):
     def test_outage_is_not_zero(self):
         with self.assertRaisesRegex(ValueError,"stage count"):
             verify([], {})
+
+    def test_pinned_monitor_and_false_recovery(self):
+        data,counts = archived()
+        self.assertEqual(counts,[36,35,36,0,36])
+        trace = data["trace"]
+        trace[3]["panels"]["1"]["writer"] = 0
+        with self.assertRaisesRegex(ValueError,"panel totals"):
+            verify(trace,data["metrics"])
+        trace[3]["panels"]["1"].clear()
+        trace[4]["alerts"] = trace[3]["alerts"]
+        with self.assertRaisesRegex(ValueError,"observation or alert"):
+            verify(trace,data["metrics"])

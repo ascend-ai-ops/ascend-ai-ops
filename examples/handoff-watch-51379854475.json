@@ -1,0 +1,337 @@
+{
+  "artifact": "sha256:8aced9b3b603b3873ccccbc84def33390bcd58c1b7f52bfabda346face59b2de",
+  "commit": "52542a8c5d5ab0961684dc194fd31e1af7216e1d",
+  "metrics": {
+    "inline": {
+      "billed": 1536,
+      "discarded": 23,
+      "late_training": 3,
+      "offered": 1536,
+      "priority_missed": 28,
+      "recovered": 520,
+      "source": 1016,
+      "standby": 0,
+      "timely": 755
+    },
+    "standby": {
+      "billed": 1536,
+      "discarded": 50,
+      "late_training": 0,
+      "offered": 1536,
+      "priority_missed": 3,
+      "recovered": 490,
+      "source": 1046,
+      "standby": 20,
+      "timely": 951
+    },
+    "wal": {
+      "billed": 1536,
+      "discarded": 23,
+      "late_training": 2,
+      "offered": 1536,
+      "priority_missed": 24,
+      "recovered": 510,
+      "source": 1026,
+      "standby": 0,
+      "timely": 885
+    },
+    "writer": {
+      "billed": 1536,
+      "discarded": 17,
+      "late_training": 0,
+      "offered": 1536,
+      "priority_missed": 22,
+      "recovered": 477,
+      "source": 1059,
+      "standby": 0,
+      "timely": 921
+    }
+  },
+  "run": "51379854475",
+  "trace": [
+    {
+      "alerts": [],
+      "name": "normal",
+      "panels": {
+        "1": {
+          "inline": 1536.0,
+          "standby": 1536.0,
+          "wal": 1536.0,
+          "writer": 1536.0
+        },
+        "2": {
+          "inline": 755.0,
+          "standby": 951.0,
+          "wal": 885.0,
+          "writer": 921.0
+        },
+        "3": {
+          "inline": 28.0,
+          "standby": 3.0,
+          "wal": 24.0,
+          "writer": 22.0
+        },
+        "4": {
+          "inline": 1016.0,
+          "standby": 1046.0,
+          "wal": 1026.0,
+          "writer": 1059.0
+        },
+        "5": {
+          "inline": 520.0,
+          "standby": 490.0,
+          "wal": 510.0,
+          "writer": 477.0
+        },
+        "6": {
+          "inline": 1536.0,
+          "standby": 1536.0,
+          "wal": 1536.0,
+          "writer": 1536.0
+        },
+        "7": {
+          "inline": 23.0,
+          "standby": 50.0,
+          "wal": 23.0,
+          "writer": 17.0
+        },
+        "8": {
+          "inline": 0.0,
+          "standby": 20.0,
+          "wal": 0.0,
+          "writer": 0.0
+        },
+        "9": {
+          "inline": 3.0,
+          "standby": 0.0,
+          "wal": 2.0,
+          "writer": 0.0
+        }
+      },
+      "up": [
+        1.0
+      ]
+    },
+    {
+      "alerts": [
+        [
+          "HandoffReceiptMissing",
+          ""
+        ]
+      ],
+      "name": "missing",
+      "panels": {
+        "1": {
+          "inline": 1536.0,
+          "standby": 1536.0,
+          "wal": 1536.0,
+          "writer": 1536.0
+        },
+        "2": {
+          "inline": 755.0,
+          "standby": 951.0,
+          "wal": 885.0,
+          "writer": 921.0
+        },
+        "3": {
+          "inline": 28.0,
+          "standby": 3.0,
+          "wal": 24.0,
+          "writer": 22.0
+        },
+        "4": {
+          "inline": 1016.0,
+          "standby": 1046.0,
+          "wal": 1026.0,
+          "writer": 1059.0
+        },
+        "5": {
+          "inline": 520.0,
+          "wal": 510.0,
+          "writer": 477.0
+        },
+        "6": {
+          "inline": 1536.0,
+          "standby": 1536.0,
+          "wal": 1536.0,
+          "writer": 1536.0
+        },
+        "7": {
+          "inline": 23.0,
+          "standby": 50.0,
+          "wal": 23.0,
+          "writer": 17.0
+        },
+        "8": {
+          "inline": 0.0,
+          "standby": 20.0,
+          "wal": 0.0,
+          "writer": 0.0
+        },
+        "9": {
+          "inline": 3.0,
+          "standby": 0.0,
+          "wal": 2.0,
+          "writer": 0.0
+        }
+      },
+      "up": [
+        1.0
+      ]
+    },
+    {
+      "alerts": [
+        [
+          "HandoffBillingMismatch",
+          "writer"
+        ]
+      ],
+      "name": "extra",
+      "panels": {
+        "1": {
+          "inline": 1536.0,
+          "standby": 1536.0,
+          "wal": 1536.0,
+          "writer": 1536.0
+        },
+        "2": {
+          "inline": 755.0,
+          "standby": 951.0,
+          "wal": 885.0,
+          "writer": 921.0
+        },
+        "3": {
+          "inline": 28.0,
+          "standby": 3.0,
+          "wal": 24.0,
+          "writer": 22.0
+        },
+        "4": {
+          "inline": 1016.0,
+          "standby": 1046.0,
+          "wal": 1026.0,
+          "writer": 1059.0
+        },
+        "5": {
+          "inline": 520.0,
+          "standby": 490.0,
+          "wal": 510.0,
+          "writer": 477.0
+        },
+        "6": {
+          "inline": 1536.0,
+          "standby": 1536.0,
+          "wal": 1536.0,
+          "writer": 1537.0
+        },
+        "7": {
+          "inline": 23.0,
+          "standby": 50.0,
+          "wal": 23.0,
+          "writer": 17.0
+        },
+        "8": {
+          "inline": 0.0,
+          "standby": 20.0,
+          "wal": 0.0,
+          "writer": 0.0
+        },
+        "9": {
+          "inline": 3.0,
+          "standby": 0.0,
+          "wal": 2.0,
+          "writer": 0.0
+        }
+      },
+      "up": [
+        1.0
+      ]
+    },
+    {
+      "alerts": [
+        [
+          "HandoffScrapeDown",
+          ""
+        ]
+      ],
+      "name": "down",
+      "panels": {
+        "1": {},
+        "2": {},
+        "3": {},
+        "4": {},
+        "5": {},
+        "6": {},
+        "7": {},
+        "8": {},
+        "9": {}
+      },
+      "up": [
+        0.0
+      ]
+    },
+    {
+      "alerts": [],
+      "name": "restored",
+      "panels": {
+        "1": {
+          "inline": 1536.0,
+          "standby": 1536.0,
+          "wal": 1536.0,
+          "writer": 1536.0
+        },
+        "2": {
+          "inline": 755.0,
+          "standby": 951.0,
+          "wal": 885.0,
+          "writer": 921.0
+        },
+        "3": {
+          "inline": 28.0,
+          "standby": 3.0,
+          "wal": 24.0,
+          "writer": 22.0
+        },
+        "4": {
+          "inline": 1016.0,
+          "standby": 1046.0,
+          "wal": 1026.0,
+          "writer": 1059.0
+        },
+        "5": {
+          "inline": 520.0,
+          "standby": 490.0,
+          "wal": 510.0,
+          "writer": 477.0
+        },
+        "6": {
+          "inline": 1536.0,
+          "standby": 1536.0,
+          "wal": 1536.0,
+          "writer": 1536.0
+        },
+        "7": {
+          "inline": 23.0,
+          "standby": 50.0,
+          "wal": 23.0,
+          "writer": 17.0
+        },
+        "8": {
+          "inline": 0.0,
+          "standby": 20.0,
+          "wal": 0.0,
+          "writer": 0.0
+        },
+        "9": {
+          "inline": 3.0,
+          "standby": 0.0,
+          "wal": 2.0,
+          "writer": 0.0
+        }
+      },
+      "up": [
+        1.0
+      ]
+    }
+  ]
+}

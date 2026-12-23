@@ -1,5 +1,7 @@
 # Prometheus 与 Grafana 服务联调
 
+[换版交付监控](../docs/delivery-handoff.md)使用[九个面板](handoff.json)分开核对按时服务与补做。离线执行 `python3 -B -c 'from handoff_panel_review import archived; print(archived()[1])'`，预期为 `[36, 35, 36, 0, 36]`。启动临时容器前先在仓库根目录执行 `python3 -B handoff_metrics.py`，再运行 `GITHUB_STEP_SUMMARY=/dev/null bash observability/handoff.sh`。
+
 [Prometheus 开发仓](https://github.com/ascend-ai-ops/prometheus) · [Grafana 开发仓](https://github.com/ascend-ai-ops/grafana) · [GitHub 联调记录](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/51026829410)
 
 在仓库根目录运行 `GITHUB_STEP_SUMMARY=/dev/null bash observability/live.sh`。三个临时容器只共享回环网络，不发布宿主机端口。运行使用 Prometheus v3.5.0、Grafana 12.1.0 发布镜像，未从开发仓构建。两个组织 fork 供源码改造，官方上游提交仍由版本清单管理。
