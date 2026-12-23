@@ -39,3 +39,30 @@ class Recovery(unittest.TestCase):
             review = reconcile(invoice,orders,grants,endpoint)
             self.assertEqual(review["posted"],posted)
             self.assertEqual(review["actions"],[[1,"disputed"],[2,"hold"],[3,"hold"],[4,"disputed"]])
+
+
+class DeliveryArchive(unittest.TestCase):
+    def test_evidence_and_forged_delivery(self):
+        from hashlib import sha256
+        import json
+        raw = Path(__file__).with_name("examples").joinpath("delivery-51308475342.json").read_bytes()
+        self.assertEqual(sha256(raw).hexdigest(),"ac35885ecca7e261dee77645460e2df85c7b6768d7900f457c56eb4a4fad128f")
+        report = json.loads(raw)
+        check = lambda d:audit(d,"08d90794f810675035d99660ac76ca1fe3c25719","51308475342")
+        self.assertEqual(check(report)["complete"],2)
+        for keys,value in [
+                (("requests",1,0,"server"),0),(("requests",2,0,"reply",1),44582),
+                (("requests",3,0,"client"),0),(("requests",1,1,"reply",0),200),
+                (("endpoint","trace",2,1),"duplicate"),(("endpoint","grants",0,2),1),
+                (("orders",0,"stored","tracking"),report["grants"]["4"]),
+                (("orders",1,"stored"),report["orders"][0]["stored"]),
+                (("orders",3,"stored"),None),(("rounds",1,"actions",0,1),"posted"),
+                (("rounds",0,"actions",1,1),"posted"),(("rounds",1,"posted"),[])]:
+            with self.subTest(keys=keys):
+                altered = deepcopy(report)
+                dst = altered
+                for k in keys[:-1]:
+                    dst = dst[k]
+                dst[keys[-1]] = value
+                with self.assertRaises(ValueError):
+                    check(altered)

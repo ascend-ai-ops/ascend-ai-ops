@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[文件交付中断](docs/file-delivery.md)运行 `python3 -B -m unittest test_delivery` 验证端点提交、发送中断、客户端退出、重复读取与两次模拟入账。
+
 [同轮监控与文件授权](docs/site-window.md)用 `python3 -B -m unittest test_site_window` 复核 22 帧和独立文件端回执。运行 `python3 -B window_questions.py` 复查跨域取样策略的反例。
 
 [只读网口和挂载探查](docs/site-path.md)用 `python3 -B -m unittest test_site_path` 复核实际断链与错挂卷。运行 `python3 -B site_replay.py` 检查 66 个离线组合。
