@@ -128,6 +128,10 @@ def window(case,arm,rules,key,main,extra,reference,blobs,root,desk):
     token = ledger.issue("previous",30_000*MS)
     for step,blob in enumerate(blobs,1):
         require(ledger.commit(token,"previous",step,blob)=="committed","missing prior step")
+    writer = pending = None
+    if "delay" in case:
+        from control_wait import Writer
+        writer = Writer(root,token,case["delay"])
     arrivals = case["due"]
     queue = Queue(len(arrivals),True,now,ready,main.infer.remote,extra.infer.remote)
     start = now()+10*MS
@@ -136,8 +140,17 @@ def window(case,arm,rules,key,main,extra,reference,blobs,root,desk):
     shared = []
     available = True
 
+    def submit(result):
+        nonlocal handoff,available
+        marks["released"],marks["interval"] = result
+        available = False
+        marks["drain"] = now()
+        handoff = extra.transfer.remote(root,reference,mode)
+
     def pump():
         nonlocal available
+        if pending is not None and handoff is None and pending.done():
+            submit(pending.result())
         queue.pump()
         if handoff is not None and "returned" not in marks and ready(handoff):
             marks["returned"] = now()
@@ -156,11 +169,11 @@ def window(case,arm,rules,key,main,extra,reference,blobs,root,desk):
             sleep(min(left,350000)/1e9)
 
     # Release timers have their own events even in gaps without inference traffic.
-    events = sorted([(offset,i) for i,offset in enumerate(arrivals)]+[(boundary(arm,rules),-2),(case["cut"],-1)])
+    events = sorted([(offset,i) for i,offset in enumerate(arrivals)]+[(boundary("demand" if writer else arm,rules),-2),(case["cut"],-1)])
     for offset,i in events:
         wait_until(offset)
         if i==-2:
-            mode = resolve(arm,rules,arrivals[:len(queue.admissions)])
+            mode = "demand" if writer else resolve(arm,rules,arrivals[:len(queue.admissions)])
             marks["decide"] = now()
             if mode not in ("demand","cached"):
                 available = False
@@ -168,6 +181,13 @@ def window(case,arm,rules,key,main,extra,reference,blobs,root,desk):
         elif i==-1:
             available = False
             marks["cut"] = now()
+            if writer:
+                if arm=="inline":
+                    submit(writer.commit())
+                else:
+                    available = arm=="serve"
+                    pending = writer.pool.submit(writer.commit)
+                continue
             if case["manual"]:
                 desk.change(SCOPE,"v2",mode="manual")
             else:
@@ -187,6 +207,10 @@ def window(case,arm,rules,key,main,extra,reference,blobs,root,desk):
     while queue.waiting():
         pump()
         sleep(.0003)
+    if writer:
+        if handoff is None:
+            submit(pending.result(timeout=10))
+        writer.close()
     result = get(handoff)
     screen = get(pre) if pre is not None else None
     pump()
@@ -203,7 +227,12 @@ def window(case,arm,rules,key,main,extra,reference,blobs,root,desk):
 
 def run(site,commit,trial):
     rotate = os.environ.get("REUSE")=="rotate"
-    if os.environ.get("REUSE")=="1" or rotate:
+    stall = os.environ.get("CONTROL_WAIT")=="1"
+    if stall:
+        from control_wait import schedules,WAYS,DELAYS
+        arms,rules = WAYS,{}
+        seal = dict(arms=WAYS,delays=DELAYS)
+    elif os.environ.get("REUSE")=="1" or rotate:
         from capacity_cache import CACHE_ARMS,TTL
         arms,rules = CACHE_ARMS,{}
         seal = dict(arms=arms,ttl=TTL)
@@ -233,7 +262,8 @@ def run(site,commit,trial):
                   cases=[],release=False)
     if site=="return":
         report["withdrawals"] = []
-    for j,case in enumerate(design(seed,site,arms,rotate)):
+    plan = schedules(seed,site) if stall else design(seed,site,arms,rotate)
+    for j,case in enumerate(plan):
         series = []
         for arm in case["order"]:
             key = f"{trial}/{site}/{j}/{arm}"

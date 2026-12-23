@@ -84,7 +84,7 @@ def orders(row,case,host,prior,actor,when):
                    wasted_cpu_ns=spent if manual else 0)
 
 
-def inference(row,case,workers):
+def inference(row,case,workers,serve_until=None):
     calls,admit = row["calls"],row["admissions"]
     require(len(calls)==len(admit)==len(case["due"]),"missing requests")
     begin,marks,mode = row["start"],row["marks"],row["mode"]
@@ -98,7 +98,7 @@ def inference(row,case,workers):
                 begin+offset<=at<=sent and last<=at,"request timing or result")
         last = at
         if worker==extra:
-            enabled = at<marks["cut"] and (mode in ("demand","cached") or at<marks["decide"] or
+            enabled = at<(serve_until or marks["cut"]) and (mode in ("demand","cached") or at<marks["decide"] or
                         (mode=="screen" and at>=marks["screened"]))
             require(i%2 and sent==at and (enabled or at>=marks["returned"]),"replica unavailable")
             timeline.append((start,end))
@@ -128,7 +128,12 @@ def audit(raw,site,commit,trial,arms=ARMS,rules=None,rotate=False):
     require(len(actors)==len(set(actors))==2 and all(a.isdigit() for a in actors) and
             same(raw["workers"][0][1],raw["workers"][1][1]) and
             raw["workers"][0][1]["exact_matches"]==32,"replicas")
-    cases = list(design(raw["seed"],site,arms,rotate))
+    stall = arms==["inline","offload","serve"]
+    if stall:
+        from control_wait import schedules
+        cases = list(schedules(raw["seed"],site))
+    else:
+        cases = list(design(raw["seed"],site,arms,rotate))
     require(len(cases)==len(raw["cases"]),"trial count")
     results = []
     last = 0
@@ -138,18 +143,23 @@ def audit(raw,site,commit,trial,arms=ARMS,rules=None,rotate=False):
         arm_results = {}
         for row in rows["series"]:
             arm = row["arm"]
+            rule = "demand" if stall else arm
             require(row["key"]==f"{trial}/{site}/{j}/{arm}" and last<row["start"] and
-                    row["mode"]==resolve(arm,rules,[t for t in case["due"] if t<boundary(arm,rules)]),"policy or timeline")
+                    row["mode"]==resolve(rule,rules,[t for t in case["due"] if t<boundary(rule,rules)]),"policy or timeline")
             last = row["done"]
-            stats = orders(row,case,host,raw["prior"],actors[1],boundary(arm,rules))
-            stats.update(inference(row,case,actors))
+            stats = orders(row,case,host,raw["prior"],actors[1],boundary(rule,rules))
+            switch = row["marks"]["drain"] if stall and arm=="serve" else None
+            stats.update(inference(row,case,actors,switch))
+            if stall:
+                from control_wait import check
+                stats.update(check(row,case))
             if rules:
                 from capacity_search import GOALS,loss
                 for goal in GOALS:
                     stats[goal+"_loss"] = loss(dict(misses=stats["miss"],offered=stats["batches"],
                         late=stats["late"],preparation=stats["screen_cpu_ns"]+stats["idle_ns"]),goal)
             arm_results[arm] = stats
-        results.append((case["load"],arm_results))
+        results.append((case["delay"] if stall else case["load"],arm_results))
     return results
 
 
@@ -160,6 +170,9 @@ def compare(data,commit,trial):
     from capacity_cache import CACHE_ARMS,TTL,verify_cache
     rotate = data["a"].get("proposals")==sha(dict(arms=CACHE_ARMS,ttl=TTL,rotation=6))
     cache = rotate or data["a"].get("proposals")==sha(dict(arms=CACHE_ARMS,ttl=TTL))
+    if data["a"].get("proposals")==sha(dict(arms=["inline","offload","serve"],delays=[0,40,97,153])):
+        from control_wait import report
+        return report(data,commit,trial,audit)
     if cache:
         require(data["b"]["proposals"]==data["a"]["proposals"],"cache contract")
         arms = CACHE_ARMS
