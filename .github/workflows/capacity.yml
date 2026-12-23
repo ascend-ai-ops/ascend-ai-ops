@@ -1,0 +1,84 @@
+name: Measure inference cost of reserving a training slot
+on:
+  workflow_dispatch:
+    inputs:
+      replay_only:
+        description: Only verify retained checkpoints and regression tests
+        type: boolean
+        default: false
+permissions:
+  contents: read
+env:
+  TRIAL: ${{ github.run_id }}-${{ github.run_attempt }}
+jobs:
+  receipts:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - if: inputs.replay_only
+        run: python3 -B -m unittest -v
+      - if: inputs.replay_only != true
+        run: python3 -B -m unittest -v test_capacity test_relay_contract
+  timed:
+    needs: receipts
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: [a,b]
+    if: inputs.replay_only != true && github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ray-ascend
+          ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
+          path: ray-source
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ascend-serving
+          ref: fa951f87b014aa2045694051c9488ce3c5fba8e6
+          path: serving-source
+          persist-credentials: false
+      - name: Compare standby policies on identical arrivals
+        env:
+          SITE: ${{ matrix.sample }}
+        run: |
+          cat order.Dockerfile capacity.Dockerfile | docker build -t capacity -f - .
+          trap 'docker rm -f trial >/dev/null 2>&1 || true' EXIT
+          docker run --name trial --network none --cpus=2 --memory=6g --shm-size=512m --init -e SITE -e GITHUB_SHA -e TRIAL capacity python -Bu capacity_live.py
+          docker cp trial:/tmp/result.json capacity-$SITE.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capacity-${{ matrix.sample }}
+          path: capacity-${{ matrix.sample }}.json
+          retention-days: 14
+          if-no-files-found: error
+  independent-review:
+    needs: timed
+    timeout-minutes: 3
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: capacity-*
+          merge-multiple: true
+      - shell: bash
+        run: python3 -B capacity_review.py "$GITHUB_SHA" "$TRIAL" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capacity-review
+          path: capacity-review.json
+          retention-days: 14
+          if-no-files-found: error

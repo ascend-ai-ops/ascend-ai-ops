@@ -1,0 +1,43 @@
+from contextlib import closing
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+
+from assistant_drill import Desk
+from capacity_plan import ARMS,LOOK,design,policy,acquire
+from capacity_review import ordered
+from lease_ledger import Ledger,SCOPE
+from relay_contract import stage
+
+
+class Capacity(TestCase):
+    def test_visibility(self):
+        for case in design(123,"a"):
+            self.assertEqual(set(case["order"]),set(ARMS))
+            for arm in ARMS:
+                with self.assertRaises(ValueError):
+                    policy(arm,case["due"])
+                self.assertIn(policy(arm,[t for t in case["due"] if t<LOOK]),ARMS)
+        for series in ((1,1,3),(0,1,2),(1,3,2),(1,2,3.0)):
+            with self.assertRaises(ValueError):
+                ordered(*series)
+
+    def test_policy_change_and_live_owner(self):
+        for mode in ("manual","auto","awaiting_transfer"):
+            with TemporaryDirectory() as folder,closing(Desk(folder)) as desk:
+                desk.configure(SCOPE,"v1")
+                ledger = Ledger(desk)
+                old = ledger.issue("previous",5_000_000_000)
+                stage(desk,"awaiting_transfer")
+                with self.assertRaises(RuntimeError):
+                    acquire(ledger,"early")
+                self.assertEqual(desk.snapshot(SCOPE),("v1",1,"awaiting_transfer",2,0))
+                ledger.close(old,"previous")
+                if mode!="awaiting_transfer":
+                    desk.change(SCOPE,"v2",mode=mode)
+                    with self.assertRaises(PermissionError):
+                        acquire(ledger,"worker")
+                else:
+                    acquire(ledger,"worker")
+                    self.assertEqual(desk.current(SCOPE),("v1","auto",3))
+                    with self.assertRaises(PermissionError):
+                        acquire(ledger,"duplicate")
