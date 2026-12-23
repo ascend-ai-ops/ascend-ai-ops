@@ -71,17 +71,23 @@ def transitions(case,row,generation):
                 p95=sorted(durations)[ceil(len(durations)*.95)-1])
 
 
-def audit(raw,fixed,sample):
+def audit(raw,fixed,sample,recovery=False):
     base = header(raw,fixed,sample)
     weights = catalog(raw)
     replica = sha(raw["catalogs"][1]["versions"])
-    blocks = list(schedule(raw["seed"],sample))
+    scenarios = schedule
+    label = "path"
+    if recovery:
+        from engine_restart import restart_schedule
+        from engine_recovery_review import check_journal
+        scenarios,label = restart_schedule,"treatment"
+    blocks = list(scenarios(raw["seed"],sample))
     need(len(raw["rows"])==len(blocks)==8,"incomplete schedule")
     previous = generation = 0
     records = []
     for block,case in zip(raw["rows"],blocks):
         trials = block["trials"]
-        need(sha(case)==block["input"] and [x["path"] for x in trials]==case["order"],"unmatched block")
+        need(sha(case)==block["input"] and [x[label] for x in trials]==case["order"],"unmatched block")
         need(len({sha(t["training"]["result"]) for t in trials})==1,"training drift")
         for row in trials:
             generation += 1
@@ -94,6 +100,9 @@ def audit(raw,fixed,sample):
             stats.update(path=row["path"],shape=case["shape"],scenario=case["scenario"],
                          overlap=sum(c[2]<row["training"]["end"] and row["training"]["start"]<c[3]
                                      for c in row["calls"]))
+            if recovery:
+                check_journal(row,fixed,sample,raw["seed"],generation)
+                stats.update(treatment=row["treatment"])
             records.append(stats)
     return weights,records
 

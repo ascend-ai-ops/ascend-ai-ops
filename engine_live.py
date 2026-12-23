@@ -1,5 +1,6 @@
 """Ray workers keep both CPU backends warm. Only checked paths see service work."""
 from hashlib import sha256
+from contextlib import nullcontext
 import io
 import json
 import os
@@ -126,7 +127,8 @@ class Service(WorkerCore):
 
 
 class Router:
-    def __init__(self,online,shared,generation,path):
+    def __init__(self,online,shared,generation,path,authority=None):
+        self.authority = authority
         self.online,self.shared = online,shared
         self.generation = generation
         self.epoch = 0
@@ -140,7 +142,7 @@ class Router:
             return
         sent = clock()
         start,done,result = get(self.online.probe.remote(self.generation,phase))
-        self.epoch = after_probe(phase,result)
+        self.epoch = (self.authority.decide(phase,result) if self.authority else after_probe(phase,result))
         if self.epoch==phase:
             self.thresholds = ()
         self.changes.append([i,sent,start,done,clock(),result])
@@ -163,12 +165,25 @@ def experiment(fixed,sample):
     remaining = ray.available_resources().get("CPU",0)
     generation = 0
     rows = []
-    for case in schedule(seed,sample):
+    recovery = "authority" in fixed
+    scenarios = schedule
+    if recovery:
+        from engine_authority import Authority
+        from engine_restart import restart_schedule,scope
+        scenarios = restart_schedule
+    for case in scenarios(seed,sample):
         trials = []
-        for path in case["order"]:
+        for label in case["order"]:
             generation += 1
-            router = Router(online,shared,generation,path)
-            row = window(case,"reserve",online,shared,True,case["shape"]=="burst",True,router)
+            path,_,fault = label.partition("@")
+            context = nullcontext()
+            if recovery and fault!="direct":
+                context = Authority(scope(fixed,sample,seed,generation,label),fault)
+            with context as authority:
+                router = Router(online,shared,generation,path,authority)
+                row = window(case,"reserve",online,shared,True,case["shape"]=="burst",True,router)
+                if recovery:
+                    row.update(treatment=label,journal=authority.snapshot() if authority else None)
             row.update(path=path,ready=router.ready,changes=router.changes,prioritize=case["shape"]=="burst")
             trials.append(row)
         rows.append(dict(input=sha(case),trials=trials))
