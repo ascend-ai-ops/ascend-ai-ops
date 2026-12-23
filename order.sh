@@ -2,9 +2,10 @@
 set -euo pipefail
 name=evening-$$
 secret=$(openssl rand -hex 20)
-trap 'docker rm -f "$name-grafana" "$name-prom" "$name" >/dev/null 2>&1 || true' EXIT
+signals=$(mktemp -d)
+trap 'docker unpause "$name-grafana" >/dev/null 2>&1 || true; rm -rf "$signals"; docker rm -f "$name-grafana" "$name-prom" "$name" >/dev/null 2>&1 || true' EXIT
 docker build -f order.Dockerfile -t "$name" .
-docker run -d --name "$name" --network none --init --cpus=2 --memory=6g --shm-size=512m \
+docker run -d --name "$name" -v "$signals:/signals" -e ORDER_OUTAGE="${ORDER_OUTAGE:-0}" --network none --init --cpus=2 --memory=6g --shm-size=512m \
   -e ORDER_RUN="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" -e GITHUB_SHA="$GITHUB_SHA" -e GF_SECURITY_ADMIN_PASSWORD="$secret" "$name" sleep 540
 docker run -d --name "$name-prom" --network "container:$name" \
   -v "$PWD/evening.yml:/etc/prom.yml:ro" prom/prometheus:v3.5.0 \
@@ -12,6 +13,10 @@ docker run -d --name "$name-prom" --network "container:$name" \
 docker run -d --name "$name-grafana" --network "container:$name" \
   -e GF_SECURITY_ADMIN_PASSWORD="$secret" -e GF_ANALYTICS_REPORTING_ENABLED=false \
   -e GF_ANALYTICS_CHECK_FOR_UPDATES=false -e GF_PLUGINS_PREINSTALL_DISABLED=true grafana/grafana:12.1.0
-docker exec "$name" python -u order_live.py
+if [[ "${ORDER_OUTAGE:-0}" == 1 ]]; then
+  python3 -B outage_host.py "$name" "$signals"
+else
+  docker exec "$name" python -u order_live.py
+fi
 docker cp "$name:/tmp/order.json" order.json
 python3 -B order_review.py order.json "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" | tee -a "$GITHUB_STEP_SUMMARY"
