@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[接管、在途训练与告警计时](docs/inflight.md)运行 `python3 -B inflight_evidence.py`，重算从请求到达到持久化回执返回的五段耗时，核对两个控制进程退出、助手换版、旧提交拒绝和合成账单。
+
 [备用算力和全域收益](docs/capacity.md)运行 `python3 -B capacity_evidence.py`，核对固定策略、留出流量、独立否决、隔离回退和训练校准开销。
 
 [训练换机与人工接管](docs/relay.md)运行 `python3 -B relay_evidence.py`。四轮独立回放，分别核对备用容量、恢复时长、可读进度和合成费用。末轮增加项目版本和控制权验收。

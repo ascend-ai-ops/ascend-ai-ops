@@ -18,7 +18,7 @@
 
 [![七层目标架构与两级 RSI 反馈回路](https://raw.githubusercontent.com/ascend-ai-ops/ascend-ai-ops/codex/platform/docs/overview.png)](https://raw.githubusercontent.com/ascend-ai-ops/ascend-ai-ops/codex/platform/docs/overview.png)
 
-[高峰期要不要预留算力](docs/capacity.md)　·　[训练任务如何换机](docs/relay.md)　·　[哪些操作由客户决定](docs/operator-scope.md)
+[人工接管时如何保障业务](docs/inflight.md)　·　[高峰期要不要预留算力](docs/capacity.md)　·　[训练任务如何换机](docs/relay.md)　·　[哪些操作由客户决定](docs/operator-scope.md)
 
 ## 视频讲解
 
