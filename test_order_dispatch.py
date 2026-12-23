@@ -53,3 +53,45 @@ class RecoveredOrder(unittest.TestCase):
         for change in (dict(epoch=[5]),dict(up=[0]),dict(failed=4),dict(free=[1,1,0]),
                        dict(at=100),dict(online=[1]),dict(training=[0])):
             self.assertFalse(stable([start,dict(end,**change)],201))
+
+    def test_live_deployment_plans(self):
+        source = archive("51359342491","cd29e8de659aa2a2739d6d76edd40c4b847c25700df2fd731e798c30e2f531ab")
+        def check(data):
+            return audit(data,"3444a5564e858c624fbd1063a59702b2bc6d2fa6","51359342491-1")
+        summary = check(source)
+        self.assertEqual([summary[k] for k in ("snapshot_candidates","deployment_candidates",
+                                              "reuse_candidates","applied")],[4,1,6,0])
+        self.assertEqual((summary["late"],summary["rejected_replays"],summary["training_units"]),(0,5,4))
+        for case in ("missing","compiler","early","capacity","frame","freeze","return",
+                     "automatic","clock","bind","deadline","route","grant"):
+            data = deepcopy(source)
+            payload = data["planning"]
+            rows = payload["track"]
+            if case=="missing":
+                del data["planning"]
+            elif case=="compiler":
+                payload["compiler"]="0"*64
+            elif case=="early":
+                rows[8]["plans"]["deploy"] = rows[9]["plans"]["deploy"]
+            elif case=="capacity":
+                rows[5]["free"][0] = 3
+            elif case=="frame":
+                payload["readings"][-1]["failed"] += 1
+            elif case=="freeze":
+                rows[3]["plans"]["adopt"] = rows[5]["plans"]["adopt"]
+            elif case=="return":
+                rows[5]["returning"] = 0
+            elif case=="automatic":
+                rows[9]["plans"]["deploy"]["auto_apply"] = True
+            elif case=="clock":
+                rows[0]["end"] = rows[0]["start"]
+            elif case=="bind":
+                rows[5]["policy"][3] = 1
+            elif case=="deadline":
+                rows[9]["end"] = payload["readings"][-1]["at"]+1_000_000_000
+            elif case=="route":
+                rows[5]["plans"]["adopt"]["route"] = "https://other.invalid"
+            else:
+                rows[9]["plans"]["deploy"]["epoch"] = 1
+            with self.subTest(case=case),self.assertRaises(ValueError):
+                check(data)
