@@ -1,0 +1,84 @@
+name: Restore Ray checkpoints through one-use HTTP delivery
+on:
+  workflow_dispatch:
+    inputs:
+      replay_only:
+        description: Only verify retained checkpoints and regression tests
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  receipts:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest -v
+  actors:
+    needs: receipts
+    if: inputs.replay_only != true && github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ray-ascend
+          ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
+          path: ray-source
+          persist-credentials: false
+      - name: Recover training, fence the meter and restore using only downloaded checkpoints
+        shell: bash
+        run: |
+          docker build -t usage-lab -f files.Dockerfile .
+          cleanup() {
+            docker rm -f collector vault1 vault2 vault3 meter spare journal reader trainers >/dev/null 2>&1 || true
+            docker network rm read-net usage-net journal-net || true
+            docker volume rm meter-data spare-data journal-data || true
+          }
+          trap cleanup EXIT
+          docker network create --internal usage-net
+          docker network create --internal journal-net
+          python3 -Bu fork_trial.py || {
+            for node in trainers meter spare journal; do
+              docker logs "$node" 2>&1 | tail -20 | cut -c1-250 || true
+            done
+            exit 1
+          }
+          docker network create --internal read-net
+          python3 -Bu checkpoint_bridge.py
+          cp export/trace.json received/trace.json
+          docker run --rm --network none --cpus 2 --memory 4g -v "$PWD/received:/export:ro" usage-lab python -u file_live.py verify >recovered.json
+          python3 -B - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("recovered.json").read_bytes())
+          report.update(json.loads(Path("fork-trace.json").read_bytes()))
+          report["transfer"] = json.loads(Path("transfer.json").read_bytes())
+          Path("checkpoint.json").write_text(json.dumps(report))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checkpoint
+          path: checkpoint.json
+          retention-days: 14
+          if-no-files-found: error
+  independent-review:
+    needs: actors
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: checkpoint
+      - run: python3 -B checkpoint_read_review.py "$GITHUB_SHA" "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash

@@ -37,21 +37,40 @@ def probe(config):
     return report
 
 
-def fetch(source,target,permit=None):
-    from http.client import HTTPConnection, HTTPException
-    from time import monotonic_ns
-    start = monotonic_ns()
-    conn = HTTPConnection(target,8081,timeout=2,source_address=(source,0))
+MAX_OBJECT = 8*1024*1024
+
+
+def read_object(response):
+    from http.client import HTTPException
+    lengths = response.headers.get_all("Content-Length",[])
+    if (response.getheader("Transfer-Encoding") is not None or len(lengths)!=1 or
+            not lengths[0].isascii() or not lengths[0].isdigit() or len(lengths[0])>8 or
+            not 0<=int(lengths[0])<=MAX_OBJECT or response.length!=int(lengths[0])):
+        raise HTTPException("missing, ambiguous or oversized object length")
+    # HTTPResponse.read with no size enforces its already bounded Content-Length.
+    return response.read()
+
+
+def receive(source,target,permit=None):
+    from http.client import HTTPConnection
+    conn = HTTPConnection(target,8081,timeout=4,source_address=(source,0) if source else None)
     try:
         conn.request("GET","/receipt",headers={"X-Lab-Read":permit} if permit else {})
         res = conn.getresponse()
-        data = res.read(100000)
-        return dict(status=res.status,bytes=len(data),object=digest(data),
-                    elapsed_ns=monotonic_ns()-start)
-    except (OSError,HTTPException):
-        return dict(status=0,elapsed_ns=monotonic_ns()-start)
+        return res.status,read_object(res)
     finally:
         conn.close()
+
+
+def fetch(source,target,permit=None):
+    from http.client import HTTPException
+    from time import monotonic_ns
+    start = monotonic_ns()
+    try:
+        status,data = receive(source,target,permit)
+        return dict(status=status,bytes=len(data),object=digest(data),elapsed_ns=monotonic_ns()-start)
+    except (OSError,HTTPException):
+        return dict(status=0,elapsed_ns=monotonic_ns()-start)
 
 
 def choose(frame,expected,allowed):

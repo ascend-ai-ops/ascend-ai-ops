@@ -32,7 +32,7 @@ jobs:
         run: |
           mkdir lab
           mkdir lab/examples
-          cp delivery_trial.py delivery_book.py site_guard.py lab/
+          cp delivery_trial.py delivery_book.py site_path.py site_guard.py lab/
           cp examples/fork-51300143809.json lab/examples/
           docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
             --user 65534:65534 --memory 256m --cpus 1 --tmpfs /tmp:rw,noexec,nosuid,size=16m,mode=1777 \

@@ -15,6 +15,7 @@ from time import monotonic_ns
 from uuid import uuid4
 
 from delivery_book import expect, initialize, recover, reconcile, existing, save
+from site_path import read_object
 from site_guard import Handler, audit, setup, transition
 
 PAYLOAD = Path(__file__).resolve().parent/"examples/fork-51300143809.json"
@@ -56,7 +57,7 @@ def download(seq,key,port,fault):
     try:
         conn.request("GET","/receipt",headers={"X-Lab-Read":key})
         reply = conn.getresponse()
-        body = reply.read()
+        body = read_object(reply)
         if reply.status==200:
             save("client.db",seq,reply.getheader("X-Delivery"),body)
             if fault=="client_saved":
