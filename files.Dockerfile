@@ -8,5 +8,5 @@ COPY examples/pathtrace-51275937813.json examples/
 COPY restart_controller.py restart_trial.py meter_service.py meter_outbox.py meter_volume.py meter_node.py ./
 COPY fork_journal.py fork_node.py ./
 COPY site_guard.py site_path.py delivery_book.py checkpoint_client.py ./
-COPY journey_node.py journey_restore.py ./
+COPY journey_node.py journey_restore.py recovery_node.py ./
 COPY site_path.py /probe.py
