@@ -2,6 +2,10 @@ name: Compare adaptive queue relief across writer file and transport waits
 on:
   workflow_dispatch:
     inputs:
+      irregular:
+        description: Test fallible notices and bursty arrivals under the same CPU quota
+        type: boolean
+        default: false
       restricted:
         description: Compare serial admission after the secondary has become unavailable
         type: boolean
@@ -27,7 +31,7 @@ on:
         type: boolean
         default: false
 env:
-  PROFILE: ${{ inputs.restricted && 'turn' || inputs.overlap && 'overlap' || inputs.live_gate && 'live' || inputs.retest && 'retest' || inputs.confirmed && 'confirmed' || 'pressure' }}
+  PROFILE: ${{ inputs.irregular && 'irregular' || inputs.restricted && 'turn' || inputs.overlap && 'overlap' || inputs.live_gate && 'live' || inputs.retest && 'retest' || inputs.confirmed && 'confirmed' || 'pressure' }}
 permissions:
   contents: read
 jobs:
@@ -47,6 +51,8 @@ jobs:
           path: interruption.json
           retention-days: 14
           if-no-files-found: error
+      - if: env.PROFILE == 'irregular'
+        run: python3 -B irregular.py "$GITHUB_SHA" "$GITHUB_RUN_ID"
       - if: env.PROFILE == 'overlap'
         run: python3 -B pressure_overlap.py "$GITHUB_SHA" "$GITHUB_RUN_ID"
       - if: env.PROFILE == 'live' || env.PROFILE == 'turn'
@@ -73,7 +79,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: ascend-ai-ops/ray-ascend
-          ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
+          ref: de511ca906b36322e703402f69d5d68170c8ac8a
           path: ray-source
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -90,7 +96,7 @@ jobs:
         env:
           SAMPLE: a
         run: |
-          cat order.Dockerfile slots.Dockerfile engine.Dockerfile handoff.Dockerfile | docker build -t slot-lab -f - .
+          cat order.Dockerfile slots.Dockerfile engine.Dockerfile handoff.Dockerfile runtime.Dockerfile | docker build -t slot-lab -f - .
           if [[ "$PROFILE" == live || "$PROFILE" == turn ]]; then
             bash delivery_gate.sh
             exit 0
@@ -136,7 +142,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: ascend-ai-ops/ray-ascend
-          ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
+          ref: de511ca906b36322e703402f69d5d68170c8ac8a
           path: ray-source
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -154,7 +160,7 @@ jobs:
         env:
           SAMPLE: b
         run: |
-          cat order.Dockerfile slots.Dockerfile engine.Dockerfile handoff.Dockerfile | docker build -t slot-lab -f - .
+          cat order.Dockerfile slots.Dockerfile engine.Dockerfile handoff.Dockerfile runtime.Dockerfile | docker build -t slot-lab -f - .
           trap 'docker rm -f slots >/dev/null 2>&1 || true' EXIT
           docker run --name slots --network none --cpus=2 --memory=6g --shm-size=512m --init -e SAMPLE -v "$PWD/slot-seal.json:/seal.json:ro" -v "$PWD/slot-a.json:/source.json:ro" -v "$PWD/slot-grant.json:/grant.json:ro" slot-lab python -Bu handoff_live.py
           docker cp slots:/tmp/result.json slot-$SAMPLE.json

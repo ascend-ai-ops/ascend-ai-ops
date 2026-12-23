@@ -7,4 +7,4 @@ COPY handoff_pair.py ./
 COPY pressure_retest.py ./
 COPY delivery_gate.py delivery_gate_live.py ./
 COPY pressure_overlap.py ./
-COPY delivery_turn.py ./
+COPY delivery_turn.py irregular.py ./

@@ -9,7 +9,8 @@ from slot_protocol import MS,sha
 from slot_review import need
 
 TRIAL = ARMS+("borrow",)
-SUPPORTED = TRIAL+("guarded",)
+from irregular import ARMS as IRREGULAR
+SUPPORTED = TRIAL+("guarded",)+IRREGULAR
 PRIOR = "51383318094"
 DESIGN = "48dc68c900ef684df4616e7ba08f4ca14d1131d47ffda0197951c7567c9cbf46"
 # Two unaffected permission controls preserve both expiry modes and stale replies.

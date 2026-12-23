@@ -6,6 +6,7 @@ from threading import get_native_id
 from delivery_pressure import Pressure,pressure_schedule
 from delivery_turn import Turn
 import pressure_overlap
+import irregular
 from pressure_retest import SUPPORTED,blocks
 from delivery_lanes import LANES,STALL_MS,lane_schedule
 import json
@@ -109,12 +110,20 @@ def run_case(fixed,scope,case,gen,endpoint,trainer,pool,ledger,writer=None,urgen
         if mode!="shared":
             raise ValueError("ungranted secondary")
         pressure = Turn(pressure,begin)
+    arrivals = case.get("arrivals",ARRIVALS)
+    sampled = "irregular" in fixed
+    if sampled:
+        from cpu_runtime import point
+        samples = [point()]
+        pressure = irregular.Admission(pressure,begin,mode)
     pending,events = {},[]
     job = train = approval = None
     applied = False
     next_index = 0
-    while pending or next_index<len(ARRIVALS) or not applied:
-        if case.get("turn"):
+    while pending or next_index<len(arrivals) or not applied:
+        if sampled and clock()-samples[-1][-1]>=fixed["sample_ns"]:
+            samples.append(point())
+        if sampled or case.get("turn"):
             pressure.tick()
         now = clock()
         if train is None and now>=begin+case["train"]:
@@ -127,7 +136,7 @@ def run_case(fixed,scope,case,gen,endpoint,trainer,pool,ledger,writer=None,urgen
             used = clock()
             decision = authorize(scope,approval,used,begin)
             applied = True
-        if next_index<len(ARRIVALS) and now>=begin+ARRIVALS[next_index]:
+        if next_index<len(arrivals) and now>=begin+arrivals[next_index]:
             i = next_index
             next_index += 1
             dispatched = clock()
@@ -140,12 +149,21 @@ def run_case(fixed,scope,case,gen,endpoint,trainer,pool,ledger,writer=None,urgen
                 event["state"] = "frozen"
             else:
                 hold = begin+fixed["holds"][str(i)] if (i,epoch) in ((18,0),(39,1)) else None
+                if sampled:
+                    event["priority"] = i in case["priority"]
+                    if i==15:
+                        event.update(notice=case["hint"],due=begin+arrivals[i])
+                    event["rpc"] = clock()
                 ref = endpoint.guarded.remote(gen,epoch,i,limit,hold)
+                if sampled:
+                    event["submitted"] = clock()
                 pending[ref] = event
         if pending:
             for ref in ray.wait(list(pending),num_returns=1,timeout=0)[0]:
                 event = pending.pop(ref)
                 checked,answer,returned = get(ref)
+                if sampled:
+                    event["collected"] = clock()
                 event.update(checked=checked,answer=answer,returned=returned)
                 if answer is None:
                     event.update(state="stopped",consumed=clock())
@@ -170,17 +188,21 @@ def run_case(fixed,scope,case,gen,endpoint,trainer,pool,ledger,writer=None,urgen
                         writes.append((event,writer.submit(ledger.deliver,*args)))
                     else:
                         event.update(ledger.deliver(*args))
-        if next_index==len(ARRIVALS) or clock()<begin+ARRIVALS[next_index]:
+        if next_index==len(arrivals) or clock()<begin+arrivals[next_index]:
             sleep(.00045)
     training = get(train)
     if pressure:
         pressure.drain()
     for event,future in writes:
         event.update(future.result(timeout=8))
+    if sampled:
+        samples.append(point())
     receipt = dict(input=sha(case),ready=ready,probe=probe,begin=begin,finish=clock(),approval=approval,
                 decision=decision,applied=used,train_sent=train_sent,training=training,events=events)
     if mode:
         receipt.update(storage=[ledger.journal,ledger.sync],reserve=standby)
+    if sampled:
+        receipt["samples"] = samples
     if second is not None:
         receipt["second"] = [second.journal,second.sync]
     return receipt
@@ -210,7 +232,9 @@ def produce(fixed):
 
 
 def run_static(fixed,seed,bound,endpoint,trainer):
-    if "overlap" in fixed:
+    if "irregular" in fixed:
+        work = list(irregular.schedule(seed))
+    elif "overlap" in fixed:
         work = list(pressure_overlap.blocks(seed))
     elif "plan" in fixed:
         work = list(blocks(seed,fixed))
@@ -267,7 +291,7 @@ def consume(fixed,source,grant):
             or grant["boot"]==boot(fixed) or grant["release"] is not False):
         raise ValueError("wrong assignment")
     from handoff_review import source_review
-    profile = ("turn" if "restricted" in fixed else "overlap" if "overlap" in fixed else "live" if "steering" in fixed else "retest" if "plan" in fixed else "confirmed" if fixed.get("confirmed") else "pressure" if "pressure" in fixed
+    profile = ("irregular" if "irregular" in fixed else "turn" if "restricted" in fixed else "overlap" if "overlap" in fixed else "live" if "steering" in fixed else "retest" if "plan" in fixed else "confirmed" if fixed.get("confirmed") else "pressure" if "pressure" in fixed
                else "lanes" if "stall_ms" in fixed else "modes" in fixed)
     validated,_ = source_review(fixed,source,fixed["commit"],fixed["run"],paired=profile)
     if grant!=validated:

@@ -125,7 +125,7 @@ def verify_manifests(bound,work,billed,pending,manifests,policies=ARMS):
     need(manifests==expected,"partition manifest")
 
 
-def accounting(row):
+def accounting(row,case=None):
     costs = Counter()
     for e in row["events"]:
         if e.get("answer") is None:
@@ -134,9 +134,11 @@ def accounting(row):
         posted = e["accounted"]
         need(e["finished"]<=posted<=e["released"],"confirmation clock")
         if e["state"]=="accept":
-            due = row["begin"]+10*MS*e["index"]
+            i = e["index"]
+            due = row["begin"]+(case["arrivals"][i] if case else 10*MS*i)
+            priority = i in case["priority"] if case else i%16==0
             costs["proof_ns"] += posted-e["finished"]
             costs["posted_late"] += int(posted>due+25*MS)
             costs["posting_crossed"] += int(e["limit"] is not None and posted>=e["limit"])
-            costs["posted_priority_late"] += int(e["index"]%16==0 and posted>due+100*MS)
+            costs["posted_priority_late"] += int(priority and posted>due+100*MS)
     return costs
