@@ -24,6 +24,8 @@ jobs:
         run: python3 -B dispatch_evidence.py > dispatch-evidence.json
       - name: Replay irregular arrivals and the separately measured two-node Ray sample
         run: python3 -B runtime_evidence.py > runtime-evidence.json
+      - name: Verify independent traffic samples and objective changes
+        run: python3 -B proof_replay.py > proof-comparison.json
       - name: Rebuild source and destination counts
         run: python3 -B handoff_metrics.py
       - name: Check all nine panels and three alerts
@@ -51,6 +53,7 @@ jobs:
         with:
           name: handoff-observation
           path: |
+            proof-comparison.json
             proof-crash.json
             proof-metrics.json
             proof-trace.json

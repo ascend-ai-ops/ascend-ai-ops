@@ -1,5 +1,7 @@
 # Prometheus 与 Grafana 服务联调
 
+[交付与确认监控](service-confirmation.json)增加了待核对记录、误重发或计费、数量不平三类告警。18 项面板的前 12 项来自开发轮，后 6 项来自进程退出演练。运行 [handoff-monitor](../.github/workflows/handoff-monitor.yml) 可复测。[验收说明](../docs/confirmation.md)列出七个阶段及口径。
+
 [实时准入联调](../docs/dispatch-evidence.md)通过 Grafana 代理查询 Prometheus 的抓取状态与五项窗口读数。用 [delivery_gate.sh](../delivery_gate.sh) 共享隔离回环环境。现场信号只控制回执派发，不能扩大模型或租户权限。后续双账本面板回放单独验收。
 
 [双账本确认面板](delivery-proof.json)使用 Prometheus 数据源 `ops-prom`。在仓库根目录运行 `python3 -B handoff_metrics.py --confirmed` 和 `GITHUB_STEP_SUMMARY=/dev/null bash observability/handoff.sh --confirmed`。第 10 至 12 个面板分别为独立线程处理批次、按时完成计量确认和源端已确认计量。[实测记录](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/51385129963)的六阶段序列数为 `[144, 143, 144, 144, 0, 144]`。离线复核可运行 `python3 -B -m unittest test_proof_watch`。详见[交付与记账边界](../docs/delivery-pressure.md)。

@@ -1,0 +1,1852 @@
+{
+ "proof-crash": {
+  "commit": "eca11fbaa064f2b97b1a5009062dc554ee8f1afa",
+  "records": [
+   {
+    "attempt": "3b1ba91c793c68b04fc0e499ed6b98cdbc6ae44f60da16f6a3b14864d6af02fb",
+    "barrier": 180338625823,
+    "closed": {
+     "accepted": [],
+     "partitions": [
+      "5041c6d5952addeeb8647b529aa9edf25c72289515c0b5715c6de1ee57d13a81",
+      "cc46815d5682e6892b7cf58df0a3e6f875b96b19d1029c0f1bb6d70871b577e8"
+     ],
+     "pending": [
+      "1/0",
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ],
+     "release": false,
+     "unconfirmed": [
+      "1/0"
+     ]
+    },
+    "cut": "before_commit",
+    "disposition": {
+     "confirmed": [],
+     "hold": [
+      "1/0"
+     ],
+     "not_started": [
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ],
+     "release": false
+    },
+    "exit": 91,
+    "mode": "serial",
+    "observed": [
+     [
+      "1/0",
+      180338340151,
+      180338554684
+     ]
+    ],
+    "reopened": {
+     "accepted": [],
+     "partitions": [
+      "5041c6d5952addeeb8647b529aa9edf25c72289515c0b5715c6de1ee57d13a81",
+      "cc46815d5682e6892b7cf58df0a3e6f875b96b19d1029c0f1bb6d70871b577e8"
+     ],
+     "pending": [
+      "1/0",
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ],
+     "release": false,
+     "unconfirmed": [
+      "1/0"
+     ]
+    }
+   },
+   {
+    "attempt": "be35a747eb0336a81265736b399812c05c08af7f97c3d1863362e914aa2dafbc",
+    "barrier": 180420273867,
+    "closed": {
+     "accepted": [
+      [
+       "1/0",
+       180419964085,
+       "4f224c87b235684e2c0ac07056fd62ce0ce5c5bce74c1f810db735833bd4416e"
+      ]
+     ],
+     "partitions": [
+      "fb25403567369cb1f69c5654769ab060773c243d5799588781e68476fba4133e",
+      "7a2f85a00233d53adb39a50e81a2cdeeb760f446c854c3ed53c4feee2ea40141"
+     ],
+     "pending": [
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ],
+     "release": false,
+     "unconfirmed": []
+    },
+    "cut": "after_commit",
+    "disposition": {
+     "confirmed": [
+      "1/0"
+     ],
+     "hold": [],
+     "not_started": [
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ],
+     "release": false
+    },
+    "exit": 92,
+    "mode": "serial",
+    "observed": [
+     [
+      "1/0",
+      180419964085,
+      180420240106
+     ]
+    ],
+    "reopened": {
+     "accepted": [
+      [
+       "1/0",
+       180419964085,
+       "4f224c87b235684e2c0ac07056fd62ce0ce5c5bce74c1f810db735833bd4416e"
+      ]
+     ],
+     "partitions": [
+      "fb25403567369cb1f69c5654769ab060773c243d5799588781e68476fba4133e",
+      "7a2f85a00233d53adb39a50e81a2cdeeb760f446c854c3ed53c4feee2ea40141"
+     ],
+     "pending": [
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ],
+     "release": false,
+     "unconfirmed": []
+    }
+   },
+   {
+    "attempt": "4cefe11fff6b3520c53fa06d633954d9890ea764a6ce1fda91d25b2afca8684f",
+    "barrier": 180503236299,
+    "closed": {
+     "accepted": [],
+     "partitions": [
+      "5a9c432338dd08d3d204f5f52392f45df5b0231b81d07d21b428c2a4675bd3e0",
+      "7fef97668aa32ce70ddc950263bef7652884d3022fd8885927dc3570da58afe4"
+     ],
+     "pending": [
+      "1/0",
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ],
+     "release": false,
+     "unconfirmed": [
+      "1/0",
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ]
+    },
+    "cut": "before_commit",
+    "disposition": {
+     "confirmed": [],
+     "hold": [
+      "1/0",
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ],
+     "not_started": [],
+     "release": false
+    },
+    "exit": 91,
+    "mode": "decoupled",
+    "observed": [
+     [
+      "1/0",
+      180501655014,
+      180501903997
+     ],
+     [
+      "1/1",
+      180502169558,
+      180502424547
+     ],
+     [
+      "1/2",
+      180502488944,
+      180502635300
+     ],
+     [
+      "1/3",
+      180502674022,
+      180502797419
+     ],
+     [
+      "1/4",
+      180502831750,
+      180502973409
+     ],
+     [
+      "1/5",
+      180503025948,
+      180503187492
+     ]
+    ],
+    "reopened": {
+     "accepted": [],
+     "partitions": [
+      "5a9c432338dd08d3d204f5f52392f45df5b0231b81d07d21b428c2a4675bd3e0",
+      "7fef97668aa32ce70ddc950263bef7652884d3022fd8885927dc3570da58afe4"
+     ],
+     "pending": [
+      "1/0",
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ],
+     "release": false,
+     "unconfirmed": [
+      "1/0",
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ]
+    }
+   },
+   {
+    "attempt": "b8fe5c8ae68c306f3bd498c9a197d6e6bdab8586a0cc887003131bb8fe1296a2",
+    "barrier": 180584846351,
+    "closed": {
+     "accepted": [
+      [
+       "1/0",
+       180583325122,
+       "4f224c87b235684e2c0ac07056fd62ce0ce5c5bce74c1f810db735833bd4416e"
+      ]
+     ],
+     "partitions": [
+      "3be71ee796f8df0d29fe97dfcf61ee886e396e83a80589b7bb9b7e7618628e31",
+      "682059a9e6a48b1178cea65273a306d2f13b63c00300f1f89dcc17cd05cf6549"
+     ],
+     "pending": [
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ],
+     "release": false,
+     "unconfirmed": [
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ]
+    },
+    "cut": "after_commit",
+    "disposition": {
+     "confirmed": [
+      "1/0"
+     ],
+     "hold": [
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ],
+     "not_started": [],
+     "release": false
+    },
+    "exit": 92,
+    "mode": "decoupled",
+    "observed": [
+     [
+      "1/0",
+      180583325122,
+      180583629665
+     ],
+     [
+      "1/1",
+      180583949957,
+      180584113190
+     ],
+     [
+      "1/2",
+      180584168815,
+      180584304678
+     ],
+     [
+      "1/3",
+      180584340036,
+      180584469235
+     ],
+     [
+      "1/4",
+      180584500724,
+      180584632926
+     ],
+     [
+      "1/5",
+      180584664312,
+      180584795511
+     ]
+    ],
+    "reopened": {
+     "accepted": [
+      [
+       "1/0",
+       180583325122,
+       "4f224c87b235684e2c0ac07056fd62ce0ce5c5bce74c1f810db735833bd4416e"
+      ]
+     ],
+     "partitions": [
+      "3be71ee796f8df0d29fe97dfcf61ee886e396e83a80589b7bb9b7e7618628e31",
+      "682059a9e6a48b1178cea65273a306d2f13b63c00300f1f89dcc17cd05cf6549"
+     ],
+     "pending": [
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ],
+     "release": false,
+     "unconfirmed": [
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ]
+    }
+   },
+   {
+    "attempt": "fc13904ac09ab4f4207a8edbcc91fa3c193faa64bd8ee246503470872855cf3e",
+    "barrier": 180666554905,
+    "closed": {
+     "accepted": [],
+     "partitions": [
+      "6bd3552079ae2c1595b97efc6f0efcd29f283583e1e68706c547ac66bf8b3c11",
+      "add058ed9e19f223fae2b7405e34694eefc0a0331e851c42b7fe53652d246f83"
+     ],
+     "pending": [
+      "1/0",
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ],
+     "release": false,
+     "unconfirmed": [
+      "1/0",
+      "1/1",
+      "1/2",
+      "1/3"
+     ]
+    },
+    "cut": "before_commit",
+    "disposition": {
+     "confirmed": [],
+     "hold": [
+      "1/0",
+      "1/1",
+      "1/2",
+      "1/3"
+     ],
+     "not_started": [
+      "1/4",
+      "1/5"
+     ],
+     "release": false
+    },
+    "exit": 91,
+    "mode": "capped",
+    "observed": [
+     [
+      "1/0",
+      180665236530,
+      180665549319
+     ],
+     [
+      "1/1",
+      180665817144,
+      180666038860
+     ],
+     [
+      "1/2",
+      180666102624,
+      180666303709
+     ],
+     [
+      "1/3",
+      180666338714,
+      180666506076
+     ]
+    ],
+    "reopened": {
+     "accepted": [],
+     "partitions": [
+      "6bd3552079ae2c1595b97efc6f0efcd29f283583e1e68706c547ac66bf8b3c11",
+      "add058ed9e19f223fae2b7405e34694eefc0a0331e851c42b7fe53652d246f83"
+     ],
+     "pending": [
+      "1/0",
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ],
+     "release": false,
+     "unconfirmed": [
+      "1/0",
+      "1/1",
+      "1/2",
+      "1/3"
+     ]
+    }
+   },
+   {
+    "attempt": "c746211b6be7ec77d50c77198c6c20ba200319b062fc53c44e4da923731319d8",
+    "barrier": 180750362224,
+    "closed": {
+     "accepted": [
+      [
+       "1/0",
+       180749015927,
+       "4f224c87b235684e2c0ac07056fd62ce0ce5c5bce74c1f810db735833bd4416e"
+      ]
+     ],
+     "partitions": [
+      "8e15472975f614ee8b571c4fb309c344b3dc209c10613a8abc6806c4ad940ae0",
+      "c7a4bf9d21e0770b41b452a2665bcbd9ccf974b38df94ba2ae1d539707691447"
+     ],
+     "pending": [
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ],
+     "release": false,
+     "unconfirmed": [
+      "1/1",
+      "1/2",
+      "1/3"
+     ]
+    },
+    "cut": "after_commit",
+    "disposition": {
+     "confirmed": [
+      "1/0"
+     ],
+     "hold": [
+      "1/1",
+      "1/2",
+      "1/3"
+     ],
+     "not_started": [
+      "1/4",
+      "1/5"
+     ],
+     "release": false
+    },
+    "exit": 92,
+    "mode": "capped",
+    "observed": [
+     [
+      "1/0",
+      180749015927,
+      180749310435
+     ],
+     [
+      "1/1",
+      180749629222,
+      180749838515
+     ],
+     [
+      "1/2",
+      180749900636,
+      180750084521
+     ],
+     [
+      "1/3",
+      180750123604,
+      180750316135
+     ]
+    ],
+    "reopened": {
+     "accepted": [
+      [
+       "1/0",
+       180749015927,
+       "4f224c87b235684e2c0ac07056fd62ce0ce5c5bce74c1f810db735833bd4416e"
+      ]
+     ],
+     "partitions": [
+      "8e15472975f614ee8b571c4fb309c344b3dc209c10613a8abc6806c4ad940ae0",
+      "c7a4bf9d21e0770b41b452a2665bcbd9ccf974b38df94ba2ae1d539707691447"
+     ],
+     "pending": [
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ],
+     "release": false,
+     "unconfirmed": [
+      "1/1",
+      "1/2",
+      "1/3"
+     ]
+    }
+   },
+   {
+    "attempt": "82379416c45c6a7860825e27dbb41988eb548cb6d0c1a60f82e7cf3399eef32a",
+    "barrier": 180834904263,
+    "closed": {
+     "accepted": [],
+     "partitions": [
+      "ad8f27be6e82795c46dfb78ac2c5e39945653e694d73324373e467ae6ed9f1ac",
+      "449b79dfd940d2c0df41389db02baaa88adcb76929fa286e2fc1c1220838a427"
+     ],
+     "pending": [
+      "1/0",
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ],
+     "release": false,
+     "unconfirmed": [
+      "1/0",
+      "1/1",
+      "1/2",
+      "1/3"
+     ]
+    },
+    "cut": "before_commit",
+    "disposition": {
+     "confirmed": [],
+     "hold": [
+      "1/0",
+      "1/1",
+      "1/2",
+      "1/3"
+     ],
+     "not_started": [
+      "1/4",
+      "1/5"
+     ],
+     "release": false
+    },
+    "exit": 91,
+    "mode": "pruned",
+    "observed": [
+     [
+      "1/0",
+      180833365402,
+      180833674925
+     ],
+     [
+      "1/1",
+      180833929137,
+      180834226113
+     ],
+     [
+      "1/2",
+      180834276351,
+      180834557730
+     ],
+     [
+      "1/3",
+      180834593871,
+      180834855453
+     ]
+    ],
+    "reopened": {
+     "accepted": [],
+     "partitions": [
+      "ad8f27be6e82795c46dfb78ac2c5e39945653e694d73324373e467ae6ed9f1ac",
+      "449b79dfd940d2c0df41389db02baaa88adcb76929fa286e2fc1c1220838a427"
+     ],
+     "pending": [
+      "1/0",
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ],
+     "release": false,
+     "unconfirmed": [
+      "1/0",
+      "1/1",
+      "1/2",
+      "1/3"
+     ]
+    }
+   },
+   {
+    "attempt": "3d8fa4545acb13cbcb716707e3daad423a65ee324f1058d915f6223e816f7e00",
+    "barrier": 180917626472,
+    "closed": {
+     "accepted": [
+      [
+       "1/0",
+       180916344732,
+       "4f224c87b235684e2c0ac07056fd62ce0ce5c5bce74c1f810db735833bd4416e"
+      ]
+     ],
+     "partitions": [
+      "dbafbfd016e03cbea5fc078bb867d8472342a0ee69f2c51ae9e56ba58243477d",
+      "ea1ec21024692e4d02faecd9a5722a83dfa6e4e0fcadceb9bbc411f95a5166b8"
+     ],
+     "pending": [
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ],
+     "release": false,
+     "unconfirmed": [
+      "1/1",
+      "1/2",
+      "1/3"
+     ]
+    },
+    "cut": "after_commit",
+    "disposition": {
+     "confirmed": [
+      "1/0"
+     ],
+     "hold": [
+      "1/1",
+      "1/2",
+      "1/3"
+     ],
+     "not_started": [
+      "1/4",
+      "1/5"
+     ],
+     "release": false
+    },
+    "exit": 92,
+    "mode": "pruned",
+    "observed": [
+     [
+      "1/0",
+      180916344732,
+      180916588175
+     ],
+     [
+      "1/1",
+      180916831686,
+      180917084500
+     ],
+     [
+      "1/2",
+      180917149779,
+      180917360042
+     ],
+     [
+      "1/3",
+      180917398245,
+      180917575531
+     ]
+    ],
+    "reopened": {
+     "accepted": [
+      [
+       "1/0",
+       180916344732,
+       "4f224c87b235684e2c0ac07056fd62ce0ce5c5bce74c1f810db735833bd4416e"
+      ]
+     ],
+     "partitions": [
+      "dbafbfd016e03cbea5fc078bb867d8472342a0ee69f2c51ae9e56ba58243477d",
+      "ea1ec21024692e4d02faecd9a5722a83dfa6e4e0fcadceb9bbc411f95a5166b8"
+     ],
+     "pending": [
+      "1/1",
+      "1/2",
+      "1/3",
+      "1/4",
+      "1/5"
+     ],
+     "release": false,
+     "unconfirmed": [
+      "1/1",
+      "1/2",
+      "1/3"
+     ]
+    }
+   }
+  ],
+  "release": false,
+  "run": "51398330970",
+  "summary": {
+   "capped": {
+    "after_commit": {
+     "confirmed": 1,
+     "hold": 3,
+     "not_started": 2
+    },
+    "before_commit": {
+     "confirmed": 0,
+     "hold": 4,
+     "not_started": 2
+    }
+   },
+   "decoupled": {
+    "after_commit": {
+     "confirmed": 1,
+     "hold": 5,
+     "not_started": 0
+    },
+    "before_commit": {
+     "confirmed": 0,
+     "hold": 6,
+     "not_started": 0
+    }
+   },
+   "pruned": {
+    "after_commit": {
+     "confirmed": 1,
+     "hold": 3,
+     "not_started": 2
+    },
+    "before_commit": {
+     "confirmed": 0,
+     "hold": 4,
+     "not_started": 2
+    }
+   },
+   "serial": {
+    "after_commit": {
+     "confirmed": 1,
+     "hold": 0,
+     "not_started": 5
+    },
+    "before_commit": {
+     "confirmed": 0,
+     "hold": 1,
+     "not_started": 5
+    }
+   }
+  }
+ },
+ "proof-metrics": {
+  "after_commit": {
+   "capped": {
+    "billed": 2304,
+    "confirmed": 1442,
+    "cut_bill": 0,
+    "cut_confirmed": 1,
+    "cut_held": 3,
+    "cut_retry": 0,
+    "cut_total": 6,
+    "cut_waiting": 2,
+    "offered": 2304,
+    "ordinary_missed": 961,
+    "ordinary_without_timely_proof": 1033,
+    "over_cap_windows": 0,
+    "posting_crossed": 12,
+    "priority_missed": 14,
+    "priority_without_timely_proof": 14,
+    "pruned": 0,
+    "recovered": 862,
+    "source": 1442
+   },
+   "decoupled": {
+    "billed": 2304,
+    "confirmed": 1444,
+    "cut_bill": 0,
+    "cut_confirmed": 1,
+    "cut_held": 5,
+    "cut_retry": 0,
+    "cut_total": 6,
+    "cut_waiting": 0,
+    "offered": 2304,
+    "ordinary_missed": 963,
+    "ordinary_without_timely_proof": 1037,
+    "over_cap_windows": 18,
+    "posting_crossed": 14,
+    "priority_missed": 12,
+    "priority_without_timely_proof": 12,
+    "pruned": 0,
+    "recovered": 860,
+    "source": 1444
+   },
+   "pruned": {
+    "billed": 2304,
+    "confirmed": 1442,
+    "cut_bill": 0,
+    "cut_confirmed": 1,
+    "cut_held": 3,
+    "cut_retry": 0,
+    "cut_total": 6,
+    "cut_waiting": 2,
+    "offered": 2304,
+    "ordinary_missed": 960,
+    "ordinary_without_timely_proof": 1032,
+    "over_cap_windows": 0,
+    "posting_crossed": 12,
+    "priority_missed": 14,
+    "priority_without_timely_proof": 14,
+    "pruned": 56,
+    "recovered": 862,
+    "source": 1442
+   },
+   "serial": {
+    "billed": 2304,
+    "confirmed": 1434,
+    "cut_bill": 0,
+    "cut_confirmed": 1,
+    "cut_held": 0,
+    "cut_retry": 0,
+    "cut_total": 6,
+    "cut_waiting": 5,
+    "offered": 2304,
+    "ordinary_missed": 1035,
+    "ordinary_without_timely_proof": 1059,
+    "over_cap_windows": 0,
+    "posting_crossed": 4,
+    "priority_missed": 16,
+    "priority_without_timely_proof": 16,
+    "pruned": 0,
+    "recovered": 870,
+    "source": 1434
+   }
+  },
+  "before_commit": {
+   "capped": {
+    "billed": 2304,
+    "confirmed": 1442,
+    "cut_bill": 0,
+    "cut_confirmed": 0,
+    "cut_held": 4,
+    "cut_retry": 0,
+    "cut_total": 6,
+    "cut_waiting": 2,
+    "offered": 2304,
+    "ordinary_missed": 961,
+    "ordinary_without_timely_proof": 1033,
+    "over_cap_windows": 0,
+    "posting_crossed": 12,
+    "priority_missed": 14,
+    "priority_without_timely_proof": 14,
+    "pruned": 0,
+    "recovered": 862,
+    "source": 1442
+   },
+   "decoupled": {
+    "billed": 2304,
+    "confirmed": 1444,
+    "cut_bill": 0,
+    "cut_confirmed": 0,
+    "cut_held": 6,
+    "cut_retry": 0,
+    "cut_total": 6,
+    "cut_waiting": 0,
+    "offered": 2304,
+    "ordinary_missed": 963,
+    "ordinary_without_timely_proof": 1037,
+    "over_cap_windows": 18,
+    "posting_crossed": 14,
+    "priority_missed": 12,
+    "priority_without_timely_proof": 12,
+    "pruned": 0,
+    "recovered": 860,
+    "source": 1444
+   },
+   "pruned": {
+    "billed": 2304,
+    "confirmed": 1442,
+    "cut_bill": 0,
+    "cut_confirmed": 0,
+    "cut_held": 4,
+    "cut_retry": 0,
+    "cut_total": 6,
+    "cut_waiting": 2,
+    "offered": 2304,
+    "ordinary_missed": 960,
+    "ordinary_without_timely_proof": 1032,
+    "over_cap_windows": 0,
+    "posting_crossed": 12,
+    "priority_missed": 14,
+    "priority_without_timely_proof": 14,
+    "pruned": 56,
+    "recovered": 862,
+    "source": 1442
+   },
+   "serial": {
+    "billed": 2304,
+    "confirmed": 1434,
+    "cut_bill": 0,
+    "cut_confirmed": 0,
+    "cut_held": 1,
+    "cut_retry": 0,
+    "cut_total": 6,
+    "cut_waiting": 5,
+    "offered": 2304,
+    "ordinary_missed": 1035,
+    "ordinary_without_timely_proof": 1059,
+    "over_cap_windows": 0,
+    "posting_crossed": 4,
+    "priority_missed": 16,
+    "priority_without_timely_proof": 16,
+    "pruned": 0,
+    "recovered": 870,
+    "source": 1434
+   }
+  },
+  "normal": {
+   "capped": {
+    "billed": 2304,
+    "confirmed": 1442,
+    "cut_bill": 0,
+    "cut_confirmed": 0,
+    "cut_held": 0,
+    "cut_retry": 0,
+    "cut_total": 0,
+    "cut_waiting": 0,
+    "offered": 2304,
+    "ordinary_missed": 961,
+    "ordinary_without_timely_proof": 1033,
+    "over_cap_windows": 0,
+    "posting_crossed": 12,
+    "priority_missed": 14,
+    "priority_without_timely_proof": 14,
+    "pruned": 0,
+    "recovered": 862,
+    "source": 1442
+   },
+   "decoupled": {
+    "billed": 2304,
+    "confirmed": 1444,
+    "cut_bill": 0,
+    "cut_confirmed": 0,
+    "cut_held": 0,
+    "cut_retry": 0,
+    "cut_total": 0,
+    "cut_waiting": 0,
+    "offered": 2304,
+    "ordinary_missed": 963,
+    "ordinary_without_timely_proof": 1037,
+    "over_cap_windows": 18,
+    "posting_crossed": 14,
+    "priority_missed": 12,
+    "priority_without_timely_proof": 12,
+    "pruned": 0,
+    "recovered": 860,
+    "source": 1444
+   },
+   "pruned": {
+    "billed": 2304,
+    "confirmed": 1442,
+    "cut_bill": 0,
+    "cut_confirmed": 0,
+    "cut_held": 0,
+    "cut_retry": 0,
+    "cut_total": 0,
+    "cut_waiting": 0,
+    "offered": 2304,
+    "ordinary_missed": 960,
+    "ordinary_without_timely_proof": 1032,
+    "over_cap_windows": 0,
+    "posting_crossed": 12,
+    "priority_missed": 14,
+    "priority_without_timely_proof": 14,
+    "pruned": 56,
+    "recovered": 862,
+    "source": 1442
+   },
+   "serial": {
+    "billed": 2304,
+    "confirmed": 1434,
+    "cut_bill": 0,
+    "cut_confirmed": 0,
+    "cut_held": 0,
+    "cut_retry": 0,
+    "cut_total": 0,
+    "cut_waiting": 0,
+    "offered": 2304,
+    "ordinary_missed": 1035,
+    "ordinary_without_timely_proof": 1059,
+    "over_cap_windows": 0,
+    "posting_crossed": 4,
+    "priority_missed": 16,
+    "priority_without_timely_proof": 16,
+    "pruned": 0,
+    "recovered": 870,
+    "source": 1434
+   }
+  }
+ },
+ "proof-trace": [
+  {
+   "alerts": [],
+   "name": "normal",
+   "panels": {
+    "1": {
+     "capped": 2304.0,
+     "decoupled": 2304.0,
+     "pruned": 2304.0,
+     "serial": 2304.0
+    },
+    "10": {
+     "capped": 14.0,
+     "decoupled": 12.0,
+     "pruned": 14.0,
+     "serial": 16.0
+    },
+    "11": {
+     "capped": 1033.0,
+     "decoupled": 1037.0,
+     "pruned": 1032.0,
+     "serial": 1059.0
+    },
+    "12": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 56.0,
+     "serial": 0.0
+    },
+    "13": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "14": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "15": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "16": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "17": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "18": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "2": {
+     "capped": 1442.0,
+     "decoupled": 1444.0,
+     "pruned": 1442.0,
+     "serial": 1434.0
+    },
+    "3": {
+     "capped": 862.0,
+     "decoupled": 860.0,
+     "pruned": 862.0,
+     "serial": 870.0
+    },
+    "4": {
+     "capped": 2304.0,
+     "decoupled": 2304.0,
+     "pruned": 2304.0,
+     "serial": 2304.0
+    },
+    "5": {
+     "capped": 1442.0,
+     "decoupled": 1444.0,
+     "pruned": 1442.0,
+     "serial": 1434.0
+    },
+    "6": {
+     "capped": 0.0,
+     "decoupled": 18.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "7": {
+     "capped": 14.0,
+     "decoupled": 12.0,
+     "pruned": 14.0,
+     "serial": 16.0
+    },
+    "8": {
+     "capped": 961.0,
+     "decoupled": 963.0,
+     "pruned": 960.0,
+     "serial": 1035.0
+    },
+    "9": {
+     "capped": 12.0,
+     "decoupled": 14.0,
+     "pruned": 12.0,
+     "serial": 4.0
+    }
+   },
+   "up": [
+    1.0
+   ]
+  },
+  {
+   "alerts": [
+    [
+     "HandoffHeld",
+     "capped"
+    ],
+    [
+     "HandoffHeld",
+     "decoupled"
+    ],
+    [
+     "HandoffHeld",
+     "pruned"
+    ],
+    [
+     "HandoffHeld",
+     "serial"
+    ]
+   ],
+   "name": "before_commit",
+   "panels": {
+    "1": {
+     "capped": 2304.0,
+     "decoupled": 2304.0,
+     "pruned": 2304.0,
+     "serial": 2304.0
+    },
+    "10": {
+     "capped": 14.0,
+     "decoupled": 12.0,
+     "pruned": 14.0,
+     "serial": 16.0
+    },
+    "11": {
+     "capped": 1033.0,
+     "decoupled": 1037.0,
+     "pruned": 1032.0,
+     "serial": 1059.0
+    },
+    "12": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 56.0,
+     "serial": 0.0
+    },
+    "13": {
+     "capped": 6.0,
+     "decoupled": 6.0,
+     "pruned": 6.0,
+     "serial": 6.0
+    },
+    "14": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "15": {
+     "capped": 4.0,
+     "decoupled": 6.0,
+     "pruned": 4.0,
+     "serial": 1.0
+    },
+    "16": {
+     "capped": 2.0,
+     "decoupled": 0.0,
+     "pruned": 2.0,
+     "serial": 5.0
+    },
+    "17": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "18": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "2": {
+     "capped": 1442.0,
+     "decoupled": 1444.0,
+     "pruned": 1442.0,
+     "serial": 1434.0
+    },
+    "3": {
+     "capped": 862.0,
+     "decoupled": 860.0,
+     "pruned": 862.0,
+     "serial": 870.0
+    },
+    "4": {
+     "capped": 2304.0,
+     "decoupled": 2304.0,
+     "pruned": 2304.0,
+     "serial": 2304.0
+    },
+    "5": {
+     "capped": 1442.0,
+     "decoupled": 1444.0,
+     "pruned": 1442.0,
+     "serial": 1434.0
+    },
+    "6": {
+     "capped": 0.0,
+     "decoupled": 18.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "7": {
+     "capped": 14.0,
+     "decoupled": 12.0,
+     "pruned": 14.0,
+     "serial": 16.0
+    },
+    "8": {
+     "capped": 961.0,
+     "decoupled": 963.0,
+     "pruned": 960.0,
+     "serial": 1035.0
+    },
+    "9": {
+     "capped": 12.0,
+     "decoupled": 14.0,
+     "pruned": 12.0,
+     "serial": 4.0
+    }
+   },
+   "up": [
+    1.0
+   ]
+  },
+  {
+   "alerts": [
+    [
+     "HandoffHeld",
+     "capped"
+    ],
+    [
+     "HandoffHeld",
+     "decoupled"
+    ],
+    [
+     "HandoffHeld",
+     "pruned"
+    ],
+    [
+     "HandoffHeld",
+     "serial"
+    ],
+    [
+     "HandoffReceiptMissing",
+     ""
+    ]
+   ],
+   "name": "missing",
+   "panels": {
+    "1": {
+     "capped": 2304.0,
+     "decoupled": 2304.0,
+     "pruned": 2304.0,
+     "serial": 2304.0
+    },
+    "10": {
+     "capped": 14.0,
+     "decoupled": 12.0,
+     "pruned": 14.0,
+     "serial": 16.0
+    },
+    "11": {
+     "capped": 1033.0,
+     "decoupled": 1037.0,
+     "pruned": 1032.0,
+     "serial": 1059.0
+    },
+    "12": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 56.0,
+     "serial": 0.0
+    },
+    "13": {
+     "capped": 6.0,
+     "decoupled": 6.0,
+     "pruned": 6.0,
+     "serial": 6.0
+    },
+    "14": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "15": {
+     "capped": 4.0,
+     "decoupled": 6.0,
+     "pruned": 4.0,
+     "serial": 1.0
+    },
+    "16": {
+     "capped": 2.0,
+     "decoupled": 0.0,
+     "pruned": 2.0,
+     "serial": 5.0
+    },
+    "17": {
+     "capped": 0.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "18": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "2": {
+     "capped": 1442.0,
+     "decoupled": 1444.0,
+     "pruned": 1442.0,
+     "serial": 1434.0
+    },
+    "3": {
+     "capped": 862.0,
+     "decoupled": 860.0,
+     "pruned": 862.0,
+     "serial": 870.0
+    },
+    "4": {
+     "capped": 2304.0,
+     "decoupled": 2304.0,
+     "pruned": 2304.0,
+     "serial": 2304.0
+    },
+    "5": {
+     "capped": 1442.0,
+     "decoupled": 1444.0,
+     "pruned": 1442.0,
+     "serial": 1434.0
+    },
+    "6": {
+     "capped": 0.0,
+     "decoupled": 18.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "7": {
+     "capped": 14.0,
+     "decoupled": 12.0,
+     "pruned": 14.0,
+     "serial": 16.0
+    },
+    "8": {
+     "capped": 961.0,
+     "decoupled": 963.0,
+     "pruned": 960.0,
+     "serial": 1035.0
+    },
+    "9": {
+     "capped": 12.0,
+     "decoupled": 14.0,
+     "pruned": 12.0,
+     "serial": 4.0
+    }
+   },
+   "up": [
+    1.0
+   ]
+  },
+  {
+   "alerts": [
+    [
+     "HandoffHeld",
+     "capped"
+    ],
+    [
+     "HandoffHeld",
+     "decoupled"
+    ],
+    [
+     "HandoffHeld",
+     "pruned"
+    ],
+    [
+     "HandoffHeld",
+     "serial"
+    ],
+    [
+     "HandoffHeldReuse",
+     "capped"
+    ],
+    [
+     "HandoffHeldReuse",
+     "pruned"
+    ]
+   ],
+   "name": "reuse",
+   "panels": {
+    "1": {
+     "capped": 2304.0,
+     "decoupled": 2304.0,
+     "pruned": 2304.0,
+     "serial": 2304.0
+    },
+    "10": {
+     "capped": 14.0,
+     "decoupled": 12.0,
+     "pruned": 14.0,
+     "serial": 16.0
+    },
+    "11": {
+     "capped": 1033.0,
+     "decoupled": 1037.0,
+     "pruned": 1032.0,
+     "serial": 1059.0
+    },
+    "12": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 56.0,
+     "serial": 0.0
+    },
+    "13": {
+     "capped": 6.0,
+     "decoupled": 6.0,
+     "pruned": 6.0,
+     "serial": 6.0
+    },
+    "14": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "15": {
+     "capped": 4.0,
+     "decoupled": 6.0,
+     "pruned": 4.0,
+     "serial": 1.0
+    },
+    "16": {
+     "capped": 2.0,
+     "decoupled": 0.0,
+     "pruned": 2.0,
+     "serial": 5.0
+    },
+    "17": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 1.0,
+     "serial": 0.0
+    },
+    "18": {
+     "capped": 1.0,
+     "decoupled": 0.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "2": {
+     "capped": 1442.0,
+     "decoupled": 1444.0,
+     "pruned": 1442.0,
+     "serial": 1434.0
+    },
+    "3": {
+     "capped": 862.0,
+     "decoupled": 860.0,
+     "pruned": 862.0,
+     "serial": 870.0
+    },
+    "4": {
+     "capped": 2304.0,
+     "decoupled": 2304.0,
+     "pruned": 2304.0,
+     "serial": 2304.0
+    },
+    "5": {
+     "capped": 1442.0,
+     "decoupled": 1444.0,
+     "pruned": 1442.0,
+     "serial": 1434.0
+    },
+    "6": {
+     "capped": 0.0,
+     "decoupled": 18.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "7": {
+     "capped": 14.0,
+     "decoupled": 12.0,
+     "pruned": 14.0,
+     "serial": 16.0
+    },
+    "8": {
+     "capped": 961.0,
+     "decoupled": 963.0,
+     "pruned": 960.0,
+     "serial": 1035.0
+    },
+    "9": {
+     "capped": 12.0,
+     "decoupled": 14.0,
+     "pruned": 12.0,
+     "serial": 4.0
+    }
+   },
+   "up": [
+    1.0
+   ]
+  },
+  {
+   "alerts": [
+    [
+     "HandoffCutMismatch",
+     "serial"
+    ],
+    [
+     "HandoffHeld",
+     "capped"
+    ],
+    [
+     "HandoffHeld",
+     "decoupled"
+    ],
+    [
+     "HandoffHeld",
+     "pruned"
+    ],
+    [
+     "HandoffHeld",
+     "serial"
+    ]
+   ],
+   "name": "mismatch",
+   "panels": {
+    "1": {
+     "capped": 2304.0,
+     "decoupled": 2304.0,
+     "pruned": 2304.0,
+     "serial": 2304.0
+    },
+    "10": {
+     "capped": 14.0,
+     "decoupled": 12.0,
+     "pruned": 14.0,
+     "serial": 16.0
+    },
+    "11": {
+     "capped": 1033.0,
+     "decoupled": 1037.0,
+     "pruned": 1032.0,
+     "serial": 1059.0
+    },
+    "12": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 56.0,
+     "serial": 0.0
+    },
+    "13": {
+     "capped": 6.0,
+     "decoupled": 6.0,
+     "pruned": 6.0,
+     "serial": 7.0
+    },
+    "14": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "15": {
+     "capped": 4.0,
+     "decoupled": 6.0,
+     "pruned": 4.0,
+     "serial": 1.0
+    },
+    "16": {
+     "capped": 2.0,
+     "decoupled": 0.0,
+     "pruned": 2.0,
+     "serial": 5.0
+    },
+    "17": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "18": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "2": {
+     "capped": 1442.0,
+     "decoupled": 1444.0,
+     "pruned": 1442.0,
+     "serial": 1434.0
+    },
+    "3": {
+     "capped": 862.0,
+     "decoupled": 860.0,
+     "pruned": 862.0,
+     "serial": 870.0
+    },
+    "4": {
+     "capped": 2304.0,
+     "decoupled": 2304.0,
+     "pruned": 2304.0,
+     "serial": 2304.0
+    },
+    "5": {
+     "capped": 1442.0,
+     "decoupled": 1444.0,
+     "pruned": 1442.0,
+     "serial": 1434.0
+    },
+    "6": {
+     "capped": 0.0,
+     "decoupled": 18.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "7": {
+     "capped": 14.0,
+     "decoupled": 12.0,
+     "pruned": 14.0,
+     "serial": 16.0
+    },
+    "8": {
+     "capped": 961.0,
+     "decoupled": 963.0,
+     "pruned": 960.0,
+     "serial": 1035.0
+    },
+    "9": {
+     "capped": 12.0,
+     "decoupled": 14.0,
+     "pruned": 12.0,
+     "serial": 4.0
+    }
+   },
+   "up": [
+    1.0
+   ]
+  },
+  {
+   "alerts": [
+    [
+     "HandoffScrapeDown",
+     ""
+    ]
+   ],
+   "name": "down",
+   "panels": {
+    "1": {},
+    "10": {},
+    "11": {},
+    "12": {},
+    "13": {},
+    "14": {},
+    "15": {},
+    "16": {},
+    "17": {},
+    "18": {},
+    "2": {},
+    "3": {},
+    "4": {},
+    "5": {},
+    "6": {},
+    "7": {},
+    "8": {},
+    "9": {}
+   },
+   "up": [
+    0.0
+   ]
+  },
+  {
+   "alerts": [
+    [
+     "HandoffHeld",
+     "capped"
+    ],
+    [
+     "HandoffHeld",
+     "decoupled"
+    ],
+    [
+     "HandoffHeld",
+     "pruned"
+    ]
+   ],
+   "name": "after_commit",
+   "panels": {
+    "1": {
+     "capped": 2304.0,
+     "decoupled": 2304.0,
+     "pruned": 2304.0,
+     "serial": 2304.0
+    },
+    "10": {
+     "capped": 14.0,
+     "decoupled": 12.0,
+     "pruned": 14.0,
+     "serial": 16.0
+    },
+    "11": {
+     "capped": 1033.0,
+     "decoupled": 1037.0,
+     "pruned": 1032.0,
+     "serial": 1059.0
+    },
+    "12": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 56.0,
+     "serial": 0.0
+    },
+    "13": {
+     "capped": 6.0,
+     "decoupled": 6.0,
+     "pruned": 6.0,
+     "serial": 6.0
+    },
+    "14": {
+     "capped": 1.0,
+     "decoupled": 1.0,
+     "pruned": 1.0,
+     "serial": 1.0
+    },
+    "15": {
+     "capped": 3.0,
+     "decoupled": 5.0,
+     "pruned": 3.0,
+     "serial": 0.0
+    },
+    "16": {
+     "capped": 2.0,
+     "decoupled": 0.0,
+     "pruned": 2.0,
+     "serial": 5.0
+    },
+    "17": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "18": {
+     "capped": 0.0,
+     "decoupled": 0.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "2": {
+     "capped": 1442.0,
+     "decoupled": 1444.0,
+     "pruned": 1442.0,
+     "serial": 1434.0
+    },
+    "3": {
+     "capped": 862.0,
+     "decoupled": 860.0,
+     "pruned": 862.0,
+     "serial": 870.0
+    },
+    "4": {
+     "capped": 2304.0,
+     "decoupled": 2304.0,
+     "pruned": 2304.0,
+     "serial": 2304.0
+    },
+    "5": {
+     "capped": 1442.0,
+     "decoupled": 1444.0,
+     "pruned": 1442.0,
+     "serial": 1434.0
+    },
+    "6": {
+     "capped": 0.0,
+     "decoupled": 18.0,
+     "pruned": 0.0,
+     "serial": 0.0
+    },
+    "7": {
+     "capped": 14.0,
+     "decoupled": 12.0,
+     "pruned": 14.0,
+     "serial": 16.0
+    },
+    "8": {
+     "capped": 961.0,
+     "decoupled": 963.0,
+     "pruned": 960.0,
+     "serial": 1035.0
+    },
+    "9": {
+     "capped": 12.0,
+     "decoupled": 14.0,
+     "pruned": 12.0,
+     "serial": 4.0
+    }
+   },
+   "up": [
+    1.0
+   ]
+  }
+ ]
+}
