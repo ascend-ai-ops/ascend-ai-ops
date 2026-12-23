@@ -1,0 +1,1231 @@
+{
+  "anchor": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd",
+  "links": [
+    {
+      "id": "41a66e175a5495e64d3f5efe8ad1bc3641fe59510364e37e792c0b6208a479b7",
+      "mounts": [
+        [
+          "/manifest",
+          false
+        ],
+        [
+          "/source",
+          false
+        ]
+      ],
+      "network": "none",
+      "readonly": true
+    },
+    {
+      "id": "5e87d44f937209e11cab8ac0af523f97471eb62b861fbbdf15c2856640bfb689",
+      "mounts": [],
+      "network": "container:41a66e175a5495e64d3f5efe8ad1bc3641fe59510364e37e792c0b6208a479b7",
+      "readonly": true
+    }
+  ],
+  "reads": [
+    {
+      "answer": null,
+      "calls": [
+        {
+          "elapsed_ns": 3908241,
+          "received": 0,
+          "status": 403
+        }
+      ],
+      "compute_ns": 0,
+      "verify_ns": 0
+    },
+    {
+      "answer": null,
+      "calls": [
+        {
+          "elapsed_ns": 3487766,
+          "received": 0,
+          "status": 412
+        }
+      ],
+      "compute_ns": 0,
+      "verify_ns": 0
+    },
+    {
+      "answer": null,
+      "calls": [
+        {
+          "elapsed_ns": 3436790,
+          "received": 0,
+          "status": 503
+        }
+      ],
+      "compute_ns": 0,
+      "verify_ns": 0
+    },
+    {
+      "answer": null,
+      "calls": [
+        {
+          "elapsed_ns": 3428452,
+          "received": 0,
+          "status": 403
+        }
+      ],
+      "compute_ns": 0,
+      "verify_ns": 0
+    },
+    {
+      "answer": null,
+      "calls": [
+        {
+          "elapsed_ns": 4499235,
+          "received": 0,
+          "status": 422
+        }
+      ],
+      "compute_ns": 0,
+      "verify_ns": 0
+    },
+    {
+      "answer": null,
+      "calls": [
+        {
+          "elapsed_ns": 3512312,
+          "received": 0,
+          "status": 412
+        }
+      ],
+      "compute_ns": 0,
+      "verify_ns": 0
+    },
+    {
+      "answer": {
+        "anchor": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd",
+        "challenge": "e82cdfa914af4a21bca0b67d7a2da19f",
+        "proofs": [
+          {
+            "fields": {
+              "adam": true,
+              "model": true,
+              "rng": true,
+              "version": true
+            },
+            "file": "464b1c23774e71ea395e84d995adb56513e78bd856b462e055dd8119f3685b54",
+            "next_state": {
+              "adam": true,
+              "model": true,
+              "rng": true,
+              "version": true
+            },
+            "reference": {
+              "digest": "3932440a0f87aa656c5439aada826b98bc36a9bcb30d71a06aea77c3d75bfb1c",
+              "exact_matches": 32,
+              "expected_reward": 0.596142590045929,
+              "version": 2
+            },
+            "restored": {
+              "digest": "3932440a0f87aa656c5439aada826b98bc36a9bcb30d71a06aea77c3d75bfb1c",
+              "exact_matches": 32,
+              "expected_reward": 0.596142590045929,
+              "version": 2
+            },
+            "size": 136096,
+            "step": 1
+          },
+          {
+            "fields": {
+              "adam": true,
+              "model": true,
+              "rng": true,
+              "version": true
+            },
+            "file": "4669892650b15730e3c4a4252804022ed34a391060bde0e3b760138a0f6fb470",
+            "next_state": {
+              "adam": true,
+              "model": true,
+              "rng": true,
+              "version": true
+            },
+            "reference": {
+              "digest": "d373e473b1816b3768c49647e9678c29751a88d30ed29b53ffff1f5f1f8ddd19",
+              "exact_matches": 32,
+              "expected_reward": 0.6390219330787659,
+              "version": 3
+            },
+            "restored": {
+              "digest": "d373e473b1816b3768c49647e9678c29751a88d30ed29b53ffff1f5f1f8ddd19",
+              "exact_matches": 32,
+              "expected_reward": 0.6390219330787659,
+              "version": 3
+            },
+            "size": 136096,
+            "step": 2
+          },
+          {
+            "fields": {
+              "adam": true,
+              "model": true,
+              "rng": true,
+              "version": true
+            },
+            "file": "5cd85bb7e34ff123dea43e28569f4ed3fb6f99c91aa7f84b4d3537628897ec22",
+            "next_state": {
+              "adam": true,
+              "model": true,
+              "rng": true,
+              "version": true
+            },
+            "reference": {
+              "digest": "94f3abd5af1e6e934d16f676f467605fc4ebfc1952630d7c0926bef1963023cb",
+              "exact_matches": 32,
+              "expected_reward": 0.676872968673706,
+              "version": 4
+            },
+            "restored": {
+              "digest": "94f3abd5af1e6e934d16f676f467605fc4ebfc1952630d7c0926bef1963023cb",
+              "exact_matches": 32,
+              "expected_reward": 0.676872968673706,
+              "version": 4
+            },
+            "size": 136096,
+            "step": 3
+          }
+        ]
+      },
+      "calls": [
+        {
+          "elapsed_ns": 4675778,
+          "received": 408288,
+          "status": 200
+        }
+      ],
+      "compute_ns": 3967788302,
+      "verify_ns": 1042245
+    },
+    {
+      "answer": {
+        "anchor": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd",
+        "challenge": "810bbc3439974f909a01047a56b056d9",
+        "proofs": [
+          {
+            "fields": {
+              "adam": true,
+              "model": true,
+              "rng": true,
+              "version": true
+            },
+            "file": "464b1c23774e71ea395e84d995adb56513e78bd856b462e055dd8119f3685b54",
+            "next_state": {
+              "adam": true,
+              "model": true,
+              "rng": true,
+              "version": true
+            },
+            "reference": {
+              "digest": "3932440a0f87aa656c5439aada826b98bc36a9bcb30d71a06aea77c3d75bfb1c",
+              "exact_matches": 32,
+              "expected_reward": 0.596142590045929,
+              "version": 2
+            },
+            "restored": {
+              "digest": "3932440a0f87aa656c5439aada826b98bc36a9bcb30d71a06aea77c3d75bfb1c",
+              "exact_matches": 32,
+              "expected_reward": 0.596142590045929,
+              "version": 2
+            },
+            "size": 136096,
+            "step": 1
+          },
+          {
+            "fields": {
+              "adam": true,
+              "model": true,
+              "rng": true,
+              "version": true
+            },
+            "file": "4669892650b15730e3c4a4252804022ed34a391060bde0e3b760138a0f6fb470",
+            "next_state": {
+              "adam": true,
+              "model": true,
+              "rng": true,
+              "version": true
+            },
+            "reference": {
+              "digest": "d373e473b1816b3768c49647e9678c29751a88d30ed29b53ffff1f5f1f8ddd19",
+              "exact_matches": 32,
+              "expected_reward": 0.6390219330787659,
+              "version": 3
+            },
+            "restored": {
+              "digest": "d373e473b1816b3768c49647e9678c29751a88d30ed29b53ffff1f5f1f8ddd19",
+              "exact_matches": 32,
+              "expected_reward": 0.6390219330787659,
+              "version": 3
+            },
+            "size": 136096,
+            "step": 2
+          },
+          {
+            "fields": {
+              "adam": true,
+              "model": true,
+              "rng": true,
+              "version": true
+            },
+            "file": "5cd85bb7e34ff123dea43e28569f4ed3fb6f99c91aa7f84b4d3537628897ec22",
+            "next_state": {
+              "adam": true,
+              "model": true,
+              "rng": true,
+              "version": true
+            },
+            "reference": {
+              "digest": "94f3abd5af1e6e934d16f676f467605fc4ebfc1952630d7c0926bef1963023cb",
+              "exact_matches": 32,
+              "expected_reward": 0.676872968673706,
+              "version": 4
+            },
+            "restored": {
+              "digest": "94f3abd5af1e6e934d16f676f467605fc4ebfc1952630d7c0926bef1963023cb",
+              "exact_matches": 32,
+              "expected_reward": 0.676872968673706,
+              "version": 4
+            },
+            "size": 136096,
+            "step": 3
+          }
+        ]
+      },
+      "calls": [
+        {
+          "elapsed_ns": 4624102,
+          "received": 408288,
+          "status": 200
+        }
+      ],
+      "compute_ns": 3954468219,
+      "verify_ns": 944844
+    },
+    {
+      "answer": {
+        "anchor": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd",
+        "challenge": "fafd2f66bf67489793e9e870f8a035a3",
+        "proofs": [
+          {
+            "fields": {
+              "adam": true,
+              "model": true,
+              "rng": true,
+              "version": true
+            },
+            "file": "464b1c23774e71ea395e84d995adb56513e78bd856b462e055dd8119f3685b54",
+            "next_state": {
+              "adam": true,
+              "model": true,
+              "rng": true,
+              "version": true
+            },
+            "reference": {
+              "digest": "3932440a0f87aa656c5439aada826b98bc36a9bcb30d71a06aea77c3d75bfb1c",
+              "exact_matches": 32,
+              "expected_reward": 0.596142590045929,
+              "version": 2
+            },
+            "restored": {
+              "digest": "3932440a0f87aa656c5439aada826b98bc36a9bcb30d71a06aea77c3d75bfb1c",
+              "exact_matches": 32,
+              "expected_reward": 0.596142590045929,
+              "version": 2
+            },
+            "size": 136096,
+            "step": 1
+          },
+          {
+            "fields": {
+              "adam": true,
+              "model": true,
+              "rng": true,
+              "version": true
+            },
+            "file": "4669892650b15730e3c4a4252804022ed34a391060bde0e3b760138a0f6fb470",
+            "next_state": {
+              "adam": true,
+              "model": true,
+              "rng": true,
+              "version": true
+            },
+            "reference": {
+              "digest": "d373e473b1816b3768c49647e9678c29751a88d30ed29b53ffff1f5f1f8ddd19",
+              "exact_matches": 32,
+              "expected_reward": 0.6390219330787659,
+              "version": 3
+            },
+            "restored": {
+              "digest": "d373e473b1816b3768c49647e9678c29751a88d30ed29b53ffff1f5f1f8ddd19",
+              "exact_matches": 32,
+              "expected_reward": 0.6390219330787659,
+              "version": 3
+            },
+            "size": 136096,
+            "step": 2
+          },
+          {
+            "fields": {
+              "adam": true,
+              "model": true,
+              "rng": true,
+              "version": true
+            },
+            "file": "5cd85bb7e34ff123dea43e28569f4ed3fb6f99c91aa7f84b4d3537628897ec22",
+            "next_state": {
+              "adam": true,
+              "model": true,
+              "rng": true,
+              "version": true
+            },
+            "reference": {
+              "digest": "94f3abd5af1e6e934d16f676f467605fc4ebfc1952630d7c0926bef1963023cb",
+              "exact_matches": 32,
+              "expected_reward": 0.676872968673706,
+              "version": 4
+            },
+            "restored": {
+              "digest": "94f3abd5af1e6e934d16f676f467605fc4ebfc1952630d7c0926bef1963023cb",
+              "exact_matches": 32,
+              "expected_reward": 0.676872968673706,
+              "version": 4
+            },
+            "size": 136096,
+            "step": 3
+          }
+        ]
+      },
+      "calls": [
+        {
+          "elapsed_ns": 5511292,
+          "received": 408288,
+          "status": 200
+        },
+        {
+          "elapsed_ns": 7879003,
+          "received": 0,
+          "status": 409
+        }
+      ],
+      "compute_ns": 3966730588,
+      "verify_ns": 1063286
+    }
+  ],
+  "release": false,
+  "run": "51355796003",
+  "submissions": [
+    {
+      "elapsed_ns": 3525954,
+      "received": 0,
+      "status": 403
+    },
+    {
+      "elapsed_ns": 4384618,
+      "received": 0,
+      "status": 422
+    },
+    {
+      "elapsed_ns": 3429227,
+      "received": 0,
+      "status": 503
+    },
+    {
+      "elapsed_ns": 3452478,
+      "received": 0,
+      "status": 412
+    },
+    {
+      "elapsed_ns": 3520136,
+      "received": 0,
+      "status": 409
+    },
+    {
+      "elapsed_ns": 3567011,
+      "received": 0,
+      "status": 422
+    },
+    {
+      "elapsed_ns": 4503776,
+      "received": 0,
+      "status": 200
+    },
+    {
+      "elapsed_ns": 3545782,
+      "received": 0,
+      "status": 409
+    }
+  ],
+  "trail": [
+    {
+      "accepted": null,
+      "at": 2156079343084,
+      "epoch": 1,
+      "head": 1,
+      "held": false,
+      "left": 3,
+      "observed": 1,
+      "op": "issue",
+      "publication": null,
+      "recheck": null,
+      "sent": 0,
+      "status": 204,
+      "submission": null,
+      "ticket": {
+        "challenge": "74975bb1da464587aed2e487830ded70",
+        "epoch": 1,
+        "expires": 2276079343084,
+        "head": 1,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": false
+    },
+    {
+      "accepted": null,
+      "at": 2156196710058,
+      "epoch": 1,
+      "head": 1,
+      "held": false,
+      "left": 3,
+      "observed": 1,
+      "op": "fetch",
+      "publication": null,
+      "recheck": null,
+      "sent": 0,
+      "status": 403,
+      "submission": null,
+      "ticket": {
+        "challenge": "74975bb1da464587aed2e487830ded70",
+        "epoch": 1,
+        "expires": 2276079343084,
+        "head": 1,
+        "scope": "foreign"
+      },
+      "used": false
+    },
+    {
+      "accepted": null,
+      "at": 2156337144356,
+      "epoch": 1,
+      "head": 2,
+      "held": false,
+      "left": 3,
+      "observed": 1,
+      "op": "same",
+      "publication": [
+        "464b1c23774e71ea395e84d995adb56513e78bd856b462e055dd8119f3685b54",
+        "4669892650b15730e3c4a4252804022ed34a391060bde0e3b760138a0f6fb470",
+        "5cd85bb7e34ff123dea43e28569f4ed3fb6f99c91aa7f84b4d3537628897ec22"
+      ],
+      "recheck": null,
+      "sent": 0,
+      "status": 204,
+      "submission": null,
+      "ticket": null,
+      "used": false
+    },
+    {
+      "accepted": null,
+      "at": 2156452718472,
+      "epoch": 1,
+      "head": 2,
+      "held": false,
+      "left": 3,
+      "observed": 2,
+      "op": "fetch",
+      "publication": null,
+      "recheck": null,
+      "sent": 0,
+      "status": 412,
+      "submission": null,
+      "ticket": {
+        "challenge": "74975bb1da464587aed2e487830ded70",
+        "epoch": 1,
+        "expires": 2276079343084,
+        "head": 1,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": false
+    },
+    {
+      "accepted": null,
+      "at": 2156587319366,
+      "epoch": 2,
+      "head": 2,
+      "held": false,
+      "left": 3,
+      "observed": 2,
+      "op": "issue",
+      "publication": null,
+      "recheck": null,
+      "sent": 0,
+      "status": 204,
+      "submission": null,
+      "ticket": {
+        "challenge": "91e3ea7204bb49c7a793ce91b8493299",
+        "epoch": 2,
+        "expires": 2276587319366,
+        "head": 2,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": false
+    },
+    {
+      "accepted": null,
+      "at": 2156974210182,
+      "epoch": 2,
+      "head": 2,
+      "held": false,
+      "left": 3,
+      "observed": 1,
+      "op": "fetch",
+      "publication": null,
+      "recheck": null,
+      "sent": 0,
+      "status": 503,
+      "submission": null,
+      "ticket": {
+        "challenge": "91e3ea7204bb49c7a793ce91b8493299",
+        "epoch": 2,
+        "expires": 2276587319366,
+        "head": 2,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": false
+    },
+    {
+      "accepted": null,
+      "at": 2157246206124,
+      "epoch": 3,
+      "head": 2,
+      "held": false,
+      "left": 3,
+      "observed": 2,
+      "op": "revoke",
+      "publication": null,
+      "recheck": null,
+      "sent": 0,
+      "status": 204,
+      "submission": null,
+      "ticket": null,
+      "used": false
+    },
+    {
+      "accepted": null,
+      "at": 2157359841831,
+      "epoch": 3,
+      "head": 2,
+      "held": false,
+      "left": 3,
+      "observed": 2,
+      "op": "fetch",
+      "publication": null,
+      "recheck": null,
+      "sent": 0,
+      "status": 403,
+      "submission": null,
+      "ticket": {
+        "challenge": "91e3ea7204bb49c7a793ce91b8493299",
+        "epoch": 2,
+        "expires": 2276587319366,
+        "head": 2,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": false
+    },
+    {
+      "accepted": null,
+      "at": 2157494935092,
+      "epoch": 3,
+      "head": 3,
+      "held": false,
+      "left": 3,
+      "observed": 2,
+      "op": "different",
+      "publication": [
+        "8d7b0e54af0048941489fb9187a2dda026e040b45b7ef2b265a3108e1b866a3a",
+        "4669892650b15730e3c4a4252804022ed34a391060bde0e3b760138a0f6fb470",
+        "5cd85bb7e34ff123dea43e28569f4ed3fb6f99c91aa7f84b4d3537628897ec22"
+      ],
+      "recheck": null,
+      "sent": 0,
+      "status": 204,
+      "submission": null,
+      "ticket": null,
+      "used": false
+    },
+    {
+      "accepted": null,
+      "at": 2157634710196,
+      "epoch": 4,
+      "head": 3,
+      "held": false,
+      "left": 3,
+      "observed": 3,
+      "op": "issue",
+      "publication": null,
+      "recheck": null,
+      "sent": 0,
+      "status": 204,
+      "submission": null,
+      "ticket": {
+        "challenge": "8ee1e6d03f2e468eade88830c6a2a3f0",
+        "epoch": 4,
+        "expires": 2277634710196,
+        "head": 3,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": false
+    },
+    {
+      "accepted": null,
+      "at": 2157756714275,
+      "epoch": 4,
+      "head": 3,
+      "held": false,
+      "left": 3,
+      "observed": 3,
+      "op": "fetch",
+      "publication": null,
+      "recheck": null,
+      "sent": 0,
+      "status": 422,
+      "submission": null,
+      "ticket": {
+        "challenge": "8ee1e6d03f2e468eade88830c6a2a3f0",
+        "epoch": 4,
+        "expires": 2277634710196,
+        "head": 3,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": false
+    },
+    {
+      "accepted": null,
+      "at": 2157894646058,
+      "epoch": 4,
+      "head": 4,
+      "held": false,
+      "left": 3,
+      "observed": 3,
+      "op": "restore",
+      "publication": [
+        "464b1c23774e71ea395e84d995adb56513e78bd856b462e055dd8119f3685b54",
+        "4669892650b15730e3c4a4252804022ed34a391060bde0e3b760138a0f6fb470",
+        "5cd85bb7e34ff123dea43e28569f4ed3fb6f99c91aa7f84b4d3537628897ec22"
+      ],
+      "recheck": null,
+      "sent": 0,
+      "status": 204,
+      "submission": null,
+      "ticket": null,
+      "used": false
+    },
+    {
+      "accepted": null,
+      "at": 2158033373475,
+      "epoch": 5,
+      "head": 4,
+      "held": false,
+      "left": 3,
+      "observed": 4,
+      "op": "issue",
+      "publication": null,
+      "recheck": null,
+      "sent": 0,
+      "status": 204,
+      "submission": null,
+      "ticket": {
+        "challenge": "38d81556b3404d71b6b9fe57a8372b64",
+        "epoch": 5,
+        "expires": 2278033373475,
+        "head": 4,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": false
+    },
+    {
+      "accepted": null,
+      "at": 2158168123707,
+      "epoch": 5,
+      "head": 5,
+      "held": false,
+      "left": 3,
+      "observed": 4,
+      "op": "different",
+      "publication": [
+        "8d7b0e54af0048941489fb9187a2dda026e040b45b7ef2b265a3108e1b866a3a",
+        "4669892650b15730e3c4a4252804022ed34a391060bde0e3b760138a0f6fb470",
+        "5cd85bb7e34ff123dea43e28569f4ed3fb6f99c91aa7f84b4d3537628897ec22"
+      ],
+      "recheck": null,
+      "sent": 0,
+      "status": 204,
+      "submission": null,
+      "ticket": null,
+      "used": false
+    },
+    {
+      "accepted": null,
+      "at": 2158306300501,
+      "epoch": 5,
+      "head": 6,
+      "held": false,
+      "left": 3,
+      "observed": 5,
+      "op": "restore",
+      "publication": [
+        "464b1c23774e71ea395e84d995adb56513e78bd856b462e055dd8119f3685b54",
+        "4669892650b15730e3c4a4252804022ed34a391060bde0e3b760138a0f6fb470",
+        "5cd85bb7e34ff123dea43e28569f4ed3fb6f99c91aa7f84b4d3537628897ec22"
+      ],
+      "recheck": null,
+      "sent": 0,
+      "status": 204,
+      "submission": null,
+      "ticket": null,
+      "used": false
+    },
+    {
+      "accepted": null,
+      "at": 2158423644822,
+      "epoch": 5,
+      "head": 6,
+      "held": false,
+      "left": 3,
+      "observed": 6,
+      "op": "fetch",
+      "publication": null,
+      "recheck": null,
+      "sent": 0,
+      "status": 412,
+      "submission": null,
+      "ticket": {
+        "challenge": "38d81556b3404d71b6b9fe57a8372b64",
+        "epoch": 5,
+        "expires": 2278033373475,
+        "head": 4,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": false
+    },
+    {
+      "accepted": null,
+      "at": 2158558146604,
+      "epoch": 6,
+      "head": 6,
+      "held": false,
+      "left": 3,
+      "observed": 6,
+      "op": "issue",
+      "publication": null,
+      "recheck": null,
+      "sent": 0,
+      "status": 204,
+      "submission": null,
+      "ticket": {
+        "challenge": "e82cdfa914af4a21bca0b67d7a2da19f",
+        "epoch": 6,
+        "expires": 2278558146604,
+        "head": 6,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": false
+    },
+    {
+      "accepted": null,
+      "at": 2158672705554,
+      "epoch": 6,
+      "head": 6,
+      "held": false,
+      "left": 2,
+      "observed": 6,
+      "op": "fetch",
+      "publication": null,
+      "recheck": null,
+      "sent": 408288,
+      "status": 200,
+      "submission": null,
+      "ticket": {
+        "challenge": "e82cdfa914af4a21bca0b67d7a2da19f",
+        "epoch": 6,
+        "expires": 2278558146604,
+        "head": 6,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": true
+    },
+    {
+      "accepted": null,
+      "at": 2163143366772,
+      "epoch": 7,
+      "head": 6,
+      "held": false,
+      "left": 2,
+      "observed": 6,
+      "op": "revoke",
+      "publication": null,
+      "recheck": null,
+      "sent": 0,
+      "status": 204,
+      "submission": null,
+      "ticket": null,
+      "used": true
+    },
+    {
+      "accepted": null,
+      "at": 2163256978337,
+      "epoch": 7,
+      "head": 6,
+      "held": false,
+      "left": 2,
+      "observed": 6,
+      "op": "finish",
+      "publication": null,
+      "recheck": null,
+      "sent": 0,
+      "status": 403,
+      "submission": "e8af141c3a8286fc25d65eb3dc33d1710dd89b65f6f55c0d3ac61e76bd2260dd",
+      "ticket": {
+        "challenge": "e82cdfa914af4a21bca0b67d7a2da19f",
+        "epoch": 6,
+        "expires": 2278558146604,
+        "head": 6,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": true
+    },
+    {
+      "accepted": null,
+      "at": 2163392677496,
+      "epoch": 8,
+      "head": 6,
+      "held": false,
+      "left": 2,
+      "observed": 6,
+      "op": "issue",
+      "publication": null,
+      "recheck": null,
+      "sent": 0,
+      "status": 204,
+      "submission": null,
+      "ticket": {
+        "challenge": "810bbc3439974f909a01047a56b056d9",
+        "epoch": 8,
+        "expires": 2283392677496,
+        "head": 6,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": false
+    },
+    {
+      "accepted": null,
+      "at": 2163508142969,
+      "epoch": 8,
+      "head": 6,
+      "held": false,
+      "left": 1,
+      "observed": 6,
+      "op": "fetch",
+      "publication": null,
+      "recheck": null,
+      "sent": 408288,
+      "status": 200,
+      "submission": null,
+      "ticket": {
+        "challenge": "810bbc3439974f909a01047a56b056d9",
+        "epoch": 8,
+        "expires": 2283392677496,
+        "head": 6,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": true
+    },
+    {
+      "accepted": null,
+      "at": 2167987436243,
+      "epoch": 8,
+      "head": 6,
+      "held": false,
+      "left": 1,
+      "observed": 6,
+      "op": "media_fault",
+      "publication": null,
+      "recheck": null,
+      "sent": 0,
+      "status": 204,
+      "submission": null,
+      "ticket": null,
+      "used": true
+    },
+    {
+      "accepted": null,
+      "at": 2168103897714,
+      "epoch": 8,
+      "head": 6,
+      "held": true,
+      "left": 1,
+      "observed": 6,
+      "op": "finish",
+      "publication": null,
+      "recheck": {
+        "digests": [
+          "8d7b0e54af0048941489fb9187a2dda026e040b45b7ef2b265a3108e1b866a3a",
+          "4669892650b15730e3c4a4252804022ed34a391060bde0e3b760138a0f6fb470",
+          "5cd85bb7e34ff123dea43e28569f4ed3fb6f99c91aa7f84b4d3537628897ec22"
+        ],
+        "ns": 788462,
+        "size": 408288
+      },
+      "sent": 0,
+      "status": 422,
+      "submission": "d4ea862c9d5f772832e0f9fb0ca3d3c32dc9a6e633518cc4d0b010c674c832c7",
+      "ticket": {
+        "challenge": "810bbc3439974f909a01047a56b056d9",
+        "epoch": 8,
+        "expires": 2283392677496,
+        "head": 6,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": true
+    },
+    {
+      "accepted": null,
+      "at": 2168219636636,
+      "epoch": 8,
+      "head": 6,
+      "held": true,
+      "left": 1,
+      "observed": 6,
+      "op": "finish",
+      "publication": null,
+      "recheck": null,
+      "sent": 0,
+      "status": 503,
+      "submission": "d4ea862c9d5f772832e0f9fb0ca3d3c32dc9a6e633518cc4d0b010c674c832c7",
+      "ticket": {
+        "challenge": "810bbc3439974f909a01047a56b056d9",
+        "epoch": 8,
+        "expires": 2283392677496,
+        "head": 6,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": true
+    },
+    {
+      "accepted": null,
+      "at": 2168356171894,
+      "epoch": 8,
+      "head": 7,
+      "held": false,
+      "left": 1,
+      "observed": 6,
+      "op": "restore",
+      "publication": [
+        "464b1c23774e71ea395e84d995adb56513e78bd856b462e055dd8119f3685b54",
+        "4669892650b15730e3c4a4252804022ed34a391060bde0e3b760138a0f6fb470",
+        "5cd85bb7e34ff123dea43e28569f4ed3fb6f99c91aa7f84b4d3537628897ec22"
+      ],
+      "recheck": null,
+      "sent": 0,
+      "status": 204,
+      "submission": null,
+      "ticket": null,
+      "used": true
+    },
+    {
+      "accepted": null,
+      "at": 2168472890806,
+      "epoch": 8,
+      "head": 7,
+      "held": false,
+      "left": 1,
+      "observed": 7,
+      "op": "finish",
+      "publication": null,
+      "recheck": null,
+      "sent": 0,
+      "status": 412,
+      "submission": "d4ea862c9d5f772832e0f9fb0ca3d3c32dc9a6e633518cc4d0b010c674c832c7",
+      "ticket": {
+        "challenge": "810bbc3439974f909a01047a56b056d9",
+        "epoch": 8,
+        "expires": 2283392677496,
+        "head": 6,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": true
+    },
+    {
+      "accepted": null,
+      "at": 2168607605852,
+      "epoch": 9,
+      "head": 7,
+      "held": false,
+      "left": 1,
+      "observed": 7,
+      "op": "issue",
+      "publication": null,
+      "recheck": null,
+      "sent": 0,
+      "status": 204,
+      "submission": null,
+      "ticket": {
+        "challenge": "fafd2f66bf67489793e9e870f8a035a3",
+        "epoch": 9,
+        "expires": 2288607605852,
+        "head": 7,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": false
+    },
+    {
+      "accepted": null,
+      "at": 2168721998570,
+      "epoch": 9,
+      "head": 7,
+      "held": false,
+      "left": 1,
+      "observed": 7,
+      "op": "finish",
+      "publication": null,
+      "recheck": null,
+      "sent": 0,
+      "status": 409,
+      "submission": "d4ea862c9d5f772832e0f9fb0ca3d3c32dc9a6e633518cc4d0b010c674c832c7",
+      "ticket": {
+        "challenge": "fafd2f66bf67489793e9e870f8a035a3",
+        "epoch": 9,
+        "expires": 2288607605852,
+        "head": 7,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": false
+    },
+    {
+      "accepted": null,
+      "at": 2168839415689,
+      "epoch": 9,
+      "head": 7,
+      "held": false,
+      "left": 0,
+      "observed": 7,
+      "op": "fetch",
+      "publication": null,
+      "recheck": null,
+      "sent": 408288,
+      "status": 200,
+      "submission": null,
+      "ticket": {
+        "challenge": "fafd2f66bf67489793e9e870f8a035a3",
+        "epoch": 9,
+        "expires": 2288607605852,
+        "head": 7,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": true
+    },
+    {
+      "accepted": null,
+      "at": 2168842737700,
+      "epoch": 9,
+      "head": 7,
+      "held": false,
+      "left": 0,
+      "observed": 7,
+      "op": "fetch",
+      "publication": null,
+      "recheck": null,
+      "sent": 0,
+      "status": 409,
+      "submission": null,
+      "ticket": {
+        "challenge": "fafd2f66bf67489793e9e870f8a035a3",
+        "epoch": 9,
+        "expires": 2288607605852,
+        "head": 7,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": true
+    },
+    {
+      "accepted": null,
+      "at": 2173278409815,
+      "epoch": 9,
+      "head": 7,
+      "held": false,
+      "left": 0,
+      "observed": 7,
+      "op": "finish",
+      "publication": null,
+      "recheck": null,
+      "sent": 0,
+      "status": 422,
+      "submission": "d4ea862c9d5f772832e0f9fb0ca3d3c32dc9a6e633518cc4d0b010c674c832c7",
+      "ticket": {
+        "challenge": "fafd2f66bf67489793e9e870f8a035a3",
+        "epoch": 9,
+        "expires": 2288607605852,
+        "head": 7,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": true
+    },
+    {
+      "accepted": "a7e31d8a68917296da2ed35367f5c88906a9fb596b363be676ce2697d326b94b",
+      "at": 2173391322489,
+      "epoch": 9,
+      "head": 7,
+      "held": false,
+      "left": 0,
+      "observed": 7,
+      "op": "finish",
+      "publication": null,
+      "recheck": {
+        "digests": [
+          "464b1c23774e71ea395e84d995adb56513e78bd856b462e055dd8119f3685b54",
+          "4669892650b15730e3c4a4252804022ed34a391060bde0e3b760138a0f6fb470",
+          "5cd85bb7e34ff123dea43e28569f4ed3fb6f99c91aa7f84b4d3537628897ec22"
+        ],
+        "ns": 853604,
+        "size": 408288
+      },
+      "sent": 0,
+      "status": 200,
+      "submission": "a7e31d8a68917296da2ed35367f5c88906a9fb596b363be676ce2697d326b94b",
+      "ticket": {
+        "challenge": "fafd2f66bf67489793e9e870f8a035a3",
+        "epoch": 9,
+        "expires": 2288607605852,
+        "head": 7,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": true
+    },
+    {
+      "accepted": "a7e31d8a68917296da2ed35367f5c88906a9fb596b363be676ce2697d326b94b",
+      "at": 2173506273552,
+      "epoch": 9,
+      "head": 7,
+      "held": false,
+      "left": 0,
+      "observed": 7,
+      "op": "finish",
+      "publication": null,
+      "recheck": null,
+      "sent": 0,
+      "status": 409,
+      "submission": "a7e31d8a68917296da2ed35367f5c88906a9fb596b363be676ce2697d326b94b",
+      "ticket": {
+        "challenge": "fafd2f66bf67489793e9e870f8a035a3",
+        "epoch": 9,
+        "expires": 2288607605852,
+        "head": 7,
+        "scope": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd"
+      },
+      "used": true
+    }
+  ]
+}

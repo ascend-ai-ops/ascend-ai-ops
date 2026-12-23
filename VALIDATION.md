@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[版本服务与订单复核](docs/version-recovery.md)运行 `python3 -B recovery_orders.py`，读取两轮归档并重算传输、模拟账单、验收和跨主机成本。运行 `python3 -B -m unittest test_version_store test_recovery_orders` 验证过期、额度、回退、恢复与跨订单混用。
+
 [文件交接与消费校验](docs/file-identity.md)运行 `python3 -B -m unittest test_file_identity`。复查两种合同、旧句柄仍可读时的新进程结果和检查后发生变化时的误放行。
 
 [迁移和接管](docs/manual-recovery.md)运行 `python3 -B manual_archive.py` 查看接管单，运行 `python3 -B -m unittest test_exhausted test_manual_case test_manual_archive` 核对正常选择、全部拒绝及隔离复测。
