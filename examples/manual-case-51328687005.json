@@ -1,0 +1,95 @@
+{
+  "accepted_batches": 0,
+  "additional_units": 0,
+  "anchor": "4e3dc04a7815c0cf033fdc8e9d20a539a0cae2e97f283a85a1572d553c071ba1",
+  "automatic_sites_left": 0,
+  "case_id": "7aaffdbac2b06ed27bf9d3bb4deb09490e12862b1de6e783a80eedbc19a8b06f",
+  "commit": "c2c3ca8e5c0ad067241d4ab08c3b8bdda9e0a835",
+  "effects": [
+    "skipped/skipped/skipped",
+    "skipped/skipped/skipped",
+    "skipped/skipped/skipped"
+  ],
+  "mode": "rng-drill",
+  "options": [
+    "keep_hold",
+    "close_migration",
+    "request_one_probe"
+  ],
+  "order": "train-1",
+  "origin": "49c2c47fdfafc72f5a93e9b7d0fd1092b3523f8733855aca3142bb4814436072",
+  "reasons": [
+    {
+      "candidate_digest": "6379321f93e060b965b24e9c2e8215407a645882e44e5332f518533657ad1c3f",
+      "changed": [
+        "rng"
+      ],
+      "container_ns": 2017489968,
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "injected": true,
+      "runtime_changes": [],
+      "site": "cdf44c22df2877e2ae3fb932289000b91efb4b9ec785344cc1813a1114076433",
+      "slot": 1,
+      "updates": 1
+    },
+    {
+      "candidate_digest": "b19ac8fe550275d3ed4efc0ccef97e3a87ebc2d3fc3d3b32e9f25e30dc6f5330",
+      "changed": [
+        "rng"
+      ],
+      "container_ns": 2739960035,
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "injected": true,
+      "runtime_changes": [],
+      "site": "9279a7681604b51d53484fd249bbdf6e8a8ce7605d1952aa4c278ca1f8454b6c",
+      "slot": 2,
+      "updates": 2
+    },
+    {
+      "candidate_digest": "10a0693bb35f2d6541eee3c7082b0c828eb33817f0804bd8ffe4fa7cd1db3756",
+      "changed": [
+        "rng"
+      ],
+      "container_ns": 3017868387,
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "injected": true,
+      "runtime_changes": [],
+      "site": "485ed6bc00173c5f272a874a9869335de9e51105bf90e1eb417e8ab0f268b149",
+      "slot": 3,
+      "updates": 4
+    }
+  ],
+  "release": false,
+  "run": "51328687005",
+  "schema": "placement-hold-v1",
+  "source": {
+    "checkpoints": [
+      [
+        1,
+        136096,
+        "464b1c23774e71ea395e84d995adb56513e78bd856b462e055dd8119f3685b54"
+      ],
+      [
+        2,
+        136096,
+        "4669892650b15730e3c4a4252804022ed34a391060bde0e3b760138a0f6fb470"
+      ],
+      [
+        3,
+        136096,
+        "5cd85bb7e34ff123dea43e28569f4ed3fb6f99c91aa7f84b4d3537628897ec22"
+      ]
+    ],
+    "events": [
+      "charge-c4a8964200dd472ab9c1eef03cacd96b",
+      "charge-8fc21f1e7f5c461bb832631dc62b0228",
+      "charge-966676ff1cee49bd8681ceaa01eebd76"
+    ],
+    "replica_id": "17660716773",
+    "retention_days": 1,
+    "units": 3
+  },
+  "status": "manual_review",
+  "tenant": "blue",
+  "transfers": 0
+}
