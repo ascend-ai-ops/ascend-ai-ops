@@ -9,7 +9,8 @@ import sys
 
 from engine_path import expected,versions
 from delivery_protocol import delivery_contract,schedule
-from delivery_pressure import ARMS,confirmed_contract,pressure_contract,pressure_schedule
+from pressure_retest import TRIAL,blocks,retest_contract,target_record,verdict
+from delivery_pressure import confirmed_contract,pressure_contract,pressure_schedule
 from pressure_review import accounting,verify_manifests,decisions as pressure_decisions,verify_pressure
 from delivery_lanes import LANES,STALL_MS,lane_contract,lane_schedule
 from handoff_contract import ARRIVALS,ASK,DELAYS,EXPIRES,MS,REVOKE,ROLLBACK,SLO,cases,contract
@@ -61,7 +62,7 @@ def validate_case(case,row,bound,gen,base,previous):
         need(version==number and last<stamp<tr["end"],"training clock")
         last = stamp
     mode = case.get("mode")
-    local = mode=="standby" or mode in LANES+ARMS
+    local = mode=="standby" or mode in LANES+TRIAL
     if mode:
         need(row["storage"]==["delete" if mode=="inline" else "wal",2] and
              row["reserve"]==(expected(0) if local else None),"durability or standby")
@@ -73,7 +74,7 @@ def validate_case(case,row,bound,gen,base,previous):
     overlap = False
     lane_ids,lane_clocks = {},{}
     split = mode in LANES and mode.startswith("split")
-    need((row.get("second")==["wal",2])==(split or mode in ARMS),"second store")
+    need((row.get("second")==["wal",2])==(split or mode in TRIAL),"second store")
     for i,(e,offset) in enumerate(zip(events,ARRIVALS)):
         key = f"{gen}/{i}"
         dispatch = e["dispatch"]
@@ -155,7 +156,7 @@ def validate_case(case,row,bound,gen,base,previous):
                 need(prev_end<=started,"writer overlap")
                 prev_end = finished
         need(len(lane_ids)==len(set(lane_ids.values()))==1+int(split),"unproven isolation")
-    if mode in ARMS:
+    if mode in TRIAL:
         counts.update(verify_pressure(case,row))
     counts["overlap"] = int(overlap)
     counts["unserved"] = len(pending)
@@ -163,25 +164,31 @@ def validate_case(case,row,bound,gen,base,previous):
 
 
 def source_review(fixed,source,commit,run,paired=False):
-    pressure = paired in ("pressure","confirmed")
-    rule = {"confirmed":confirmed_contract,"pressure":pressure_contract,"lanes":lane_contract,
+    repeat = paired=="retest"
+    pressure = paired in ("pressure","confirmed","retest")
+    rule = {"retest":lambda c,r:retest_contract(c,r,fixed["plan"]),"confirmed":confirmed_contract,"pressure":pressure_contract,"lanes":lane_contract,
             True:delivery_contract,False:contract}[paired]
     need(sha(fixed)==sha(rule(commit,run)),"changed experiment")
     base = header(source,fixed,"a")
     identity = checkpoint(source)
     need(re.fullmatch("[0-9a-f]{64}",source["boot"]),"host")
     draw = pressure_schedule if pressure else lane_schedule if paired=="lanes" else schedule if paired else cases
-    work = list(draw(source["seed"]))
+    work = list(blocks(source["seed"],fixed) if repeat else draw(source["seed"]))
     bound = sha([sha(fixed),source["seed"],"source"])
     previous = 0
     need(len(work)==len(source["records"])==(144 if pressure else 96 if paired else 18),"incomplete schedule")
     billed,outstanding = [],[]
     totals,decisions,groups = Counter(),Counter(),{}
-    methods = {}
+    methods,orders,strata = {},{},{}
     for generation,(case,row) in enumerate(zip(work,source["records"]),1):
         choice,counts,accepted,pending = validate_case(case,row,bound,generation,base,previous)
-        if paired=="confirmed":
+        if paired in ("confirmed","retest"):
             counts.update(accounting(row))
+        if repeat:
+            counts.update(target_record(case,row))
+            name = case["stratum"]
+            orders.setdefault((name,case["repeat"]),{}).setdefault(case["reverse"],[]).append(case["mode"])
+            strata.setdefault(name,{}).setdefault(case["mode"],Counter()).update(counts)
         billed.extend(accepted)
         outstanding.extend(pending)
         previous = row["finish"]
@@ -192,20 +199,23 @@ def source_review(fixed,source,commit,run,paired=False):
             methods.setdefault(case["mode"],Counter()).update(counts)
             name += "/"+case["mode"]
             if pressure:
-                name = case["site"]+"/"+name
-            if (generation-1)%(3 if pressure else 4):
+                name = case.get("stratum",case["site"])+"/"+name
+            if (generation-1)%(3 if pressure and not repeat else 4):
                 need(row["training"]["result"]==source["records"][generation-2]["training"]["result"],
                      "paired training drift")
         groups.setdefault(name,Counter()).update(counts)
     need(sorted(billed)==source["accepted"] and source["closed"]>=previous,"unsealed ledger")
     need(billed and outstanding and totals["rollback_crossing"] and totals["revocation_crossing"]
          and set(decisions)=={"active","expired_at_issue","expired_at_use"},"unexercised boundary")
-    if paired=="confirmed":
-        verify_manifests(bound,work,billed,outstanding,source.get("manifests"))
+    if paired in ("confirmed","retest"):
+        verify_manifests(bound,work,billed,outstanding,source.get("manifests"),fixed["modes"])
     order = dict(seal=sha(fixed),source=sha(source),boot=source["boot"],owner="successor",
                  keys=outstanding,weights=identity,backend="joint-torch",generation=2,release=False)
     report = dict(totals=totals,decisions=decisions,groups=groups)
-    if pressure:
+    if repeat:
+        report["reviews"] = verdict(strata,methods,orders)
+        report["modes"] = methods
+    elif pressure:
         report["reviews"] = pressure_decisions(groups)
     elif paired:
         report["modes"] = methods
@@ -266,7 +276,7 @@ if __name__=="__main__":
     def read(tag):
         return json.loads(Path("slot-"+tag+".json").read_bytes())
     fixed,source = read("seal"),read("a")
-    paired = {"pressure":"pressure","confirmed":"confirmed","lanes":"lanes","paired":True,
+    paired = {"retest":"retest","pressure":"pressure","confirmed":"confirmed","lanes":"lanes","paired":True,
               "":False}[sys.argv[1].partition("-")[2]]
     if sys.argv[1].partition("-")[0]=="grant":
         permit,stats = source_review(fixed,source,*sys.argv[2:],paired=paired)

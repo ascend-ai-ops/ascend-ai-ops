@@ -27,6 +27,10 @@ def verify_pressure(case,row):
         age = at-min(active,default=at)
         separate = i%16==0 and (case["mode"]=="dedicated" or
                                 case["mode"]=="adaptive" and age>=THRESHOLD)
+        if case["mode"]=="borrow":
+            occupied = any(o["lane"]=="priority" and o["enqueued"]<at<o["released"] for o in queued)
+            separate = age>=THRESHOLD and (i%16==0 or not occupied)
+            costs["borrowed"] += int(separate and i%16!=0)
         lane = "priority" if separate else "normal"
         need(e["age"]==age and e["lane"]==lane,"queue snapshot or decision")
         need(lanes.setdefault(lane,e["writer_id"])==e["writer_id"] and
@@ -53,6 +57,12 @@ def verify_pressure(case,row):
             need(e["returned"]<=a<=b<=c<=d<=at and c-b>=delay
                  and body==sha(e["answer"][-1]),"transfer barrier")
             costs["roundtrip_ns"] += d-a
+    if "stratum" in case:
+        for role in (True,False):
+            previous = 0
+            for e in sorted((e for e in queued if (e["index"]%16==0)==role),key=lambda e:e["writing"]):
+                need(previous<=e["writing"],"concurrent ledger mutation")
+                previous = e["accounted"]
     need(len(lanes)==len(set(lanes.values())),"not independent")
     return costs
 
@@ -94,11 +104,11 @@ def decisions(groups):
     return out
 
 
-def verify_manifests(bound,work,billed,pending,manifests):
+def verify_manifests(bound,work,billed,pending,manifests,policies=ARMS):
     def mode(key):
         return work[int(key.split("/")[0])-1]["mode"]
     expected = {}
-    for policy in ARMS:
+    for policy in policies:
         accepted = sorted(row for row in billed if mode(row[0])==policy)
         waiting = sorted(k for k in pending if mode(k)==policy)
         all_keys = sorted(waiting+[row[0] for row in accepted])

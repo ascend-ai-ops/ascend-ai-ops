@@ -2,6 +2,10 @@ name: Compare adaptive queue relief across writer file and transport waits
 on:
   workflow_dispatch:
     inputs:
+      retest:
+        description: Repeat confirmed ordinary losses with mirrored ordering and fixed grants
+        type: boolean
+        default: false
       confirmed:
         description: Reopen both sealed partitions and verify post-commit accounting
         type: boolean
@@ -11,7 +15,7 @@ on:
         type: boolean
         default: false
 env:
-  PROFILE: ${{ inputs.confirmed && 'confirmed' || 'pressure' }}
+  PROFILE: ${{ inputs.retest && 'retest' || inputs.confirmed && 'confirmed' || 'pressure' }}
 permissions:
   contents: read
 jobs:
@@ -31,7 +35,10 @@ jobs:
           path: interruption.json
           retention-days: 14
           if-no-files-found: error
-      - run: python3 -B delivery_pressure.py "$GITHUB_SHA" "$GITHUB_RUN_ID" "$PROFILE"
+      - if: inputs.retest
+        run: python3 -B pressure_retest.py "$GITHUB_SHA" "$GITHUB_RUN_ID"
+      - if: inputs.retest != true
+        run: python3 -B delivery_pressure.py "$GITHUB_SHA" "$GITHUB_RUN_ID" "$PROFILE"
       - uses: actions/upload-artifact@v4
         with:
           name: slot-seal

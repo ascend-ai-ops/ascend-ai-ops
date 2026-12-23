@@ -3,7 +3,8 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 from handoff_pair import pair,reconcile
 from threading import get_native_id
-from delivery_pressure import ARMS,Pressure,pressure_schedule
+from delivery_pressure import Pressure,pressure_schedule
+from pressure_retest import TRIAL,blocks
 from delivery_lanes import LANES,STALL_MS,lane_schedule
 import json
 import os
@@ -95,11 +96,11 @@ def run_case(fixed,scope,case,gen,endpoint,trainer,pool,ledger,writer=None,urgen
     ready = get(endpoint.begin_window.remote(gen,"decoder-replace"))
     probe = get(endpoint.probe.remote(gen,0))
     mode = case.get("mode")
-    local = mode=="standby" or mode in LANES+ARMS
+    local = mode=="standby" or mode in LANES+TRIAL
     standby = get(endpoint.reserve.remote(gen)) if local else None
     if local and standby!=expected(0):
         raise ValueError("standby probe")
-    pressure = Pressure(mode,writer,urgent,ledger,second) if mode in ARMS else None
+    pressure = Pressure(mode,writer,urgent,ledger,second) if mode in TRIAL else None
     writes = []
     begin = clock()+15*MS
     pending,events = {},[]
@@ -181,7 +182,9 @@ def produce(fixed):
     workers = get([endpoint.identity.remote(),trainer.identity.remote()])
     catalog = get(endpoint.catalog.remote())
     weights = get(endpoint.export_joint.remote())
-    if "pressure" in fixed:
+    if "plan" in fixed:
+        work = list(blocks(seed,fixed))
+    elif "pressure" in fixed:
         work = list(pressure_schedule(seed))
     elif "stall_ms" in fixed:
         work = list(lane_schedule(seed))
@@ -192,13 +195,13 @@ def produce(fixed):
     for gen,c in enumerate(work,1):
         name = c.get("mode")
         for i in range(len(ARRIVALS)):
-            priority = (name in ARMS or name in LANES and name.startswith("split")) and i%16==0
+            priority = (name in TRIAL or name in LANES and name.startswith("split")) and i%16==0
             keys.setdefault((name,priority),[]).append(f"{gen}/{i}")
     stores = {}
     manifests = {}
     with ExitStack() as stack:
         if fixed.get("confirmed"):
-            for name in ARMS:
+            for name in fixed["modes"]:
                 root = Path("/tmp")/name
                 root.mkdir()
                 participants = keys[name,False]+keys[name,True]
@@ -207,7 +210,7 @@ def produce(fixed):
         else:
             for (name,lane),allowed in keys.items():
                 db = Ledger(f"/tmp/source-{name}-{lane}.db",bound,allowed,
-                            "writer" if name in LANES+ARMS else name)
+                            "writer" if name in LANES+TRIAL else name)
                 stack.callback(db.close)
                 stores[name,lane] = db
         with ThreadPoolExecutor(1) as pool,ThreadPoolExecutor(1) as writer,ThreadPoolExecutor(1) as urgent:
@@ -217,7 +220,7 @@ def produce(fixed):
         accepted = sorted(row for db in stores.values() for row in db.seal())
     if fixed.get("confirmed"):
         restored = []
-        for name in ARMS:
+        for name in fixed["modes"]:
             participants = keys[name,False]+keys[name,True]
             with pair(Path("/tmp")/name,bound,name,participants) as shards:
                 summary = reconcile(shards,bound,name,participants)
@@ -238,7 +241,7 @@ def consume(fixed,source,grant):
             or grant["boot"]==boot(fixed) or grant["release"] is not False):
         raise ValueError("wrong assignment")
     from handoff_review import source_review
-    profile = ("confirmed" if fixed.get("confirmed") else "pressure" if "pressure" in fixed
+    profile = ("retest" if "plan" in fixed else "confirmed" if fixed.get("confirmed") else "pressure" if "pressure" in fixed
                else "lanes" if "stall_ms" in fixed else "modes" in fixed)
     validated,_ = source_review(fixed,source,fixed["commit"],fixed["run"],paired=profile)
     if grant!=validated:

@@ -42,7 +42,9 @@ def pressure_schedule(seed):
             yield dict(case,mode=policy,site=site,at=at,ms=ms,block=index)
 
 
-def select(policy,index,age):
+def select(policy,index,age,secondary_busy=False):
+    if policy=="borrow":
+        return age>=THRESHOLD and (index%16==0 or not secondary_busy)
     return index%16==0 and (policy=="dedicated" or (policy=="adaptive" and age>=THRESHOLD))
 
 
@@ -92,6 +94,8 @@ class Pressure:
         self.stores = (normal_db,priority_db)
         self.guard = Lock()
         self.priority_lock = Lock()
+        self.ordinary_lock = Lock()
+        self.secondary = set()
         self.active = {}
         self.writes = []
         self.transfers = []
@@ -112,7 +116,9 @@ class Pressure:
         with self.guard:
             now = clock()
             age = now-min(self.active.values(),default=now)
-            priority = select(self.policy,idx,age)
+            priority = select(self.policy,idx,age,bool(self.secondary))
+            if priority:
+                self.secondary.add(idx)
             event.update(enqueued=now,age=age,lane="priority" if priority else "normal")
             if not priority:
                 self.active[idx] = now
@@ -130,17 +136,20 @@ class Pressure:
             with self.priority_lock:
                 receipt = self.stores[1].deliver(*args)
         else:
-            receipt = self.stores[0].deliver(*args)
+            with self.ordinary_lock:
+                receipt = self.stores[0].deliver(*args)
         with self.guard:
             event.update(receipt,released=clock())
-            if not priority:
+            if priority:
+                self.secondary.remove(idx)
+            else:
                 del self.active[idx]
 
     def drain(self):
         self.channel.shutdown(wait=True)
         for task in self.transfers+self.writes:
             task.result(timeout=8)
-        if self.active:
+        if self.active or self.secondary:
             raise ValueError("incomplete drain")
 
 
