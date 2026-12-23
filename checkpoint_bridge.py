@@ -1,4 +1,6 @@
 """Run after the fork drill. Do not mount a source directory in the receiver."""
+from base64 import b64decode
+from hashlib import sha256
 import json
 from pathlib import Path
 from time import monotonic_ns, sleep
@@ -49,7 +51,19 @@ def handoff():
         servers.append(dict(**node,seq=seq,tracking=tracking,receipt=receipt,ledger=ledger))
         docker("rm","-f",name)
     orders = json.loads(docker("exec","collector","python","-B","checkpoint_client.py","export"))
-    docker("cp","collector:/tmp/received","received")
+    # Daemon-side docker cp may not see container tmpfs. Read each file inside its mount namespace.
+    out = Path("received")
+    out.mkdir()
+    for seq,order in enumerate(orders,1):
+        check(order["seq"]==seq and 0<order["size"]<=8*1024*1024,"unexpected export")
+        encoded = docker("exec","collector","python","-B","-c",
+            'import base64,sys;from pathlib import Path;'
+            'print(base64.b64encode(Path(sys.argv[1]).read_bytes()).decode())',
+            f"/tmp/received/{seq}.pt")
+        payload = b64decode(encoded,validate=True)
+        check(len(payload)==order["size"] and sha256(payload).hexdigest()==order["expected"],
+              "receiver export mismatch")
+        (out/f"{seq}.pt").write_bytes(payload)
     return dict(client=client,servers=servers,orders=orders)
 
 
