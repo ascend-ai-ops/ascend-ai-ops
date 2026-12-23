@@ -14,6 +14,7 @@ from delivery_turn import compare_turn,verify_turn
 import pressure_overlap
 import irregular
 import proof_pipeline
+import proof_holdout
 import proof_review
 from pressure_retest import SUPPORTED,blocks,retest_contract,target_record,verdict
 from delivery_pressure import confirmed_contract,pressure_contract,pressure_schedule
@@ -163,7 +164,7 @@ def validate_case(case,row,bound,gen,base,previous):
                 need(prev_end<=started,"writer overlap")
                 prev_end = finished
         need(len(lane_ids)==len(set(lane_ids.values()))==1+int(split),"unproven isolation")
-    if mode in proof_pipeline.ARMS:
+    if mode in proof_pipeline.EXTENDED:
         counts.update(proof_review.audit(case,row))
     elif mode in SUPPORTED:
         counts.update(verify_pressure(case,row))
@@ -175,8 +176,8 @@ def validate_case(case,row,bound,gen,base,previous):
 def source_review(fixed,source,commit,run,paired=False):
     live = paired in ("live","turn")
     repeat = paired in ("retest","overlap")
-    pressure = repeat or paired in ("pressure","confirmed","irregular","pipeline")
-    rule = {"pipeline":proof_pipeline.contract,"irregular":irregular.contract,"turn":turn_contract,"overlap":pressure_overlap.contract,"live":live_contract,"retest":lambda c,r:retest_contract(c,r,fixed["plan"]),"confirmed":confirmed_contract,"pressure":pressure_contract,"lanes":lane_contract,
+    pressure = repeat or paired in ("pressure","confirmed","irregular","pipeline","holdout")
+    rule = {"holdout":proof_holdout.contract,"pipeline":proof_pipeline.contract,"irregular":irregular.contract,"turn":turn_contract,"overlap":pressure_overlap.contract,"live":live_contract,"retest":lambda c,r:retest_contract(c,r,fixed["plan"]),"confirmed":confirmed_contract,"pressure":pressure_contract,"lanes":lane_contract,
             True:delivery_contract,False:contract}[paired]
     need(sha(fixed)==sha(rule(commit,run)),"changed experiment")
     base = header(source,fixed,"a")
@@ -184,7 +185,9 @@ def source_review(fixed,source,commit,run,paired=False):
     need(re.fullmatch("[0-9a-f]{64}",source["boot"]),"host")
     draw = pressure_schedule if pressure else lane_schedule if paired=="lanes" else schedule if paired else cases
     bound = sha([sha(fixed),source["seed"],"source"])
-    if paired=="pipeline":
+    if paired=="holdout":
+        work = list(proof_holdout.schedule(source["seed"]))
+    elif paired=="pipeline":
         work = list(proof_pipeline.schedule(source["seed"]))
     elif paired=="irregular":
         work = list(irregular.schedule(source["seed"]))
@@ -202,7 +205,7 @@ def source_review(fixed,source,commit,run,paired=False):
     windows = []
     for generation,(case,row) in enumerate(zip(work,source["records"]),1):
         choice,counts,accepted,pending = validate_case(case,row,bound,generation,base,previous)
-        if paired=="pipeline":
+        if paired in ("pipeline","holdout"):
             windows.append(counts)
         elif paired=="irregular":
             counts.update(accounting(row,case))
@@ -229,14 +232,14 @@ def source_review(fixed,source,commit,run,paired=False):
             name += "/"+case["mode"]
             if pressure:
                 name = case.get("stratum",case["site"])+"/"+name
-            if not live and (generation-1)%(3 if pressure and not repeat and paired!="pipeline" else 4):
+            if not live and (generation-1)%(3 if pressure and not repeat and paired not in ("pipeline","holdout") else 4):
                 need(row["training"]["result"]==source["records"][generation-2]["training"]["result"],
                      "paired training drift")
         groups.setdefault(name,Counter()).update(counts)
     need(sorted(billed)==source["accepted"] and source["closed"]>=previous,"unsealed ledger")
     need(billed and outstanding and totals["rollback_crossing"] and totals["revocation_crossing"]
          and set(decisions)=={"active","expired_at_issue","expired_at_use"},"unexercised boundary")
-    if paired in ("confirmed","irregular","pipeline") or repeat:
+    if paired in ("confirmed","irregular","pipeline","holdout") or repeat:
         verify_manifests(bound,work,billed,outstanding,source.get("manifests"),fixed["modes"])
     if live:
         verify_manifests(bound,[dict(mode="routing") for _ in work],billed,outstanding,
@@ -244,8 +247,8 @@ def source_review(fixed,source,commit,run,paired=False):
     order = dict(seal=sha(fixed),source=sha(source),boot=source["boot"],owner="successor",
                  keys=outstanding,weights=identity,backend="joint-torch",generation=2,release=False)
     report = dict(totals=totals,decisions=decisions,groups=groups)
-    if paired=="pipeline":
-        report.update(modes=methods,reviews=proof_review.review(work,windows))
+    if paired in ("pipeline","holdout"):
+        report.update(modes=methods,reviews=proof_review.review(work,windows,fixed["modes"]))
     elif paired=="irregular":
         report.update(modes=methods,reviews=irregular.review(work,windows))
     elif live:
@@ -316,7 +319,7 @@ if __name__=="__main__":
     def read(tag):
         return json.loads(Path("slot-"+tag+".json").read_bytes())
     fixed,source = read("seal"),read("a")
-    paired = {"pipeline":"pipeline","irregular":"irregular","turn":"turn","overlap":"overlap","live":"live","retest":"retest","pressure":"pressure","confirmed":"confirmed","lanes":"lanes","paired":True,
+    paired = {"holdout":"holdout","pipeline":"pipeline","irregular":"irregular","turn":"turn","overlap":"overlap","live":"live","retest":"retest","pressure":"pressure","confirmed":"confirmed","lanes":"lanes","paired":True,
               "":False}[sys.argv[1].partition("-")[2]]
     if sys.argv[1].partition("-")[0]=="grant":
         permit,stats = source_review(fixed,source,*sys.argv[2:],paired=paired)

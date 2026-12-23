@@ -10,7 +10,7 @@ from slot_review import need
 
 TRIAL = ARMS+("borrow",)
 from irregular import ARMS as IRREGULAR
-from proof_pipeline import ARMS as PIPELINE
+from proof_pipeline import EXTENDED as PIPELINE
 SUPPORTED = TRIAL+("guarded",)+IRREGULAR+PIPELINE
 PRIOR = "51383318094"
 DESIGN = "48dc68c900ef684df4616e7ba08f4ca14d1131d47ffda0197951c7567c9cbf46"

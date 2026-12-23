@@ -2,6 +2,10 @@ name: Compare adaptive queue relief across writer file and transport waits
 on:
   workflow_dispatch:
     inputs:
+      proof_holdout:
+        description: Test frozen expiry fences under unseen delays
+        type: boolean
+        default: false
       pipeline:
         description: Separate delivery from durable confirmation with capped backlog and expiry checks
         type: boolean
@@ -35,7 +39,7 @@ on:
         type: boolean
         default: false
 env:
-  PROFILE: ${{ inputs.pipeline && 'pipeline' || inputs.irregular && 'irregular' || inputs.restricted && 'turn' || inputs.overlap && 'overlap' || inputs.live_gate && 'live' || inputs.retest && 'retest' || inputs.confirmed && 'confirmed' || 'pressure' }}
+  PROFILE: ${{ inputs.proof_holdout && 'holdout' || inputs.pipeline && 'pipeline' || inputs.irregular && 'irregular' || inputs.restricted && 'turn' || inputs.overlap && 'overlap' || inputs.live_gate && 'live' || inputs.retest && 'retest' || inputs.confirmed && 'confirmed' || 'pressure' }}
 permissions:
   contents: read
 jobs:
@@ -55,6 +59,8 @@ jobs:
           path: interruption.json
           retention-days: 14
           if-no-files-found: error
+      - if: env.PROFILE == 'holdout'
+        run: python3 -B proof_holdout.py "$GITHUB_SHA" "$GITHUB_RUN_ID"
       - if: env.PROFILE == 'pipeline'
         run: python3 -B proof_pipeline.py "$GITHUB_SHA" "$GITHUB_RUN_ID"
       - if: env.PROFILE == 'irregular'

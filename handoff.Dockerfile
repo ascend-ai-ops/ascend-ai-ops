@@ -8,4 +8,4 @@ COPY pressure_retest.py ./
 COPY delivery_gate.py delivery_gate_live.py ./
 COPY pressure_overlap.py ./
 COPY delivery_turn.py irregular.py ./
-COPY proof_pipeline.py proof_review.py ./
+COPY proof_pipeline.py proof_review.py proof_holdout.py ./

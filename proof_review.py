@@ -1,7 +1,7 @@
 """Reconstruct service order, outstanding durable receipts and permission checks from timestamps."""
 from collections import Counter
 from delivery_pressure import SIZE
-from proof_pipeline import ARMS,CAP
+from proof_pipeline import ARMS,CAP,RESERVE
 from slot_protocol import MS,sha
 from slot_review import need
 
@@ -35,11 +35,14 @@ def audit(case,row):
         if writer is None:
             writer = e["writer_id"]
         need(writer==e["writer_id"],"multiple writers")
-        if mode in ("capped","pruned") and len(issued)>=CAP:
+        if mode in ("capped","pruned","fenced","reserve") and len(issued)>=CAP:
             need(gate>=issued[-CAP],"confirmation capacity exceeded")
         limit = e["limit"]
         expired = limit is not None and gate>=limit
-        skip = mode=="pruned" and expired
+        if limit is not None and (mode=="fenced" or mode=="reserve" and start>=limit-RESERVE):
+            need(gate>=previous_proof,"admitted with unpaid predecessor")
+            counts["fences"] += 1
+        skip = mode in ("pruned","fenced","reserve") and expired
         need(e.get("pruned",False) is skip,"unauthorized pruning")
         if skip:
             need(e["state"]=="discard" and gate==e["writing"]==e["consumed"]==e["finished"],
@@ -75,7 +78,7 @@ def audit(case,row):
                       proof_hold=int(lag>0),posting_crossed=int(limit is not None and c>=limit),
                       posted_priority_late=int(priority and c>due+100*MS),
                       posted_ordinary_late=int(not priority and c>due+25*MS))
-    need(len(issued)>0 and (mode not in ("capped","pruned") or high<=CAP),"unsafe witness depth")
+    need(len(issued)>0 and (mode not in ("capped","pruned","fenced","reserve") or high<=CAP),"unsafe witness depth")
     counts.update(peak_sum=high,over_cap_windows=int(high>CAP))
     counts["priority_without_timely_proof"] = sum(
         e["state"]!="accept" or e["accounted"]>zero+case["arrivals"][e["index"]]+100*MS
@@ -86,14 +89,14 @@ def audit(case,row):
     return counts
 
 
-def review(work,windows):
+def review(work,windows,arms=ARMS):
     groups = {}
     for c,w in zip(work,windows):
         groups.setdefault(c["stratum"],{}).setdefault(c["mode"],Counter()).update(w)
-    need(len(groups)==18 and all(g[m]["windows"]==2 for g in groups.values() for m in ARMS),
+    need(len(groups)==18 and all(g[m]["windows"]==2 for g in groups.values() for m in arms),
          "missing paired trial")
     verdicts = {}
-    for m in ARMS[1:]:
+    for m in arms[1:]:
         reasons = []
         for label,g in groups.items():
             candidate,base = g[m],g["serial"]

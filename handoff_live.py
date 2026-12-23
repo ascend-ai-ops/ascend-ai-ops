@@ -8,6 +8,7 @@ from delivery_turn import Turn
 import pressure_overlap
 import irregular
 import proof_pipeline
+import proof_holdout
 from pressure_retest import SUPPORTED,blocks
 from delivery_lanes import LANES,STALL_MS,lane_schedule
 import json
@@ -241,7 +242,9 @@ def produce(fixed):
 
 
 def run_static(fixed,seed,bound,endpoint,trainer):
-    if "pipeline" in fixed:
+    if "holdout" in fixed:
+        work = list(proof_holdout.schedule(seed))
+    elif "pipeline" in fixed:
         work = list(proof_pipeline.schedule(seed))
     elif "irregular" in fixed:
         work = list(irregular.schedule(seed))
@@ -302,7 +305,7 @@ def consume(fixed,source,grant):
             or grant["boot"]==boot(fixed) or grant["release"] is not False):
         raise ValueError("wrong assignment")
     from handoff_review import source_review
-    profile = ("pipeline" if "pipeline" in fixed else "irregular" if "irregular" in fixed else "turn" if "restricted" in fixed else "overlap" if "overlap" in fixed else "live" if "steering" in fixed else "retest" if "plan" in fixed else "confirmed" if fixed.get("confirmed") else "pressure" if "pressure" in fixed
+    profile = ("holdout" if "holdout" in fixed else "pipeline" if "pipeline" in fixed else "irregular" if "irregular" in fixed else "turn" if "restricted" in fixed else "overlap" if "overlap" in fixed else "live" if "steering" in fixed else "retest" if "plan" in fixed else "confirmed" if fixed.get("confirmed") else "pressure" if "pressure" in fixed
                else "lanes" if "stall_ms" in fixed else "modes" in fixed)
     validated,_ = source_review(fixed,source,fixed["commit"],fixed["run"],paired=profile)
     if grant!=validated:

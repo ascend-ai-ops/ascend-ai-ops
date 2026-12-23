@@ -14,7 +14,9 @@ from slot_protocol import MS,sha
 from slot_review import need
 
 ARMS = ("serial","decoupled","capped","pruned")
+EXTENDED = ARMS+("fenced","reserve")
 CAP = 4
+RESERVE = 66*MS
 LOAD = {"clear":(0,0),"proof":(65,0),"both":(65,73)}
 
 
@@ -85,7 +87,7 @@ def confirm(db,scope,key,body,until,event,lag):
 class Pipeline:
     """One service thread. Only the separate confirmation worker uses the second connections."""
     def __init__(self,mode,writer,witness,primary,secondary):
-        need(mode in ARMS,"unregistered method")
+        need(mode in EXTENDED,"unregistered method")
         self.mode,self.writer,self.witness = mode,writer,witness
         self.stores = (primary,secondary)
         self.connections = []
@@ -105,13 +107,19 @@ class Pipeline:
 
     def write(self,event,args,site,delay,lag):
         key,index,body,limit = args
-        event.update(started=clock(),writer_id=get_native_id())
-        bounded = self.mode in ("capped","pruned")
-        if bounded and len(self.outstanding)>=CAP:
+        start = clock()
+        event.update(started=start,writer_id=get_native_id())
+        bounded = self.mode in ("capped","pruned","fenced","reserve")
+        fence = limit is not None and (self.mode=="fenced" or
+                 self.mode=="reserve" and limit-start<=RESERVE)
+        if fence:
+            while self.outstanding:
+                self.outstanding.popleft().result(timeout=8)
+        elif bounded and len(self.outstanding)>=CAP:
             self.outstanding.popleft().result(timeout=8)
         now = clock()
         event["admitted"] = now
-        if self.mode=="pruned" and limit is not None and now>=limit:
+        if self.mode in ("pruned","fenced","reserve") and limit is not None and now>=limit:
             event.update(pruned=True,state="discard",writing=now,consumed=now,finished=now,released=clock())
             return
         if site=="flush":
