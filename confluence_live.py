@@ -57,7 +57,7 @@ class Job(Worker):
         return results
 
 
-def exercise(root, desk, service, job, mode, arm, rates, burst=False, offsets=(10,40,120,420)):
+def exercise(root, desk, service, job, mode, arm, rates, burst=False, offsets=(10,40,120,420), alarm_ns=2_000_000):
     get(job.begin.remote(str(root)))
     pid, worker = get(service.pid.remote()), get(job.identity.remote())
     ledger = Ledger(desk)
@@ -110,7 +110,7 @@ def exercise(root, desk, service, job, mode, arm, rates, burst=False, offsets=(1
         if burst:
             from burst_link import transfer as repeated
             event.update(kind=purpose,progress=len(ledger.receipts()),scenario=rates[i],
-                         link=repeated(data,replica,f"{arm}-{i}",mode,notify,rates[i],offsets))
+                         link=repeated(data,replica,f"{arm}-{i}",mode,notify,rates[i],offsets,alarm_ns))
         else:
             # A prior observation is deliberately misbound during failover,
             # stale during rebuild, and timely but optimistic on restoration.

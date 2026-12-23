@@ -1,0 +1,79 @@
+name: Change a queue planning margin and independently test rollback
+on:
+  workflow_dispatch:
+    inputs:
+      replay_only:
+        description: Only verify retained checkpoints and regression tests
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  receipts:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest -v
+      - name: Fix candidate choices before sampling
+        run: python3 -B margin_plan.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: link-seal
+          path: link-seal.json
+          retention-days: 14
+          if-no-files-found: error
+  actors:
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: [a, b]
+    needs: receipts
+    if: inputs.replay_only != true && github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ray-ascend
+          ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
+          path: ray-source
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: link-seal
+      - name: Compare frozen methods before and during alert backpressure
+        shell: bash
+        env:
+          LINK_SAMPLE: ${{ matrix.sample }}
+        run: |
+          bash confluence.sh
+          mv confluence.json "held-link-$LINK_SAMPLE.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: held-link-${{ matrix.sample }}
+          path: held-link-${{ matrix.sample }}.json
+          retention-days: 14
+          if-no-files-found: error
+  independent-review:
+    needs: actors
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Check seals, counters, profiles and independent vetoes
+        shell: bash
+        run: |
+          python3 -B margin_review.py "$GITHUB_SHA" "$GITHUB_RUN_ID" > summary.json
+          cat summary.json | tee -a "$GITHUB_STEP_SUMMARY"

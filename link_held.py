@@ -22,6 +22,11 @@ def execute(proof, service, trainer, exercise):
     rng = Random(nonce)
     proof.update(design="link-holdout-v1", sample=sample, seed=nonce,
                  proposal=sha256(raw).hexdigest(),run=plans["run"])
+    if plans["schema"]=="margin-plan-v1":
+        from margin_held import run
+        run(proof,plans,rng,service,trainer,exercise)
+        Path("/tmp/confluence.json").write_text(json.dumps(proof))
+        return
     sites = ("edge","metro","congested")
     for index,site in enumerate(sites if sample=="a" else sites[::-1]):
         plan = plans["sites"][site]

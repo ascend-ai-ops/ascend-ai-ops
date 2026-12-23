@@ -31,7 +31,7 @@ class Sender:
         self.fast = self.fast+1 if elapsed*CHUNK <= 100_000_000*size else 0
 
 
-def sink(listener, file, scenario, tags):
+def sink(listener, file, scenario, tags, alarm_ns):
     """One connection per lane. Only the receiver has the service curve."""
     edge,fast,slow = scenario
     conn,_ = listener.accept()
@@ -54,7 +54,7 @@ def sink(listener, file, scenario, tags):
                 pos += n
             elif kind==b"A" and count<len(tags) and packet==tags[count].encode():
                 count += 1
-                sleep(.002)
+                sleep(alarm_ns/1e9)
             elif kind==b"E" and not n and count==len(tags):
                 if output:
                     output.flush()
@@ -73,8 +73,10 @@ def send(conn, kind, payload):
         raise IOError("missing ACK")
 
 
-def transfer(data, path, phase, mode, notify, scenario, offsets=(10,40,120,420)):
+def transfer(data, path, phase, mode, notify, scenario, offsets=(10,40,120,420), alarm_ns=2_000_000):
     """Inject a control request near startup and four during the slow interval."""
+    if type(alarm_ns) is not int or not 2_000_000<=alarm_ns<=50_000_000:
+        raise ValueError("alarm service rate")
     sender = Sender(mode)
     separate = mode=="separate" and bool(data)
     if data and len(data)<scenario[0]+32768:
@@ -87,7 +89,7 @@ def transfer(data, path, phase, mode, notify, scenario, offsets=(10,40,120,420))
         def open_lane(file, ids):
             listener = stack.enter_context(socket.create_server(("127.0.0.1",0)))
             listener.settimeout(8)
-            future = pool.submit(sink,listener,file,scenario,ids)
+            future = pool.submit(sink,listener,file,scenario,ids,alarm_ns)
             channel = stack.enter_context(socket.create_connection(listener.getsockname(),timeout=8))
             return channel, future
 

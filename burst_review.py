@@ -18,7 +18,7 @@ def wire(sent, received, durations):
         end = b
 
 
-def check_link(event, mode, i, service, lower, upper, arm, limit=None):
+def check_link(event, mode, i, service, lower, upper, arm, limit=None, alarm_ns=2_000_000):
     link = event["link"]
     size = link["bytes"]
     packets = link["packets"]
@@ -71,10 +71,10 @@ def check_link(event, mode, i, service, lower, upper, arm, limit=None):
         last = finish
     if separate:
         wire(packets,link["received"],service_cost)
-        wire(controls,link["aux"],[2_000_000]*len(controls))
+        wire(controls,link["aux"],[alarm_ns]*len(controls))
     else:
         require(not link["aux"],"unexpected extra channel")
-        seq = sorted(zip(packets+controls,service_cost+[2_000_000]*len(controls)),key=lambda x:x[0][2])
+        seq = sorted(zip(packets+controls,service_cost+[alarm_ns]*len(controls)),key=lambda x:x[0][2])
         wire([p for p,_ in seq],link["received"],[c for _,c in seq])
     return elapsed
 
