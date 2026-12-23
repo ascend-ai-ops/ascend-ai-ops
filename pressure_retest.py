@@ -9,6 +9,7 @@ from slot_protocol import MS,sha
 from slot_review import need
 
 TRIAL = ARMS+("borrow",)
+SUPPORTED = TRIAL+("guarded",)
 PRIOR = "51383318094"
 DESIGN = "48dc68c900ef684df4616e7ba08f4ca14d1131d47ffda0197951c7567c9cbf46"
 # Two unaffected permission controls preserve both expiry modes and stale replies.
@@ -72,12 +73,12 @@ def target_record(case,row):
                 target_nonarrival=int(not taken),forward_windows=int(not case["reverse"]))
 
 
-def verdict(strata,totals,orders):
+def verdict(strata,totals,orders,arms=TRIAL):
     result = {}
-    for arm in ("adaptive","borrow"):
+    for arm in ("adaptive","borrow","guarded") if "guarded" in arms else ("adaptive","borrow"):
         parents = ("shared",) if arm=="adaptive" else ("shared","adaptive")
         reasons = []
-        if not totals[arm]["diverted"] or (arm=="borrow" and not totals[arm]["borrowed"]):
+        if not totals[arm]["diverted"] or (arm in ("borrow","guarded") and not totals[arm]["borrowed"]):
             reasons.append("unexercised")
         for metric in ("priority_missed","posted_priority_late","posting_crossed","train_late"):
             if totals[arm][metric]:
@@ -92,7 +93,7 @@ def verdict(strata,totals,orders):
         result[arm] = dict(status="reject" if reasons else "review",reasons=reasons,
                            restore="shared",release=False)
     for cell in strata.values():
-        need(set(cell)==set(TRIAL) and all(v["windows"]==6 and v["probes"]==6 for v in cell.values()),
+        need(set(cell)==set(arms) and all(v["windows"]==6 and v["probes"]==6 for v in cell.values()),
              "incomplete probe")
     need(len(strata)==6 and len(orders)==18 and
          all(set(pair)=={False,True} and pair[False]==pair[True][::-1] for pair in orders.values()),

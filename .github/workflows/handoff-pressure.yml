@@ -2,6 +2,10 @@ name: Compare adaptive queue relief across writer file and transport waits
 on:
   workflow_dispatch:
     inputs:
+      overlap:
+        description: Hold out fresh arrivals with two adjacent ordinary waits
+        type: boolean
+        default: false
       live_gate:
         description: Drive a single source session with live observations and simulated operator decisions
         type: boolean
@@ -19,7 +23,7 @@ on:
         type: boolean
         default: false
 env:
-  PROFILE: ${{ inputs.live_gate && 'live' || inputs.retest && 'retest' || inputs.confirmed && 'confirmed' || 'pressure' }}
+  PROFILE: ${{ inputs.overlap && 'overlap' || inputs.live_gate && 'live' || inputs.retest && 'retest' || inputs.confirmed && 'confirmed' || 'pressure' }}
 permissions:
   contents: read
 jobs:
@@ -39,11 +43,13 @@ jobs:
           path: interruption.json
           retention-days: 14
           if-no-files-found: error
-      - if: inputs.live_gate
+      - if: env.PROFILE == 'overlap'
+        run: python3 -B pressure_overlap.py "$GITHUB_SHA" "$GITHUB_RUN_ID"
+      - if: env.PROFILE == 'live'
         run: python3 -B delivery_gate.py "$GITHUB_SHA" "$GITHUB_RUN_ID"
-      - if: inputs.retest && inputs.live_gate != true
+      - if: env.PROFILE == 'retest'
         run: python3 -B pressure_retest.py "$GITHUB_SHA" "$GITHUB_RUN_ID"
-      - if: inputs.retest != true && inputs.live_gate != true
+      - if: env.PROFILE == 'confirmed' || env.PROFILE == 'pressure'
         run: python3 -B delivery_pressure.py "$GITHUB_SHA" "$GITHUB_RUN_ID" "$PROFILE"
       - uses: actions/upload-artifact@v4
         with:

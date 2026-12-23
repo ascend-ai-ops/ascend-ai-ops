@@ -1,7 +1,7 @@
 """Reconstruct queue snapshots from receipt intervals, independent of dispatch decisions."""
 from collections import Counter
 from delivery_pressure import ARMS,SITES,SIZE,THRESHOLD
-from slot_protocol import MS,sha
+from slot_protocol import MS,SLO,sha
 from slot_review import need
 
 
@@ -9,7 +9,11 @@ def verify_pressure(case,row):
     events = row["events"]
     queued = [e for e in events if e.get("answer") is not None]
     need(events[case["at"]] in queued and events[16] in queued,"missing comparison")
-    need(all(("flush" in e)==(e["index"]==case["at"] and case["site"]=="flush") and
+    hits = {case["at"]:case["ms"]}
+    if case.get("second_ms"):
+        hits[case["at"]+1] = case["second_ms"]
+        need(events[case["at"]+1] in queued,"missing second intervention")
+    need(all(("flush" in e)==(e["index"] in hits and case["site"]=="flush") and
              ("transport" in e)==(e["index"]==case["at"] and case["site"]=="transport")
              for e in events),"wrong intervention")
     costs = Counter()
@@ -27,9 +31,12 @@ def verify_pressure(case,row):
         age = at-min(active,default=at)
         separate = i%16==0 and (case["mode"]=="dedicated" or
                                 case["mode"]=="adaptive" and age>=THRESHOLD)
-        if case["mode"]=="borrow":
+        if case["mode"] in ("borrow","guarded"):
             occupied = any(o["lane"]=="priority" and o["enqueued"]<at<o["released"] for o in queued)
-            separate = age>=THRESHOLD and (i%16==0 or not occupied)
+            next_index = i+16-i%16
+            protected = case["mode"]=="guarded" and row["begin"]+next_index*10*MS<=at+SLO["priority_ms"]*MS
+            separate = age>=THRESHOLD and (i%16==0 or (not occupied and not protected))
+            costs["deferred_for_priority"] += int(i%16!=0 and age>=THRESHOLD and not occupied and protected)
             costs["borrowed"] += int(separate and i%16!=0)
         lane = "priority" if separate else "normal"
         need(e["age"]==age and e["lane"]==lane,"queue snapshot or decision")
@@ -41,10 +48,10 @@ def verify_pressure(case,row):
             costs["queue16_ns"] += start-at
             costs["diverted16"] += int(separate)
             costs["writer_busy16"] += int(age>=THRESHOLD)
-        if i!=case["at"]:
+        if i not in hits:
             continue
-        costs["probes"] += 1
-        delay = case["ms"]*MS
+        costs["probes" if i==case["at"] else "second_holds"] += 1
+        delay = hits[i]*MS
         if case["site"]=="writer":
             need(e["writing"]-start>=delay,"writer hold")
         if case["site"]=="flush":

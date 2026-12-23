@@ -4,7 +4,8 @@ from contextlib import ExitStack
 from handoff_pair import pair,reconcile
 from threading import get_native_id
 from delivery_pressure import Pressure,pressure_schedule
-from pressure_retest import TRIAL,blocks
+import pressure_overlap
+from pressure_retest import SUPPORTED,blocks
 from delivery_lanes import LANES,STALL_MS,lane_schedule
 import json
 import os
@@ -96,13 +97,13 @@ def run_case(fixed,scope,case,gen,endpoint,trainer,pool,ledger,writer=None,urgen
     ready = get(endpoint.begin_window.remote(gen,"decoder-replace"))
     probe = get(endpoint.probe.remote(gen,0))
     mode = case.get("mode")
-    local = mode=="standby" or mode in LANES+TRIAL
+    local = mode=="standby" or mode in LANES+SUPPORTED
     standby = get(endpoint.reserve.remote(gen)) if local else None
     if local and standby!=expected(0):
         raise ValueError("standby probe")
-    pressure = Pressure(mode,writer,urgent,ledger,second) if mode in TRIAL else None
     writes = []
     begin = clock()+15*MS
+    pressure = Pressure(mode,writer,urgent,ledger,second,begin) if mode in SUPPORTED else None
     pending,events = {},[]
     job = train = approval = None
     applied = False
@@ -148,7 +149,10 @@ def run_case(fixed,scope,case,gen,endpoint,trainer,pool,ledger,writer=None,urgen
                         status,stamp = ledger.accept(ledger.scope,*args)
                         event.update(state=status,consumed=stamp)
                     elif pressure:
-                        pressure.submit(event,args,case["site"] if i==case["at"] else "quiet",case["ms"])
+                        if case.get("second_ms") and i==case["at"]+1:
+                            pressure.submit(event,args,case["site"],case["second_ms"])
+                        else:
+                            pressure.submit(event,args,case["site"] if i==case["at"] else "quiet",case["ms"])
                     elif mode in LANES:
                         priority = i%16==0 and mode.startswith("split")
                         runner,store = (urgent,second) if priority else (writer,ledger)
@@ -199,7 +203,9 @@ def produce(fixed):
 
 
 def run_static(fixed,seed,bound,endpoint,trainer):
-    if "plan" in fixed:
+    if "overlap" in fixed:
+        work = list(pressure_overlap.blocks(seed))
+    elif "plan" in fixed:
         work = list(blocks(seed,fixed))
     elif "pressure" in fixed:
         work = list(pressure_schedule(seed))
@@ -211,7 +217,7 @@ def run_static(fixed,seed,bound,endpoint,trainer):
     for gen,c in enumerate(work,1):
         name = c.get("mode")
         for i in range(len(ARRIVALS)):
-            priority = (name in TRIAL or name in LANES and name.startswith("split")) and i%16==0
+            priority = (name in SUPPORTED or name in LANES and name.startswith("split")) and i%16==0
             keys.setdefault((name,priority),[]).append(f"{gen}/{i}")
     stores = {}
     manifests = {}
@@ -226,7 +232,7 @@ def run_static(fixed,seed,bound,endpoint,trainer):
         else:
             for (name,lane),allowed in keys.items():
                 db = Ledger(f"/tmp/source-{name}-{lane}.db",bound,allowed,
-                            "writer" if name in LANES+TRIAL else name)
+                            "writer" if name in LANES+SUPPORTED else name)
                 stack.callback(db.close)
                 stores[name,lane] = db
         with ThreadPoolExecutor(1) as pool,ThreadPoolExecutor(1) as writer,ThreadPoolExecutor(1) as urgent:
@@ -254,7 +260,7 @@ def consume(fixed,source,grant):
             or grant["boot"]==boot(fixed) or grant["release"] is not False):
         raise ValueError("wrong assignment")
     from handoff_review import source_review
-    profile = ("live" if "steering" in fixed else "retest" if "plan" in fixed else "confirmed" if fixed.get("confirmed") else "pressure" if "pressure" in fixed
+    profile = ("overlap" if "overlap" in fixed else "live" if "steering" in fixed else "retest" if "plan" in fixed else "confirmed" if fixed.get("confirmed") else "pressure" if "pressure" in fixed
                else "lanes" if "stall_ms" in fixed else "modes" in fixed)
     validated,_ = source_review(fixed,source,fixed["commit"],fixed["run"],paired=profile)
     if grant!=validated:

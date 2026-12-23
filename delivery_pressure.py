@@ -12,7 +12,7 @@ from time import monotonic_ns as clock,sleep
 
 from delivery_protocol import delivery_contract
 from handoff_contract import MS,cases
-from slot_protocol import sha
+from slot_protocol import SLO,sha
 
 ARMS = ("shared","dedicated","adaptive")
 SITES = ("quiet","writer","flush","transport")
@@ -42,7 +42,9 @@ def pressure_schedule(seed):
             yield dict(case,mode=policy,site=site,at=at,ms=ms,block=index)
 
 
-def select(policy,index,age,secondary_busy=False):
+def select(policy,index,age,secondary_busy=False,slack=0):
+    if policy=="guarded":
+        return age>=THRESHOLD and (index%16==0 or (not secondary_busy and slack>SLO["priority_ms"]*MS))
     if policy=="borrow":
         return age>=THRESHOLD and (index%16==0 or not secondary_busy)
     return index%16==0 and (policy=="dedicated" or (policy=="adaptive" and age>=THRESHOLD))
@@ -88,7 +90,8 @@ def file_probe(body,delay):
 
 
 class Pressure:
-    def __init__(self,policy,writer,urgent,normal_db,priority_db):
+    def __init__(self,policy,writer,urgent,normal_db,priority_db,origin=0):
+        self.origin = origin
         self.policy = policy
         self.executors = (writer,urgent)
         self.stores = (normal_db,priority_db)
@@ -116,7 +119,9 @@ class Pressure:
         with self.guard:
             now = clock()
             age = now-min(self.active.values(),default=now)
-            priority = select(self.policy,idx,age,bool(self.secondary))
+            # Only the fixed arrival contract and current clock are available.
+            slack = self.origin+((idx//16)+1)*160*MS-now
+            priority = select(self.policy,idx,age,bool(self.secondary),slack)
             if priority:
                 self.secondary.add(idx)
             event.update(enqueued=now,age=age,lane="priority" if priority else "normal")
