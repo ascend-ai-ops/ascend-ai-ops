@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[训练换机与人工接管](docs/relay.md)运行 `python3 -B relay_evidence.py`。四轮独立回放，分别核对备用容量、恢复时长、可读进度和合成费用。末轮增加项目版本和控制权验收。
+
 [跨机续跑与直接加载](docs/migration.md)运行 `python3 -B migration_evidence.py`，检查两轮跨机校准、条件下载、恢复时间对照和晚高峰试用回退。
 
 [晚高峰联合验收](docs/outage.md)运行 `python3 -B outage_evidence.py` 和 `python3 -B outage_states.py`，重算两个监控进程分别中断、两批告警共用一次未完成查询、训练交接、模拟冲正和全程时限。第三轮额外复算四个实际检查点的读回状态与两台 CPU 的差异，候选机暂缓迁移。

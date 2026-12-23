@@ -1,0 +1,635 @@
+{
+ "grant": {
+  "epoch": 3,
+  "run": "51418010358-1",
+  "scope": [
+   "blue",
+   "train-1"
+  ],
+  "source": "1061ee1a07f9f0a8e8e49f554d8bc52b072e9d7641424bd37033d90d71193150",
+  "target": "26aaf04358d76b485274b9f8cd4029efa6b790ed3179c46a24507497cd4b5739"
+ },
+ "host": {
+  "build_start": [
+   20581724568,
+   1798053803632912651
+  ],
+  "built": [
+   61646517303,
+   1798053844697705432
+  ],
+  "download_start": [
+   108591489597,
+   1798053891642677600
+  ],
+  "downloaded": [
+   109293270666,
+   1798053892344458812
+  ],
+  "screen_start": [
+   61688376553,
+   1798053844739564670
+  ],
+  "screened": [
+   88248647059,
+   1798053871299835073
+  ],
+  "start_actor": [
+   110228421147,
+   1798053893279609400
+  ],
+  "target_start": [
+   19916998797,
+   1798053802968186737
+  ],
+  "transfer_start": [
+   109386956233,
+   1798053892438144124
+  ],
+  "transferred": [
+   110185816774,
+   1798053893237005022
+  ],
+  "verified": [
+   109335589904,
+   1798053892386777633
+  ]
+ },
+ "screen": {
+  "active_leases": 0,
+  "begin": [
+   64001120385,
+   1798053847052307959
+  ],
+  "child": 222,
+  "contract": {
+   "boundary": 2,
+   "commit": "c60ec2933570da3c2825be99e33d25d8f4308347",
+   "profile": "fixed",
+   "required_mode": "awaiting_transfer",
+   "run": "51418010358-1",
+   "scope": [
+    "blue",
+    "train-1"
+   ],
+   "source_epoch": 1,
+   "target_epoch": 3,
+   "units": 4,
+   "version": "v1"
+  },
+  "end": [
+   87770866439,
+   1798053870822055074
+  ],
+  "machine": {
+   "baseline": [
+    {
+     "adam": "8c323a013c096115beaa1f5219279c1c2119d7e6b932f6e8206ca259ed037303",
+     "reference": {
+      "digest": "40650dcb50e91a3b2800416174e181bf0e53f079d675477da6ded125324d729d",
+      "exact_matches": 32,
+      "expected_reward": 0.596142590045929,
+      "version": 2
+     },
+     "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+    },
+    {
+     "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+     "reference": {
+      "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+      "exact_matches": 32,
+      "expected_reward": 0.6390218734741211,
+      "version": 3
+     },
+     "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+    },
+    {
+     "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+     "reference": {
+      "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+      "exact_matches": 32,
+      "expected_reward": 0.676872968673706,
+      "version": 4
+     },
+     "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+    },
+    {
+     "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+     "reference": {
+      "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+      "exact_matches": 32,
+      "expected_reward": 0.7107682824134827,
+      "version": 5
+     },
+     "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+    }
+   ],
+   "boot": "e61dba552e1a6663d4cd310bf6946093582b361280862ed60678b8e6bfb93ae7",
+   "cpu": "Intel(R) Xeon(R) 6973P-C",
+   "dispatch": "NO AVX",
+   "emulator": "qemu-x86_64 version 7.2.22 (Debian 1:7.2+dfsg-7+deb12u18+b3)",
+   "fastpath": false,
+   "flash": false,
+   "math": true,
+   "mkl": "COMPATIBLE",
+   "mkldnn": false,
+   "source": {
+    "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+    "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+    "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+    "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+   },
+   "threads": 1,
+   "torch": "2.7.1+cpu"
+  },
+  "owner": "e61dba552e1a6663d4cd310bf6946093582b361280862ed60678b8e6bfb93ae7/159"
+ },
+ "source": {
+  "blocked": "denied",
+  "clocks": {
+   "actor": [
+    389639931889,
+    1798053846771276126
+   ],
+   "boot": [
+    387700946058,
+    1798053844832289997
+   ],
+   "cut": [
+    427644553883,
+    1798053884775898126
+   ],
+   "free": [
+    427747601788,
+    1798053884878945787
+   ],
+   "ray": [
+    389565914026,
+    1798053846697258257
+   ],
+   "sealed": [
+    427748906226,
+    1798053884880250044
+   ]
+  },
+  "closed": [
+   [
+    "93c4ec68b5295bb55aaa7404afae37b691dd92126842410bd0402a8448b27da2/159",
+    1,
+    "released"
+   ]
+  ],
+  "contract": {
+   "boundary": 2,
+   "commit": "c60ec2933570da3c2825be99e33d25d8f4308347",
+   "profile": "fixed",
+   "required_mode": "awaiting_transfer",
+   "run": "51418010358-1",
+   "scope": [
+    "blue",
+    "train-1"
+   ],
+   "source_epoch": 1,
+   "target_epoch": 3,
+   "units": 4,
+   "version": "v1"
+  },
+  "dead": true,
+  "lost": 3,
+  "machine": {
+   "baseline": [
+    {
+     "adam": "8c323a013c096115beaa1f5219279c1c2119d7e6b932f6e8206ca259ed037303",
+     "reference": {
+      "digest": "40650dcb50e91a3b2800416174e181bf0e53f079d675477da6ded125324d729d",
+      "exact_matches": 32,
+      "expected_reward": 0.596142590045929,
+      "version": 2
+     },
+     "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+    },
+    {
+     "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+     "reference": {
+      "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+      "exact_matches": 32,
+      "expected_reward": 0.6390218734741211,
+      "version": 3
+     },
+     "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+    },
+    {
+     "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+     "reference": {
+      "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+      "exact_matches": 32,
+      "expected_reward": 0.676872968673706,
+      "version": 4
+     },
+     "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+    },
+    {
+     "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+     "reference": {
+      "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+      "exact_matches": 32,
+      "expected_reward": 0.7107682824134827,
+      "version": 5
+     },
+     "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+    }
+   ],
+   "boot": "93c4ec68b5295bb55aaa7404afae37b691dd92126842410bd0402a8448b27da2",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "dispatch": "NO AVX",
+   "emulator": "qemu-x86_64 version 7.2.22 (Debian 1:7.2+dfsg-7+deb12u18+b3)",
+   "fastpath": false,
+   "flash": false,
+   "math": true,
+   "mkl": "COMPATIBLE",
+   "mkldnn": false,
+   "source": {
+    "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+    "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+    "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+    "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+   },
+   "threads": 1,
+   "torch": "2.7.1+cpu"
+  },
+  "owner": "93c4ec68b5295bb55aaa7404afae37b691dd92126842410bd0402a8448b27da2/159",
+  "policy": [
+   "v1",
+   1,
+   "retired",
+   2,
+   0
+  ],
+  "prepared": [
+   {
+    "adam": "8c323a013c096115beaa1f5219279c1c2119d7e6b932f6e8206ca259ed037303",
+    "reference": {
+     "digest": "40650dcb50e91a3b2800416174e181bf0e53f079d675477da6ded125324d729d",
+     "exact_matches": 32,
+     "expected_reward": 0.596142590045929,
+     "version": 2
+    },
+    "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+   },
+   {
+    "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+    "reference": {
+     "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+     "exact_matches": 32,
+     "expected_reward": 0.6390218734741211,
+     "version": 3
+    },
+    "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+   },
+   {
+    "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+    "reference": {
+     "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+     "exact_matches": 32,
+     "expected_reward": 0.676872968673706,
+     "version": 4
+    },
+    "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+   }
+  ],
+  "receipts": [
+   "committed",
+   "committed"
+  ],
+  "sizes": [
+   136096,
+   136096
+  ],
+  "slot": [
+   1.0,
+   0,
+   1.0
+  ],
+  "stale": "denied",
+  "steps": [
+   [
+    1,
+    "93c4ec68b5295bb55aaa7404afae37b691dd92126842410bd0402a8448b27da2/159",
+    1,
+    "07c8819dd701f289d68cf34981e21a7b62cb71110ab3b0c6cf298a520960aca3"
+   ],
+   [
+    2,
+    "93c4ec68b5295bb55aaa7404afae37b691dd92126842410bd0402a8448b27da2/159",
+    1,
+    "1eea0b213414d15020659cfd386daeda3006e1c1b18030eb091477166754cce0"
+   ]
+  ]
+ },
+ "target": {
+  "balance": [
+   "pending",
+   "matched",
+   "matched"
+  ],
+  "child": 222,
+  "clocks": {
+   "actor": [
+    64001117444,
+    1798053847052306031
+   ],
+   "boot": [
+    62070537753,
+    1798053845121725680
+   ],
+   "lease": [
+    110263240349,
+    1798053893314428567
+   ],
+   "loaded": [
+    110481859982,
+    1798053893533096022
+   ],
+   "pickup": [
+    110259691233,
+    1798053893310879972
+   ],
+   "ray": [
+    63913811127,
+    1798053846964999703
+   ],
+   "settled": [
+    113451707131,
+    1798053896502895317
+   ],
+   "step3": [
+    111405848127,
+    1798053894457040260
+   ],
+   "step4": [
+    112413140035,
+    1798053895464331449
+   ]
+  },
+  "closed": [
+   [
+    "93c4ec68b5295bb55aaa7404afae37b691dd92126842410bd0402a8448b27da2/159",
+    1,
+    "released"
+   ],
+   [
+    "e61dba552e1a6663d4cd310bf6946093582b361280862ed60678b8e6bfb93ae7/159",
+    3,
+    "released"
+   ]
+  ],
+  "contract": {
+   "boundary": 2,
+   "commit": "c60ec2933570da3c2825be99e33d25d8f4308347",
+   "profile": "fixed",
+   "required_mode": "awaiting_transfer",
+   "run": "51418010358-1",
+   "scope": [
+    "blue",
+    "train-1"
+   ],
+   "source_epoch": 1,
+   "target_epoch": 3,
+   "units": 4,
+   "version": "v1"
+  },
+  "denied": [
+   "denied",
+   "denied",
+   "denied"
+  ],
+  "meter": [
+   {
+    "epoch": 1,
+    "line": {
+     "event": "step-1",
+     "order": "train-1",
+     "owner": "93c4ec68b5295bb55aaa7404afae37b691dd92126842410bd0402a8448b27da2/159",
+     "reverses": "",
+     "run": "51418010358-1",
+     "step": 1,
+     "tenant": "blue",
+     "units": 1
+    }
+   },
+   {
+    "epoch": 1,
+    "line": {
+     "event": "step-2",
+     "order": "train-1",
+     "owner": "93c4ec68b5295bb55aaa7404afae37b691dd92126842410bd0402a8448b27da2/159",
+     "reverses": "",
+     "run": "51418010358-1",
+     "step": 2,
+     "tenant": "blue",
+     "units": 1
+    }
+   },
+   {
+    "epoch": 1,
+    "line": {
+     "event": "dropped",
+     "order": "train-1",
+     "owner": "93c4ec68b5295bb55aaa7404afae37b691dd92126842410bd0402a8448b27da2/159",
+     "reverses": "",
+     "run": "51418010358-1",
+     "step": 3,
+     "tenant": "blue",
+     "units": 1
+    }
+   },
+   {
+    "epoch": 3,
+    "line": {
+     "event": "step-3",
+     "order": "train-1",
+     "owner": "e61dba552e1a6663d4cd310bf6946093582b361280862ed60678b8e6bfb93ae7/159",
+     "reverses": "",
+     "run": "51418010358-1",
+     "step": 3,
+     "tenant": "blue",
+     "units": 1
+    }
+   },
+   {
+    "epoch": 3,
+    "line": {
+     "event": "step-4",
+     "order": "train-1",
+     "owner": "e61dba552e1a6663d4cd310bf6946093582b361280862ed60678b8e6bfb93ae7/159",
+     "reverses": "",
+     "run": "51418010358-1",
+     "step": 4,
+     "tenant": "blue",
+     "units": 1
+    }
+   },
+   {
+    "epoch": 1,
+    "line": {
+     "event": "reverse",
+     "order": "train-1",
+     "owner": "93c4ec68b5295bb55aaa7404afae37b691dd92126842410bd0402a8448b27da2/159",
+     "reverses": "dropped",
+     "run": "51418010358-1",
+     "step": 3,
+     "tenant": "blue",
+     "units": -1
+    }
+   },
+   {
+    "epoch": 1,
+    "line": {
+     "event": "reverse",
+     "order": "train-1",
+     "owner": "93c4ec68b5295bb55aaa7404afae37b691dd92126842410bd0402a8448b27da2/159",
+     "reverses": "dropped",
+     "run": "51418010358-1",
+     "step": 3,
+     "tenant": "blue",
+     "units": -1
+    }
+   }
+  ],
+  "owner": "e61dba552e1a6663d4cd310bf6946093582b361280862ed60678b8e6bfb93ae7/159",
+  "policies": [
+   [
+    "v1",
+    1,
+    "awaiting_transfer",
+    2,
+    0
+   ],
+   [
+    "v1",
+    1,
+    "auto",
+    3,
+    0
+   ]
+  ],
+  "readback": [
+   {
+    "at": [
+     111542757444,
+     1798053894593950683
+    ],
+    "digest": "56c76863cf3dd81076dd7a58daa258a45f027dd6cfdd3efdf33e11ad679007f9",
+    "state": {
+     "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+     "reference": {
+      "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+      "exact_matches": 32,
+      "expected_reward": 0.676872968673706,
+      "version": 4
+     },
+     "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+    },
+    "step": 3
+   },
+   {
+    "at": [
+     112552031850,
+     1798053895603226915
+    ],
+    "digest": "cca461281086ea9f1d913544e4d25ca7164b5e5bec818f9000fe5909abeaf260",
+    "state": {
+     "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+     "reference": {
+      "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+      "exact_matches": 32,
+      "expected_reward": 0.7107682824134827,
+      "version": 5
+     },
+     "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+    },
+    "step": 4
+   }
+  ],
+  "receipts": [
+   "committed",
+   "duplicate",
+   "committed",
+   "duplicate"
+  ],
+  "slot": [
+   1.0,
+   0,
+   1.0
+  ],
+  "states": [
+   {
+    "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+    "reference": {
+     "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+     "exact_matches": 32,
+     "expected_reward": 0.6390218734741211,
+     "version": 3
+    },
+    "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+   },
+   {
+    "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+    "reference": {
+     "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+     "exact_matches": 32,
+     "expected_reward": 0.676872968673706,
+     "version": 4
+    },
+    "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+   },
+   {
+    "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+    "reference": {
+     "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+     "exact_matches": 32,
+     "expected_reward": 0.7107682824134827,
+     "version": 5
+    },
+    "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+   }
+  ],
+  "steps": [
+   [
+    1,
+    "93c4ec68b5295bb55aaa7404afae37b691dd92126842410bd0402a8448b27da2/159",
+    1,
+    "07c8819dd701f289d68cf34981e21a7b62cb71110ab3b0c6cf298a520960aca3"
+   ],
+   [
+    2,
+    "93c4ec68b5295bb55aaa7404afae37b691dd92126842410bd0402a8448b27da2/159",
+    1,
+    "1eea0b213414d15020659cfd386daeda3006e1c1b18030eb091477166754cce0"
+   ],
+   [
+    3,
+    "e61dba552e1a6663d4cd310bf6946093582b361280862ed60678b8e6bfb93ae7/159",
+    3,
+    "56c76863cf3dd81076dd7a58daa258a45f027dd6cfdd3efdf33e11ad679007f9"
+   ],
+   [
+    4,
+    "e61dba552e1a6663d4cd310bf6946093582b361280862ed60678b8e6bfb93ae7/159",
+    3,
+    "cca461281086ea9f1d913544e4d25ca7164b5e5bec818f9000fe5909abeaf260"
+   ]
+  ]
+ },
+ "wait": {
+  "polls": 7,
+  "seen": [
+   108536498835,
+   1798053891587687393
+  ],
+  "started": [
+   88301617556,
+   1798053871352805584
+  ]
+ }
+}

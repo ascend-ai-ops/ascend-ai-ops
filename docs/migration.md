@@ -82,4 +82,4 @@ python3 -B migration_evidence.py
 python3 -B -m unittest test_migration test_migration_evidence
 ```
 
-离线回放依据留存的运行记录和[下载步骤状态](../examples/migration-downloads.json)。模型文件只在工作流短期制品中保留。要重新执行模型计算，请运行迁移工作流并关闭 `replay_only`。候选机的处理器型号由执行环境决定。不同启动周期不等于独立物理故障域。跨机恢复和 Ray 订单接替是两次独立试验，尚未在同一跨机 Ray 租约内完成交接。
+离线回放依据留存的运行记录和[下载步骤状态](../examples/migration-downloads.json)。模型文件只在工作流短期制品中保留。要重新执行模型计算，请运行迁移工作流并关闭 `replay_only`。候选机的处理器型号由执行环境决定。不同启动周期不等于独立物理故障域。本页分别测量跨机恢复和 Ray 订单接替。后续[同一订单跨机交接](relay.md)在两个独立 Ray 实例间串起新旧租约、检查点和费用，尚未验证多个接替端的全局仲裁。
