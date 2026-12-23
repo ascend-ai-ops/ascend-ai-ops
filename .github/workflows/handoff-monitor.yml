@@ -1,0 +1,32 @@
+name: Replay delivery ledgers through Prometheus and Grafana
+on:
+  workflow_dispatch:
+    inputs:
+      replay_only:
+        description: Verify retained synthetic orders without new customer work
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  replay:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest -v
+      - name: Rebuild source and destination counts
+        run: python3 -B handoff_metrics.py
+      - name: Check all nine panels and three alerts
+        run: bash observability/handoff.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: handoff-observation
+          path: |
+            delivery-metrics.json
+            handoff-trace.json
+          retention-days: 14
+          if-no-files-found: error

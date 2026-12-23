@@ -1,0 +1,15 @@
+groups:
+  - name: handoff
+    rules:
+      - alert: HandoffScrapeDown
+        expr: up{job="handoff"} == 0
+      - alert: HandoffReceiptMissing
+        expr: (up{job="handoff"} == 1) unless on(job,instance) (count by(job,instance) (ascend_handoff_events{job="handoff"}) == 36)
+      - alert: HandoffBillingMismatch
+        expr: |
+          (sum by(mode) (ascend_handoff_events{kind="billed",job="handoff"})
+            != sum by(mode) (ascend_handoff_events{kind="offered",job="handoff"}))
+          or
+          (sum by(mode) (ascend_handoff_events{kind="billed",job="handoff"})
+            != (sum by(mode) (ascend_handoff_events{kind="source",job="handoff"})
+               + sum by(mode) (ascend_handoff_events{kind="recovered",job="handoff"})))
