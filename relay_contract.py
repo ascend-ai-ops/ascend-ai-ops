@@ -78,3 +78,9 @@ def accept(ledger,source,machine,grant,payloads,sha,run,owner):
         for row,blob in zip(source["steps"],payloads):
             db.execute("INSERT INTO progress VALUES(?,?,?,?)",(row[0],historical,row[3],blob))
         return ledger.issue_locked(owner,240_000_000_000)
+
+
+def fresh(screen,now,sha,run):
+    require(screen["contract"]==contract(sha,run) and
+            0<=now-screen["end"][0]<240_000_000_000,
+            "expired or unrelated calibration")

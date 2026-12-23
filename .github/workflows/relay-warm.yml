@@ -1,0 +1,133 @@
+name: Compare parallel calibration with a cold Ray lease recovery
+on:
+  workflow_dispatch:
+    inputs:
+      replay_only:
+        description: Run retained tests without allocating training workers
+        type: boolean
+        default: false
+permissions:
+  contents: read
+env:
+  EARLY_SCREEN: '1'
+  TRIAL: ${{ github.run_id }}-${{ github.run_attempt }}
+jobs:
+  source:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    env:
+      SITE: source
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - if: inputs.replay_only
+        run: python3 -B -m unittest -v
+      - if: inputs.replay_only != true
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ray-ascend
+          ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
+          path: ray-source
+          persist-credentials: false
+      - if: inputs.replay_only != true
+        run: |
+          bash relay.sh build
+          bash relay.sh source
+      - if: inputs.replay_only != true
+        uses: actions/upload-artifact@v4
+        with:
+          name: closed
+          path: out/source.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: inputs.replay_only != true
+        uses: actions/upload-artifact@v4
+        with:
+          name: progress
+          path: out/*.pt
+          if-no-files-found: error
+          retention-days: 14
+  receive:
+    if: inputs.replay_only != true && github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    permissions:
+      actions: read
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: mkdir out && python3 -B relay_review.py target_start
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ray-ascend
+          ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
+          path: ray-source
+          persist-credentials: false
+      - run: |
+          python3 -B relay_review.py build_start
+          bash relay.sh build
+          python3 -B relay_review.py built
+          python3 -B relay_review.py screen_start
+          bash relay.sh preflight
+          python3 -B relay_review.py screened
+      - name: Wait for closed source and retained progress
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B relay_wait.py
+      - run: python3 -B relay_review.py download_start
+      - uses: actions/download-artifact@v4
+        with:
+          name: closed
+          path: out
+      - run: |
+          python3 -B relay_review.py downloaded
+          python3 -B relay_review.py verified
+      - run: python3 -B relay_review.py transfer_start
+      - uses: actions/download-artifact@v4
+        with:
+          name: progress
+          path: transfer
+      - run: |
+          python3 -B relay_review.py transferred
+          python3 -B relay_review.py start_actor
+          bash relay.sh target
+      - if: inputs.replay_only != true
+        uses: actions/upload-artifact@v4
+        with:
+          name: received
+          path: |
+            out/target.json
+            out/host.json
+            out/grant.json
+            out/screen.json
+            out/wait.json
+          if-no-files-found: error
+          retention-days: 14
+  review:
+    needs: [source, receive]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: closed
+          path: out
+      - uses: actions/download-artifact@v4
+        with:
+          name: received
+          path: out
+      - run: python3 -B relay_review.py
+      - if: inputs.replay_only != true
+        uses: actions/upload-artifact@v4
+        with:
+          name: relay
+          path: relay.json
+          if-no-files-found: error
+          retention-days: 14

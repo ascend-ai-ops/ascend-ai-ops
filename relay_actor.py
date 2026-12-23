@@ -14,7 +14,7 @@ from alarm_review import require
 from assistant_drill import Desk
 from lease_ledger import Ledger,SCOPE
 from lease_bill import Line,match_epochs
-from relay_contract import accept,claim,contract,stamp
+from relay_contract import accept,claim,contract,stamp,fresh
 
 WORK = Path("/work")
 OUT = Path("/out")
@@ -122,6 +122,7 @@ def receive(desk,ledger,clocks):
     job,owner,slots = start(clocks)
     def issue():
         return accept(ledger,source,machine,grant,blobs,SHA,RUN,owner)
+    fresh(load("screen"),time.monotonic_ns(),SHA,RUN)
     token = issue()
     clocks["lease"] = stamp()
     denied = [refused(issue),refused(lambda:ledger.read(grant["source"],source["owner"]))]
@@ -141,11 +142,11 @@ def receive(desk,ledger,clocks):
 
 def main(action):
     clocks = dict(boot=stamp())
-    if action=="screen":
-        machine = compute(action,{})
-        grant = claim(load("source"),machine,SHA,RUN)
-        write("screen",dict(machine=machine,begin=clocks["boot"],end=stamp()))
-        write("grant",grant)
+    if action in ("screen","preflight"):
+        machine = compute("screen",{})
+        write("screen",dict(machine=machine,begin=clocks["boot"],end=stamp(),contract=contract(SHA,RUN)))
+        if action=="screen":
+            write("grant",claim(load("source"),machine,SHA,RUN))
         return
     WORK.mkdir()
     ray.init(num_cpus=2,resources={"training":1},include_dashboard=False,object_store_memory=128*1024**2)
