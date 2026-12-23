@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[四机容量对照](docs/learning-probe.md)运行 `python3 -B learning_evidence.py` 从 16 个容器复核 32 组配对。单训 24 组达标，联合达标 10 组。单靠训练进度会误接 14 组。控制器未获得业务授权。
+
 [主备与换机](docs/sharing-control.md)用 `python3 -B controller_evidence.py` 重放。旧控制器错误开启一次，恢复回执后零次。[同预算提案对照](docs/sharing-method.md)用 `python3 -B method_evidence.py` 从 18 个容器复算 72 窗、失败清单与三台执行机的训练范围。两项候选均否决，保留旧提案方法。
 
 [同核与训练优先级复测](docs/cpu-sharing.md)共 128 窗。运行 `python3 -B sharing_repeat.py` 重建原始配对、训练门槛和失败清单。`python3 -B watch_evidence.py` 核对 [Prometheus 与 Grafana](observability/README.md) 的两次采集回放、只读进程和复测否决。
