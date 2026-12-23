@@ -65,7 +65,7 @@ def build(model,rows):
             "ort":lambda x:session.run(None,{"requests":x})[0]}
 
 
-def run(order=ORDER,items=None):
+def run(order=ORDER,items=None,adapter=None):
     gate=admission()
     if gate["stable"]["mode"]!="experiment" or gate["changing"]["mode"]!="schedule":
         raise ValueError("pool admission")
@@ -104,6 +104,8 @@ def run(order=ORDER,items=None):
                     gc.disable()
                 start=clock()+100_000_000
                 pipe.send((start,0))
+                if adapter is not None:
+                    fn=adapter(fn,items,start)
                 records=[]
                 for i,due in enumerate(timeline):
                     until(start+due)
