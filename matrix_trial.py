@@ -65,7 +65,7 @@ def build(model,rows):
             "ort":lambda x:session.run(None,{"requests":x})[0]}
 
 
-def run():
+def run(order=ORDER,items=None):
     gate=admission()
     if gate["stable"]["mode"]!="experiment" or gate["changing"]["mode"]!="schedule":
         raise ValueError("pool admission")
@@ -77,7 +77,7 @@ def run():
     engines={k:build(m,rows[:16]) for k,m in models.items()}
     ctx=mp.get_context("spawn")
     pipe,child=ctx.Pipe()
-    proc=ctx.Process(target=trainer,args=(child,None,["mixed"]*len(ORDER)))
+    proc=ctx.Process(target=trainer,args=(child,None,["mixed"]*len(order)))
     proc.start()
     child.close()
     runs=[]
@@ -87,13 +87,13 @@ def run():
     gc.callbacks.append(watch)
     defer=os.environ["GC_MODE"]=="defer"
     compact=os.environ["GC_MODE"]=="buffer"
-    timeline=arrivals()
+    timeline=arrivals() if items is None else [x[0] for x in items]
     if compact:
-        samples=np.empty((len(ORDER),len(timeline),16,2),dtype=np.int64)
-        times=np.empty((len(ORDER),len(timeline),3),dtype=np.int64)
+        samples=np.empty((len(order),len(timeline),16,2),dtype=np.int64)
+        times=np.empty((len(order),len(timeline),3),dtype=np.int64)
     try:
         with torch.no_grad():
-            for window,(name,engine) in enumerate(ORDER):
+            for window,(name,engine) in enumerate(order):
                 fn=engines[name][engine]
                 for i in range(20):
                     fn(batches[i%2])
@@ -108,7 +108,7 @@ def run():
                 for i,due in enumerate(timeline):
                     until(start+due)
                     begin=clock()
-                    out=fn(batches[i%2])
+                    out=fn(batches[i%2 if items is None else items[i][2]])
                     finish=clock()
                     if compact:
                         times[window,i]=(due,begin-start,finish-start)
