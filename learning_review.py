@@ -51,6 +51,22 @@ def report(group):
                 complete=sum(p["deadlines"] and p["mixed"]>=GOAL["minimum_steps"] for p in pairs))
 
 
+def measurements(data,modes,decision):
+    cpus = data["trials"][0]["receipt"]["cpus"]
+    require(len(cpus)>=2 and cpus==sorted(set(cpus)),"CPU set")
+    for t,mode in zip(data["trials"],modes):
+        r = t["receipt"]
+        main = r["original"]
+        require(r["mode"]==mode and r["cpus"]==cpus,"unexpected mode or placement")
+        movement(main,main,main["pid"],cpus,0)
+        first = r["runs"][0]["training"]["train_mask"]
+        require(first["pid"]!=main["pid"],"shared process")
+        for w in r["runs"]:
+            movement(first,w["training"]["train_mask"],first["pid"],cpus,0)
+    groups = inspect_runs(data,decision,[(10000,m) for m in modes],plan,observe,isolated=isolated)
+    return groups
+
+
 def review(samples,rev,key):
     require(set(samples)==set(LABELS),"incomplete jobs")
     for field in ("host","seed"):
@@ -61,19 +77,7 @@ def review(samples,rev,key):
         require(data["rev"]==rev and data["key"]==key and data["label"]==label and data["ray"]==RAY
                 and len(data["host"])==64 and type(data["seed"])==int and 0<=data["seed"]<2**52
                 and len(data["trials"])==4,"assignment")
-        cpus = data["trials"][0]["receipt"]["cpus"]
-        require(len(cpus)>=2 and cpus==sorted(set(cpus)),"CPU set")
-        modes = layout(label)
-        for t,mode in zip(data["trials"],modes):
-            r = t["receipt"]
-            main = r["original"]
-            require(r["mode"]==mode and r["cpus"]==cpus,"unexpected mode or placement")
-            movement(main,main,main["pid"],cpus,0)
-            first = r["runs"][0]["training"]["train_mask"]
-            require(first["pid"]!=main["pid"],"shared process")
-            for w in r["runs"]:
-                movement(first,w["training"]["train_mask"],first["pid"],cpus,0)
-        groups = inspect_runs(data,decision,[(10000,m) for m in modes],plan,observe,isolated=isolated)
+        groups = measurements(data,layout(label),decision)
         result[label] = report(groups)
     return dict(hosts=result,minimum=GOAL["minimum_steps"],release=False)
 
