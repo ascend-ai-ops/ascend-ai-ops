@@ -1,0 +1,4247 @@
+{
+ "b": {
+  "emulator": "qemu-x86_64 version 7.2.22 (Debian 1:7.2+dfsg-7+deb12u18+b3)",
+  "gate": {
+   "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+   "inputs": {
+    "fixed": {
+     "allowed": true,
+     "bytes": 136096,
+     "differences": {
+      "adam": [],
+      "reference": [],
+      "rng": []
+     },
+     "digest": "1eea0b213414d15020659cfd386daeda3006e1c1b18030eb091477166754cce0"
+    },
+    "native": {
+     "allowed": true,
+     "bytes": 136096,
+     "differences": {
+      "adam": [],
+      "reference": [],
+      "rng": []
+     },
+     "digest": "d6d65766f13db83556c8cd4faf20c6bd9c1a8ef2cf196f2ce54ad993ab5cd955"
+    },
+    "portable": {
+     "allowed": true,
+     "bytes": 136096,
+     "differences": {
+      "adam": [],
+      "reference": [],
+      "rng": []
+     },
+     "digest": "9981b6e8681f3031d4ac6e3f4118968cac3aa8399de6ea2c304a34d557368f7d"
+    }
+   },
+   "run": "51412479124-1",
+   "site": "b"
+  },
+  "resumed": {
+   "fixed": {
+    "bytes": 136096,
+    "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+    "comparison": {
+     "denied": {
+      "rate": "restore mismatch: adam",
+      "reset": "restore mismatch: adam",
+      "rng": "restore mismatch: rng"
+     },
+     "trials": [
+      {
+       "elapsed": [
+        14691927033,
+        14691199739
+       ],
+       "loaded": [
+        12304063912,
+        12303444629
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+         "reference": {
+          "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+         "reference": {
+          "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+         "reference": {
+          "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        2496501471,
+        2496378058
+       ],
+       "loaded": [
+        108632846,
+        108720896
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+         "reference": {
+          "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+         "reference": {
+          "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+         "reference": {
+          "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        2490061949,
+        2489986899
+       ],
+       "loaded": [
+        106021230,
+        106027721
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+         "reference": {
+          "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+         "reference": {
+          "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+         "reference": {
+          "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        14561961023,
+        14561420342
+       ],
+       "loaded": [
+        12183765687,
+        12183288051
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+         "reference": {
+          "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+         "reference": {
+          "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+         "reference": {
+          "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        2485118913,
+        2485006460
+       ],
+       "loaded": [
+        106154494,
+        106171913
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+         "reference": {
+          "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+         "reference": {
+          "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+         "reference": {
+          "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        14555388064,
+        14554735630
+       ],
+       "loaded": [
+        12163192746,
+        12162598255
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+         "reference": {
+          "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+         "reference": {
+          "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+         "reference": {
+          "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        14570528794,
+        14569862630
+       ],
+       "loaded": [
+        12189979052,
+        12189404529
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+         "reference": {
+          "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+         "reference": {
+          "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+         "reference": {
+          "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        2525763325,
+        2525674162
+       ],
+       "loaded": [
+        105887102,
+        105901944
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+         "reference": {
+          "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+         "reference": {
+          "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+         "reference": {
+          "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      }
+     ]
+    },
+    "container_ns": 100524336950,
+    "digest": "1eea0b213414d15020659cfd386daeda3006e1c1b18030eb091477166754cce0",
+    "elapsed": [
+     19906511825,
+     19904654319
+    ],
+    "identity": {
+     "boot": "c85db406b937e0608d69c529d49fca31704a2901c17dcf8341f1e06e8b4dfe99",
+     "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+     "dispatch": "NO AVX",
+     "fastpath": false,
+     "flash": false,
+     "math": true,
+     "mkl": "COMPATIBLE",
+     "mkldnn": false,
+     "source": {
+      "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+      "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+      "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+      "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+     },
+     "threads": 1,
+     "torch": "2.7.1+cpu"
+    },
+    "mode": "fixed",
+    "rows": [
+     {
+      "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+      "reference": {
+       "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+       "exact_matches": 32,
+       "expected_reward": 0.6390218734741211,
+       "version": 3
+      },
+      "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+     },
+     {
+      "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+      "reference": {
+       "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+       "exact_matches": 32,
+       "expected_reward": 0.676872968673706,
+       "version": 4
+      },
+      "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+     },
+     {
+      "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+      "reference": {
+       "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+       "exact_matches": 32,
+       "expected_reward": 0.7107682824134827,
+       "version": 5
+      },
+      "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+     }
+    ],
+    "run": "51412479124-1",
+    "site": "b"
+   },
+   "native": {
+    "bytes": 136096,
+    "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+    "comparison": {
+     "denied": {
+      "rate": "restore mismatch: adam",
+      "reset": "restore mismatch: adam",
+      "rng": "restore mismatch: rng"
+     },
+     "trials": [
+      {
+       "elapsed": [
+        231471760,
+        231456660
+       ],
+       "loaded": [
+        191051389,
+        191035297
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+         "reference": {
+          "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+          "exact_matches": 32,
+          "expected_reward": 0.6390219330787659,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+         "reference": {
+          "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+         "reference": {
+          "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        49893263,
+        49900077
+       ],
+       "loaded": [
+        9621090,
+        9625050
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+         "reference": {
+          "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+          "exact_matches": 32,
+          "expected_reward": 0.6390219330787659,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+         "reference": {
+          "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+         "reference": {
+          "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        49532685,
+        49540273
+       ],
+       "loaded": [
+        9643613,
+        9647342
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+         "reference": {
+          "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+          "exact_matches": 32,
+          "expected_reward": 0.6390219330787659,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+         "reference": {
+          "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+         "reference": {
+          "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        231715881,
+        231720094
+       ],
+       "loaded": [
+        191663983,
+        191666146
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+         "reference": {
+          "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+          "exact_matches": 32,
+          "expected_reward": 0.6390219330787659,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+         "reference": {
+          "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+         "reference": {
+          "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        50147183,
+        50154990
+       ],
+       "loaded": [
+        9630410,
+        9634310
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+         "reference": {
+          "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+          "exact_matches": 32,
+          "expected_reward": 0.6390219330787659,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+         "reference": {
+          "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+         "reference": {
+          "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        232097033,
+        232090750
+       ],
+       "loaded": [
+        191331220,
+        191333036
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+         "reference": {
+          "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+          "exact_matches": 32,
+          "expected_reward": 0.6390219330787659,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+         "reference": {
+          "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+         "reference": {
+          "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        230716930,
+        230708908
+       ],
+       "loaded": [
+        190481837,
+        190494955
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+         "reference": {
+          "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+          "exact_matches": 32,
+          "expected_reward": 0.6390219330787659,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+         "reference": {
+          "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+         "reference": {
+          "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        48367274,
+        48374310
+       ],
+       "loaded": [
+        9556070,
+        9558928
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+         "reference": {
+          "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+          "exact_matches": 32,
+          "expected_reward": 0.6390219330787659,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+         "reference": {
+          "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+         "reference": {
+          "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      }
+     ]
+    },
+    "container_ns": 3914019524,
+    "digest": "d6d65766f13db83556c8cd4faf20c6bd9c1a8ef2cf196f2ce54ad993ab5cd955",
+    "elapsed": [
+     1034782210,
+     1034702001
+    ],
+    "identity": {
+     "boot": "c85db406b937e0608d69c529d49fca31704a2901c17dcf8341f1e06e8b4dfe99",
+     "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+     "dispatch": "AVX512",
+     "fastpath": true,
+     "flash": true,
+     "math": true,
+     "mkl": null,
+     "mkldnn": true,
+     "source": {
+      "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+      "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+      "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+      "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+     },
+     "threads": 1,
+     "torch": "2.7.1+cpu"
+    },
+    "mode": "native",
+    "rows": [
+     {
+      "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+      "reference": {
+       "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+       "exact_matches": 32,
+       "expected_reward": 0.6390219330787659,
+       "version": 3
+      },
+      "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+     },
+     {
+      "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+      "reference": {
+       "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+       "exact_matches": 32,
+       "expected_reward": 0.676872968673706,
+       "version": 4
+      },
+      "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+     },
+     {
+      "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+      "reference": {
+       "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+       "exact_matches": 32,
+       "expected_reward": 0.7107682824134827,
+       "version": 5
+      },
+      "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+     }
+    ],
+    "run": "51412479124-1",
+    "site": "b"
+   },
+   "portable": {
+    "bytes": 136096,
+    "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+    "comparison": {
+     "denied": {
+      "rate": "restore mismatch: adam",
+      "reset": "restore mismatch: adam",
+      "rng": "restore mismatch: rng"
+     },
+     "trials": [
+      {
+       "elapsed": [
+        320853258,
+        320852062
+       ],
+       "loaded": [
+        263308854,
+        263305231
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+         "reference": {
+          "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+         "reference": {
+          "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+          "exact_matches": 32,
+          "expected_reward": 0.6768729090690613,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+         "reference": {
+          "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+          "exact_matches": 32,
+          "expected_reward": 0.7107683420181274,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        67743401,
+        67751158
+       ],
+       "loaded": [
+        9601831,
+        9606071
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+         "reference": {
+          "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+         "reference": {
+          "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+          "exact_matches": 32,
+          "expected_reward": 0.6768729090690613,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+         "reference": {
+          "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+          "exact_matches": 32,
+          "expected_reward": 0.7107683420181274,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        65703024,
+        65699300
+       ],
+       "loaded": [
+        9761609,
+        9764049
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+         "reference": {
+          "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+         "reference": {
+          "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+          "exact_matches": 32,
+          "expected_reward": 0.6768729090690613,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+         "reference": {
+          "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+          "exact_matches": 32,
+          "expected_reward": 0.7107683420181274,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        319015125,
+        319034282
+       ],
+       "loaded": [
+        261861622,
+        261879236
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+         "reference": {
+          "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+         "reference": {
+          "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+          "exact_matches": 32,
+          "expected_reward": 0.6768729090690613,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+         "reference": {
+          "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+          "exact_matches": 32,
+          "expected_reward": 0.7107683420181274,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        66651195,
+        66658476
+       ],
+       "loaded": [
+        9490849,
+        9494433
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+         "reference": {
+          "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+         "reference": {
+          "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+          "exact_matches": 32,
+          "expected_reward": 0.6768729090690613,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+         "reference": {
+          "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+          "exact_matches": 32,
+          "expected_reward": 0.7107683420181274,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        318528546,
+        318523427
+       ],
+       "loaded": [
+        261711815,
+        261717722
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+         "reference": {
+          "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+         "reference": {
+          "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+          "exact_matches": 32,
+          "expected_reward": 0.6768729090690613,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+         "reference": {
+          "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+          "exact_matches": 32,
+          "expected_reward": 0.7107683420181274,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        319886123,
+        319858591
+       ],
+       "loaded": [
+        263354294,
+        263333432
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+         "reference": {
+          "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+         "reference": {
+          "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+          "exact_matches": 32,
+          "expected_reward": 0.6768729090690613,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+         "reference": {
+          "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+          "exact_matches": 32,
+          "expected_reward": 0.7107683420181274,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        66501052,
+        66508472
+       ],
+       "loaded": [
+        9574054,
+        9577422
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+         "reference": {
+          "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+         "reference": {
+          "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+          "exact_matches": 32,
+          "expected_reward": 0.6768729090690613,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+         "reference": {
+          "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+          "exact_matches": 32,
+          "expected_reward": 0.7107683420181274,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      }
+     ]
+    },
+    "container_ns": 4445452202,
+    "digest": "9981b6e8681f3031d4ac6e3f4118968cac3aa8399de6ea2c304a34d557368f7d",
+    "elapsed": [
+     1123925438,
+     1123845494
+    ],
+    "identity": {
+     "boot": "c85db406b937e0608d69c529d49fca31704a2901c17dcf8341f1e06e8b4dfe99",
+     "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+     "dispatch": "NO AVX",
+     "fastpath": false,
+     "flash": false,
+     "math": true,
+     "mkl": "COMPATIBLE",
+     "mkldnn": false,
+     "source": {
+      "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+      "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+      "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+      "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+     },
+     "threads": 1,
+     "torch": "2.7.1+cpu"
+    },
+    "mode": "portable",
+    "rows": [
+     {
+      "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+      "reference": {
+       "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+       "exact_matches": 32,
+       "expected_reward": 0.6390218734741211,
+       "version": 3
+      },
+      "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+     },
+     {
+      "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+      "reference": {
+       "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+       "exact_matches": 32,
+       "expected_reward": 0.6768729090690613,
+       "version": 4
+      },
+      "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+     },
+     {
+      "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+      "reference": {
+       "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+       "exact_matches": 32,
+       "expected_reward": 0.7107683420181274,
+       "version": 5
+      },
+      "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+     }
+    ],
+    "run": "51412479124-1",
+    "site": "b"
+   }
+  },
+  "trials": {
+   "fixed": [
+    {
+     "bytes": 136096,
+     "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+     "container_ns": 33982764842,
+     "digest": "1eea0b213414d15020659cfd386daeda3006e1c1b18030eb091477166754cce0",
+     "elapsed": [
+      [
+       17246913057,
+       17248342317
+      ],
+      [
+       18503398534,
+       18505229519
+      ],
+      [
+       19736797645,
+       19738529190
+      ],
+      [
+       20903836464,
+       20905372011
+      ],
+      [
+       22069122944,
+       22070620544
+      ]
+     ],
+     "identity": {
+      "boot": "c85db406b937e0608d69c529d49fca31704a2901c17dcf8341f1e06e8b4dfe99",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "fixed",
+     "rows": [
+      {
+       "adam": "8c323a013c096115beaa1f5219279c1c2119d7e6b932f6e8206ca259ed037303",
+       "reference": {
+        "digest": "40650dcb50e91a3b2800416174e181bf0e53f079d675477da6ded125324d729d",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+       "reference": {
+        "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+        "exact_matches": 32,
+        "expected_reward": 0.6390218734741211,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+       "reference": {
+        "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+       "reference": {
+        "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51412479124-1",
+     "site": "b"
+    },
+    {
+     "bytes": 136096,
+     "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+     "container_ns": 34038435491,
+     "digest": "1eea0b213414d15020659cfd386daeda3006e1c1b18030eb091477166754cce0",
+     "elapsed": [
+      [
+       17320462951,
+       17320477095
+      ],
+      [
+       18577794324,
+       18578478979
+      ],
+      [
+       19818535126,
+       19819210397
+      ],
+      [
+       20983182740,
+       20983767344
+      ],
+      [
+       22146307520,
+       22146817965
+      ]
+     ],
+     "identity": {
+      "boot": "c85db406b937e0608d69c529d49fca31704a2901c17dcf8341f1e06e8b4dfe99",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "fixed",
+     "rows": [
+      {
+       "adam": "8c323a013c096115beaa1f5219279c1c2119d7e6b932f6e8206ca259ed037303",
+       "reference": {
+        "digest": "40650dcb50e91a3b2800416174e181bf0e53f079d675477da6ded125324d729d",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+       "reference": {
+        "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+        "exact_matches": 32,
+        "expected_reward": 0.6390218734741211,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+       "reference": {
+        "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+       "reference": {
+        "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51412479124-1",
+     "site": "b"
+    }
+   ],
+   "native": [
+    {
+     "bytes": 136096,
+     "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+     "container_ns": 2786850369,
+     "digest": "d6d65766f13db83556c8cd4faf20c6bd9c1a8ef2cf196f2ce54ad993ab5cd955",
+     "elapsed": [
+      [
+       972332168,
+       972270806
+      ],
+      [
+       995074264,
+       995012348
+      ],
+      [
+       1017063843,
+       1017002563
+      ],
+      [
+       1035998322,
+       1035938233
+      ],
+      [
+       1056071728,
+       1056013095
+      ]
+     ],
+     "identity": {
+      "boot": "c85db406b937e0608d69c529d49fca31704a2901c17dcf8341f1e06e8b4dfe99",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "dispatch": "AVX512",
+      "fastpath": true,
+      "flash": true,
+      "math": true,
+      "mkl": null,
+      "mkldnn": true,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "native",
+     "rows": [
+      {
+       "adam": "c0e6efb6e0f9b43d4a86468a187fba36a66800f083bdb7f572505dd878c77f52",
+       "reference": {
+        "digest": "179197b8d2ac683a6a4a5c4586d308826be086a7e806ae80dcba41c89776eacb",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+       "reference": {
+        "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+        "exact_matches": 32,
+        "expected_reward": 0.6390219330787659,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+       "reference": {
+        "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+       "reference": {
+        "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51412479124-1",
+     "site": "b"
+    },
+    {
+     "bytes": 136096,
+     "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+     "container_ns": 2813681078,
+     "digest": "d6d65766f13db83556c8cd4faf20c6bd9c1a8ef2cf196f2ce54ad993ab5cd955",
+     "elapsed": [
+      [
+       974441806,
+       974370429
+      ],
+      [
+       997082377,
+       997009949
+      ],
+      [
+       1019413904,
+       1019325771
+      ],
+      [
+       1038789176,
+       1038702536
+      ],
+      [
+       1058067934,
+       1057982259
+      ]
+     ],
+     "identity": {
+      "boot": "c85db406b937e0608d69c529d49fca31704a2901c17dcf8341f1e06e8b4dfe99",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "dispatch": "AVX512",
+      "fastpath": true,
+      "flash": true,
+      "math": true,
+      "mkl": null,
+      "mkldnn": true,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "native",
+     "rows": [
+      {
+       "adam": "c0e6efb6e0f9b43d4a86468a187fba36a66800f083bdb7f572505dd878c77f52",
+       "reference": {
+        "digest": "179197b8d2ac683a6a4a5c4586d308826be086a7e806ae80dcba41c89776eacb",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+       "reference": {
+        "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+        "exact_matches": 32,
+        "expected_reward": 0.6390219330787659,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+       "reference": {
+        "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+       "reference": {
+        "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51412479124-1",
+     "site": "b"
+    }
+   ],
+   "portable": [
+    {
+     "bytes": 136096,
+     "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+     "container_ns": 2901214165,
+     "digest": "9981b6e8681f3031d4ac6e3f4118968cac3aa8399de6ea2c304a34d557368f7d",
+     "elapsed": [
+      [
+       1057033664,
+       1056943559
+      ],
+      [
+       1086519527,
+       1086429148
+      ],
+      [
+       1115421423,
+       1115331185
+      ],
+      [
+       1141600950,
+       1141501968
+      ],
+      [
+       1167674930,
+       1167577000
+      ]
+     ],
+     "identity": {
+      "boot": "c85db406b937e0608d69c529d49fca31704a2901c17dcf8341f1e06e8b4dfe99",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "portable",
+     "rows": [
+      {
+       "adam": "85b4c48c405c6e48d0f11ec8435b49ed236918e668f1e4004d5debafb12de741",
+       "reference": {
+        "digest": "a34c4b3f640f106676af596353364209ac76a6f733ced773c7d68632a9e49ad1",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+       "reference": {
+        "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+        "exact_matches": 32,
+        "expected_reward": 0.6390218734741211,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+       "reference": {
+        "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+        "exact_matches": 32,
+        "expected_reward": 0.6768729090690613,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+       "reference": {
+        "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+        "exact_matches": 32,
+        "expected_reward": 0.7107683420181274,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51412479124-1",
+     "site": "b"
+    },
+    {
+     "bytes": 136096,
+     "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+     "container_ns": 2908337542,
+     "digest": "9981b6e8681f3031d4ac6e3f4118968cac3aa8399de6ea2c304a34d557368f7d",
+     "elapsed": [
+      [
+       1061560356,
+       1061529800
+      ],
+      [
+       1091851921,
+       1091822102
+      ],
+      [
+       1121379112,
+       1121338405
+      ],
+      [
+       1148569500,
+       1148531197
+      ],
+      [
+       1175067661,
+       1175030401
+      ]
+     ],
+     "identity": {
+      "boot": "c85db406b937e0608d69c529d49fca31704a2901c17dcf8341f1e06e8b4dfe99",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "portable",
+     "rows": [
+      {
+       "adam": "85b4c48c405c6e48d0f11ec8435b49ed236918e668f1e4004d5debafb12de741",
+       "reference": {
+        "digest": "a34c4b3f640f106676af596353364209ac76a6f733ced773c7d68632a9e49ad1",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+       "reference": {
+        "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+        "exact_matches": 32,
+        "expected_reward": 0.6390218734741211,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+       "reference": {
+        "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+        "exact_matches": 32,
+        "expected_reward": 0.6768729090690613,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+       "reference": {
+        "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+        "exact_matches": 32,
+        "expected_reward": 0.7107683420181274,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51412479124-1",
+     "site": "b"
+    }
+   ]
+  }
+ },
+ "c": {
+  "emulator": "qemu-x86_64 version 7.2.22 (Debian 1:7.2+dfsg-7+deb12u18+b3)",
+  "gate": {
+   "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+   "inputs": {
+    "fixed": {
+     "allowed": true,
+     "bytes": 136096,
+     "differences": {
+      "adam": [],
+      "reference": [],
+      "rng": []
+     },
+     "digest": "1eea0b213414d15020659cfd386daeda3006e1c1b18030eb091477166754cce0"
+    },
+    "native": {
+     "allowed": true,
+     "bytes": 136096,
+     "differences": {
+      "adam": [],
+      "reference": [],
+      "rng": []
+     },
+     "digest": "d6d65766f13db83556c8cd4faf20c6bd9c1a8ef2cf196f2ce54ad993ab5cd955"
+    },
+    "portable": {
+     "allowed": true,
+     "bytes": 136096,
+     "differences": {
+      "adam": [],
+      "reference": [],
+      "rng": []
+     },
+     "digest": "9981b6e8681f3031d4ac6e3f4118968cac3aa8399de6ea2c304a34d557368f7d"
+    }
+   },
+   "run": "51412479124-1",
+   "site": "c"
+  },
+  "resumed": {
+   "fixed": {
+    "bytes": 136096,
+    "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+    "comparison": {
+     "denied": {
+      "rate": "restore mismatch: adam",
+      "reset": "restore mismatch: adam",
+      "rng": "restore mismatch: rng"
+     },
+     "trials": [
+      {
+       "elapsed": [
+        11159877452,
+        11159254769
+       ],
+       "loaded": [
+        9329719038,
+        9329200927
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+         "reference": {
+          "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+         "reference": {
+          "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+         "reference": {
+          "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        1913651122,
+        1913514864
+       ],
+       "loaded": [
+        83711586,
+        83765544
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+         "reference": {
+          "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+         "reference": {
+          "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+         "reference": {
+          "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        1925959401,
+        1925905383
+       ],
+       "loaded": [
+        84388396,
+        84396727
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+         "reference": {
+          "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+         "reference": {
+          "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+         "reference": {
+          "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        11332047642,
+        11331292638
+       ],
+       "loaded": [
+        9494433469,
+        9493812210
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+         "reference": {
+          "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+         "reference": {
+          "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+         "reference": {
+          "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        1921488825,
+        1921387230
+       ],
+       "loaded": [
+        84089020,
+        84091646
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+         "reference": {
+          "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+         "reference": {
+          "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+         "reference": {
+          "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        11237387104,
+        11236690384
+       ],
+       "loaded": [
+        9402483738,
+        9401900847
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+         "reference": {
+          "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+         "reference": {
+          "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+         "reference": {
+          "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        11234234289,
+        11233496020
+       ],
+       "loaded": [
+        9399717511,
+        9399060186
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+         "reference": {
+          "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+         "reference": {
+          "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+         "reference": {
+          "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        1920542786,
+        1920445211
+       ],
+       "loaded": [
+        84534688,
+        84536282
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+         "reference": {
+          "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+         "reference": {
+          "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+         "reference": {
+          "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      }
+     ]
+    },
+    "container_ns": 77299400985,
+    "digest": "1eea0b213414d15020659cfd386daeda3006e1c1b18030eb091477166754cce0",
+    "elapsed": [
+     15317050705,
+     15318477312
+    ],
+    "identity": {
+     "boot": "2e81abc7a2a2bda1f8afb4340baf8a07944e6136971ab2505056b2689e647eee",
+     "cpu": "Intel(R) Xeon(R) 6975P-C",
+     "dispatch": "NO AVX",
+     "fastpath": false,
+     "flash": false,
+     "math": true,
+     "mkl": "COMPATIBLE",
+     "mkldnn": false,
+     "source": {
+      "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+      "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+      "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+      "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+     },
+     "threads": 1,
+     "torch": "2.7.1+cpu"
+    },
+    "mode": "fixed",
+    "rows": [
+     {
+      "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+      "reference": {
+       "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+       "exact_matches": 32,
+       "expected_reward": 0.6390218734741211,
+       "version": 3
+      },
+      "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+     },
+     {
+      "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+      "reference": {
+       "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+       "exact_matches": 32,
+       "expected_reward": 0.676872968673706,
+       "version": 4
+      },
+      "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+     },
+     {
+      "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+      "reference": {
+       "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+       "exact_matches": 32,
+       "expected_reward": 0.7107682824134827,
+       "version": 5
+      },
+      "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+     }
+    ],
+    "run": "51412479124-1",
+    "site": "c"
+   },
+   "native": {
+    "bytes": 136096,
+    "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+    "comparison": {
+     "denied": {
+      "rate": "restore mismatch: adam",
+      "reset": "restore mismatch: adam",
+      "rng": "restore mismatch: rng"
+     },
+     "trials": [
+      {
+       "elapsed": [
+        181521836,
+        181502081
+       ],
+       "loaded": [
+        148519419,
+        148501802
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+         "reference": {
+          "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+          "exact_matches": 32,
+          "expected_reward": 0.6390219330787659,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+         "reference": {
+          "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+         "reference": {
+          "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        38711243,
+        38706095
+       ],
+       "loaded": [
+        7548638,
+        7550220
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+         "reference": {
+          "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+          "exact_matches": 32,
+          "expected_reward": 0.6390219330787659,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+         "reference": {
+          "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+         "reference": {
+          "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        38275256,
+        38277747
+       ],
+       "loaded": [
+        7392164,
+        7393935
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+         "reference": {
+          "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+          "exact_matches": 32,
+          "expected_reward": 0.6390219330787659,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+         "reference": {
+          "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+         "reference": {
+          "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        179500694,
+        179491216
+       ],
+       "loaded": [
+        148167144,
+        148158872
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+         "reference": {
+          "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+          "exact_matches": 32,
+          "expected_reward": 0.6390219330787659,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+         "reference": {
+          "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+         "reference": {
+          "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        38675470,
+        38677695
+       ],
+       "loaded": [
+        7361008,
+        7362497
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+         "reference": {
+          "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+          "exact_matches": 32,
+          "expected_reward": 0.6390219330787659,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+         "reference": {
+          "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+         "reference": {
+          "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        180838904,
+        180840762
+       ],
+       "loaded": [
+        148412228,
+        148416480
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+         "reference": {
+          "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+          "exact_matches": 32,
+          "expected_reward": 0.6390219330787659,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+         "reference": {
+          "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+         "reference": {
+          "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        179620529,
+        179609127
+       ],
+       "loaded": [
+        148083955,
+        148074908
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+         "reference": {
+          "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+          "exact_matches": 32,
+          "expected_reward": 0.6390219330787659,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+         "reference": {
+          "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+         "reference": {
+          "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        39163489,
+        39157919
+       ],
+       "loaded": [
+        7340651,
+        7342396
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+         "reference": {
+          "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+          "exact_matches": 32,
+          "expected_reward": 0.6390219330787659,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+         "reference": {
+          "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+          "exact_matches": 32,
+          "expected_reward": 0.676872968673706,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+         "reference": {
+          "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+          "exact_matches": 32,
+          "expected_reward": 0.7107682824134827,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      }
+     ]
+    },
+    "container_ns": 2973337177,
+    "digest": "d6d65766f13db83556c8cd4faf20c6bd9c1a8ef2cf196f2ce54ad993ab5cd955",
+    "elapsed": [
+     768881638,
+     768859891
+    ],
+    "identity": {
+     "boot": "2e81abc7a2a2bda1f8afb4340baf8a07944e6136971ab2505056b2689e647eee",
+     "cpu": "Intel(R) Xeon(R) 6975P-C",
+     "dispatch": "AVX512",
+     "fastpath": true,
+     "flash": true,
+     "math": true,
+     "mkl": null,
+     "mkldnn": true,
+     "source": {
+      "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+      "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+      "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+      "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+     },
+     "threads": 1,
+     "torch": "2.7.1+cpu"
+    },
+    "mode": "native",
+    "rows": [
+     {
+      "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+      "reference": {
+       "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+       "exact_matches": 32,
+       "expected_reward": 0.6390219330787659,
+       "version": 3
+      },
+      "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+     },
+     {
+      "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+      "reference": {
+       "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+       "exact_matches": 32,
+       "expected_reward": 0.676872968673706,
+       "version": 4
+      },
+      "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+     },
+     {
+      "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+      "reference": {
+       "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+       "exact_matches": 32,
+       "expected_reward": 0.7107682824134827,
+       "version": 5
+      },
+      "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+     }
+    ],
+    "run": "51412479124-1",
+    "site": "c"
+   },
+   "portable": {
+    "bytes": 136096,
+    "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+    "comparison": {
+     "denied": {
+      "rate": "restore mismatch: adam",
+      "reset": "restore mismatch: adam",
+      "rng": "restore mismatch: rng"
+     },
+     "trials": [
+      {
+       "elapsed": [
+        247402308,
+        247378755
+       ],
+       "loaded": [
+        203841434,
+        203844753
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+         "reference": {
+          "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+         "reference": {
+          "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+          "exact_matches": 32,
+          "expected_reward": 0.6768729090690613,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+         "reference": {
+          "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+          "exact_matches": 32,
+          "expected_reward": 0.7107683420181274,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        49860992,
+        49853152
+       ],
+       "loaded": [
+        7417992,
+        7419287
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+         "reference": {
+          "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+         "reference": {
+          "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+          "exact_matches": 32,
+          "expected_reward": 0.6768729090690613,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+         "reference": {
+          "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+          "exact_matches": 32,
+          "expected_reward": 0.7107683420181274,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        49795538,
+        49798042
+       ],
+       "loaded": [
+        7742135,
+        7743968
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+         "reference": {
+          "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+         "reference": {
+          "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+          "exact_matches": 32,
+          "expected_reward": 0.6768729090690613,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+         "reference": {
+          "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+          "exact_matches": 32,
+          "expected_reward": 0.7107683420181274,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        246284900,
+        246287357
+       ],
+       "loaded": [
+        202999424,
+        203002322
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+         "reference": {
+          "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+         "reference": {
+          "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+          "exact_matches": 32,
+          "expected_reward": 0.6768729090690613,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+         "reference": {
+          "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+          "exact_matches": 32,
+          "expected_reward": 0.7107683420181274,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        50171069,
+        50173391
+       ],
+       "loaded": [
+        7844128,
+        7845833
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+         "reference": {
+          "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+         "reference": {
+          "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+          "exact_matches": 32,
+          "expected_reward": 0.6768729090690613,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+         "reference": {
+          "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+          "exact_matches": 32,
+          "expected_reward": 0.7107683420181274,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        246728364,
+        246724466
+       ],
+       "loaded": [
+        203068674,
+        203066305
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+         "reference": {
+          "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+         "reference": {
+          "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+          "exact_matches": 32,
+          "expected_reward": 0.6768729090690613,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+         "reference": {
+          "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+          "exact_matches": 32,
+          "expected_reward": 0.7107683420181274,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        247049219,
+        247022398
+       ],
+       "loaded": [
+        203304938,
+        203289945
+       ],
+       "method": "full",
+       "rows": [
+        {
+         "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+         "reference": {
+          "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+         "reference": {
+          "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+          "exact_matches": 32,
+          "expected_reward": 0.6768729090690613,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+         "reference": {
+          "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+          "exact_matches": 32,
+          "expected_reward": 0.7107683420181274,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      },
+      {
+       "elapsed": [
+        51209633,
+        51212388
+       ],
+       "loaded": [
+        7591384,
+        7593318
+       ],
+       "method": "direct",
+       "rows": [
+        {
+         "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+         "reference": {
+          "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+          "exact_matches": 32,
+          "expected_reward": 0.6390218734741211,
+          "version": 3
+         },
+         "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+        },
+        {
+         "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+         "reference": {
+          "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+          "exact_matches": 32,
+          "expected_reward": 0.6768729090690613,
+          "version": 4
+         },
+         "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+        },
+        {
+         "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+         "reference": {
+          "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+          "exact_matches": 32,
+          "expected_reward": 0.7107683420181274,
+          "version": 5
+         },
+         "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        }
+       ]
+      }
+     ]
+    },
+    "container_ns": 3379109368,
+    "digest": "9981b6e8681f3031d4ac6e3f4118968cac3aa8399de6ea2c304a34d557368f7d",
+    "elapsed": [
+     851541035,
+     851475698
+    ],
+    "identity": {
+     "boot": "2e81abc7a2a2bda1f8afb4340baf8a07944e6136971ab2505056b2689e647eee",
+     "cpu": "Intel(R) Xeon(R) 6975P-C",
+     "dispatch": "NO AVX",
+     "fastpath": false,
+     "flash": false,
+     "math": true,
+     "mkl": "COMPATIBLE",
+     "mkldnn": false,
+     "source": {
+      "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+      "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+      "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+      "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+     },
+     "threads": 1,
+     "torch": "2.7.1+cpu"
+    },
+    "mode": "portable",
+    "rows": [
+     {
+      "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+      "reference": {
+       "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+       "exact_matches": 32,
+       "expected_reward": 0.6390218734741211,
+       "version": 3
+      },
+      "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+     },
+     {
+      "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+      "reference": {
+       "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+       "exact_matches": 32,
+       "expected_reward": 0.6768729090690613,
+       "version": 4
+      },
+      "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+     },
+     {
+      "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+      "reference": {
+       "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+       "exact_matches": 32,
+       "expected_reward": 0.7107683420181274,
+       "version": 5
+      },
+      "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+     }
+    ],
+    "run": "51412479124-1",
+    "site": "c"
+   }
+  },
+  "trials": {
+   "fixed": [
+    {
+     "bytes": 136096,
+     "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+     "container_ns": 26644392224,
+     "digest": "1eea0b213414d15020659cfd386daeda3006e1c1b18030eb091477166754cce0",
+     "elapsed": [
+      [
+       13631460241,
+       13631571417
+      ],
+      [
+       14612121782,
+       14612487378
+      ],
+      [
+       15568040361,
+       15568392874
+      ],
+      [
+       16478128649,
+       16478424957
+      ],
+      [
+       17389946927,
+       17390169133
+      ]
+     ],
+     "identity": {
+      "boot": "2e81abc7a2a2bda1f8afb4340baf8a07944e6136971ab2505056b2689e647eee",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "fixed",
+     "rows": [
+      {
+       "adam": "8c323a013c096115beaa1f5219279c1c2119d7e6b932f6e8206ca259ed037303",
+       "reference": {
+        "digest": "40650dcb50e91a3b2800416174e181bf0e53f079d675477da6ded125324d729d",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+       "reference": {
+        "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+        "exact_matches": 32,
+        "expected_reward": 0.6390218734741211,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+       "reference": {
+        "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+       "reference": {
+        "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51412479124-1",
+     "site": "c"
+    },
+    {
+     "bytes": 136096,
+     "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+     "container_ns": 26175568086,
+     "digest": "1eea0b213414d15020659cfd386daeda3006e1c1b18030eb091477166754cce0",
+     "elapsed": [
+      [
+       13387599355,
+       13388683382
+      ],
+      [
+       14356765822,
+       14358262672
+      ],
+      [
+       15304365095,
+       15305823404
+      ],
+      [
+       16212270808,
+       16213691492
+      ],
+      [
+       17110308714,
+       17111640693
+      ]
+     ],
+     "identity": {
+      "boot": "2e81abc7a2a2bda1f8afb4340baf8a07944e6136971ab2505056b2689e647eee",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "fixed",
+     "rows": [
+      {
+       "adam": "8c323a013c096115beaa1f5219279c1c2119d7e6b932f6e8206ca259ed037303",
+       "reference": {
+        "digest": "40650dcb50e91a3b2800416174e181bf0e53f079d675477da6ded125324d729d",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+       "reference": {
+        "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+        "exact_matches": 32,
+        "expected_reward": 0.6390218734741211,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+       "reference": {
+        "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+       "reference": {
+        "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51412479124-1",
+     "site": "c"
+    }
+   ],
+   "native": [
+    {
+     "bytes": 136096,
+     "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+     "container_ns": 2118431751,
+     "digest": "d6d65766f13db83556c8cd4faf20c6bd9c1a8ef2cf196f2ce54ad993ab5cd955",
+     "elapsed": [
+      [
+       736302240,
+       736251179
+      ],
+      [
+       754405024,
+       754351909
+      ],
+      [
+       771561410,
+       771507827
+      ],
+      [
+       786186354,
+       786133958
+      ],
+      [
+       801415241,
+       801362043
+      ]
+     ],
+     "identity": {
+      "boot": "2e81abc7a2a2bda1f8afb4340baf8a07944e6136971ab2505056b2689e647eee",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "dispatch": "AVX512",
+      "fastpath": true,
+      "flash": true,
+      "math": true,
+      "mkl": null,
+      "mkldnn": true,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "native",
+     "rows": [
+      {
+       "adam": "c0e6efb6e0f9b43d4a86468a187fba36a66800f083bdb7f572505dd878c77f52",
+       "reference": {
+        "digest": "179197b8d2ac683a6a4a5c4586d308826be086a7e806ae80dcba41c89776eacb",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+       "reference": {
+        "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+        "exact_matches": 32,
+        "expected_reward": 0.6390219330787659,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+       "reference": {
+        "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+       "reference": {
+        "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51412479124-1",
+     "site": "c"
+    },
+    {
+     "bytes": 136096,
+     "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+     "container_ns": 2017647827,
+     "digest": "d6d65766f13db83556c8cd4faf20c6bd9c1a8ef2cf196f2ce54ad993ab5cd955",
+     "elapsed": [
+      [
+       706729621,
+       706704512
+      ],
+      [
+       724537478,
+       724510530
+      ],
+      [
+       741207464,
+       741179778
+      ],
+      [
+       755147087,
+       755119785
+      ],
+      [
+       769396313,
+       769368702
+      ]
+     ],
+     "identity": {
+      "boot": "2e81abc7a2a2bda1f8afb4340baf8a07944e6136971ab2505056b2689e647eee",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "dispatch": "AVX512",
+      "fastpath": true,
+      "flash": true,
+      "math": true,
+      "mkl": null,
+      "mkldnn": true,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "native",
+     "rows": [
+      {
+       "adam": "c0e6efb6e0f9b43d4a86468a187fba36a66800f083bdb7f572505dd878c77f52",
+       "reference": {
+        "digest": "179197b8d2ac683a6a4a5c4586d308826be086a7e806ae80dcba41c89776eacb",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+       "reference": {
+        "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+        "exact_matches": 32,
+        "expected_reward": 0.6390219330787659,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+       "reference": {
+        "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+       "reference": {
+        "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51412479124-1",
+     "site": "c"
+    }
+   ],
+   "portable": [
+    {
+     "bytes": 136096,
+     "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+     "container_ns": 2192321536,
+     "digest": "9981b6e8681f3031d4ac6e3f4118968cac3aa8399de6ea2c304a34d557368f7d",
+     "elapsed": [
+      [
+       796846189,
+       796774898
+      ],
+      [
+       820457265,
+       820383983
+      ],
+      [
+       842921014,
+       842839115
+      ],
+      [
+       862993168,
+       862891826
+      ],
+      [
+       883826732,
+       883724988
+      ]
+     ],
+     "identity": {
+      "boot": "2e81abc7a2a2bda1f8afb4340baf8a07944e6136971ab2505056b2689e647eee",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "portable",
+     "rows": [
+      {
+       "adam": "85b4c48c405c6e48d0f11ec8435b49ed236918e668f1e4004d5debafb12de741",
+       "reference": {
+        "digest": "a34c4b3f640f106676af596353364209ac76a6f733ced773c7d68632a9e49ad1",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+       "reference": {
+        "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+        "exact_matches": 32,
+        "expected_reward": 0.6390218734741211,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+       "reference": {
+        "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+        "exact_matches": 32,
+        "expected_reward": 0.6768729090690613,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+       "reference": {
+        "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+        "exact_matches": 32,
+        "expected_reward": 0.7107683420181274,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51412479124-1",
+     "site": "c"
+    },
+    {
+     "bytes": 136096,
+     "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+     "container_ns": 2079485863,
+     "digest": "9981b6e8681f3031d4ac6e3f4118968cac3aa8399de6ea2c304a34d557368f7d",
+     "elapsed": [
+      [
+       768038775,
+       768019003
+      ],
+      [
+       791223712,
+       791202674
+      ],
+      [
+       813360481,
+       813338366
+      ],
+      [
+       832685292,
+       832663605
+      ],
+      [
+       851961506,
+       851939590
+      ]
+     ],
+     "identity": {
+      "boot": "2e81abc7a2a2bda1f8afb4340baf8a07944e6136971ab2505056b2689e647eee",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "portable",
+     "rows": [
+      {
+       "adam": "85b4c48c405c6e48d0f11ec8435b49ed236918e668f1e4004d5debafb12de741",
+       "reference": {
+        "digest": "a34c4b3f640f106676af596353364209ac76a6f733ced773c7d68632a9e49ad1",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+       "reference": {
+        "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+        "exact_matches": 32,
+        "expected_reward": 0.6390218734741211,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+       "reference": {
+        "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+        "exact_matches": 32,
+        "expected_reward": 0.6768729090690613,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+       "reference": {
+        "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+        "exact_matches": 32,
+        "expected_reward": 0.7107683420181274,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51412479124-1",
+     "site": "c"
+    }
+   ]
+  }
+ },
+ "source": {
+  "emulator": "qemu-x86_64 version 7.2.22 (Debian 1:7.2+dfsg-7+deb12u18+b3)",
+  "trials": {
+   "fixed": [
+    {
+     "bytes": 136096,
+     "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+     "container_ns": 34294399340,
+     "digest": "1eea0b213414d15020659cfd386daeda3006e1c1b18030eb091477166754cce0",
+     "elapsed": [
+      [
+       17424081736,
+       17425799091
+      ],
+      [
+       18686671925,
+       18688956281
+      ],
+      [
+       19921856825,
+       19924021783
+      ],
+      [
+       21096487735,
+       21098516735
+      ],
+      [
+       22270257504,
+       22272109845
+      ]
+     ],
+     "identity": {
+      "boot": "3438b9a567c1dfb4a25947a06cfdcdfee14048f01962f2ae0c6feb7e191d97ca",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "fixed",
+     "rows": [
+      {
+       "adam": "8c323a013c096115beaa1f5219279c1c2119d7e6b932f6e8206ca259ed037303",
+       "reference": {
+        "digest": "40650dcb50e91a3b2800416174e181bf0e53f079d675477da6ded125324d729d",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+       "reference": {
+        "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+        "exact_matches": 32,
+        "expected_reward": 0.6390218734741211,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+       "reference": {
+        "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+       "reference": {
+        "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51412479124-1",
+     "site": "source"
+    },
+    {
+     "bytes": 136096,
+     "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+     "container_ns": 34131356877,
+     "digest": "1eea0b213414d15020659cfd386daeda3006e1c1b18030eb091477166754cce0",
+     "elapsed": [
+      [
+       17383833249,
+       17385083307
+      ],
+      [
+       18650157634,
+       18651722565
+      ],
+      [
+       19891988654,
+       19893452450
+      ],
+      [
+       21071433199,
+       21072811283
+      ],
+      [
+       22245618298,
+       22246824120
+      ]
+     ],
+     "identity": {
+      "boot": "3438b9a567c1dfb4a25947a06cfdcdfee14048f01962f2ae0c6feb7e191d97ca",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "fixed",
+     "rows": [
+      {
+       "adam": "8c323a013c096115beaa1f5219279c1c2119d7e6b932f6e8206ca259ed037303",
+       "reference": {
+        "digest": "40650dcb50e91a3b2800416174e181bf0e53f079d675477da6ded125324d729d",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+       "reference": {
+        "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+        "exact_matches": 32,
+        "expected_reward": 0.6390218734741211,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+       "reference": {
+        "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+       "reference": {
+        "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51412479124-1",
+     "site": "source"
+    }
+   ],
+   "native": [
+    {
+     "bytes": 136096,
+     "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+     "container_ns": 2837503956,
+     "digest": "d6d65766f13db83556c8cd4faf20c6bd9c1a8ef2cf196f2ce54ad993ab5cd955",
+     "elapsed": [
+      [
+       987057444,
+       986911113
+      ],
+      [
+       1010090158,
+       1009930289
+      ],
+      [
+       1033269983,
+       1033109664
+      ],
+      [
+       1052337701,
+       1052179680
+      ],
+      [
+       1071709682,
+       1071551335
+      ]
+     ],
+     "identity": {
+      "boot": "3438b9a567c1dfb4a25947a06cfdcdfee14048f01962f2ae0c6feb7e191d97ca",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "dispatch": "AVX512",
+      "fastpath": true,
+      "flash": true,
+      "math": true,
+      "mkl": null,
+      "mkldnn": true,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "native",
+     "rows": [
+      {
+       "adam": "c0e6efb6e0f9b43d4a86468a187fba36a66800f083bdb7f572505dd878c77f52",
+       "reference": {
+        "digest": "179197b8d2ac683a6a4a5c4586d308826be086a7e806ae80dcba41c89776eacb",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+       "reference": {
+        "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+        "exact_matches": 32,
+        "expected_reward": 0.6390219330787659,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+       "reference": {
+        "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+       "reference": {
+        "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51412479124-1",
+     "site": "source"
+    },
+    {
+     "bytes": 136096,
+     "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+     "container_ns": 2817249946,
+     "digest": "d6d65766f13db83556c8cd4faf20c6bd9c1a8ef2cf196f2ce54ad993ab5cd955",
+     "elapsed": [
+      [
+       980856770,
+       980778320
+      ],
+      [
+       1003651382,
+       1003571606
+      ],
+      [
+       1026231209,
+       1026150518
+      ],
+      [
+       1045680867,
+       1045600794
+      ],
+      [
+       1065487142,
+       1065407612
+      ]
+     ],
+     "identity": {
+      "boot": "3438b9a567c1dfb4a25947a06cfdcdfee14048f01962f2ae0c6feb7e191d97ca",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "dispatch": "AVX512",
+      "fastpath": true,
+      "flash": true,
+      "math": true,
+      "mkl": null,
+      "mkldnn": true,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "native",
+     "rows": [
+      {
+       "adam": "c0e6efb6e0f9b43d4a86468a187fba36a66800f083bdb7f572505dd878c77f52",
+       "reference": {
+        "digest": "179197b8d2ac683a6a4a5c4586d308826be086a7e806ae80dcba41c89776eacb",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+       "reference": {
+        "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+        "exact_matches": 32,
+        "expected_reward": 0.6390219330787659,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+       "reference": {
+        "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+       "reference": {
+        "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51412479124-1",
+     "site": "source"
+    }
+   ],
+   "portable": [
+    {
+     "bytes": 136096,
+     "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+     "container_ns": 2953200316,
+     "digest": "9981b6e8681f3031d4ac6e3f4118968cac3aa8399de6ea2c304a34d557368f7d",
+     "elapsed": [
+      [
+       1063942617,
+       1063829762
+      ],
+      [
+       1094389262,
+       1094274992
+      ],
+      [
+       1123603673,
+       1123488600
+      ],
+      [
+       1150075068,
+       1149960756
+      ],
+      [
+       1176819911,
+       1176695525
+      ]
+     ],
+     "identity": {
+      "boot": "3438b9a567c1dfb4a25947a06cfdcdfee14048f01962f2ae0c6feb7e191d97ca",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "portable",
+     "rows": [
+      {
+       "adam": "85b4c48c405c6e48d0f11ec8435b49ed236918e668f1e4004d5debafb12de741",
+       "reference": {
+        "digest": "a34c4b3f640f106676af596353364209ac76a6f733ced773c7d68632a9e49ad1",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+       "reference": {
+        "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+        "exact_matches": 32,
+        "expected_reward": 0.6390218734741211,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+       "reference": {
+        "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+        "exact_matches": 32,
+        "expected_reward": 0.6768729090690613,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+       "reference": {
+        "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+        "exact_matches": 32,
+        "expected_reward": 0.7107683420181274,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51412479124-1",
+     "site": "source"
+    },
+    {
+     "bytes": 136096,
+     "commit": "5842f242f47726e394e99bdd3d2cbe7a2c5837f1",
+     "container_ns": 2952848122,
+     "digest": "9981b6e8681f3031d4ac6e3f4118968cac3aa8399de6ea2c304a34d557368f7d",
+     "elapsed": [
+      [
+       1052329752,
+       1052199886
+      ],
+      [
+       1083385113,
+       1083253703
+      ],
+      [
+       1112808127,
+       1112676447
+      ],
+      [
+       1140330878,
+       1140192669
+      ],
+      [
+       1167250888,
+       1167113848
+      ]
+     ],
+     "identity": {
+      "boot": "3438b9a567c1dfb4a25947a06cfdcdfee14048f01962f2ae0c6feb7e191d97ca",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "portable",
+     "rows": [
+      {
+       "adam": "85b4c48c405c6e48d0f11ec8435b49ed236918e668f1e4004d5debafb12de741",
+       "reference": {
+        "digest": "a34c4b3f640f106676af596353364209ac76a6f733ced773c7d68632a9e49ad1",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+       "reference": {
+        "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+        "exact_matches": 32,
+        "expected_reward": 0.6390218734741211,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+       "reference": {
+        "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+        "exact_matches": 32,
+        "expected_reward": 0.6768729090690613,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+       "reference": {
+        "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+        "exact_matches": 32,
+        "expected_reward": 0.7107683420181274,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51412479124-1",
+     "site": "source"
+    }
+   ]
+  }
+ }
+}

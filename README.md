@@ -29,7 +29,7 @@
 
 ## 晚高峰联合演练
 
-Grafana 查询阻塞 2.54 秒期间，两批受保护告警分别在 **96.03 和 10.81 毫秒**内取得推理回执。训练等待主监控恢复和独立复核后才续跑。四步训练的模拟账单经冲正后对平。两轮的本机恢复均通过，但跨轮模型摘要有差异，不能据此批准迁移。
+Grafana 查询阻塞 2.54 秒期间，两批受保护告警分别在 **96.03 和 10.81 毫秒**内取得推理回执。训练等待主监控恢复和独立复核后才续跑。四步训练的模拟账单经冲正后对平。另一次[跨机恢复实验](docs/migration.md)中，两台 Intel 候选机都拒绝了不匹配的 AMD 原生订单，成功续跑了单独建立的固定指令集实验订单。
 
 [查看时序与验收边界](docs/outage.md) · [重放跨仓实验](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/outage.yml) · [早期双容器观测](examples/peer-candidate.json) · [总控回归](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/contract.yml)
 
