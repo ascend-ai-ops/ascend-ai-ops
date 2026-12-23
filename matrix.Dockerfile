@@ -4,3 +4,4 @@ WORKDIR /lab
 ENV PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 COPY ray-source/ci/cpu_sequence.py ray-source/ci/cpu_harness.py clock_trial.py clock_review.py pressure.py optimize.py campaign.py matrix_trial.py matrix_review.py matrix_guard.py holdout_runner.py holdout.py ./
 COPY command_reuse.py command_runner.py ./
+COPY dispatch_policy.py dispatch_runner.py ./

@@ -1,0 +1,88 @@
+name: Compare two scheduling proposers on unseen concurrent order streams
+on:
+  workflow_dispatch:
+    inputs:
+      replay_only:
+        description: Only verify retained clocks and regression tests
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  receipts:
+    outputs:
+      pin: ${{ steps.freeze.outputs.pin }}
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - if: inputs.replay_only
+        run: python3 -B -m unittest -v
+      - run: python3 -B -m unittest test_dispatch_policy test_command_reuse test_matrix test_holdout
+      - id: freeze
+        run: |
+          python3 -B dispatch_proposal.py "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          python3 -B -c 'from cut_review import fingerprint; import json; print("pin="+fingerprint(json.load(open("selection.json"))))' >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: selection
+          path: selection.json
+          retention-days: 14
+          if-no-files-found: error
+  timed:
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: [A, B]
+    needs: receipts
+    if: inputs.replay_only != true && github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ray-ascend
+          ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
+          path: ray-source
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: selection
+      - run: docker build -t dispatch -f matrix.Dockerfile .
+      - name: Draw new arrivals after verifying the frozen proposals
+        env:
+          DRAW: ${{ matrix.sample }}
+          PIN: ${{ needs.receipts.outputs.pin }}
+        run: python3 -Bu dispatch_draw.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: draw-${{ matrix.sample }}
+          path: draw-*.json
+          retention-days: 14
+          if-no-files-found: error
+  review:
+    needs: timed
+    if: inputs.replay_only != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - run: python3 -B dispatch_review.py "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dispatch-review
+          path: dispatch-review.json
+          retention-days: 14
+          if-no-files-found: error

@@ -65,7 +65,9 @@ def build(model,rows):
             "ort":lambda x:session.run(None,{"requests":x})[0]}
 
 
-def run(order=ORDER,items=None,adapter=None):
+def run(order=ORDER,items=None,adapter=None,dispatcher=None):
+    if dispatcher is not None and (adapter is not None or items is None):
+        raise ValueError("dispatch experiment requires direct, identified predictions")
     gate=admission()
     if gate["stable"]["mode"]!="experiment" or gate["changing"]["mode"]!="schedule":
         raise ValueError("pool admission")
@@ -107,10 +109,17 @@ def run(order=ORDER,items=None,adapter=None):
                 if adapter is not None:
                     fn=adapter(fn,items,start)
                 records=[]
+                ready = dispatcher(items) if dispatcher else None
                 for i,due in enumerate(timeline):
-                    until(start+due)
+                    index=i
+                    if ready is not None:
+                        until(start+ready.next_due())
+                        index=ready.choose(clock()-start)
+                        due=timeline[index]
+                    else:
+                        until(start+due)
                     begin=clock()
-                    out=fn(batches[i%2 if items is None else items[i][2]])
+                    out=fn(batches[i%2 if items is None else items[index][2]])
                     finish=clock()
                     if compact:
                         times[window,i]=(due,begin-start,finish-start)
@@ -126,6 +135,8 @@ def run(order=ORDER,items=None,adapter=None):
                 pipe.send(True)
                 runs.append(dict(model=name,engine=engine,initial=initial,training=training,
                                  start=start,checkpoint=fingerprint(models[name]),records=records))
+                if ready is not None:
+                    runs[-1]["dispatch"]=ready.trace
         proc.join(15)
         if proc.exitcode!=0:
             raise RuntimeError("trainer failed")
