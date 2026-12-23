@@ -54,3 +54,20 @@ class Capacity(TestCase):
                 resolve(arm,seal["rules"],stream+[t])
             self.assertEqual(resolve(arm,seal["rules"],stream),rule["selected"]["plan"][1])
             self.assertEqual(resolve(arm,seal["rules"],stream[1:]),rule["selected"]["plan"][0])
+
+    def test_calibration_age_and_identity(self):
+        from capacity_cache import binding,valid_entry,TTL
+        host = dict(cpu="model",boot="one",source={"worker":"a"},baseline=["first"])
+        inputs = [host,"pid","commit","trial","quota"]
+        key = binding(*inputs)
+        entry = [key,90]
+        self.assertTrue(valid_entry(entry,key,90+TTL-1))
+        for when in (89,90+TTL,90+TTL+1):
+            self.assertFalse(valid_entry(entry,key,when))
+        for field in host:
+            self.assertFalse(valid_entry(entry,binding(dict(host,**{field:"other"}),*inputs[1:]),95))
+        for i in range(1,len(inputs)):
+            changed = inputs.copy()
+            changed[i] += "-new"
+            self.assertFalse(valid_entry(entry,binding(*changed),95))
+        self.assertFalse(valid_entry(None,key,92))

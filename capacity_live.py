@@ -34,6 +34,7 @@ class Service:
         self.rows = prompts(True).repeat(2,1)
         self.prepared = None
         self.cached = None
+        self.calibration = None
         for i in range(8):
             self.infer(i)
 
@@ -62,10 +63,27 @@ class Service:
             ledger = Ledger(desk)
             if mode=="demand" and desk.current(SCOPE)[1]=="awaiting_transfer":
                 log["late"] = self.screen(mode,expected)
+            if mode=="cached":
+                from capacity_cache import binding,valid_entry
+                if desk.snapshot(SCOPE)==("v1",1,"awaiting_transfer",2,0):
+                    key = binding(dict(identity(),baseline=expected),self.actor,os.environ["GITHUB_SHA"],
+                                  os.environ["TRIAL"],Path("/sys/fs/cgroup/cpu.max").read_text().strip())
+                    at = now()
+                    hit = valid_entry(self.calibration,key,at)
+                    log["cache"] = [at,key,hit]
+                    if hit:
+                        self.cached = sha(expected)
+                    else:
+                        log["late"] = self.screen(mode,expected)
+                        self.calibration = [key,log["late"][1]]
+                else:
+                    self.calibration = None
             log["before"] = desk.snapshot(SCOPE)
             try:
                 token = acquire(ledger,self.actor)
             except PermissionError:
+                if mode=="cached":
+                    self.calibration = None
                 log["denied"] = now()
             else:
                 log["grant"] = now()
@@ -144,7 +162,7 @@ def window(case,arm,rules,key,main,extra,reference,blobs,root,desk):
         if i==-2:
             mode = resolve(arm,rules,arrivals[:len(queue.admissions)])
             marks["decide"] = now()
-            if mode!="demand":
+            if mode not in ("demand","cached"):
                 available = False
                 pre = extra.screen.remote(mode,reference)
         elif i==-1:
@@ -184,7 +202,11 @@ def window(case,arm,rules,key,main,extra,reference,blobs,root,desk):
 
 
 def run(site,commit,trial):
-    if site=="return":
+    if os.environ.get("REUSE")=="1":
+        from capacity_cache import CACHE_ARMS,TTL
+        arms,rules = CACHE_ARMS,{}
+        seal = dict(arms=arms,ttl=TTL)
+    elif site=="return":
         from capacity_revert import decisions,activate
         seal = decisions()
         arms,rules = ["demand"],{}

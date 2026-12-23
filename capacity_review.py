@@ -29,10 +29,11 @@ def orders(row,case,host,prior,actor,when):
             row["done"]>=begin+SPAN,"scheduled control events")
     expected = host["baseline"]
     spent = held = 0
-    if mode=="demand":
+    if mode in ("demand","cached"):
         require(row["screen"] is None and "screened" not in marks,"unexpected early screening")
         screen = service.get("late")
-        require((screen is None)==manual,"demand calibration")
+        hit = mode=="cached" and not manual and service["cache"][2]
+        require((screen is None)==(manual or hit),"demand calibration")
         if screen:
             ordered(service["begin"],screen[0],screen[1],service["grant"])
     else:
@@ -97,7 +98,7 @@ def inference(row,case,workers):
                 begin+offset<=at<=sent and last<=at,"request timing or result")
         last = at
         if worker==extra:
-            enabled = at<marks["cut"] and (mode=="demand" or at<marks["decide"] or
+            enabled = at<marks["cut"] and (mode in ("demand","cached") or at<marks["decide"] or
                         (mode=="screen" and at>=marks["screened"]))
             require(i%2 and sent==at and (enabled or at>=marks["returned"]),"replica unavailable")
             timeline.append((start,end))
@@ -156,7 +157,12 @@ def compare(data,commit,trial):
     require(data["a"]["host"]["boot"]!=data["b"]["host"]["boot"] and
             data["a"]["seed"]!=data["b"]["seed"],"reused host or arrivals")
     arms,rules = ARMS,{}
-    if trial!="51420613486-1" or commit!="057e8e2aa609097636bb9383f2064505e325748b":
+    from capacity_cache import CACHE_ARMS,TTL,verify_cache
+    cache = data["a"].get("proposals")==sha(dict(arms=CACHE_ARMS,ttl=TTL))
+    if cache:
+        require(data["b"]["proposals"]==data["a"]["proposals"],"cache contract")
+        arms = CACHE_ARMS
+    elif trial!="51420613486-1" or commit!="057e8e2aa609097636bb9383f2064505e325748b":
         from capacity_search import verify_seal
         seal = verify_seal()
         require(all(data[k]["proposals"]==sha(seal) for k in ("a","b")),"policy drift")
@@ -179,6 +185,8 @@ def compare(data,commit,trial):
                     if arm_rows[arm][k]>arm_rows["demand"][k]:
                         losses[arm].append([key,k])
     report = dict(groups=groups,losses=losses,release=False)
+    if cache:
+        report["reuse"] = {site:verify_cache(data[site]) for site in ("a","b")}
     if rules:
         from capacity_search import adjudicate
         report["review"] = adjudicate(groups)

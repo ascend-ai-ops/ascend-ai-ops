@@ -47,10 +47,12 @@ def acquire(ledger,owner):
 
 
 def boundary(arm,rules):
-    return LOOK if arm in ARMS else rules[arm]["boundary"]
+    return LOOK if arm in ARMS or arm=='cached' else rules[arm]["boundary"]
 
 
 def resolve(arm,rules,arrivals):
+    if arm=="cached":
+        return arm
     if arm in ARMS:
         return policy(arm,arrivals)
     from capacity_search import classify
