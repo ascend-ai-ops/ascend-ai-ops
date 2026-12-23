@@ -9,7 +9,9 @@ from journey_review import audit as order_audit
 from restart_review import require, same
 
 
-def selection(source,report,candidates):
+def selection(source,report,candidates,*,exhausted=False):
+    if exhausted:
+        require(len(candidates)==3,"incomplete rejection set")
     require(1<=len(candidates)<=3,"site count")
     reference = source["replay_cpu"]
     rows = reference["calibration"]
@@ -37,8 +39,19 @@ def selection(source,report,candidates):
                         type(runtime["size"])==int and runtime["size"]>0 and
                         same(runtime["packages"],dict(ray=None,numpy="2.2.6",torch="2.7.1+cpu")),
                         "reader runtime")
+        if "placement_mode" in source:
+            require(source["placement_mode"] in ("ordinary","rng-drill"),"selection mode")
+            shift = (1,2,4)[i-1] if source["placement_mode"]=="rng-drill" else None
+            require(same(candidate["requested_shift"],shift),"intervention identity")
+            if shift:
+                count = len(cpu["calibration"])
+                require(exhausted and count<=shift,"unexpected drill pass")
+                if count==shift:
+                    require(cpu["calibration"][-1]["rng"]!=rows[count-1]["rng"],"missing intervention")
         match = same(dict(cpu,cpu=""),dict(reference,cpu=""))
-        require(candidate["eligible"] is match and match==(i==len(candidates)),"wrong allocation")
+        require(candidate["eligible"] is match and match==(not exhausted and i==len(candidates)),"wrong allocation")
+    if exhausted:
+        return
     if source["run"] not in ("51321754395","51324507301"):
         require(same(report["runtime"],candidates[-1]["runtime"]),"changed reader")
     require(same(report["replay_cpu"],candidates[-1]["cpu"]) and

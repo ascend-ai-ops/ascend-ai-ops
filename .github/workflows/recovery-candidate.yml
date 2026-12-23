@@ -14,6 +14,8 @@ on:
     outputs:
       eligible:
         value: ${{ jobs.candidate.outputs.eligible }}
+      effects:
+        value: ${{ jobs.candidate.outputs.effects }}
 permissions:
   contents: read
 jobs:
@@ -22,6 +24,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       eligible: ${{ steps.placement.outputs.eligible }}
+      effects: ${{ steps.fetch.outcome }}/${{ steps.resume.outcome }}/${{ steps.publish.outcome }}
     env:
       SOURCE_ANCHOR: ${{ inputs.anchor }}
       SOURCE_BOOT: ${{ inputs.origin }}
@@ -48,15 +51,18 @@ jobs:
           path: candidate-${{ inputs.slot }}.json
           retention-days: 14
           if-no-files-found: error
-      - uses: actions/download-artifact@v4
+      - id: fetch
+        uses: actions/download-artifact@v4
         if: steps.placement.outputs.eligible == 'true'
         with:
           name: synthetic-replica
           path: synthetic-replica
-      - name: Change volumes, withdraw permissions and resume on a fresh runner
+      - id: resume
+        name: Change volumes, withdraw permissions and resume on a fresh runner
         if: steps.placement.outputs.eligible == 'true'
         run: python3 -B recovery_site.py "$SOURCE_BOOT" "$SOURCE_ANCHOR" "$SLOT"
-      - uses: actions/upload-artifact@v4
+      - id: publish
+        uses: actions/upload-artifact@v4
         if: steps.placement.outputs.eligible == 'true'
         with:
           name: replacement

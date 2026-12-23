@@ -73,8 +73,8 @@ def hardware(torch):
                 flash=torch.backends.cuda.flash_sdp_enabled(),math=torch.backends.cuda.math_sdp_enabled())
 
 
-def screen(target,identity):
-    observed = measure(target["calibration"])
+def screen(target,identity,perturb=None):
+    observed = measure(target["calibration"],perturb)
     actual = dict(identity,calibration=observed["rows"])
     return dict(cpu=actual,elapsed=observed["elapsed"],
                 eligible=equal(dict(actual,cpu=""),dict(target,cpu="")))
@@ -84,7 +84,13 @@ if __name__=="__main__":
     import torch
     configure(torch)
     identity = hardware(torch)
-    if sys.argv[1:]==["screen"]:
+    if sys.argv[1:2]==["drill"]:
+        from screening_trial import intervene
+        step = int(sys.argv[2])
+        if step not in (1,2,4):
+            raise ValueError("unrecognized intervention")
+        print(json.dumps(screen(json.load(sys.stdin),identity,intervene("rng",step))))
+    elif sys.argv[1:]==["screen"]:
         print(json.dumps(screen(json.load(sys.stdin),identity)))
     else:
         print(json.dumps(dict(identity,calibration=calibrate())))

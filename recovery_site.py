@@ -46,6 +46,7 @@ def isolated(script,data,*args):
 def prepare():
     evidence = Path("journey.json")
     record = json.loads(evidence.read_bytes())
+    record["placement_mode"] = "rng-drill" if os.environ.get("EXHAUST_SITES")=="true" else "ordinary"
     record["replay_cpu"] = profile()
     check([r["reference"] for r in record["replay_cpu"]["calibration"][:3]]==
           [r["reference"] for r in record["proofs"]],"source calibration")
@@ -116,11 +117,16 @@ def select(origin,expected,slot):
     from restart_review import same
     runtime = reader_image()
     start = monotonic_ns()
-    probe = isolated("recovery_profile.py",source,"screen")
+    mode = json.loads(Path("journey.json").read_bytes())["placement_mode"]
+    change = (1,2,4)[int(slot)-1] if mode=="rng-drill" else None
+    args = ["drill",str(change)] if change else ["screen"]
+    probe = isolated("recovery_profile.py",source,*args)
     result = dict(slot=int(slot),site=site,anchor=anchor,runtime=runtime,container_ns=monotonic_ns()-start,**probe)
+    result["requested_shift"] = change
     print("screen",candidate_check(source["calibration"],result),flush=True)
     eligible = same(dict(result["cpu"],cpu=""),dict(source,cpu=""))
     check(result["eligible"] is eligible,"disputed screening decision")
+    check(not change or not eligible,"drill did not reject")
     Path("candidate-"+slot+".json").write_text(json.dumps(result))
     with open(os.environ["GITHUB_OUTPUT"],"a") as stream:
         print("eligible="+str(eligible).lower(),file=stream)

@@ -7,7 +7,8 @@ def interval(row):
     return (datetime.fromisoformat(row["started_at"]),datetime.fromisoformat(row["completed_at"]))
 
 
-def audit(record,commit,run,candidates):
+def audit(record,commit,run,candidates,*,exhausted=False):
+    require(len(candidates)==3 if exhausted else 1<=len(candidates)<=3,"site count")
     require(record["commit"]==commit and record["run"]==run and record["conclusion"]=="success",
             "different workflow")
     jobs = record["jobs"]
@@ -23,7 +24,7 @@ def audit(record,commit,run,candidates):
         if j["name"].startswith("site"):
             slot = len(sites)+1
             candidate = candidates[slot-1]
-            require(slot==candidate["slot"] and candidate["eligible"] is (slot==len(candidates)),
+            require(slot==candidate["slot"] and candidate["eligible"] is (not exhausted and slot==len(candidates)),
                     "eligibility")
             spans = {}
             last = start
