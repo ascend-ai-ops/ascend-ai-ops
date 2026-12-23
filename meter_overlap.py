@@ -44,6 +44,8 @@ class Meter:
             self.meter.touch(exist_ok=False)
         self.scope = scope
         with closing(connect(self.path)) as db,db:
+            if os.environ.get("METER_WAIT"):
+                db.execute("CREATE TABLE wait_clock(mode,nonce,op,at,attempt,locked,retries)")
             db.execute("CREATE TABLE finish_clock(nonce TEXT PRIMARY KEY,pid,attempt,busy,locked)")
         self.reply = Event()
         if layout=="sliced":
@@ -107,6 +109,8 @@ class Meter:
         self.data["writer"] = self.writer.result(timeout=5)
         self.pool.shutdown()
         with closing(connect(self.path)) as db:
+            if os.environ.get("METER_WAIT"):
+                self.data["waits"] = db.execute("SELECT * FROM wait_clock ORDER BY rowid").fetchall()
             self.data["finish"] = db.execute("SELECT * FROM finish_clock").fetchall()
         with closing(connect(self.meter)) as db:
             self.data["rows"] = db.execute("SELECT * FROM usage ORDER BY seq").fetchall()

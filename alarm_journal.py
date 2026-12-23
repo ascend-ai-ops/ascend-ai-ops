@@ -38,31 +38,45 @@ def connect(path):
 
 
 def begin_observed(db,seen):
+    retries = 0
     # Competing slices yield for 5 ms. Only retry lock acquisition, never a dispatch.
     db.execute("PRAGMA busy_timeout=2")
     try:
         while monotonic_ns()-seen<AGE:
             try:
                 db.execute("BEGIN IMMEDIATE")
-                return
+                return retries
             except sqlite3.OperationalError as exc:
                 if exc.sqlite_errorcode!=sqlite3.SQLITE_BUSY:
                     raise
+                retries += 1
     finally:
         db.execute("PRAGMA busy_timeout=2000")
     # Preserve the normal journal entry even when the observation is already stale.
     db.execute("BEGIN IMMEDIATE")
+    return retries
 
 
 def operate(path,scope,phase,nonce,seen,op,receipt=None):
     with closing(connect(path)) as db,db:
         db.execute("PRAGMA synchronous=FULL")
+        trial = os.environ.get("METER_WAIT")
+        if trial and (trial not in ("short","default") or os.environ.get("METER_LAYOUT")!="sliced"):
+            raise ValueError("unknown meter wait experiment")
+        trace = None
         if op=="finish" and phase=="other_free" and os.environ.get("METER_LAYOUT"):
             from meter_overlap import begin_finish
             begin_finish(db,nonce)
         elif (op in ("reserve","claim") and os.environ.get("METER_LAYOUT")=="sliced"
               and type(seen)==int and 0<seen<=monotonic_ns()):
-            begin_observed(db,seen)
+            attempt = monotonic_ns()
+            if trial=="default":
+                db.execute("BEGIN IMMEDIATE")
+                retries = 0
+            else:
+                retries = begin_observed(db,seen)
+            if trial:
+                trace = (attempt,monotonic_ns(),retries)
         else:
             db.execute("BEGIN IMMEDIATE")
         bound,last = db.execute("SELECT * FROM binding").fetchone()
@@ -109,6 +123,8 @@ def operate(path,scope,phase,nonce,seen,op,receipt=None):
                            (result,packed(answer) if answer else None,phase))
         event = dict(pid=os.getpid(),at=at,op=op,phase=phase,nonce=nonce,seen=seen,
                      outcome=result,receipt=answer)
+        if trace:
+            db.execute("INSERT INTO wait_clock VALUES(?,?,?,?,?,?,?)",(trial,nonce,op,at,*trace))
         db.execute("INSERT INTO trail VALUES(?)",(packed(event),))
     return event
 

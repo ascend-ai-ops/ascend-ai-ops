@@ -5,6 +5,10 @@ key="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
 if [[ -n "${METER_LAYOUT:-}" ]]; then
   [[ "$METER_LAYOUT" =~ ^(shared|separate|sliced)$ && "$METER_GROUP" =~ ^(A|B)$ ]]
   [[ "$STOP_PATH" == parallel && "$INFLIGHT" == 1 && "$ORDER_OUTAGE" == 2 ]]
+  if [[ -n "${METER_WAIT:-}" ]]; then
+    [[ "$METER_WAIT" =~ ^(short|default)$ && "$METER_RECOVERY" == warm && "$METER_BOUNDED" == 1 ]]
+    key="$key-$METER_WAIT"
+  fi
   key="$key-$METER_GROUP"
   if [[ -n "${METER_RECOVERY:-}" ]]; then
     [[ "$METER_RECOVERY" =~ ^(cold|warm)$ && "$METER_PROTOCOL" == slices && "$METER_LAYOUT" == sliced ]]
@@ -41,7 +45,7 @@ if [[ "${METER_BOUNDED:-}" == 1 && "$METER_RECOVERY" == warm ]]; then
     --cpus=0.25 --memory=32m --memory-swap=32m "$name" python -B meter_takeover.py listen "$key")
   mount+=(-e METER_ISOLATED=1)
 fi
-docker run -d --name "$name" "${mount[@]}" -v "$signals:/signals" -e METER_LAYOUT="${METER_LAYOUT:-}" -e STOP_PATH="${STOP_PATH:-}" -e INFLIGHT="${INFLIGHT:-0}" -e ORDER_OUTAGE="${ORDER_OUTAGE:-0}" --network none --init --cpus="$cpus" --memory="$memory" --shm-size=512m \
+docker run -d --name "$name" "${mount[@]}" -v "$signals:/signals" -e METER_LAYOUT="${METER_LAYOUT:-}" -e METER_WAIT="${METER_WAIT:-}" -e STOP_PATH="${STOP_PATH:-}" -e INFLIGHT="${INFLIGHT:-0}" -e ORDER_OUTAGE="${ORDER_OUTAGE:-0}" --network none --init --cpus="$cpus" --memory="$memory" --shm-size=512m \
   -e ORDER_RUN="$key" -e GITHUB_SHA="$GITHUB_SHA" -e GF_SECURITY_ADMIN_PASSWORD="$secret" "$name" sleep 540
 docker run -d --name "$name-prom" --network "container:$name" \
   -v "$PWD/evening.yml:/etc/prom.yml:ro" prom/prometheus:v3.5.0 \
@@ -56,7 +60,9 @@ if [[ "${ORDER_OUTAGE:-0}" != 0 ]]; then
   review=outage_review.py
   docker exec "$name" python -B order_apply.py
   if ! python3 -B outage_host.py "$name" "$signals" "$ORDER_OUTAGE"; then
-    if [[ "${METER_PROTOCOL:-}" == slices && -d results ]]; then
+    if [[ -n "${METER_WAIT:-}" ]]; then
+      docker cp "$name:/tmp/refusal.json" "results/refusal-$METER_WAIT.json" || true
+    elif [[ "${METER_PROTOCOL:-}" == slices && -d results ]]; then
       docker cp "$name:/tmp/order.json" "results/rejected-$METER_LAYOUT.json" || true
     fi
     exit 1

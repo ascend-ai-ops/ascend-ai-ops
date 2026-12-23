@@ -72,6 +72,12 @@ class Service:
         if self.dispatch:
             result = self.dispatch.ask(self.pending,"reserve")
             if result["outcome"]!="reserved":
+                if os.environ.get("METER_WAIT"):
+                    from alarm_journal import read
+                    ledger = read(self.dispatch.path)
+                    ledger.update(rev=os.environ["GITHUB_SHA"],mode=os.environ["METER_WAIT"],
+                                  failed=result)
+                    Path("/tmp/refusal.json").write_text(json.dumps(ledger,sort_keys=True))
                 age = result["at"]-self.pending[2]
                 raise PermissionError(f"reserve {phase} {result['outcome']} observation_age_ns={age}")
             return result["at"]
