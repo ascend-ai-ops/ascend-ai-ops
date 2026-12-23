@@ -1,0 +1,138 @@
+name: Qualify and resume synthetic orders across CPU profiles
+on:
+  workflow_dispatch:
+    inputs:
+      replay_only:
+        description: Run retained tests without allocating training workers
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    env:
+      SITE: source
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - if: inputs.replay_only
+        run: python3 -B -m unittest -v
+      - if: inputs.replay_only != true
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ray-ascend
+          ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
+          path: ray-source
+          persist-credentials: false
+      - if: inputs.replay_only != true
+        run: bash migration.sh train
+      - if: inputs.replay_only != true
+        uses: actions/upload-artifact@v4
+        with:
+          name: source
+          path: source.json
+          retention-days: 14
+          if-no-files-found: error
+      - if: inputs.replay_only != true
+        uses: actions/upload-artifact@v4
+        with:
+          name: weights-native
+          path: results/native.pt
+          retention-days: 14
+          if-no-files-found: error
+      - if: inputs.replay_only != true
+        uses: actions/upload-artifact@v4
+        with:
+          name: weights-portable
+          path: results/portable.pt
+          retention-days: 14
+          if-no-files-found: error
+      - if: inputs.replay_only != true
+        uses: actions/upload-artifact@v4
+        with:
+          name: weights-fixed
+          path: results/fixed.pt
+          retention-days: 14
+          if-no-files-found: error
+  candidates:
+    needs: source
+    if: inputs.replay_only != true
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [b, c]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      SITE: ${{ matrix.site }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - if: inputs.replay_only != true
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ray-ascend
+          ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
+          path: ray-source
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: source
+      - id: check
+        run: bash migration.sh train
+      - if: steps.check.outputs.native == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: weights-native
+          path: transfer
+      - if: steps.check.outputs.portable == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: weights-portable
+          path: transfer
+      - if: steps.check.outputs.fixed == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: weights-fixed
+          path: transfer
+      - run: bash migration.sh resume
+      - if: inputs.replay_only != true
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.site }}
+          path: ${{ matrix.site }}.json
+          retention-days: 14
+          if-no-files-found: error
+  review:
+    needs: candidates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: source
+          path: inputs/source
+      - uses: actions/download-artifact@v4
+        with:
+          name: b
+          path: inputs/b
+      - uses: actions/download-artifact@v4
+        with:
+          name: c
+          path: inputs/c
+      - run: python3 -B migration_review.py review
+      - if: inputs.replay_only != true
+        uses: actions/upload-artifact@v4
+        with:
+          name: migration
+          path: migration.json
+          retention-days: 14
+          if-no-files-found: error
