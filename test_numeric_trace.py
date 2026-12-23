@@ -91,3 +91,46 @@ class CpuArchive(unittest.TestCase):
                 a["tag"]="b"
             with self.subTest(fault=fault),self.assertRaises(ValueError):
                 audit(d,COMMIT,RUN)
+
+
+class DriftStudy(unittest.TestCase):
+    def test_replay_all_final_vectors(self):
+        from drift_questions import replay
+        result = replay()
+        for peak in result["hotspots"].values():
+            self.assertEqual(peak["region"],"block.self_attn.in_proj_bias.key")
+            self.assertGreater(peak["share"],.9999)
+        self.assertEqual([(q["pair"],q["same_cpu"],q["exact"]) for q in result["questions"]],
+                         [("ac",True,False),("bc",False,True)])
+        self.assertIn("residual_regression/bd",result["findings"]["native"]["objections"])
+        self.assertIn("quality/b",result["findings"]["mkl"]["objections"])
+        self.assertFalse(result["release"])
+
+    def test_no_hotspot_if_equal(self):
+        from drift_questions import rank
+        self.assertEqual(rank([],array("f",[1])*9380,array("f",[1])*9380),[])
+
+    def test_reject_invalid_comparisons(self):
+        from key_review import audit as check
+        archive = Path(__file__).with_name("examples").joinpath("keys-51298078679.json")
+        for fault in ("dropped","mask","plain","peak","optimizer","model","version","layout"):
+            d = json.loads(archive.read_bytes())
+            arms = d["nodes"]["a"]["arms"]
+            if fault=="dropped":
+                d["deltas"].pop("ac")
+            if fault=="mask":
+                arms["native_zero"]["key_nonzero"]=32
+            if fault=="plain":
+                arms["plain"]["flat"]="0"*64
+            if fault=="peak":
+                d["deltas"]["ad"]["native"]["peak"]=0
+            if fault=="optimizer":
+                arms["native_zero"]["steps"]=62
+            if fault=="model":
+                arms["native"]["initial"]="0"*64
+            if fault=="version":
+                arms["mkl"]["scores"][0]["version"]=0
+            if fault=="layout":
+                arms["mkl"]["layout"][3][1]=0
+            with self.subTest(fault=fault),self.assertRaises(ValueError):
+                check(d,"4585584dc8d51f7060602836eea4132c577b960c","51298078679")

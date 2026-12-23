@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[跨 CPU 数值差异](docs/cpu-drift.md)使用 `python3 -B -m unittest test_numeric_trace` 校验首批和末步选取的浮点向量、观测边界与同机重复。运行 `python3 -B drift_questions.py` 核验四机末步参数与两类反例。
+
 [计量端持久卷接管](docs/meter-volume.md)的五代容器记录由 `python3 -B -m unittest test_meter_volume` 复核。跨主机故障仍待验收。
 
 [主控恢复与独立计量](docs/controller-recovery.md)在本机用 `python3 -B -m unittest test_restart` 复核进程退出、断连、冲正和争议记录。完整实验需重跑隔离容器工作流。

@@ -3,7 +3,7 @@ from array import array
 from hashlib import sha256
 from itertools import combinations
 import json
-from math import isfinite
+from math import fsum, isfinite
 from pathlib import Path
 import re
 import sys
@@ -23,7 +23,7 @@ def compare(x,y):
     outside = changes[:3808]+changes[3840:]
     return dict(peak=max(changes),key=max(inside),rest=max(outside),
                 changed=sum(v>0 for v in changes),rest_changed=sum(v>0 for v in outside),
-                key_squared=sum(v*v for v in inside),rest_squared=sum(v*v for v in outside))
+                key_squared=fsum(v*v for v in inside),rest_squared=fsum(v*v for v in outside))
 
 
 def validate(node,commit,run,tag):
