@@ -6,6 +6,8 @@ import re
 import sqlite3
 import sys
 
+from meter_volume import Binding, Fenced, authorize, connect
+
 
 def canonical(obj):
     return json.dumps(obj,sort_keys=True,separators=(",",":"),allow_nan=False)
@@ -39,12 +41,13 @@ def init(path):
         """)
 
 
-def accept(path,message):
+def accept(path,message,before_commit=None):
     validate(message)
     body = canonical(message)
     key = message["run"],message["event"]
-    with closing(sqlite3.connect(path)) as db, db:
+    with closing(connect(path)) as db, db:
         db.execute("BEGIN IMMEDIATE")
+        authorize(path,db)
         old = db.execute("SELECT body FROM received WHERE run=? AND event=?",key).fetchone()
         if not old:
             db.execute("INSERT INTO received VALUES(?,?,?)",(*key,body))
@@ -52,12 +55,15 @@ def accept(path,message):
         else:
             result = "duplicate" if old[0]==body else "conflict"
         db.execute("INSERT INTO deliveries VALUES(?,?,?)",(*key,result))
+        if before_commit:
+            before_commit(message,result)
     return dict(run=key[0],event=key[1],result=result)
 
 
 def snapshot(path,run):
-    with closing(sqlite3.connect(path)) as db, db:
+    with closing(connect(path)) as db, db:
         db.execute("BEGIN")
+        authorize(path,db)
         events = [json.loads(x) for x, in db.execute(
             "SELECT body FROM received WHERE run=? ORDER BY rowid",(run,))]
         visits = [list(row) for row in db.execute(
@@ -82,10 +88,16 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length","0"))
             if self.path!="/receive" or not 0<size<=4096:
                 raise ValueError("invalid request")
-            reply = accept(self.server.store,json.loads(self.rfile.read(size)))
+            message = json.loads(self.rfile.read(size))
+            reply = accept(self.server.store,message,self.server.before_commit)
+        except (Fenced,sqlite3.Error):
+            self.send({"ready":False},503)
+            return
         except ValueError:
             self.send({},400)
             return
+        if self.server.after_commit:
+            self.server.after_commit(message,reply["result"])
         if reply["result"]=="inserted":
             self.server.inserts += 1
             if self.server.inserts==self.server.lose_at:
@@ -94,8 +106,15 @@ class Handler(BaseHTTPRequestHandler):
         self.send(reply,409 if reply["result"]=="conflict" else 200)
 
     def do_GET(self):
+        try:
+            self.read_store()
+        except (Fenced,sqlite3.Error):
+            self.send({"ready":False},503)
+
+    def read_store(self):
         if self.path=="/ready":
-            self.send({"ready":True})
+            store = self.server.store
+            self.send(store.ready() if isinstance(store,Binding) else {"ready":True})
         elif re.fullmatch("/snapshot/[a-zA-Z0-9-]{1,80}",self.path):
             self.send(snapshot(self.server.store,self.path.split("/")[-1]))
         else:
@@ -103,10 +122,17 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def server(path,host,port,lose_at=None):
-    init(path)
+    if isinstance(path,Binding):
+        path.ready()
+    else:
+        init(path)
+        with closing(connect(path)) as db, db:
+            db.execute("BEGIN")
+            authorize(path,db)
     srv = HTTPServer((host,port),Handler)
     srv.store = path
     srv.inserts = 0
+    srv.before_commit = srv.after_commit = None
     srv.lose_at = lose_at
     return srv
 

@@ -67,7 +67,7 @@ def flush(catalog,address,barrier):
             raise ValueError("event mismatch")
         try:
             reply = request(address,"/receive",message)
-        except RemoteDisconnected:
+        except (RemoteDisconnected,ConnectionResetError):
             barrier("reply-lost")
             # The lab allows one retry. Keep the event unsent on any further failure.
             reply = request(address,"/receive",message)

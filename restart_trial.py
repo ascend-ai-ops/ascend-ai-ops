@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import signal
+from time import monotonic, sleep
 import sqlite3
 import subprocess
 import sys
@@ -41,7 +42,17 @@ def snap(root,run,address):
                      out=count("outbox"),sent=count("outbox","sent=1"),
                      active=count("leases","closed IS NULL"),holds=count("holds","drained=0"),
                      files=len(list((Path(root)/"objects").iterdir())))
-    inbox = request(address,"/snapshot/"+run)
+    # Permit the container supervisor to replace a dead meter. Only re-read a
+    # snapshot. Do not repeat any business side effect or extend a resource TTL.
+    deadline = monotonic()+6
+    while True:
+        try:
+            inbox = request(address,"/snapshot/"+run)
+            break
+        except OSError:
+            if monotonic()>=deadline:
+                raise
+            sleep(.08)
     return dict(**stats,received=len(inbox["events"]),visits=len(inbox["visits"]))
 
 

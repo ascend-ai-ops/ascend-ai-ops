@@ -5,4 +5,4 @@ ENV RAY_USAGE_STATS_ENABLED=0 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NU
 COPY ray-source/ci/cpu_sequence.py ray-source/ci/cpu_harness.py assistant_drill.py tenant_drill.py lease_ledger.py lease_worker.py lease_review.py lease_bill.py publication_bill.py path_replay.py path_review.py domain_ops.py storage_grants.py file_gate.py file_trial.py file_live.py ./
 COPY observability/paths.py observability/
 COPY examples/pathtrace-51275937813.json examples/
-COPY restart_controller.py restart_trial.py meter_service.py meter_outbox.py ./
+COPY restart_controller.py restart_trial.py meter_service.py meter_outbox.py meter_volume.py meter_node.py ./
