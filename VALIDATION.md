@@ -1,5 +1,9 @@
 # Ascend AI Ops · 联调与验证记录
 
+[文件交接与消费校验](docs/file-identity.md)运行 `python3 -B -m unittest test_file_identity`。复查两种合同、旧句柄仍可读时的新进程结果和检查后发生变化时的误放行。
+
+[迁移和接管](docs/manual-recovery.md)运行 `python3 -B manual_archive.py` 查看接管单，运行 `python3 -B -m unittest test_exhausted test_manual_case test_manual_archive` 核对正常选择、全部拒绝及隔离复测。
+
 [迁移筛选和运行时对照](docs/screening.md)使用 `python3 -B -m unittest test_screen_archive test_screening test_receipt_precondition test_screening_methods test_image_pair test_reader_order` 复核首个差异即停、实际传输条件、时钟边界、方案选择和镜像构建。
 
 [换主机和换卷](docs/replacement.md)运行 `python3 -B -m unittest test_recovery_site test_recovery_fence test_replay_ablation` 复核启动周期、过期、状态回退与数值差异。完整验证在 Journey 工作流中将 `replay_only` 设为 false。

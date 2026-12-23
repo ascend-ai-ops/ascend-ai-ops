@@ -34,3 +34,18 @@ class FileIdentity(unittest.TestCase):
         result = audit(json.loads(raw),"aebfad627c98a580196d341c3a72272fcc55193a","51331342792")
         self.assertIsNone(result["checked_deliveries"])
         self.assertEqual([r["false_accept"] for r in result["shifted"].values()],[3,4])
+
+    def test_consumption_archive(self):
+        import json
+        from test_recovery_site import archive
+        raw = archive("file-identity-51332221242.json",
+                      "1dd0d72db412ed85edb121c717dfac10d8075d7375389e674618edb92bda3952")
+        report = json.loads(raw)
+        result = audit(report,"f2ed8d21b8e508ec0f344ea82d2c597f7b336e04","51332221242")
+        self.assertEqual(result["checked_deliveries"],dict(bytes=4,object=2))
+        self.assertFalse(result["release"])
+        self.assertEqual(report["extra"]["delivered"],dict(bytes=None,object=None))
+        for group in ("development","challenges"):
+            equal, = [e for e in report[group] if e["action"]=="replace_equal"]
+            self.assertIsNotNone(equal["delivered"]["bytes"])
+            self.assertIsNone(equal["delivered"]["object"])
