@@ -1,0 +1,53 @@
+name: Checkpoint transfer across isolated filesystems
+on:
+  workflow_dispatch:
+    inputs:
+      replay_only:
+        description: Only verify retained checkpoints and regression tests
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  receipts:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest -v
+  transfer:
+    needs: receipts
+    if: inputs.replay_only != true && github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ray-ascend
+          ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
+          path: ray-source
+          persist-credentials: false
+      - name: Transfer shards, repair a disk read and fence stale updates
+        run: |
+          set -euo pipefail
+          docker build -t checkpoint -f shards.Dockerfile .
+          docker network create --internal training
+          trap 'docker rm -f origin restore || true; docker network rm training || true' EXIT
+          flags=(--network training --cpus 1 --memory 3g --cap-drop ALL --security-opt no-new-privileges)
+          docker run -d "${flags[@]}" --name restore --hostname restore checkpoint python -u shard_trial.py receive 0.0.0.0 5132
+          docker run "${flags[@]}" --name origin --hostname origin -e GITHUB_SHA checkpoint python -u shard_trial.py send restore 5132 || { docker logs restore; exit 1; }
+          test "$(docker wait restore)" = 0
+          docker cp origin:/lab/shards.json shards.json
+          python3 -B shard_review.py "$GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shards
+          path: shards.json
+          retention-days: 14
+          if-no-files-found: error
