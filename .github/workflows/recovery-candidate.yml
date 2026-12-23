@@ -36,7 +36,7 @@ jobs:
           ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
           path: ray-source
           persist-credentials: false
-      - run: cat files.Dockerfile recovery_cpu.Dockerfile | docker build -t usage-lab -f - .
+      - run: cat files.Dockerfile recovery_cpu.Dockerfile | docker build --build-arg RECOVERY_ONLY=1 -t usage-lab -f - .
       - uses: actions/download-artifact@v4
         with:
           name: journey

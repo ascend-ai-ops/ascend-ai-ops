@@ -95,6 +95,18 @@ print(json.dumps([sha256(p.read_bytes()).hexdigest() for p in sorted(Path('/copy
     return result
 
 
+def reader_image():
+    info, = json.loads(docker("image","inspect","usage-lab"))
+    code = """from importlib.metadata import distributions
+import json
+packages = {d.metadata['Name'].lower():d.version for d in distributions()}
+print(json.dumps(dict(ray=packages.get('ray'),numpy=packages['numpy'],torch=packages['torch'])))"""
+    packages = json.loads(docker("run","--rm","--network","none","--read-only",
+                                 info["Id"],"python","-B","-c",code))
+    check(packages==dict(ray=None,numpy="2.2.6",torch="2.7.1+cpu"),"unexpected reader dependencies")
+    return dict(image=info["Id"],size=info["Size"],packages=packages)
+
+
 def select(origin,expected,slot):
     run,anchor,_,_ = inputs()
     site = boot(run)
@@ -102,9 +114,10 @@ def select(origin,expected,slot):
     source = json.loads(Path("journey.json").read_bytes())["replay_cpu"]
     from screening_review import candidate_check
     from restart_review import same
+    runtime = reader_image()
     start = monotonic_ns()
     probe = isolated("recovery_profile.py",source,"screen")
-    result = dict(slot=int(slot),site=site,anchor=anchor,container_ns=monotonic_ns()-start,**probe)
+    result = dict(slot=int(slot),site=site,anchor=anchor,runtime=runtime,container_ns=monotonic_ns()-start,**probe)
     print("screen",candidate_check(source["calibration"],result),flush=True)
     eligible = same(dict(result["cpu"],cpu=""),dict(source,cpu=""))
     check(result["eligible"] is eligible,"disputed screening decision")
@@ -123,7 +136,7 @@ def run_site(origin,expected,slot):
     from screening_review import candidate_check
     source = json.loads(Path("journey.json").read_bytes())["replay_cpu"]
     candidate_check(source["calibration"],candidate)
-    check(same(candidate,dict(candidate,slot=int(slot),site=local,anchor=anchor,cpu=cpu,eligible=True))
+    check(same(candidate,dict(candidate,runtime=reader_image(),slot=int(slot),site=local,anchor=anchor,cpu=cpu,eligible=True))
           and same(dict(source,cpu=""),dict(cpu,cpu="")) and origin!=local and anchor==expected,
           "unapproved site")
     db = Path("replacement.db")
@@ -201,7 +214,7 @@ def run_site(origin,expected,slot):
             copyfile("confirmed.db",db)
         check(history(db)==previous,"recovery failed")
         return dict(run=run,anchor=anchor,origin=origin,site=local,replicas=mounts,workers=workers,
-                    rollback=rollback,replay_cpu=cpu,
+                    rollback=rollback,replay_cpu=cpu,runtime=candidate["runtime"],
                     preview=preview,trail=history(db),outputs=outputs,release=False)
     finally:
         for cid in workers:

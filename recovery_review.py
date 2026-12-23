@@ -31,8 +31,16 @@ def selection(source,report,candidates):
             validate(cpu["calibration"])
         else:
             candidate_check(rows,candidate)
+            if source["run"]!="51324507301":
+                runtime = candidate["runtime"]
+                require(re.fullmatch("sha256:[0-9a-f]{64}",runtime["image"]) and
+                        type(runtime["size"])==int and runtime["size"]>0 and
+                        same(runtime["packages"],dict(ray=None,numpy="2.2.6",torch="2.7.1+cpu")),
+                        "reader runtime")
         match = same(dict(cpu,cpu=""),dict(reference,cpu=""))
         require(candidate["eligible"] is match and match==(i==len(candidates)),"wrong allocation")
+    if source["run"] not in ("51321754395","51324507301"):
+        require(same(report["runtime"],candidates[-1]["runtime"]),"changed reader")
     require(same(report["replay_cpu"],candidates[-1]["cpu"]) and
             report["site"]==candidates[-1]["site"],"different executor")
 
