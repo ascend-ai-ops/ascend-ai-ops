@@ -6,3 +6,4 @@ COPY ray-source/ci/cpu_sequence.py ray-source/ci/cpu_harness.py assistant_drill.
 COPY observability/live.py observability/
 COPY examples/load-candidate.json examples/
 COPY lease_bill.py lease_review.py order_flow.py order_review.py order_live.py ./
+COPY alarm_journal.py alarm_review.py ./

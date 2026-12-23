@@ -31,11 +31,17 @@ class Peer:
 
 @ray.remote(num_cpus=1,resources={"online":1},max_restarts=0,max_task_retries=0)
 class Service:
-    def __init__(self, guarded=False):
+    def __init__(self, guarded=False, journal=None):
         self.identity = str(os.getpid())
         self.model = initial().model
         self.examples = prompts(True)
         self.permit = Permit("a")
+        self.dispatch = None
+        if journal is not None:
+            from alarm_journal import Dispatch
+            if not guarded:
+                raise ValueError("missing monitor")
+            self.dispatch = Dispatch(*journal)
         self.guarded = guarded
         self.count = 0
         self.pending = None
@@ -59,19 +65,39 @@ class Service:
     def reserve(self, phase, nonce):
         if not self.guarded or not self.pending or self.pending[:2] != (phase, nonce):
             raise PermissionError("unbound challenge")
+        if self.dispatch:
+            result = self.dispatch.ask(self.pending,"reserve")
+            if result["outcome"]!="reserved":
+                raise PermissionError("alarm already handled")
+            return result["at"]
         grant = clock()
         if not self.permit.grant(phase,grant/1e9):
             raise PermissionError("not granted")
         return grant
 
     def withdraw(self):
-        self.permit.revoke()
+        if self.dispatch:
+            if self.dispatch.ask(self.pending,"withdraw")["outcome"]!="revoked":
+                raise RuntimeError("cannot withdraw")
+        else:
+            self.permit.revoke()
+
+    def close_dispatch(self):
+        if self.dispatch.stop()!=0:
+            raise RuntimeError("dispatch process failed")
+        return self.dispatch.exits
 
     def consume(self, phase, nonce):
         if not self.guarded or not self.pending or self.pending[:2] != (phase, nonce):
             raise PermissionError("no observation")
         seen = self.pending[2]
         self.pending = None
+        if self.dispatch:
+            key = phase,nonce,seen
+            result = self.dispatch.ask(key,"claim")
+            if result["outcome"]!="claimed":
+                return result["at"],result["outcome"],None
+            return result["at"],"executed",self._execute(phase,key)
         checked = clock()
         if checked-seen >= 250_000_000:
             self.permit.revoke()
@@ -89,10 +115,13 @@ class Service:
         end,ids,retry = self._execute(phase)
         return self.identity,grant,end,ids,retry
 
-    def _execute(self, phase):
+    def _execute(self, phase, key=None):
         rows = self.examples[:2]
         if int(score(rows,self.model.generate(rows,greedy=True)).sum()) != 2:
             raise ValueError("wrong alarm output")
+        if self.dispatch:
+            receipt = self.dispatch.complete(key,clock(),[r[0] for r in alarms()])
+            return receipt["end"],receipt["ids"],False
         return (clock(),[r[0] for r in alarms()],
                 self.permit.consume(phase,9,alarms(),clock()/1e9))
 
@@ -150,7 +179,14 @@ def exercise(root, desk, monitor=None, order=None):
     dispatch = monitor.dispatch if monitor else alarm
     desk.configure(SCOPE,"v1")
     ledger = Ledger(desk)
-    service, peer = Service.remote(monitor is not None), Peer.remote()
+    journal = None
+    if order:
+        from alarm_journal import create, read
+        path = str(root/"alarms.db")
+        scope = [*SCOPE,order.run]
+        create(path,scope)
+        journal = path,scope
+    service, peer = Service.remote(monitor is not None,journal), Peer.remote()
     factory = Trainer.options(resources={"training":1})
     a = factory.remote(str(root))
     owners = get([service.pid.remote(),peer.pid.remote(),a.identity.remote()])
@@ -220,6 +256,8 @@ def exercise(root, desk, monitor=None, order=None):
     d["steps"] = ledger.receipts()
     d["leases"] = ledger.db.execute("SELECT owner,epoch,closed FROM leases ORDER BY rowid").fetchall()
     if order:
+        exits = get(service.close_dispatch.remote())
+        d["dispatch"] = dict(read(path),exits=exits)
         order.finish(desk,d)
     reference = initial()
     for _ in range(4):

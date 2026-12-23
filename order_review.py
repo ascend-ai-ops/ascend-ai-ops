@@ -54,9 +54,20 @@ def audit(d, revision, run):
     if not (a < t[0] < b < d["alarms"][1][5] < t[1] < t[2] < c
             < d["admitted_ns"] < t[3] < t[4] < t[5] < e < t[6] < d["alarms"][3][2] < f):
         raise ValueError("service events not aligned with training")
+    prior = {
+        ("ddd56d3f131496dfea869ee2b0b461217b002cea","51077227292-1"),
+        ("a66484e38257374534a1e3fc9632b5517736a1ba","51193326642-1"),
+        ("8059a9c5fef3b967e7f3877f6464a743c841ddbe","51272153856-1"),
+    }
+    if (revision,run) not in prior or "dispatch" in d:
+        from alarm_review import audit as check_dispatch
+        result.update(check_dispatch(d,run))
     return dict(result,order=JOB.number,training_units=len(d["steps"]),
                 ticket_count=len(d["order"]["tickets"]),billing=d["order"]["outcomes"])
 
 
 if __name__ == "__main__":
-    print(audit(json.loads(Path(sys.argv[1]).read_bytes()),sys.argv[2],sys.argv[3]))
+    summary = audit(json.loads(Path(sys.argv[1]).read_bytes()),sys.argv[2],sys.argv[3])
+    print(summary)
+    if "--deadline" in sys.argv[4:] and not summary["alarm_budget_met"]:
+        raise SystemExit("alarm deadline missed")
