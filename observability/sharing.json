@@ -1,0 +1,187 @@
+{
+  "uid": "ops-sharing",
+  "title": "CPU sharing · protected retries and training",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-5m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Timely deliveries / 1440",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ops-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{host}} · {{mode}}",
+          "expr": "ascend_ops_sharing_timely{job=\"sharing\"}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Protected deliveries / 288",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ops-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{host}} · {{mode}}",
+          "expr": "ascend_ops_sharing_protected{job=\"sharing\"}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Training steps",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ops-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{host}} · {{mode}}",
+          "expr": "ascend_ops_sharing_steps{job=\"sharing\"}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Inference run queue wait · median",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ops-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ns",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{host}} · {{mode}}",
+          "expr": "ascend_ops_sharing_wait_ns{job=\"sharing\"}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Bursts with throttling / 8",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ops-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{host}} · {{mode}}",
+          "expr": "ascend_ops_sharing_throttled{job=\"sharing\"}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "All checks passed / 8",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ops-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{host}} · {{mode}}",
+          "expr": "ascend_ops_sharing_clear{job=\"sharing\"}"
+        }
+      ]
+    }
+  ]
+}
