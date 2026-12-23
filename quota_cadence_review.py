@@ -37,7 +37,7 @@ def inspect(data,label,rev,key,decision):
     return inspect_runs(data,decision,[(p,str(p)) for p in PERIODS[label]],plan)
 
 
-def inspect_runs(data,decision,assignments,arm_plan,observe=None):
+def inspect_runs(data,decision,assignments,arm_plan,observe=None,*,isolated=None):
     rev,seed=data["rev"],data["seed"]
     require(len(data["trials"])==len(assignments),"wrong trial count")
     rows = [[a,b+4,c+8,16] for a,b,c in product(range(4),range(4),range(8)) if (a+b+c)%4==0]
@@ -60,6 +60,11 @@ def inspect_runs(data,decision,assignments,arm_plan,observe=None):
             require(w["model"]=="last" and w["engine"]=="ort" and w["arm"]==arm and w["start"]>last
                     and all(w[k] and checks.setdefault(k,w[k])==w[k] for k in ("checkpoint","initial")),
                     "mispaired window")
+            if mode=="training-only" and isolated is not None:
+                result,last = isolated(r,w)
+                result.update(peak=t["peak"],elapsed=t["stop"]-t["start"])
+                pairs.setdefault(arm,{}).setdefault(mode,[]).append(result)
+                continue
             result,last = audit_window(w,arm,items,decision)
             result.update(counters(w,items),peak=t["peak"],elapsed=t["stop"]-t["start"])
             if observe is not None:

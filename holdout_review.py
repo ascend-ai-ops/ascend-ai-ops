@@ -11,12 +11,11 @@ from matrix_review import CELLS
 from proposal import propose
 
 
-def measure(r, items):
-    records=r["records"]
+def training_updates(r):
     tr=r["training"]
     ev=tr["final_eval"]
     updates=tr["updates"]
-    if (len(records)!=len(items) or not updates or tr["version"]!=len(updates)+1
+    if (not updates or tr["version"]!=len(updates)+1
             or tr["trainer_end"]==r["initial"] or tr["trainer_end"]!=ev["digest"]
             or ev["version"]!=tr["version"] or tr["trainer_cpu_ns"]<=0 or tr["reads"]
             or not 0<=ev["expected_reward"]<=1 or not 0<=ev["exact_matches"]<=32):
@@ -26,7 +25,18 @@ def measure(r, items):
         if type(a)!=int or type(b)!=int or not last<=a<b or a>=END:
             raise ValueError("learner clock")
         last=b
-    if (updates[-1][1]<END-1_000_000 or not any(a<finish and begin<b
+    if updates[-1][1]<END-1_000_000:
+        raise ValueError("missing concurrent learner")
+    return updates
+
+
+def measure(r, items):
+    records=r["records"]
+    if len(records)!=len(items):
+        raise ValueError("training or sample count")
+    ev=r["training"]["final_eval"]
+    updates=training_updates(r)
+    if (not any(a<finish and begin<b
             for _,begin,finish,_ in records for a,b in updates)):
         raise ValueError("missing concurrent learner")
     waited=[]

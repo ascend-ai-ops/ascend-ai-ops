@@ -54,7 +54,7 @@ class Threads(Monitor):
         self.snapshots[window].append([idx,before,after,{k:int(s[k]) for k in STAT}])
 
 
-def run_trial(mode,lower,reverse):
+def run_trial(mode,lower,reverse,*,training_only=False):
     from matrix_trial import run
     seed,trial = int(os.environ["SEED"]),int(os.environ["TRIAL"])
     decision = json.loads(os.environ["ROLLBACK"])
@@ -63,7 +63,7 @@ def run_trial(mode,lower,reverse):
         raise ValueError("no placement contrast")
     if mode in ("pin","both"):
         os.sched_setaffinity(0,{min(original["mask"])})
-    items = simultaneous(seed)
+    items = [] if training_only else simultaneous(seed)
     meter,logs,arms = Threads(items),[],plan(seed,2 if reverse else 0)
 
     def dispatch(stream):
@@ -74,10 +74,12 @@ def run_trial(mode,lower,reverse):
         return Revert(stream,decision,arm,logs[-1])
 
     begin = time.monotonic_ns()
-    r = run([("last","ort")]*4,items,dispatcher=dispatch,thread_clock=True,decoder_pair=True,
+    r = run([("last","ort")]*4,items,dispatcher=None if training_only else dispatch,thread_clock=True,decoder_pair=True,
             meter=meter,training_probe=Learner(mode,lower))
     r.update(begin=begin,end=time.monotonic_ns(),trial=trial,seed=seed,decision=decision,original=original,
              mode=mode,limit=int(Path("/sys/fs/cgroup/memory.max").read_text()))
+    if training_only:
+        logs = [[] for _ in arms]
     for w,arm,log,stats,threads in zip(r["runs"],arms,logs,meter.snapshots,meter.threads):
         w.update(arm=arm,switches=log,stats=stats,threads=threads)
     Path("trial.json").write_text(json.dumps(r,separators=(",",":")))
