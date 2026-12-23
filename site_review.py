@@ -57,7 +57,7 @@ def audit(data,commit,run):
             else:
                 require(same(out,dict(status=200,object=ARCHIVE,bytes=44582,
                         elapsed_ns=out["elapsed_ns"])),"payload")
-    return dict(reads=3,failed_in_flight=1,held=2,volumes=2,
+    return dict(reads=3,failed_after_choice=1,held=2,volumes=2,
                 filesystem_groups=len(set(groups.values())),release=False)
 
 

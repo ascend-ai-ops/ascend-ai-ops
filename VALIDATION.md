@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[只读网口和挂载探查](docs/site-path.md)用 `python3 -B -m unittest test_site_path` 复核实际断链与错挂卷。运行 `python3 -B site_replay.py` 检查 66 个离线组合。
+
 [计量分叉与网络隔离](docs/meter-fork.md)用 `python3 -B -m unittest test_fork` 检查三卷接管证据，运行 `python3 -B fork_questions.py` 复核延后检查仍会失效的反例。
 
 [跨 CPU 数值差异](docs/cpu-drift.md)使用 `python3 -B -m unittest test_numeric_trace` 校验首批和末步选取的浮点向量、观测边界与同机重复。运行 `python3 -B drift_questions.py` 核验四机末步参数与两类反例。
