@@ -37,7 +37,7 @@ def inspect(data,label,rev,key,decision):
     return inspect_runs(data,decision,[(p,str(p)) for p in PERIODS[label]],plan)
 
 
-def inspect_runs(data,decision,assignments,arm_plan,observe=None,*,isolated=None):
+def inspect_runs(data,decision,assignments,arm_plan,observe=None,*,isolated=None,decoder="last"):
     rev,seed=data["rev"],data["seed"]
     require(len(data["trials"])==len(assignments),"wrong trial count")
     rows = [[a,b+4,c+8,16] for a,b,c in product(range(4),range(4),range(8)) if (a+b+c)%4==0]
@@ -53,11 +53,11 @@ def inspect_runs(data,decision,assignments,arm_plan,observe=None,*,isolated=None
                 and (observe is not None or (len(r["cpus"])>=2 and r["cpus"]==data["trials"][0]["receipt"]["cpus"]))
                 and previous<t["start"]<r["begin"]<r["end"]<t["stop"]
                 and 4*END<t["stop"]-t["start"]<100_000_000_000 and len(r["runs"])==4,"runtime mismatch")
-        validate_commands(r["commands"])
+        validate_commands(r["commands"],decoder)
         previous = t["stop"]
         last = r["begin"]
         for arm,w in zip(arm_plan(seed,i),r["runs"]):
-            require(w["model"]=="last" and w["engine"]=="ort" and w["arm"]==arm and w["start"]>last
+            require(w["model"]==decoder and w["engine"]=="ort" and w["arm"]==arm and w["start"]>last
                     and all(w[k] and checks.setdefault(k,w[k])==w[k] for k in ("checkpoint","initial")),
                     "mispaired window")
             if mode=="training-only" and isolated is not None:

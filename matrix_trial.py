@@ -1,6 +1,7 @@
 """Four-cell CPU matrix with a simultaneous on-policy learner."""
 import gc
 import io
+from hashlib import sha256
 import json
 import multiprocessing as mp
 import os
@@ -54,19 +55,23 @@ class Joint(nn.Module):
         return self.logits(x).argmax(-1)
 
 
-def build(model,rows):
+def build(model,rows,receipt=None):
+    start=clock()
     model.eval()
     buf=io.BytesIO()
     torch.onnx.export(model,rows,buf,input_names=["requests"],opset_version=17,dynamo=False)
     opts=ort.SessionOptions()
     opts.intra_op_num_threads=opts.inter_op_num_threads=1
     session=ort.InferenceSession(buf.getvalue(),opts,providers=["CPUExecutionProvider"])
+    if receipt is not None:
+        receipt.update(export_ns=clock()-start,graph_bytes=len(buf.getvalue()),
+                       graph=sha256(buf.getvalue()).hexdigest())
     return {"torch":lambda x:model(torch.from_numpy(x)).numpy(),
             "ort":lambda x:session.run(None,{"requests":x})[0]}
 
 
 def run(order=ORDER,items=None,adapter=None,dispatcher=None,thread_clock=False,decoder_pair=False,meter=None,
-        training_probe=None):
+        training_probe=None,decoder_variant=None):
     if dispatcher is not None and (adapter is not None or items is None):
         raise ValueError("dispatch experiment requires direct, identified predictions")
     gate=admission()
@@ -75,14 +80,29 @@ def run(order=ORDER,items=None,adapter=None,dispatcher=None,thread_clock=False,d
     torch.set_num_threads(1)
     torch.backends.mha.set_fastpath_enabled(False)
     models={"decoder":Greedy()}
+    compile_info={}
     if decoder_pair:
         from cpu_last_query import LastQuery
-        models["last"]=LastQuery(models["decoder"].decoder.eval()).eval()
+        name=decoder_variant or "last"
+        choices={"last":LastQuery}
+        if name=="table":
+            from cpu_attention_table import AttentionTable
+            choices["table"]=AttentionTable
+        base=models["decoder"].decoder.eval()
+        start=clock()
+        models[name]=choices[name](base).eval()
+        if decoder_variant:
+            elapsed=clock()-start
+            source=fingerprint(base)
+            if getattr(models[name],"source",source)!=source:
+                raise ValueError("different model snapshot")
+            compile_info.update(variant=name,prepare_ns=elapsed,source=source,
+                                buffers=sum(b.numel()*b.element_size() for b in models[name].buffers()))
     else:
         models["joint"]=Joint()
     rows=prompts(True)
     batches=[x.numpy() for x in rows.split(16)]
-    engines={k:build(m,rows[:16]) for k,m in models.items()}
+    engines={k:build(m,rows[:16],compile_info if k==decoder_variant else None) for k,m in models.items()}
     if decoder_pair:
         commands={}
         with torch.no_grad():
@@ -174,7 +194,7 @@ def run(order=ORDER,items=None,adapter=None,dispatcher=None,thread_clock=False,d
     if compact:
         for n,r in enumerate(runs):
             r["records"]=[[*t,out] for t,out in zip(times[n].tolist(),samples[n].tolist())]
-    return dict(**({"commands":commands} if decoder_pair else {}),gc_mode=os.environ["GC_MODE"],gc_events=events,commit=os.environ["GITHUB_SHA"],auto_promote=False,admission=gate,
+    return dict(**({"compile":compile_info} if compile_info else {}),**({"commands":commands} if decoder_pair else {}),gc_mode=os.environ["GC_MODE"],gc_events=events,commit=os.environ["GITHUB_SHA"],auto_promote=False,admission=gate,
                 torch=torch.__version__,ort=ort.__version__,rows=rows.tolist(),
                 quota=Path("/sys/fs/cgroup/cpu.max").read_text().strip(),
                 cpus=sorted(os.sched_getaffinity(0)),runs=runs)

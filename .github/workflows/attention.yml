@@ -1,0 +1,124 @@
+name: Test compiled attention and queue pressure forecasts
+on:
+  workflow_dispatch:
+    inputs:
+      replay_only:
+        description: Only verify retained clocks and regression tests
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  authorize:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ray-ascend
+          ref: d769197d053557a769ddb9cb628a9f2636149f16
+          path: ray-source
+          persist-credentials: false
+      - run: cd ray-source && python3 -B -m unittest tests.test_workload_fit tests.test_site_plan
+      - if: inputs.replay_only
+        run: python3 -B -m unittest -v
+      - run: |
+          python3 -B ray_query_receipt.py ray-source
+          python3 -B query_work.py
+          python3 -B paired_archives.py
+          python3 -B cadence_evidence.py
+          python3 -B controller_evidence.py
+          python3 -B method_evidence.py
+          python3 -B learning_evidence.py
+          python3 -B site_fit_evidence.py ray-source
+          python3 -B forecast_evidence.py ray-source
+      - run: python3 -B -m unittest test_attention test_forecast test_learning_probe test_sharing_method test_cpu_sharing test_quota_cadence test_query_pair test_rollback_cross test_dispatch_restore test_dispatch_policy test_paired_control test_command_reuse test_matrix test_holdout
+      - run: |
+          python3 -B withdrawal_evidence.py
+          python3 -B question_candidates.py
+          python3 -B paired_evidence.py
+          python3 -B proposal_replay.py order
+      - uses: actions/upload-artifact@v4
+        with:
+          name: order
+          path: rollback.json
+          retention-days: 14
+          if-no-files-found: error
+  canary:
+    strategy:
+      fail-fast: false
+      matrix:
+        draw: [A, B, C, D]
+    needs: authorize
+    if: inputs.replay_only != true && github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ray-ascend
+          ref: d769197d053557a769ddb9cb628a9f2636149f16
+          path: ray-source
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: order
+      - run: docker build -t dispatch -f matrix.Dockerfile .
+      - name: Include the reviewed implementation from Ray-Ascend
+        run: |
+          docker build -t query -f - . <<'DOCKER'
+          FROM dispatch
+          COPY ray-source/ci/cpu_last_query.py ray-source/ci/cpu_attention_table.py quota_cadence.py cpu_sharing.py attention_trial.py ./
+          DOCKER
+      - name: Freeze predictions on earlier observations
+        id: predict
+        env:
+          DRAW: ${{ matrix.draw }}
+        run: |
+          export RAY_REV="$(git -C ray-source rev-parse HEAD)"
+          python3 -Bu attention_draw.py before
+      - uses: actions/upload-artifact@v4
+        with:
+          name: before-${{ matrix.draw }}
+          path: before-*.json
+          retention-days: 14
+          if-no-files-found: error
+      - name: Draw fresh arrivals and run both implementations in reverse order
+        env:
+          PIN: ${{ steps.predict.outputs.pin }}
+          DRAW: ${{ matrix.draw }}
+        run: |
+          export RAY_REV="$(git -C ray-source rev-parse HEAD)"
+          python3 -Bu attention_draw.py future
+      - uses: actions/upload-artifact@v4
+        with:
+          name: future-${{ matrix.draw }}
+          path: future-*.json
+          retention-days: 14
+          if-no-files-found: error
+  review:
+    needs: canary
+    if: inputs.replay_only != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - run: python3 -B attention_review.py "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: attention-review
+          path: attention-review.json
+          retention-days: 14
+          if-no-files-found: error

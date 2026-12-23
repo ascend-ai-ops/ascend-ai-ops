@@ -14,10 +14,11 @@ from rollback_cross_review import audit
 RAY = "5b1b39b079f189e830ed52cd568a0e752c3c2d6c"
 
 
-def validate_commands(commands):
+def validate_commands(commands,decoder="last"):
+    require(decoder in ("last","table"),"unknown implementation")
     expected = [[a,b] for held in (False,True) for a,b,c in product(range(4),range(4),range(8))
                 if ((a+b+c)%4==0)==held]
-    require(same(commands,{m+"/"+e:expected for m in ("decoder","last") for e in ("torch","ort")}),
+    require(same(commands,{m+"/"+e:expected for m in ("decoder",decoder) for e in ("torch","ort")}),
             "changed full-corpus command")
 
 

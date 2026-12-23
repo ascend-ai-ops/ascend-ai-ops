@@ -54,7 +54,7 @@ class Threads(Monitor):
         self.snapshots[window].append([idx,before,after,{k:int(s[k]) for k in STAT}])
 
 
-def run_trial(mode,lower,reverse,*,training_only=False):
+def run_trial(mode,lower,reverse,*,training_only=False,decoder_variant=None):
     from matrix_trial import run
     seed,trial = int(os.environ["SEED"]),int(os.environ["TRIAL"])
     decision = json.loads(os.environ["ROLLBACK"])
@@ -74,8 +74,8 @@ def run_trial(mode,lower,reverse,*,training_only=False):
         return Revert(stream,decision,arm,logs[-1])
 
     begin = time.monotonic_ns()
-    r = run([("last","ort")]*4,items,dispatcher=None if training_only else dispatch,thread_clock=True,decoder_pair=True,
-            meter=meter,training_probe=Learner(mode,lower))
+    r = run([(decoder_variant or "last","ort")]*4,items,dispatcher=None if training_only else dispatch,thread_clock=True,decoder_pair=True,
+            meter=meter,training_probe=Learner(mode,lower),decoder_variant=decoder_variant)
     r.update(begin=begin,end=time.monotonic_ns(),trial=trial,seed=seed,decision=decision,original=original,
              mode=mode,limit=int(Path("/sys/fs/cgroup/memory.max").read_text()))
     if training_only:

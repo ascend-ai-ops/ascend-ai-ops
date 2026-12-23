@@ -51,7 +51,7 @@ def report(group):
                 complete=sum(p["deadlines"] and p["mixed"]>=GOAL["minimum_steps"] for p in pairs))
 
 
-def measurements(data,modes,decision):
+def measurements(data,modes,decision,*,decoder="last"):
     cpus = data["trials"][0]["receipt"]["cpus"]
     require(len(cpus)>=2 and cpus==sorted(set(cpus)),"CPU set")
     for t,mode in zip(data["trials"],modes):
@@ -63,7 +63,7 @@ def measurements(data,modes,decision):
         require(first["pid"]!=main["pid"],"shared process")
         for w in r["runs"]:
             movement(first,w["training"]["train_mask"],first["pid"],cpus,0)
-    groups = inspect_runs(data,decision,[(10000,m) for m in modes],plan,observe,isolated=isolated)
+    groups = inspect_runs(data,decision,[(10000,m) for m in modes],plan,observe,isolated=isolated,decoder=decoder)
     return groups
 
 
