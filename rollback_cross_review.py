@@ -14,7 +14,7 @@ from holdout_review import measure
 from matrix_review import admission,CELLS
 from proposal_replay import order
 from retry_delivery import deliveries
-from rollback_cross import ARMS,design
+from rollback_cross import ARMS,design,paired_plan
 
 
 def capacity(items,work):
@@ -33,7 +33,7 @@ def capacity(items,work):
     return dict(cpu_ns=spent,fit=fit)
 
 
-def audit(r,rev,key,label,decision):
+def audit(r,rev,key,label,decision,*,decoder_pair=False):
     seed = r["seed"]
     rows = [[a,b+4,c+8,16] for a,b,c in product(range(4),range(4),range(8)) if (a+b+c)%4==0]
     require(r["key"]==key and r["commit"]==rev and r["label"]==label and same(r["decision"],decision)
@@ -44,9 +44,11 @@ def audit(r,rev,key,label,decision):
             and len(r["host"])==64 and 32*END<r["end"]-r["begin"]<300_000_000_000,"deployment")
     items = simultaneous(seed)
     checkpoints = {}
-    pairs = {"/".join(cell):{a:[] for a in ARMS} for cell in CELLS}
+    plan = paired_plan(seed) if decoder_pair else design(seed)
+    pairs = {"/".join(cell):{a:[] for a in ARMS} for cell,_ in plan}
+    require(len(pairs)==len(CELLS),"incomplete design")
     last = r["begin"]
-    for (cell,arm),w in zip(design(seed),r["runs"]):
+    for (cell,arm),w in zip(plan,r["runs"]):
         model,engine = cell
         require((w["model"],w["engine"],w["arm"])==(model,engine,arm) and w["start"]>last,"assignment")
         for name,value in (("learner",w["initial"]),(model,w["checkpoint"])):
@@ -68,7 +70,11 @@ def audit(r,rev,key,label,decision):
         pairs[model+"/"+engine][arm].append(dict(**cap,steps=metric["steps"],tenants=tenants,
             timely=d["timely"],protected=d["protected"],retry=d["retried_on_time"],p95_ns=d["p95_ns"],
             switched_ns=[records[e["index"]][1]-e["tick"] for e in log]))
-    require(last<r["end"] and checkpoints["decoder"]!=checkpoints["joint"],"incomplete run")
+    require(last<r["end"],"incomplete run")
+    if decoder_pair:
+        require(checkpoints["decoder"]==checkpoints["last"],"decoder weights changed")
+    else:
+        require(checkpoints["decoder"]!=checkpoints["joint"],"model substitution")
     return pairs
 
 

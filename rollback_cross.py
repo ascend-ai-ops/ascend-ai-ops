@@ -21,10 +21,14 @@ def design(seed):
     return first+first[::-1]
 
 
-def execute(seed,decision):
+def paired_plan(seed):
+    return [(("last" if m=="joint" else m,e),a) for (m,e),a in design(seed)]
+
+
+def execute(seed,decision,decoder_pair=False):
     from matrix_trial import run
     logs = []
-    plan = design(seed)
+    plan = paired_plan(seed) if decoder_pair else design(seed)
 
     def dispatch(items):
         arm = plan[len(logs)][1]
@@ -34,7 +38,8 @@ def execute(seed,decision):
         return Revert(items,decision,arm,logs[-1])
 
     begin = time.monotonic_ns()
-    r = run([cell for cell,_ in plan],simultaneous(seed),dispatcher=dispatch,thread_clock=True)
+    r = run([cell for cell,_ in plan],simultaneous(seed),dispatcher=dispatch,thread_clock=True,
+            decoder_pair=decoder_pair)
     r.update(seed=seed,begin=begin,end=time.monotonic_ns(),decision=decision,
              key=os.environ["RUN_KEY"],host=os.environ["HOST_ID"],label=os.environ["DRAW"],
              limit=int(Path("/sys/fs/cgroup/memory.max").read_text()))

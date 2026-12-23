@@ -65,7 +65,7 @@ def build(model,rows):
             "ort":lambda x:session.run(None,{"requests":x})[0]}
 
 
-def run(order=ORDER,items=None,adapter=None,dispatcher=None,thread_clock=False):
+def run(order=ORDER,items=None,adapter=None,dispatcher=None,thread_clock=False,decoder_pair=False):
     if dispatcher is not None and (adapter is not None or items is None):
         raise ValueError("dispatch experiment requires direct, identified predictions")
     gate=admission()
@@ -73,10 +73,22 @@ def run(order=ORDER,items=None,adapter=None,dispatcher=None,thread_clock=False):
         raise ValueError("pool admission")
     torch.set_num_threads(1)
     torch.backends.mha.set_fastpath_enabled(False)
-    models={"decoder":Greedy(),"joint":Joint()}
+    models={"decoder":Greedy()}
+    if decoder_pair:
+        from cpu_last_query import LastQuery
+        models["last"]=LastQuery(models["decoder"].decoder.eval()).eval()
+    else:
+        models["joint"]=Joint()
     rows=prompts(True)
     batches=[x.numpy() for x in rows.split(16)]
     engines={k:build(m,rows[:16]) for k,m in models.items()}
+    if decoder_pair:
+        commands={}
+        with torch.no_grad():
+            for model,variants in engines.items():
+                for runtime,fn in variants.items():
+                    examples=torch.cat([prompts(False),rows])
+                    commands[model+"/"+runtime]=[pair for x in examples.split(16) for pair in fn(x.numpy()).tolist()]
     ctx=mp.get_context("spawn")
     pipe,child=ctx.Pipe()
     proc=ctx.Process(target=trainer,args=(child,None,["mixed"]*len(order)))
@@ -155,7 +167,7 @@ def run(order=ORDER,items=None,adapter=None,dispatcher=None,thread_clock=False):
     if compact:
         for n,r in enumerate(runs):
             r["records"]=[[*t,out] for t,out in zip(times[n].tolist(),samples[n].tolist())]
-    return dict(gc_mode=os.environ["GC_MODE"],gc_events=events,commit=os.environ["GITHUB_SHA"],auto_promote=False,admission=gate,
+    return dict(**({"commands":commands} if decoder_pair else {}),gc_mode=os.environ["GC_MODE"],gc_events=events,commit=os.environ["GITHUB_SHA"],auto_promote=False,admission=gate,
                 torch=torch.__version__,ort=ort.__version__,rows=rows.tolist(),
                 quota=Path("/sys/fs/cgroup/cpu.max").read_text().strip(),
                 cpus=sorted(os.sched_getaffinity(0)),runs=runs)
