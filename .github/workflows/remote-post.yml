@@ -1,0 +1,362 @@
+name: Reconcile three rollbacks with an independently running receipt authority
+on:
+  workflow_dispatch:
+    inputs:
+      replay_only:
+        description: Replay retained orders and fault tests only
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  actors:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - if: inputs.replay_only
+        run: |
+          python3 -B -m unittest -v
+          python3 -B receipt_evidence.py
+      - if: inputs.replay_only != true
+        run: python3 -B -m unittest -v test_handover_stop test_order_flow test_meter_overlap test_meter_batch test_meter_takeover test_cut test_journal_rewind test_alarm_journal test_remote_post
+      - if: inputs.replay_only != true
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ray-ascend
+          ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
+          path: ray-source
+          persist-credentials: false
+      - if: inputs.replay_only != true
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ascend-serving
+          ref: fa951f87b014aa2045694051c9488ce3c5fba8e6
+          path: serving-source
+          persist-credentials: false
+      - name: Run the CPU training order under a live monitoring stall
+        if: inputs.replay_only != true
+        env:
+          ORDER_OUTAGE: '2'
+          INFLIGHT: '1'
+          STOP_PATH: parallel
+          METER_BOUNDED: '1'
+          METER_PROTOCOL: slices
+          METER_GROUP: A
+          METER_LAYOUT: sliced
+          METER_RECOVERY: warm
+        shell: bash
+        run: |
+          mkdir results
+          bash order.sh
+      - if: inputs.replay_only != true
+        uses: actions/upload-artifact@v4
+        with:
+          name: post-${{ github.run_attempt }}-order
+          path: order.json
+          if-no-files-found: error
+          retention-days: 14
+  sender:
+    needs: actors
+    if: inputs.replay_only != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: post-${{ github.run_attempt }}-order
+      - name: Keep the original writer alive until the remote hold is confirmed
+        run: |
+          python3 -B remote_post.py client >client.log 2>&1 </dev/null &
+          echo "$!" >client.pid
+      - name: Collect request from the local controller
+        shell: bash
+        run: |
+          for i in {1..40}; do
+            if [[ -f request.json ]]; then exit 0; fi
+            kill -0 "$(cat client.pid)" || break
+            sleep 1
+          done
+          cat client.log
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: post-${{ github.run_attempt }}-request
+          path: request.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Wait for window on the peer runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: post-${{ github.run_attempt }}-window
+        shell: bash
+        run: |
+          for i in {1..45}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '.artifacts[].name' | grep -Fxq "$EXPECTED"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: post-${{ github.run_attempt }}-window
+          path: inbox
+      - run: mv inbox/window.json window.json
+      - name: Collect alive from the local controller
+        shell: bash
+        run: |
+          for i in {1..40}; do
+            if [[ -f alive.json ]]; then exit 0; fi
+            kill -0 "$(cat client.pid)" || break
+            sleep 1
+          done
+          cat client.log
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: post-${{ github.run_attempt }}-alive
+          path: alive.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Wait for hold on the peer runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: post-${{ github.run_attempt }}-hold
+        shell: bash
+        run: |
+          for i in {1..45}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '.artifacts[].name' | grep -Fxq "$EXPECTED"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: post-${{ github.run_attempt }}-hold
+          path: inbox
+      - run: mv inbox/hold.json hold.json
+      - name: Collect take from the local controller
+        shell: bash
+        run: |
+          for i in {1..40}; do
+            if [[ -f take.json ]]; then exit 0; fi
+            kill -0 "$(cat client.pid)" || break
+            sleep 1
+          done
+          cat client.log
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: post-${{ github.run_attempt }}-take
+          path: take.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Wait for creditable on the peer runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: post-${{ github.run_attempt }}-creditable
+        shell: bash
+        run: |
+          for i in {1..45}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '.artifacts[].name' | grep -Fxq "$EXPECTED"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: post-${{ github.run_attempt }}-creditable
+          path: inbox
+      - run: mv inbox/creditable.json creditable.json
+      - name: Collect reverse from the local controller
+        shell: bash
+        run: |
+          for i in {1..40}; do
+            if [[ -f reverse.json ]]; then exit 0; fi
+            kill -0 "$(cat client.pid)" || break
+            sleep 1
+          done
+          cat client.log
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: post-${{ github.run_attempt }}-reverse
+          path: reverse.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Wait for settled on the peer runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: post-${{ github.run_attempt }}-settled
+        shell: bash
+        run: |
+          for i in {1..45}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '.artifacts[].name' | grep -Fxq "$EXPECTED"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: post-${{ github.run_attempt }}-settled
+          path: inbox
+      - run: mv inbox/settled.json settled.json
+      - name: Collect report from the local controller
+        shell: bash
+        run: |
+          for i in {1..40}; do
+            if [[ -f report.json ]]; then exit 0; fi
+            kill -0 "$(cat client.pid)" || break
+            sleep 1
+          done
+          cat client.log
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: post-${{ github.run_attempt }}-report
+          path: report.json
+          if-no-files-found: error
+          retention-days: 14
+  recipient:
+    needs: actors
+    if: inputs.replay_only != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: post-${{ github.run_attempt }}-order
+      - name: Wait for request on the peer runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: post-${{ github.run_attempt }}-request
+        shell: bash
+        run: |
+          for i in {1..45}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '.artifacts[].name' | grep -Fxq "$EXPECTED"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: post-${{ github.run_attempt }}-request
+          path: inbox
+      - run: mv inbox/request.json request.json
+      - run: python3 -B remote_post.py window
+      - uses: actions/upload-artifact@v4
+        with:
+          name: post-${{ github.run_attempt }}-window
+          path: window.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Wait for alive on the peer runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: post-${{ github.run_attempt }}-alive
+        shell: bash
+        run: |
+          for i in {1..45}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '.artifacts[].name' | grep -Fxq "$EXPECTED"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: post-${{ github.run_attempt }}-alive
+          path: inbox
+      - run: mv inbox/alive.json alive.json
+      - run: python3 -B remote_post.py hold
+      - uses: actions/upload-artifact@v4
+        with:
+          name: post-${{ github.run_attempt }}-hold
+          path: hold.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Wait for take on the peer runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: post-${{ github.run_attempt }}-take
+        shell: bash
+        run: |
+          for i in {1..45}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '.artifacts[].name' | grep -Fxq "$EXPECTED"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: post-${{ github.run_attempt }}-take
+          path: inbox
+      - run: mv inbox/take.json take.json
+      - run: python3 -B remote_post.py creditable
+      - uses: actions/upload-artifact@v4
+        with:
+          name: post-${{ github.run_attempt }}-creditable
+          path: creditable.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Wait for reverse on the peer runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: post-${{ github.run_attempt }}-reverse
+        shell: bash
+        run: |
+          for i in {1..45}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '.artifacts[].name' | grep -Fxq "$EXPECTED"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: post-${{ github.run_attempt }}-reverse
+          path: inbox
+      - run: mv inbox/reverse.json reverse.json
+      - run: python3 -B remote_post.py settled
+      - uses: actions/upload-artifact@v4
+        with:
+          name: post-${{ github.run_attempt }}-settled
+          path: settled.json
+          if-no-files-found: error
+          retention-days: 14
+  review:
+    needs: [sender, recipient]
+    if: inputs.replay_only != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: post-${{ github.run_attempt }}-*
+          merge-multiple: true
+      - run: python3 -B remote_post_review.py "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: post-${{ github.run_attempt }}-exchange
+          path: exchange.json
+          if-no-files-found: error
+          retention-days: 14
