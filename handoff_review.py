@@ -8,6 +8,7 @@ import struct
 import sys
 
 from engine_path import expected,versions
+from delivery_protocol import delivery_contract,schedule
 from handoff_contract import ARRIVALS,ASK,DELAYS,EXPIRES,MS,REVOKE,ROLLBACK,SLO,cases,contract
 from slot_protocol import sha
 from slot_review import header,need
@@ -56,6 +57,10 @@ def validate_case(case,row,bound,gen,base,previous):
     for number,(version,stamp) in enumerate(tr["steps"],2):
         need(version==number and last<stamp<tr["end"],"training clock")
         last = stamp
+    mode = case.get("mode")
+    if mode:
+        need(row["storage"]==["delete" if mode=="inline" else "wal",2] and
+             row["reserve"]==(expected(0) if mode=="standby" else None),"durability or standby")
     events = row["events"]
     need(len(events)==len(ARRIVALS),"lost requests")
     counts = Counter(dict(windows=1,offered=len(events),updates=12,train_late=int(tr["start"]-due>75*MS)))
@@ -75,6 +80,8 @@ def validate_case(case,row,bound,gen,base,previous):
         else:
             epoch = 2 if active else 0
             until = None if case["old"]=="retain" else begin+REVOKE
+        if epoch is None and mode=="standby" and i in (32,48) and dispatch<begin+640*MS:
+            epoch,until = 3,begin+640*MS
         need(e["epoch"]==epoch and e["limit"]==until,"unauthorized route")
         if epoch is None:
             need(set(e)=={"index","dispatch","epoch","limit","state"},"frozen execution")
@@ -90,40 +97,54 @@ def validate_case(case,row,bound,gen,base,previous):
                 worker,started,completed,correct,index,g,epoch_id,model,body = e["answer"]
                 need(checked<=started<completed<=returned and
                      [worker,correct,index,g,epoch_id,model,body]==
-                     [0,64,i,gen,epoch,versions("decoder-replace")[epoch],expected(i)],"inference receipt")
+                     [0,64,i,gen,epoch,(versions("decoder-replace")+["joint-torch"])[epoch],expected(i)],"inference receipt")
                 if (i,epoch) in ((18,0),(39,1)):
                     need(returned>=begin+(225 if i==18 else 445)*MS,"missing delay")
                 overlap |= started<tr["end"] and completed>tr["start"]
                 counts["computed"] += 1
                 counts["candidate"] += int(epoch==1)
-                state = "discard" if until is not None and consumed>=until else "accept"
+                finished = consumed
+                if mode:
+                    finished = e["finished"]
+                    need(returned<=e["writing"]<=consumed<=finished<=end,"unverified commit")
+                    counts["commit_ns"] += finished-e["writing"]
+                    counts["voided"] += int(until is not None and consumed<until<=finished)
+                    counts["standby_calls"] += int(epoch==3)
+                state = "discard" if until is not None and finished>=until else "accept"
                 if state=="discard" and completed<until<=returned:
                     counts["rollback_crossing" if epoch==1 else "revocation_crossing"] += 1
         need(e["state"]==state,"incorrect disposition")
         counts[state] += 1
         if state=="accept":
             accepted.append([key,consumed,body])
-            counts["late"] += int(consumed>begin+offset+SLO["batch_ms"]*MS)
+            counts["late"] += int(finished>begin+offset+SLO["batch_ms"]*MS)
+            if mode:
+                counts["dispatch_late"] += int(dispatch>begin+offset+25*MS)
+                counts["standby_accepted"] += int(epoch==3)
         else:
             pending.append(key)
         if i%16==0:
-            counts["priority_missed"] += int(state!="accept" or consumed>begin+offset+100*MS)
+            counts["priority_missed"] += int(state!="accept" or finished>begin+offset+100*MS)
+        elif mode:
+            counts["ordinary_missed"] += int(state!="accept" or finished>begin+offset+25*MS)
     counts["overlap"] = int(overlap)
     counts["unserved"] = len(pending)
     return decision,counts,accepted,pending
 
 
-def source_review(fixed,source,commit,run):
-    need(sha(fixed)==sha(contract(commit,run)),"changed experiment")
+def source_review(fixed,source,commit,run,paired=False):
+    rule = delivery_contract if paired else contract
+    need(sha(fixed)==sha(rule(commit,run)),"changed experiment")
     base = header(source,fixed,"a")
     identity = checkpoint(source)
     need(re.fullmatch("[0-9a-f]{64}",source["boot"]),"host")
-    work = list(cases(source["seed"]))
+    work = list((schedule if paired else cases)(source["seed"]))
     bound = sha([sha(fixed),source["seed"],"source"])
     previous = 0
-    need(len(work)==len(source["records"])==18,"incomplete schedule")
+    need(len(work)==len(source["records"])==(96 if paired else 18),"incomplete schedule")
     billed,outstanding = [],[]
     totals,decisions,groups = Counter(),Counter(),{}
+    methods = {}
     for generation,(case,row) in enumerate(zip(work,source["records"]),1):
         choice,counts,accepted,pending = validate_case(case,row,bound,generation,base,previous)
         billed.extend(accepted)
@@ -131,17 +152,45 @@ def source_review(fixed,source,commit,run):
         previous = row["finish"]
         totals.update(counts)
         decisions[choice] += 1
-        groups.setdefault(case["approval"]+"/"+case["old"],Counter()).update(counts)
+        name = case["approval"]+"/"+case["old"]
+        if paired:
+            methods.setdefault(case["mode"],Counter()).update(counts)
+            name += "/"+case["mode"]
+            if (generation-1)%4:
+                need(row["training"]["result"]==source["records"][generation-2]["training"]["result"],
+                     "paired training drift")
+        groups.setdefault(name,Counter()).update(counts)
     need(sorted(billed)==source["accepted"] and source["closed"]>=previous,"unsealed ledger")
     need(billed and outstanding and totals["rollback_crossing"] and totals["revocation_crossing"]
          and set(decisions)=={"active","expired_at_issue","expired_at_use"},"unexercised boundary")
     order = dict(seal=sha(fixed),source=sha(source),boot=source["boot"],owner="successor",
                  keys=outstanding,weights=identity,backend="joint-torch",generation=2,release=False)
-    return order,dict(totals=totals,decisions=decisions,groups=groups)
+    report = dict(totals=totals,decisions=decisions,groups=groups)
+    if paired:
+        report["modes"] = methods
+        report["reviews"] = {}
+        for old,new in (("inline","wal"),("wal","writer"),("writer","standby")):
+            reasons = []
+            for name,stats in groups.items():
+                if name.endswith("/"+new):
+                    before = groups[name.rsplit("/",1)[0]+"/"+old]
+                    for metric in ("train_late","ordinary_missed","priority_missed"):
+                        if stats[metric]>before[metric]:
+                            reasons.append(name+"/"+metric)
+            if methods[new]["priority_missed"] or methods[new]["train_late"]:
+                reasons.append("protected service or training")
+            if (methods[new]["unserved"]+methods[new]["late"]>=
+                    methods[old]["unserved"]+methods[old]["late"]):
+                reasons.append("no strict delivery improvement")
+            if new=="standby" and not methods[new]["standby_accepted"]:
+                reasons.append("no standby exposure")
+            report["reviews"][new] = dict(status="reject" if reasons else "review",
+                                           reasons=reasons,restore=old)
+    return order,report
 
 
-def compare(source,target,fixed,commit,run):
-    order,report = source_review(fixed,source,commit,run)
+def compare(source,target,fixed,commit,run,paired=False):
+    order,report = source_review(fixed,source,commit,run,paired)
     need(target["grant"]==sha(order) and target["boot"]!=source["boot"]
          and re.fullmatch("[0-9a-f]{64}",target["boot"]) and target["release"] is False
          and target["denied"]==[None,None] and target["quota"]==source["quota"]
@@ -160,7 +209,7 @@ def compare(source,target,fixed,commit,run):
         billed.append([key,stamp,body])
         last = done
     combined = source["accepted"]+billed
-    need(sorted(billed)==target["accepted"] and len({x[0] for x in combined})==len(combined)==18*64,
+    need(sorted(billed)==target["accepted"] and len({x[0] for x in combined})==len(combined)==report["totals"]["offered"],
          "incomplete or duplicate bill")
     stats = report["totals"]
     report.update(recovered=len(billed),billable=len(combined),retries=len(keys),
@@ -173,11 +222,12 @@ if __name__=="__main__":
     def read(tag):
         return json.loads(Path("slot-"+tag+".json").read_bytes())
     fixed,source = read("seal"),read("a")
-    if sys.argv[1]=="grant":
-        permit,stats = source_review(fixed,source,*sys.argv[2:])
+    paired = sys.argv[1].endswith("-paired")
+    if sys.argv[1] in ("grant","grant-paired"):
+        permit,stats = source_review(fixed,source,*sys.argv[2:],paired=paired)
         Path("slot-grant.json").write_text(json.dumps(permit,sort_keys=True)+"\n")
         print(json.dumps(stats,indent=2))
     else:
-        result = compare(source,read("b"),fixed,*sys.argv[2:])
-        need(read("grant")==source_review(fixed,source,*sys.argv[2:])[0],"altered recovery order")
+        result = compare(source,read("b"),fixed,*sys.argv[2:],paired=paired)
+        need(read("grant")==source_review(fixed,source,*sys.argv[2:],paired=paired)[0],"altered recovery order")
         print(json.dumps(result,indent=2))

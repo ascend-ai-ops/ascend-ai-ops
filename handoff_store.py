@@ -7,8 +7,15 @@ from slot_protocol import sha
 
 
 class Ledger:
-    def __init__(self,path,scope,eligible):
-        self.db = sqlite3.connect(path)
+    def __init__(self,path,scope,eligible,mode=None):
+        # One writer owns each connection during a window. The main thread
+        # opens and seals it only outside the executor's lifetime.
+        self.db = sqlite3.connect(path,check_same_thread=mode not in ("writer","standby"))
+        if mode:
+            journal = "DELETE" if mode=="inline" else "WAL"
+            self.journal = self.db.execute("PRAGMA journal_mode="+journal).fetchone()[0]
+            self.db.execute("PRAGMA synchronous=FULL")
+            self.sync = self.db.execute("PRAGMA synchronous").fetchone()[0]
         self.scope = scope
         self.eligible = frozenset(eligible)
         binding = sha([scope,sorted(self.eligible)])
@@ -39,6 +46,20 @@ class Ledger:
                 return "discard",stamp
             self.db.execute("INSERT INTO finished VALUES(?,?,?)",(key,stamp,body))
         return "accept",stamp
+
+    def deliver(self,key,i,body,until):
+        started = clock()
+        state,stamp = self.accept(self.scope,key,i,body,until)
+        finished = clock()
+        if state=="accept" and until is not None and finished>=until:
+            # Nothing leaves the single writer until this decision. The
+            # handover reader only accepts a successfully sealed ledger.
+            with self.db:
+                removed = self.db.execute("DELETE FROM finished WHERE k=? AND stamp=?",(key,stamp))
+                if removed.rowcount!=1:
+                    raise ValueError("lost staged receipt")
+            state = "discard"
+        return dict(state=state,consumed=stamp,writing=started,finished=finished)
 
     def seal(self):
         with self.db:

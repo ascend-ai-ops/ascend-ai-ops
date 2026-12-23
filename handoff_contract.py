@@ -17,9 +17,9 @@ DELAYS = {"prompt":(8,0),"issue_late":(125,0),"deliver_late":(8,125)}
 HOSTS = ("source","successor")
 
 
-def cases(seed):
+def cases(seed,rounds=3):
     rng = Random(seed)
-    for number in range(3):
+    for number in range(rounds):
         group = list(product(DELAYS,("retain","revoke")))
         rng.shuffle(group)
         for approval,old in group:

@@ -14,6 +14,7 @@ from engine_live import ServiceCore,digest
 from engine_path import expected
 from handoff_contract import ARRIVALS,ASK,DELAYS,MS,authorize,cases,route
 from handoff_store import Ledger
+from delivery_protocol import ALLOWED,END,MODES,schedule
 from slot_live import Worker,clock,get
 from slot_protocol import sha
 
@@ -23,10 +24,21 @@ class Endpoint(ServiceCore):
     def export_joint(self):
         return {k:v.tolist() for k,v in self.models["joint"].state_dict().items()}
 
+    def reserve(self,gen):
+        if gen!=self.generation:
+            raise ValueError("wrong generation")
+        self.epochs.append("joint-torch")
+        self.allow = set(ALLOWED)
+        return digest(self.predict("joint-torch",self.rows))
+
     def guarded(self,gen,epoch,i,limit,hold):
         checked = clock()
         if limit is not None and checked>=limit:
             return [checked,None,clock()]
+        if epoch==3:
+            if gen!=self.generation or i not in self.allow:
+                raise ValueError("ungranted fallback")
+            self.allow.remove(i)
         result = self.serve(gen,epoch,(i,))[0]
         if hold:
             sleep(max(0,(hold-clock())/1e9))
@@ -65,9 +77,14 @@ def issue(scope,approval,probe):
     return dict(scope=scope,asked=asked,issued=issued,sent=clock(),probe=probe)
 
 
-def run_case(fixed,scope,case,gen,endpoint,trainer,pool,ledger):
+def run_case(fixed,scope,case,gen,endpoint,trainer,pool,ledger,writer=None):
     ready = get(endpoint.begin_window.remote(gen,"decoder-replace"))
     probe = get(endpoint.probe.remote(gen,0))
+    mode = case.get("mode")
+    standby = get(endpoint.reserve.remote(gen)) if mode=="standby" else None
+    if mode=="standby" and standby!=expected(0):
+        raise ValueError("standby probe")
+    writes = []
     begin = clock()+15*MS
     pending,events = {},[]
     job = train = approval = None
@@ -90,6 +107,8 @@ def run_case(fixed,scope,case,gen,endpoint,trainer,pool,ledger):
             next_index += 1
             dispatched = clock()
             epoch,limit = route(case,begin,dispatched,applied and decision=="active")
+            if epoch is None and mode=="standby" and i in ALLOWED and dispatched<begin+END:
+                epoch,limit = 3,begin+END
             event = dict(index=i,dispatch=dispatched,epoch=epoch,limit=limit)
             events.append(event)
             if epoch is None:
@@ -107,13 +126,24 @@ def run_case(fixed,scope,case,gen,endpoint,trainer,pool,ledger):
                     event.update(state="stopped",consumed=clock())
                 else:
                     i = event["index"]
-                    status,stamp = ledger.accept(ledger.scope,f"{gen}/{i}",i,answer[-1],event["limit"])
-                    event.update(state=status,consumed=stamp)
+                    args = (f"{gen}/{i}",i,answer[-1],event["limit"])
+                    if mode is None:
+                        status,stamp = ledger.accept(ledger.scope,*args)
+                        event.update(state=status,consumed=stamp)
+                    elif mode in ("writer","standby"):
+                        writes.append((event,writer.submit(ledger.deliver,*args)))
+                    else:
+                        event.update(ledger.deliver(*args))
         if next_index==len(ARRIVALS) or clock()<begin+ARRIVALS[next_index]:
             sleep(.00045)
     training = get(train)
-    return dict(input=sha(case),ready=ready,probe=probe,begin=begin,finish=clock(),approval=approval,
+    for event,future in writes:
+        event.update(future.result(timeout=8))
+    receipt = dict(input=sha(case),ready=ready,probe=probe,begin=begin,finish=clock(),approval=approval,
                 decision=decision,applied=used,train_sent=train_sent,training=training,events=events)
+    if mode:
+        receipt.update(storage=[ledger.journal,ledger.sync],reserve=standby)
+    return receipt
 
 
 def produce(fixed):
@@ -123,15 +153,18 @@ def produce(fixed):
     workers = get([endpoint.identity.remote(),trainer.identity.remote()])
     catalog = get(endpoint.catalog.remote())
     weights = get(endpoint.export_joint.remote())
-    work = list(cases(seed))
+    work = list(schedule(seed) if "modes" in fixed else cases(seed))
     bound = sha([sha(fixed),seed,"source"])
-    keys = [f"{i}/{j}" for i in range(1,len(work)+1) for j in range(len(ARRIVALS))]
-    ledger = Ledger("/tmp/source.db",bound,keys)
-    with ThreadPoolExecutor(max_workers=1) as pool:
-        records = [run_case(fixed,sha([bound,i]),item,i,endpoint,trainer,pool,ledger)
+    modes = MODES if "modes" in fixed else (None,)
+    stores = {m:Ledger("/tmp/source-"+str(m)+".db",bound,
+                       [f"{i}/{j}" for i,c in enumerate(work,1) if c.get("mode")==m
+                        for j in range(len(ARRIVALS))],m) for m in modes}
+    with ThreadPoolExecutor(max_workers=1) as pool,ThreadPoolExecutor(max_workers=1) as writer:
+        records = [run_case(fixed,sha([bound,i]),item,i,endpoint,trainer,pool,stores[item.get("mode")],writer)
                    for i,item in enumerate(work,1)]
-    accepted = ledger.seal()
-    ledger.close()
+    accepted = sorted(row for db in stores.values() for row in db.seal())
+    for db in stores.values():
+        db.close()
     return dict(seal=sha(fixed),seed=seed,workers=workers,catalog=catalog,weights=weights,
                 sample="a",boot=boot(fixed),records=records,accepted=accepted,closed=clock(),
                 runtime=[torch.__version__,ray.__version__],remaining=ray.available_resources()["CPU"],
@@ -142,6 +175,10 @@ def consume(fixed,source,grant):
     if (grant["owner"]!="successor" or grant["source"]!=sha(source) or grant["seal"]!=sha(fixed)
             or grant["boot"]==boot(fixed) or grant["release"] is not False):
         raise ValueError("wrong assignment")
+    from handoff_review import source_review
+    validated,_ = source_review(fixed,source,fixed["commit"],fixed["run"],paired="modes" in fixed)
+    if grant!=validated:
+        raise ValueError("changed successor grant")
     scope = sha(grant)
     target = Endpoint.remote("online")
     keys = grant["keys"]
