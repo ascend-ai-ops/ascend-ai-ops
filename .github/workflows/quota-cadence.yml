@@ -12,13 +12,24 @@ jobs:
   authorize:
     if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ray-ascend
+          ref: 5b1b39b079f189e830ed52cd568a0e752c3c2d6c
+          path: ray-source
+          persist-credentials: false
       - if: inputs.replay_only
         run: python3 -B -m unittest -v
+      - run: |
+          python3 -B ray_query_receipt.py ray-source
+          python3 -B query_work.py
+          python3 -B paired_archives.py
+          python3 -B cadence_evidence.py
       - run: python3 -B -m unittest test_quota_cadence test_query_pair test_rollback_cross test_dispatch_restore test_dispatch_policy test_paired_control test_command_reuse test_matrix test_holdout
       - run: |
           python3 -B withdrawal_evidence.py
