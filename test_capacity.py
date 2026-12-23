@@ -41,3 +41,16 @@ class Capacity(TestCase):
                     self.assertEqual(desk.current(SCOPE),("v1","auto",3))
                     with self.assertRaises(PermissionError):
                         acquire(ledger,"duplicate")
+
+    def test_held_proposals(self):
+        from capacity_plan import resolve
+        from capacity_search import verify_seal
+        seal = verify_seal()
+        for arm,rule in seal["rules"].items():
+            self.assertEqual(rule["budget"],9)
+            t = rule["boundary"]
+            stream = [t-60+i for i in range(60)]
+            with self.assertRaises(ValueError):
+                resolve(arm,seal["rules"],stream+[t])
+            self.assertEqual(resolve(arm,seal["rules"],stream),rule["selected"]["plan"][1])
+            self.assertEqual(resolve(arm,seal["rules"],stream[1:]),rule["selected"]["plan"][0])

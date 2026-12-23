@@ -1,0 +1,75 @@
+{
+  "arms": [
+    "demand",
+    "service-early",
+    "service-recent",
+    "cost-early",
+    "cost-recent"
+  ],
+  "base_seeds": [
+    267671136594238,
+    222239436174766
+  ],
+  "busy_count": 60,
+  "release": false,
+  "rules": {
+    "cost-early": {
+      "board": "c64646e7d166ab4a06cd101a5475ef5f1339de8802b2680bf6b6aace5d9a52cd",
+      "boundary": 200000000,
+      "budget": 9,
+      "selected": {
+        "loss": 2433606,
+        "plan": [
+          "demand",
+          "screen"
+        ],
+        "urgent": 1
+      }
+    },
+    "cost-recent": {
+      "board": "0d4b6bc1ee17cf3462b9a196df6b70c0aec68e1b61441cf97201c1f190541807",
+      "boundary": 650000000,
+      "budget": 9,
+      "selected": {
+        "loss": 2609180,
+        "plan": [
+          "screen",
+          "demand"
+        ],
+        "urgent": 0
+      }
+    },
+    "service-early": {
+      "board": "bc03488e7099da752cfcfc98cc097b246ca8cd8f37b007823ecd66540796bb8d",
+      "boundary": 200000000,
+      "budget": 9,
+      "selected": {
+        "loss": 475845,
+        "plan": [
+          "reserve",
+          "screen"
+        ],
+        "urgent": 1
+      }
+    },
+    "service-recent": {
+      "board": "56caefbe0cc9e46255bce75b79a30d0ab5ca26f75594eb097f15fa3de9fcd3f9",
+      "boundary": 650000000,
+      "budget": 9,
+      "selected": {
+        "loss": 1728424,
+        "plan": [
+          "reserve",
+          "demand"
+        ],
+        "urgent": 0
+      }
+    }
+  },
+  "source": [
+    "51420613486",
+    "057e8e2aa609097636bb9383f2064505e325748b",
+    "539eabdcb7f5b634896c8afa5ecad8f82b4aeb229ea70d7e3365290ab8e5ecf3"
+  ],
+  "window_ms": 200
+}

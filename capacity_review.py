@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 from alarm_review import require,same
-from capacity_plan import ARMS,LOADS,BATCH,PRIORITY,RECOVERY,LOOK,SPAN,MS,design,policy,sha
+from capacity_plan import ARMS,LOADS,BATCH,PRIORITY,RECOVERY,SPAN,design,resolve,boundary,sha
 from lease_bill import Line,match_epochs
 from lease_ledger import SCOPE
 from order_compat import valid,validate
@@ -18,14 +18,14 @@ def ordered(*points):
             all(a<b for a,b in zip(points,points[1:])),"clock order")
 
 
-def orders(row,case,host,prior,actor):
+def orders(row,case,host,prior,actor,when):
     service = row["service"]
     mode,manual = row["mode"],case["manual"]
     marks = row["marks"]
     begin,cut = row["start"],marks["cut"]
     ordered(begin,marks["decide"],cut,marks["released"],service["begin"],service["end"],
             marks["returned"],row["done"])
-    require(marks["decide"]>=begin+LOOK and cut>=begin+case["cut"] and
+    require(marks["decide"]>=begin+when and cut>=begin+case["cut"] and
             row["done"]>=begin+SPAN,"scheduled control events")
     expected = host["baseline"]
     spent = held = 0
@@ -107,8 +107,8 @@ def inference(row,case,workers):
         result["priority"] += i%16==0
         result["urgent_miss"] += i%16==0 and elapsed>PRIORITY
         result["before_miss"] += elapsed>BATCH and offset<case["cut"]
-    events = [row["service"]]
-    timeline.append((events[0]["begin"],events[0]["end"]))
+    event = row["service"]
+    timeline.append((event["begin"],event["end"]))
     if row["screen"]:
         timeline.append(tuple(row["screen"][:2]))
     timeline.sort()
@@ -117,7 +117,7 @@ def inference(row,case,workers):
     return result
 
 
-def audit(raw,site,commit,trial):
+def audit(raw,site,commit,trial,arms=ARMS,rules=None):
     require(raw["commit"]==commit and raw["trial"]==trial and raw["site"]==site and
             raw["runtime"]=="2.56.0" and raw["free"]==0 and raw["cpu"]=="200000 100000" and
             raw["release"] is False,"execution budget")
@@ -127,7 +127,7 @@ def audit(raw,site,commit,trial):
     require(len(actors)==len(set(actors))==2 and all(a.isdigit() for a in actors) and
             same(raw["workers"][0][1],raw["workers"][1][1]) and
             raw["workers"][0][1]["exact_matches"]==32,"replicas")
-    cases = list(design(raw["seed"],site))
+    cases = list(design(raw["seed"],site,arms))
     require(len(cases)==len(raw["cases"]),"trial count")
     results = []
     last = 0
@@ -138,10 +138,15 @@ def audit(raw,site,commit,trial):
         for row in rows["series"]:
             arm = row["arm"]
             require(row["key"]==f"{trial}/{site}/{j}/{arm}" and last<row["start"] and
-                    row["mode"]==policy(arm,[t for t in case["due"] if t<LOOK]),"policy or timeline")
+                    row["mode"]==resolve(arm,rules,[t for t in case["due"] if t<boundary(arm,rules)]),"policy or timeline")
             last = row["done"]
-            stats = orders(row,case,host,raw["prior"],actors[1])
+            stats = orders(row,case,host,raw["prior"],actors[1],boundary(arm,rules))
             stats.update(inference(row,case,actors))
+            if rules:
+                from capacity_search import GOALS,loss
+                for goal in GOALS:
+                    stats[goal+"_loss"] = loss(dict(misses=stats["miss"],offered=stats["batches"],
+                        late=stats["late"],preparation=stats["screen_cpu_ns"]+stats["idle_ns"]),goal)
             arm_results[arm] = stats
         results.append((case["load"],arm_results))
     return results
@@ -150,13 +155,20 @@ def audit(raw,site,commit,trial):
 def compare(data,commit,trial):
     require(data["a"]["host"]["boot"]!=data["b"]["host"]["boot"] and
             data["a"]["seed"]!=data["b"]["seed"],"reused host or arrivals")
+    arms,rules = ARMS,{}
+    if trial!="51420613486-1" or commit!="057e8e2aa609097636bb9383f2064505e325748b":
+        from capacity_search import verify_seal
+        seal = verify_seal()
+        require(all(data[k]["proposals"]==sha(seal) for k in ("a","b")),"policy drift")
+        require(all(data[k]["seed"] not in seal["base_seeds"] for k in ("a","b")),"training data reused")
+        arms,rules = seal["arms"],seal["rules"]
     groups = {}
-    losses = {a:[] for a in ARMS[1:]}
+    losses = {a:[] for a in arms[1:]}
     for site in ("a","b"):
-        result = audit(data[site],site,commit,trial)
+        result = audit(data[site],site,commit,trial,arms,rules)
         for load in LOADS:
             key = site+"/"+load
-            arm_rows = {arm:Counter() for arm in ARMS}
+            arm_rows = {arm:Counter() for arm in arms}
             for name,rows in result:
                 if name==load:
                     for arm,stats in rows.items():
@@ -166,7 +178,11 @@ def compare(data,commit,trial):
                 for k in ("miss","urgent_miss","late"):
                     if arm_rows[arm][k]>arm_rows["demand"][k]:
                         losses[arm].append([key,k])
-    return dict(groups=groups,losses=losses,release=False)
+    report = dict(groups=groups,losses=losses,release=False)
+    if rules:
+        from capacity_search import adjudicate
+        report["review"] = adjudicate(groups)
+    return report
 
 
 if __name__=="__main__":

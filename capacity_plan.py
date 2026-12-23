@@ -11,7 +11,7 @@ PRIORITY = 100*MS
 RECOVERY = 150*MS
 
 
-def design(seed,site):
+def design(seed,site,arms=ARMS):
     rng = Random(seed)
     for repeat in range(2):
         for j,load in enumerate(LOADS):
@@ -21,8 +21,8 @@ def design(seed,site):
                 arrivals.append(t)
                 busy = load=="peak" or load in ("surge","manual") and 530*MS<=t<1350*MS
                 t += (rng.randint(1250,1850) if busy else rng.randint(7500,11000))*1000
-            offset = (j+repeat+int(site=="b"))%len(ARMS)
-            order = ARMS[offset:]+ARMS[:offset]
+            offset = (j+repeat+int(site=="b"))%len(arms)
+            order = arms[offset:]+arms[:offset]
             if (site=="b")!=bool(repeat):
                 order = order[::-1]
             yield dict(load=load,repeat=repeat,due=arrivals,cut=rng.randint(950,1070)*MS,
@@ -44,3 +44,17 @@ def acquire(ledger,owner):
             raise PermissionError("project changed")
         db.execute("UPDATE projects SET mode='auto',epoch=3 WHERE tenant=? AND project=?",SCOPE)
         return ledger.issue_locked(owner,30_000*MS)
+
+
+def boundary(arm,rules):
+    return LOOK if arm in ARMS else rules[arm]["boundary"]
+
+
+def resolve(arm,rules,arrivals):
+    if arm in ARMS:
+        return policy(arm,arrivals)
+    from capacity_search import classify
+    when = boundary(arm,rules)
+    if any(t>=when for t in arrivals):
+        raise ValueError("future observation")
+    return rules[arm]["selected"]["plan"][classify(arrivals,when)]

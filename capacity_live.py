@@ -14,7 +14,7 @@ import ray
 import torch
 from alarm_review import require,same
 from assistant_drill import Desk
-from capacity_plan import design,policy,acquire,LOOK,SPAN,MS,sha
+from capacity_plan import design,resolve,boundary,acquire,SPAN,MS,sha
 from checkpoint_start import empty_policy
 from cpu_sequence import prompts,score
 from lease_bill import Line,match_epochs
@@ -104,7 +104,7 @@ def ready(ref):
     return bool(ray.wait([ref],timeout=0)[0])
 
 
-def window(case,arm,key,main,extra,reference,blobs,root,desk):
+def window(case,arm,rules,key,main,extra,reference,blobs,root,desk):
     ledger = Ledger(desk)
     desk.configure(SCOPE,"v1")
     token = ledger.issue("previous",30_000*MS)
@@ -138,11 +138,11 @@ def window(case,arm,key,main,extra,reference,blobs,root,desk):
             sleep(min(left,350000)/1e9)
 
     # Release timers have their own events even in gaps without inference traffic.
-    events = sorted([(offset,i) for i,offset in enumerate(arrivals)]+[(LOOK,-2),(case["cut"],-1)])
+    events = sorted([(offset,i) for i,offset in enumerate(arrivals)]+[(boundary(arm,rules),-2),(case["cut"],-1)])
     for offset,i in events:
         wait_until(offset)
         if i==-2:
-            mode = policy(arm,arrivals[:len(queue.admissions)])
+            mode = resolve(arm,rules,arrivals[:len(queue.admissions)])
             marks["decide"] = now()
             if mode!="demand":
                 available = False
@@ -184,6 +184,8 @@ def window(case,arm,key,main,extra,reference,blobs,root,desk):
 
 
 def run(site,commit,trial):
+    seal = json.loads(Path("capacity-seal.json").read_bytes())
+    rules = seal["rules"]
     seed = secrets.randbits(48)
     model = initial()
     baseline,blobs = [],[]
@@ -194,17 +196,17 @@ def run(site,commit,trial):
             blobs.append(snapshot(model))
     main,extra = Service.remote(),Service.remote()
     workers = get([main.info.remote(),extra.info.remote()])
-    report = dict(commit=commit,trial=trial,seed=seed,site=site,workers=workers,
+    report = dict(proposals=sha(seal),commit=commit,trial=trial,seed=seed,site=site,workers=workers,
                   prior=[sha256(b).hexdigest() for b in blobs],
                   host=dict(identity(),baseline=baseline),runtime=ray.__version__,
                   free=ray.available_resources().get("CPU",0),cpu=Path("/sys/fs/cgroup/cpu.max").read_text().strip(),
                   cases=[],release=False)
-    for j,case in enumerate(design(seed,site)):
+    for j,case in enumerate(design(seed,site,seal["arms"])):
         series = []
         for arm in case["order"]:
             key = f"{trial}/{site}/{j}/{arm}"
             with TemporaryDirectory() as folder,closing(Desk(folder)) as desk:
-                series.append(window(case,arm,key,main,extra,baseline,blobs,folder,desk))
+                series.append(window(case,arm,rules,key,main,extra,baseline,blobs,folder,desk))
             print(key,case["load"],len(series[-1]["calls"]),series[-1]["balance"],flush=True)
         report["cases"].append(dict(input=sha(case),series=series))
     return report
