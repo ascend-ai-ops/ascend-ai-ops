@@ -95,6 +95,11 @@ def attach(db,store):
         db.execute("PRAGMA "+schema+".synchronous=FULL")
 
 
+def protect_recipient(db):
+    if db.execute("SELECT 1 FROM main.sqlite_master WHERE name IN ('recipient_only','projection_only')").fetchone():
+        raise Fenced("requires recipient protocol")
+
+
 def requires_witness(db):
     return bool(db.execute("SELECT 1 FROM main.sqlite_master WHERE name='witness_required'").fetchone())
 
@@ -116,6 +121,7 @@ def transaction(path,book):
         db.execute("BEGIN IMMEDIATE")
         if db.execute("SELECT 1 FROM main.sqlite_master WHERE name='archive_only'").fetchone():
             raise Fenced("closed copy requires independent receipt")
+        protect_recipient(db)
         if requires_witness(db)!=managed:
             raise Fenced("witness binding mismatch")
         if managed:
@@ -196,6 +202,7 @@ def sync(path,book,writer,epoch,exchange,message=None,after=None):
     """The cache is never sufficient for a read or a write, even after preflight."""
     with closing(open_existing(path)) as db, db:
         db.execute("BEGIN IMMEDIATE")
+        protect_recipient(db)
         if requires_witness(db):
             raise Fenced("cannot use a managed journal as a cache")
         rows = read(db,book)
@@ -218,6 +225,7 @@ def inspect(path,book):
             return read(db,book)
     with closing(open_existing(path)) as db, db:
         db.execute("BEGIN")
+        protect_recipient(db)
         if requires_witness(db):
             raise Fenced("missing witness")
         return read(db,book)
