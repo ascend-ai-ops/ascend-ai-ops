@@ -22,7 +22,9 @@ jobs:
         with:
           persist-credentials: false
       - if: inputs.replay_only && matrix.group == 'A'
-        run: python3 -B -m unittest -v
+        run: |
+          python3 -B -m unittest -v
+          python3 -B meter_evidence.py
       - if: inputs.replay_only != true
         run: python3 -B -m unittest -v test_handover_stop test_order_flow test_meter_overlap
       - if: inputs.replay_only != true
