@@ -37,13 +37,13 @@ def probe(config):
     return report
 
 
-def fetch(source,target):
+def fetch(source,target,permit=None):
     from http.client import HTTPConnection, HTTPException
     from time import monotonic_ns
     start = monotonic_ns()
     conn = HTTPConnection(target,8081,timeout=2,source_address=(source,0))
     try:
-        conn.request("GET","/receipt")
+        conn.request("GET","/receipt",headers={"X-Lab-Read":permit} if permit else {})
         res = conn.getresponse()
         data = res.read(100000)
         return dict(status=res.status,bytes=len(data),object=digest(data),

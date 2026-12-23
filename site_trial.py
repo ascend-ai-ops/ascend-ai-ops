@@ -15,6 +15,29 @@ LOCK = ("--read-only","--cap-drop","ALL","--security-opt","no-new-privileges",
         "--memory","128m","--cpus","0.5","--user","65534:65534")
 
 
+def inspect(name,peers,scope):
+    links = json.loads(docker("inspect","-f","{{json .NetworkSettings.Networks}}",name))
+    macs = {k:links["net-"+k]["MacAddress"] for k in SIDES if "net-"+k in links}
+    check(set(links)=={"net-"+k for k in macs},"unexpected network")
+    peers[name] = {k:links["net-"+k]["IPAddress"] for k in macs}
+    config = dict(ports=macs,scope=scope,server=name!="client")
+    report = json.loads(docker("exec","-i",name,"python","-B","/probe.py","probe",
+                               stdin=json.dumps(config)))
+    if name!="client":
+        mounts = json.loads(docker("inspect","-f","{{json .Mounts}}",name))
+        m, = [m for m in mounts if m["Destination"]=="/copy" and m["Type"]=="volume"]
+        report.update(volume=m["Name"],read_only=not m["RW"])
+    return report
+
+def discover(scope):
+    peers = {}
+    start = monotonic_ns()
+    frame = dict(client=inspect("client",peers,scope),
+                 services={k:inspect("copy-"+k,peers,scope) for k in SIDES})
+    frame["age_ms"] = (monotonic_ns()-start+999999)//1000000
+    return frame,peers
+
+
 def run():
     archive = Path("examples/fork-51300143809.json").read_bytes()
     expected = digest(archive)
@@ -26,26 +49,8 @@ def run():
                "-v",volume+":/copy:ro",IMAGE,"python","-B","-m","http.server","8081",
                "--directory","/copy")
 
-    def inspect(name,peers):
-        links = json.loads(docker("inspect","-f","{{json .NetworkSettings.Networks}}",name))
-        macs = {k:links["net-"+k]["MacAddress"] for k in SIDES if "net-"+k in links}
-        check(set(links)=={"net-"+k for k in macs},"unexpected network")
-        peers[name] = {k:links["net-"+k]["IPAddress"] for k in macs}
-        config = dict(ports=macs,scope=scope,server=name!="client")
-        report = json.loads(docker("exec","-i",name,"python","-B","/probe.py","probe",
-                                   stdin=json.dumps(config)))
-        if name!="client":
-            mounts = json.loads(docker("inspect","-f","{{json .Mounts}}",name))
-            m, = [m for m in mounts if m["Destination"]=="/copy" and m["Type"]=="volume"]
-            report.update(volume=m["Name"],read_only=not m["RW"])
-        return report
-
     def sample(case,allowed=True,cut=False):
-        peers = {}
-        start = monotonic_ns()
-        frame = dict(client=inspect("client",peers),
-                     services={k:inspect("copy-"+k,peers) for k in SIDES})
-        frame["age_ms"] = (monotonic_ns()-start+999999)//1000000
+        frame,peers = discover(scope)
         decision = choose(frame,expected,allowed)
         route = decision["route"]
         if cut:
