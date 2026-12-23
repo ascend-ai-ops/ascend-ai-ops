@@ -1,5 +1,7 @@
 # 计量卷恢复后，谁还能写账
 
+[后续三卷实验](meter-takeover.md)已实际回退流水和卷外进度，发送方保留的确认下限可以阻止再次接管。三份同时回退仍未解决。
+
 [跨仓实验](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/51300143809) · [逐笔记录](../examples/fork-51300143809.json) · [独立审核](../fork_review.py) · [复现工作流](../.github/workflows/fork.yml)
 
 运营商托管训练时，存储团队可能先恢复快照，网络团队随后才切断旧实例的业务入口。两个挂载点都健康，也可能出现两份互相矛盾的账。

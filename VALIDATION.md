@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[计量进程接替与流水回退](docs/meter-takeover.md)执行 `python3 -B takeover_evidence.py`，核对 12 份在线订单和独立三卷实验。进程方案因内存被否决，受限容器方案完成两轮对照。
+
 [多租户回执与计量竞争](docs/receipt-contention.md)运行 `python3 -B meter_evidence.py`，核对两种文件布局、分批写入、故障回读、计量可见性和普通请求时延。
 
 [接管、在途训练与告警计时](docs/inflight.md)运行 `python3 -B inflight_evidence.py`，重算从请求到达到持久化回执返回的五段耗时，核对两个控制进程退出、助手换版、旧提交拒绝和合成账单。

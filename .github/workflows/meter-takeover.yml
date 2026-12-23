@@ -25,6 +25,7 @@ jobs:
         run: |
           python3 -B -m unittest -v
           python3 -B meter_evidence.py
+          python3 -B takeover_evidence.py
       - if: inputs.replay_only != true
         run: python3 -B -m unittest -v test_handover_stop test_order_flow test_meter_overlap test_meter_batch test_meter_takeover
       - if: inputs.replay_only != true
