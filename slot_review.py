@@ -28,13 +28,19 @@ def verify_queue(row):
     urgent,normal,inflight = deque(),deque(),deque()
     last = 0
     passed = 0
-    for i in sorted(upcoming,key=lambda i:calls[i][0]):
+    ordered = deque(sorted(upcoming,key=lambda i:calls[i][0]))
+    while ordered:
+        i = ordered.popleft()
         sent,_,begin,end,_ = calls[i]
         while upcoming and admissions[upcoming[0]]<=sent:
             j = upcoming.popleft()
             (urgent if j%16==0 else normal).append(j)
-        passed += int(i%16==0 and normal and normal[0]<i) if normal else 0
+        if i%16==0 and normal and normal[0]<i:
+            passed += 1
         need((urgent or normal) and (urgent or normal).popleft()==i,"priority order")
+        if row.get("merge_limit")==2 and i%16 and normal:
+            j = normal.popleft()
+            need(ordered and ordered.popleft()==j and calls[j][:4]==calls[i][:4],"invalid merge")
         while inflight and inflight[0]<=sent:
             inflight.popleft()
         need(len(inflight)<LIMIT and last<=begin,"primary depth or overlap")

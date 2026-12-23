@@ -5,8 +5,9 @@ LIMIT = 4
 
 
 class Queue:
-    def __init__(self, size, bounded, clock, ready, online, shared):
+    def __init__(self, size, bounded, clock, ready, online, shared, merge=None):
         self.bounded = bounded
+        self.merge = merge
         self.clock, self.ready = clock, ready
         self.online, self.shared = online, shared
         self.admissions = []
@@ -36,5 +37,11 @@ class Queue:
                     break
                 self.pending.popleft()
             i = (self.urgent or self.ordinary).popleft()
-            self.send(i, self.online)
+            if self.merge and i % 16 and self.ordinary:
+                j = self.ordinary.popleft()
+                sent = self.clock()
+                left,right = self.merge(i,j)
+                self.work[i], self.work[j] = (sent,left), (sent,right)
+            else:
+                self.send(i, self.online)
             self.pending.append(self.work[i][1])

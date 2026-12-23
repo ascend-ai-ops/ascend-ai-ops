@@ -114,5 +114,5 @@ if __name__=="__main__":
     path = Path("slot-seal.json")
     seal = json.loads(path.read_bytes())
     fixed = proposal(seal)
-    path.write_text(json.dumps(dict(seal,fixed=fixed),sort_keys=True)+"\n")
+    path.write_text(json.dumps(dict(seal,fixed=fixed,merge_limit=2),sort_keys=True)+"\n")
     print(json.dumps(fixed,indent=2))

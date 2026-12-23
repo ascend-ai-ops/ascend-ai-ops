@@ -51,6 +51,15 @@ class Worker:
         correct = int(score(values,self.model.generate(values,greedy=True)).sum())
         return [self.serial,begin,clock(),correct]
 
+    @ray.method(num_returns=2)
+    def merge(self,i,j):
+        begin = clock()
+        values = torch.cat([self.rows.roll(index%32,0) for index in (i,j)])
+        correct = score(values,self.model.generate(values,greedy=True))
+        first,second = [int(x.sum()) for x in correct.chunk(2)]
+        end = clock()
+        return [self.serial,begin,end,first],[self.serial,begin,end,second]
+
     def idle(self):
         return [clock(),self.model is None]
 
@@ -84,7 +93,7 @@ def ready(ref):
 
 def window(case,arm,online,shared,bounded):
     slots,observations = [],[]
-    queue = Queue(len(case["due"]),bounded,clock,ready,online.infer.remote,shared.infer.remote)
+    queue = Queue(len(case["due"]),bounded,clock,ready,online.infer.remote,shared.infer.remote,online.merge.remote)
     begin = clock()+25*MS
     due = begin+case["arrival"]
     stop = begin+SPAN
@@ -158,6 +167,7 @@ def window(case,arm,online,shared,bounded):
     row = dict(arm=arm,begin=begin,finish=clock(),train_sent=sent,training=training,
                 slots=slots,observations=observations,calls=calls)
     if bounded:
+        row["merge_limit"] = 2
         row["admissions"] = queue.admissions
     return row
 
@@ -176,6 +186,8 @@ def experiment(seal,sample):
                 pair[mode].append(window(case,arm,online,shared,mode))
         rows.append(dict(input=sha(case),trials=pair[False]))
         priority_rows.append(dict(input=sha(case),trials=pair[True]))
+    if seal.pop("merge_limit")!=2:
+        raise ValueError("batch policy")
     fixed = seal.pop("fixed")
     return dict(seal=sha(seal),plans=sha(fixed),sample=sample,seed=seed,workers=actors,
                 rows=rows,priority_rows=priority_rows,release=False,remaining=remaining,

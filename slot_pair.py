@@ -8,12 +8,13 @@ from slot_protocol import ARMS, MS, SLO, bounded_first, design, sha
 from slot_review import audit, need, verify_queue
 
 
-def check_pairs(raw):
+def check_pairs(raw,limit=1):
     last = 0
     counts = dict.fromkeys(ARMS,0)
     for case,control,test in zip(design(raw["seed"],raw["sample"]),raw["rows"],raw["priority_rows"]):
         for old,new in zip(control["trials"],test["trials"]):
             need("admissions" not in old and "admissions" in new,"queue mode")
+            need(new.get("merge_limit",1)==limit and "merge_limit" not in old,"wrong batch limit")
             need(sha(old["training"]["result"])==sha(new["training"]["result"]),"changed training")
             arm = old["arm"]
             counts[arm] += verify_queue(new)
@@ -32,8 +33,13 @@ def stats(group,arm):
                 updates=sum(x["updates"] for x in cases))
 
 
-def compare(a,b,envelope,commit,run):
+def merged(a,b,envelope,commit,run):
+    return compare(a,b,envelope,commit,run,limit=2)
+
+
+def compare(a,b,envelope,commit,run,limit=1):
     seal = dict(envelope)
+    need(seal.pop("merge_limit",1)==limit,"unsealed batch limit")
     fixed = seal.pop("fixed")
     c,d = [dict(raw,rows=raw["priority_rows"]) for raw in (a,b)]
     fifo = evaluate(a,b,seal,fixed,commit,run)
@@ -41,7 +47,7 @@ def compare(a,b,envelope,commit,run):
     sites = {}
     for raw,modified in ((a,c),(b,d)):
         sample = raw["sample"]
-        counts = check_pairs(raw)
+        counts = check_pairs(raw,limit)
         old = audit(raw,seal,sample)
         new = audit(modified,seal,sample)
         sites[sample] = {}
@@ -62,5 +68,5 @@ def compare(a,b,envelope,commit,run):
 if __name__=="__main__":
     def read(name):
         return json.loads(Path("slot-"+name+".json").read_bytes())
-    report = compare(read("a"),read("b"),read("seal"),*sys.argv[1:])
+    report = merged(read("a"),read("b"),read("seal"),*sys.argv[1:])
     print(json.dumps(report,indent=2))

@@ -8,7 +8,7 @@ import zlib
 from slot_review import compare, need
 
 
-def archived(run,commit,checksum):
+def archived(run,commit,checksum,review=compare):
     raw = Path(__file__).with_name("examples").joinpath("slots-"+run+".json").read_bytes()
     need(sha256(raw).hexdigest()==checksum,"different run evidence")
     items = json.loads(raw)
@@ -18,10 +18,25 @@ def archived(run,commit,checksum):
         need(sha256(data).hexdigest()==entry["digest"],"changed sample")
         return json.loads(data)
     seal,a,b = map(decode,("seal","a","b"))
-    summary = compare(a,b,seal,commit,run)
+    summary = review(a,b,seal,commit,run)
     return seal,a,b,summary
 
 
 def development():
     return archived("51361668507","715f4a47044013e8799dfaf96bccd0f0043dd5a4",
                     "daeef5041343de22413ce5608e74475f23132dc6e2f638181b38c3f8569e7a18")
+
+
+def paired():
+    from slot_pair import compare as review
+    return archived("51363384778","6ba9f01d1a50bc50b0a9e45b82ac2e1340f3a26c",
+                    "25d7b7643ecbd763eccd6b074f42fab0e1110fba1b0700679e7a45c143cc13c0",review)
+
+
+if __name__=="__main__":
+    from slot_diagnostics import diagnose
+    for replay in (development,paired):
+        seal,a,b,summary = replay()
+        print(json.dumps(dict(run=seal["run"],summary=summary,
+                latency={k:[diagnose(raw,k)["all"] for raw in (a,b)]
+                         for k in ("rows","priority_rows") if k in a}),indent=2))
