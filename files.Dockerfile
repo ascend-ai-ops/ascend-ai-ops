@@ -6,3 +6,4 @@ COPY ray-source/ci/cpu_sequence.py ray-source/ci/cpu_harness.py assistant_drill.
 COPY observability/paths.py observability/
 COPY examples/pathtrace-51275937813.json examples/
 COPY restart_controller.py restart_trial.py meter_service.py meter_outbox.py meter_volume.py meter_node.py ./
+COPY fork_journal.py fork_node.py ./
