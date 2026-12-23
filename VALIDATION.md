@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[共享存储并发授权](docs/storage.md)复用监控归档中的稳定帧。运行 `python3 -B -m unittest test_storage_grants` 复测两租户争用、撤权、排空、恢复和回执篡改。
+
 [传输中途降速与方法留出](docs/burst.md)使用回环 TCP、Ray、Prometheus、Grafana 和受控接收端延时。运行 `python3 -B -m unittest test_burst test_burst_archive test_link_held test_margin_archive` 离线复核分片决策、告警授权、对照组和独立抽样。额外通路占用更多资源，未进入同预算比较。
 
 [同场试验与原始回执](docs/confluence.md)同时运行 Ray 训推、Prometheus、Grafana、告警和文件复制。运行 `python3 -B -m unittest test_shared_link test_confluence test_service_budget test_transfer_budget` 核对事件时钟、传输预算、回收和冲正。运行 `python3 -B queue_questions.py` 复核评价规则在哪些场景失效。硬件网络及存储状态为合成输入。

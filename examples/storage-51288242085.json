@@ -1,0 +1,3694 @@
+{
+  "commit": "65f0ba6b8fbae5d8df9ba75605574432edcc4a6e",
+  "archive": "f08bf68319a5b5aa550169481d0cd37b7e61ae95733bb55f3d51f42b1261410b",
+  "version": 1,
+  "capacity": [
+    900,
+    2400,
+    12,
+    75
+  ],
+  "release": false,
+  "rounds": [
+    {
+      "winner": "replica",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "replica-0",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "replica-0",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-0",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "replica-0",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-0",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "replica-0",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "trainer-0",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-0",
+              1,
+              "41"
+            ],
+            [
+              "trainer-0",
+              1,
+              "42"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-0",
+              1,
+              "41"
+            ],
+            [
+              "trainer-0",
+              1,
+              "42"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "replica",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "replica-1",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "replica-1",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-1",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "replica-1",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-1",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "replica-1",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "trainer-1",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-1",
+              1,
+              "41"
+            ],
+            [
+              "trainer-1",
+              1,
+              "42"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-1",
+              1,
+              "41"
+            ],
+            [
+              "trainer-1",
+              1,
+              "42"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "trainer",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "trainer-2",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "trainer-2",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-2",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "trainer-2",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-2",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "trainer-2",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "replica-2",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-2",
+              1,
+              "42"
+            ],
+            [
+              "trainer-2",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-2",
+              1,
+              "42"
+            ],
+            [
+              "trainer-2",
+              1,
+              "41"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "replica",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "replica-3",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "replica-3",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-3",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "replica-3",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-3",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "replica-3",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "trainer-3",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-3",
+              1,
+              "41"
+            ],
+            [
+              "trainer-3",
+              1,
+              "42"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-3",
+              1,
+              "41"
+            ],
+            [
+              "trainer-3",
+              1,
+              "42"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "trainer",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "trainer-4",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "trainer-4",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-4",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "trainer-4",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-4",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "trainer-4",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "replica-4",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-4",
+              1,
+              "42"
+            ],
+            [
+              "trainer-4",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-4",
+              1,
+              "42"
+            ],
+            [
+              "trainer-4",
+              1,
+              "41"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "replica",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "replica-5",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "replica-5",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-5",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "replica-5",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-5",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "replica-5",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "trainer-5",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-5",
+              1,
+              "41"
+            ],
+            [
+              "trainer-5",
+              1,
+              "42"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-5",
+              1,
+              "41"
+            ],
+            [
+              "trainer-5",
+              1,
+              "42"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "replica",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "replica-6",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "replica-6",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-6",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "replica-6",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-6",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "replica-6",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "trainer-6",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-6",
+              1,
+              "41"
+            ],
+            [
+              "trainer-6",
+              1,
+              "42"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-6",
+              1,
+              "41"
+            ],
+            [
+              "trainer-6",
+              1,
+              "42"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "replica",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "replica-7",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "replica-7",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-7",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "replica-7",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-7",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "replica-7",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "trainer-7",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-7",
+              1,
+              "41"
+            ],
+            [
+              "trainer-7",
+              1,
+              "42"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-7",
+              1,
+              "41"
+            ],
+            [
+              "trainer-7",
+              1,
+              "42"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "trainer",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "trainer-8",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "trainer-8",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-8",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "trainer-8",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-8",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "trainer-8",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "replica-8",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-8",
+              1,
+              "42"
+            ],
+            [
+              "trainer-8",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-8",
+              1,
+              "42"
+            ],
+            [
+              "trainer-8",
+              1,
+              "41"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "replica",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "replica-9",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "replica-9",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-9",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "replica-9",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-9",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "replica-9",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "trainer-9",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-9",
+              1,
+              "41"
+            ],
+            [
+              "trainer-9",
+              1,
+              "42"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-9",
+              1,
+              "41"
+            ],
+            [
+              "trainer-9",
+              1,
+              "42"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "trainer",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "trainer-10",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "trainer-10",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-10",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "trainer-10",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-10",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "trainer-10",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "replica-10",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-10",
+              1,
+              "42"
+            ],
+            [
+              "trainer-10",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-10",
+              1,
+              "42"
+            ],
+            [
+              "trainer-10",
+              1,
+              "41"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "replica",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "replica-11",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "replica-11",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-11",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "replica-11",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-11",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "replica-11",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "trainer-11",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-11",
+              1,
+              "41"
+            ],
+            [
+              "trainer-11",
+              1,
+              "42"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-11",
+              1,
+              "41"
+            ],
+            [
+              "trainer-11",
+              1,
+              "42"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "trainer",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "trainer-12",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "trainer-12",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-12",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "trainer-12",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-12",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "trainer-12",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "replica-12",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-12",
+              1,
+              "42"
+            ],
+            [
+              "trainer-12",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-12",
+              1,
+              "42"
+            ],
+            [
+              "trainer-12",
+              1,
+              "41"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "replica",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "replica-13",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "replica-13",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-13",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "replica-13",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-13",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "replica-13",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "trainer-13",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-13",
+              1,
+              "41"
+            ],
+            [
+              "trainer-13",
+              1,
+              "42"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-13",
+              1,
+              "41"
+            ],
+            [
+              "trainer-13",
+              1,
+              "42"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "trainer",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "trainer-14",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "trainer-14",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-14",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "trainer-14",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-14",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "trainer-14",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "replica-14",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-14",
+              1,
+              "42"
+            ],
+            [
+              "trainer-14",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-14",
+              1,
+              "42"
+            ],
+            [
+              "trainer-14",
+              1,
+              "41"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "replica",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "replica-15",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "replica-15",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-15",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "replica-15",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-15",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "replica-15",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "trainer-15",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-15",
+              1,
+              "41"
+            ],
+            [
+              "trainer-15",
+              1,
+              "42"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-15",
+              1,
+              "41"
+            ],
+            [
+              "trainer-15",
+              1,
+              "42"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "trainer",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "trainer-16",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "trainer-16",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-16",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "trainer-16",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-16",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "trainer-16",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "replica-16",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-16",
+              1,
+              "42"
+            ],
+            [
+              "trainer-16",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-16",
+              1,
+              "42"
+            ],
+            [
+              "trainer-16",
+              1,
+              "41"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "trainer",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "trainer-17",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "trainer-17",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-17",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "trainer-17",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-17",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "trainer-17",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "replica-17",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-17",
+              1,
+              "42"
+            ],
+            [
+              "trainer-17",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-17",
+              1,
+              "42"
+            ],
+            [
+              "trainer-17",
+              1,
+              "41"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "replica",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "replica-18",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "replica-18",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-18",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "replica-18",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-18",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "replica-18",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "trainer-18",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-18",
+              1,
+              "41"
+            ],
+            [
+              "trainer-18",
+              1,
+              "42"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-18",
+              1,
+              "41"
+            ],
+            [
+              "trainer-18",
+              1,
+              "42"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "replica",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "replica-19",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "replica-19",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-19",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "replica-19",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-19",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "replica-19",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "trainer-19",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-19",
+              1,
+              "41"
+            ],
+            [
+              "trainer-19",
+              1,
+              "42"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-19",
+              1,
+              "41"
+            ],
+            [
+              "trainer-19",
+              1,
+              "42"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "trainer",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "trainer-20",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "trainer-20",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-20",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "trainer-20",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-20",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "trainer-20",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "replica-20",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-20",
+              1,
+              "42"
+            ],
+            [
+              "trainer-20",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-20",
+              1,
+              "42"
+            ],
+            [
+              "trainer-20",
+              1,
+              "41"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "replica",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "replica-21",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "replica-21",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-21",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "replica-21",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-21",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "replica-21",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "trainer-21",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-21",
+              1,
+              "41"
+            ],
+            [
+              "trainer-21",
+              1,
+              "42"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-21",
+              1,
+              "41"
+            ],
+            [
+              "trainer-21",
+              1,
+              "42"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "replica",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "replica-22",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "replica-22",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-22",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "replica-22",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-22",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "replica-22",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "trainer-22",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-22",
+              1,
+              "41"
+            ],
+            [
+              "trainer-22",
+              1,
+              "42"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-22",
+              1,
+              "41"
+            ],
+            [
+              "trainer-22",
+              1,
+              "42"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "replica",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "replica-23",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "replica-23",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-23",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "replica-23",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-23",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "replica-23",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "trainer-23",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-23",
+              1,
+              "41"
+            ],
+            [
+              "trainer-23",
+              1,
+              "42"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-23",
+              1,
+              "41"
+            ],
+            [
+              "trainer-23",
+              1,
+              "42"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "trainer",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "trainer-24",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "trainer-24",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-24",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "trainer-24",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-24",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "trainer-24",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "replica-24",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-24",
+              1,
+              "42"
+            ],
+            [
+              "trainer-24",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-24",
+              1,
+              "42"
+            ],
+            [
+              "trainer-24",
+              1,
+              "41"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "replica",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "replica-25",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "replica-25",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-25",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "replica-25",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-25",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "replica-25",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "trainer-25",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-25",
+              1,
+              "41"
+            ],
+            [
+              "trainer-25",
+              1,
+              "42"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-25",
+              1,
+              "41"
+            ],
+            [
+              "trainer-25",
+              1,
+              "42"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "replica",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "replica-26",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "replica-26",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-26",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "replica-26",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-26",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "replica-26",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "trainer-26",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-26",
+              1,
+              "41"
+            ],
+            [
+              "trainer-26",
+              1,
+              "42"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-26",
+              1,
+              "41"
+            ],
+            [
+              "trainer-26",
+              1,
+              "42"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "trainer",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "trainer-27",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "trainer-27",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-27",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "trainer-27",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-27",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "trainer-27",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "replica-27",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-27",
+              1,
+              "42"
+            ],
+            [
+              "trainer-27",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-27",
+              1,
+              "42"
+            ],
+            [
+              "trainer-27",
+              1,
+              "41"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "replica",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "replica-28",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "replica-28",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-28",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "replica-28",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-28",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "replica-28",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "trainer-28",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-28",
+              1,
+              "41"
+            ],
+            [
+              "trainer-28",
+              1,
+              "42"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-28",
+              1,
+              "41"
+            ],
+            [
+              "trainer-28",
+              1,
+              "42"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "trainer",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "trainer-29",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "trainer-29",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-29",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "trainer-29",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-29",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "trainer-29",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "replica-29",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-29",
+              1,
+              "42"
+            ],
+            [
+              "trainer-29",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-29",
+              1,
+              "42"
+            ],
+            [
+              "trainer-29",
+              1,
+              "41"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "trainer",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "trainer-30",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "trainer-30",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-30",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "trainer-30",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-30",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "trainer-30",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "replica-30",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-30",
+              1,
+              "42"
+            ],
+            [
+              "trainer-30",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-30",
+              1,
+              "42"
+            ],
+            [
+              "trainer-30",
+              1,
+              "41"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "winner": "trainer",
+      "trace": [
+        {
+          "event": "race",
+          "live": [
+            [
+              "trainer-31",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": []
+        },
+        {
+          "event": "write-denied",
+          "live": [
+            [
+              "trainer-31",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-31",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "reuse-denied",
+          "live": [
+            [
+              "trainer-31",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "trainer-31",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "drain",
+          "live": [],
+          "writes": [
+            [
+              "trainer-31",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "handoff",
+          "live": [
+            [
+              "replica-31",
+              1,
+              1,
+              600,
+              1600,
+              8,
+              50
+            ]
+          ],
+          "writes": [
+            [
+              "replica-31",
+              1,
+              "42"
+            ],
+            [
+              "trainer-31",
+              1,
+              "41"
+            ]
+          ]
+        },
+        {
+          "event": "closed",
+          "live": [],
+          "writes": [
+            [
+              "replica-31",
+              1,
+              "42"
+            ],
+            [
+              "trainer-31",
+              1,
+              "41"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -166,3 +166,12 @@ class SharedPool(unittest.TestCase):
                 data["archive"] = "changed"
             with self.subTest(case=case),self.assertRaises(ValueError):
                 check(data,"lab")
+
+    def test_github_receipts(self):
+        from hashlib import sha256
+        from storage_review import check
+        raw = Path(__file__).with_name("examples").joinpath("storage-51288242085.json").read_bytes()
+        self.assertEqual(sha256(raw).hexdigest(),"620546e7121a1ff01b10d3b5810adf2dcbe92ca0f312ac789dc78eff44eb2de7")
+        result = check(json.loads(raw),"65f0ba6b8fbae5d8df9ba75605574432edcc4a6e")
+        self.assertEqual(result["wins"],dict(trainer=14,replica=18))
+        self.assertFalse(result["release"])
