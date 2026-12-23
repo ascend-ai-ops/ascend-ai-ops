@@ -64,6 +64,8 @@ python3 -B -m unittest test_lease_ledger test_lease_bill
 
 ## 观测回放与训练提交
 
+[后续同场试验](confluence.md)已把以下回放升级为实时抓取决策，沿用相同的训练提交与撤销顺序。另外加入回环 TCP、副本回读、告警争用和持续推理。物理网元与阵列仍未接入。
+
 [监控工作流](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/51275937813)先生成 11 帧原始指标。[训练工作流](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/51276807463)读取校验后的归档并重算每帧路径。回放过程只在隔离容器内以路径名标识租约持有人。资源指标和采集时序来自前一轮合成站点试验，训练使用真实的微型 CPU 策略。监控和训练分两轮执行，没有在单个物理网络中同时施压。
 
 | 训练阶段 | [进度账本](../examples/routed-51276807463.json) |

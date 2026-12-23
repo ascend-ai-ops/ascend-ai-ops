@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[同场试验与原始回执](docs/confluence.md)同时运行 Ray 训推、Prometheus、Grafana、告警和文件复制。运行 `python3 -B -m unittest test_shared_link test_confluence test_service_budget test_transfer_budget` 核对事件时钟、传输预算、回收和冲正。运行 `python3 -B queue_questions.py` 复核评价规则在哪些场景失效。硬件网络及存储状态为合成输入。
+
 [CPU 数值对照](docs/engine-lab.md)保留一次 CI 漏报与一次修复后的五组复测。运行 `python3 -B -m unittest test_repeat_contract test_repeat_archive` 检查同起点、同机重跑和退出状态。跨主机训练漂移仍待定位。
 
 [网口、共享存储和文件系统](observability/README.md)的 11 帧合成指标已通过 Prometheus 与 Grafana 采集，再用于[训练租约回放](docs/training-lease.md)。4 次计算产生 2 步有效进度。运行 `python3 -B -m unittest test_path_metrics test_path_archive test_routed_archive`。跨轮模型摘要存在差异，不能宣称跨主机逐位复现。
