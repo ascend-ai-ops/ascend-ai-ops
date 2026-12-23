@@ -35,10 +35,10 @@ def draw(rev,key,label,modes):
     return data
 
 
-def predict(d,decision,api):
+def predict(d,decision,api,*,clock=None):
     contract = api.Contract(**CONTRACT)
     rows = features(d,decision)
-    issued = time.monotonic_ns()
+    issued = (clock or time.monotonic_ns)()
     arms = {}
     for arm,x in rows.items():
         host = dict(allocation(d),arm=arm)
