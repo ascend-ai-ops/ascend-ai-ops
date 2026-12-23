@@ -1,0 +1,92 @@
+"""Reconstruct queue snapshots from receipt intervals, independent of dispatch decisions."""
+from collections import Counter
+from delivery_pressure import ARMS,SITES,SIZE,THRESHOLD
+from slot_protocol import MS,sha
+from slot_review import need
+
+
+def verify_pressure(case,row):
+    events = row["events"]
+    queued = [e for e in events if e.get("answer") is not None]
+    need(events[case["at"]] in queued and events[16] in queued,"missing comparison")
+    need(all(("flush" in e)==(e["index"]==case["at"] and case["site"]=="flush") and
+             ("transport" in e)==(e["index"]==case["at"] and case["site"]=="transport")
+             for e in events),"wrong intervention")
+    costs = Counter()
+    lanes = {}
+    last = {}
+    clocks = set()
+    for e in sorted(queued,key=lambda item:item["enqueued"]):
+        i = e["index"]
+        at,start,release = e["enqueued"],e["started"],e["released"]
+        need(e["returned"]<=at<=start<=e["writing"]<=e["finished"]<=release<=row["finish"]
+             and at not in clocks and release not in clocks and at<release,"pressure clocks")
+        clocks.update((at,release))
+        active = [other["enqueued"] for other in queued if other["lane"]=="normal"
+                  and other["enqueued"]<at<other["released"]]
+        age = at-min(active,default=at)
+        separate = i%16==0 and (case["mode"]=="dedicated" or
+                                case["mode"]=="adaptive" and age>=THRESHOLD)
+        lane = "priority" if separate else "normal"
+        need(e["age"]==age and e["lane"]==lane,"queue snapshot or decision")
+        need(lanes.setdefault(lane,e["writer_id"])==e["writer_id"] and
+             start>=last.get(lane,0),"concurrent lane")
+        last[lane] = release
+        costs["diverted"] += int(separate)
+        if i==16:
+            costs["queue16_ns"] += start-at
+            costs["diverted16"] += int(separate)
+            costs["writer_busy16"] += int(age>=THRESHOLD)
+        if i!=case["at"]:
+            continue
+        costs["probes"] += 1
+        delay = case["ms"]*MS
+        if case["site"]=="writer":
+            need(e["writing"]-start>=delay,"writer hold")
+        if case["site"]=="flush":
+            a,b,c,d,f,n,dev,body = e["flush"]
+            need(start<=a<=b<=c<=d<=f<=e["writing"] and c-b>=delay
+                 and n==SIZE and type(dev)==int and body==sha(e["answer"][-1]),"file barrier")
+            costs["fsync_ns"] += d-c
+        if case["site"]=="transport":
+            a,b,c,d,body = e["transport"]
+            need(e["returned"]<=a<=b<=c<=d<=at and c-b>=delay
+                 and body==sha(e["answer"][-1]),"transfer barrier")
+            costs["roundtrip_ns"] += d-a
+    need(len(lanes)==len(set(lanes.values())),"not independent")
+    return costs
+
+
+def decisions(groups):
+    out = {}
+    for site in SITES:
+        totals = {}
+        cases = {}
+        for policy in ARMS:
+            rows = {k.rsplit("/",1)[0]:v for k,v in groups.items()
+                    if k.startswith(site+"/") and k.endswith("/"+policy)}
+            need(len(rows)==6 and all(v["windows"]==v["probes"]==2 for v in rows.values()),"incomplete block")
+            cases[policy] = rows
+            t = Counter()
+            for row in rows.values():
+                t.update(row)
+            t["timely"] = t["accept"]-t["late"]
+            totals[policy] = t
+        reasons = []
+        auto = totals["adaptive"]
+        if auto["priority_missed"] or auto["train_late"]:
+            reasons.append("service floor")
+        for policy in ("shared","dedicated"):
+            for key,counts in cases["adaptive"].items():
+                for name in ("train_late","priority_missed","ordinary_missed"):
+                    if counts[name]>cases[policy][key][name]:
+                        reasons.append("/".join((policy,key,name)))
+        if auto["timely"]<=totals["shared"]["timely"]:
+            reasons.append("no gain over shared")
+        if auto["timely"]<totals["dedicated"]["timely"]:
+            reasons.append("below dedicated")
+        if not 0<auto["diverted"]<totals["dedicated"]["diverted"]:
+            reasons.append("no selective exposure")
+        out[site] = dict(results=totals,reasons=reasons,status="reject" if reasons else "review",
+                         restore="shared",release=False)
+    return out

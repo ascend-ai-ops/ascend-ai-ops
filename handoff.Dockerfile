@@ -2,3 +2,4 @@ COPY handoff_live.py handoff_contract.py handoff_store.py ./
 COPY delivery_protocol.py ./
 COPY handoff_review.py slot_review.py ./
 COPY delivery_lanes.py ./
+COPY delivery_pressure.py pressure_review.py ./
