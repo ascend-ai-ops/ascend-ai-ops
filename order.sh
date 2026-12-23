@@ -8,6 +8,7 @@ if [[ -n "${METER_LAYOUT:-}" ]]; then
   key="$key-$METER_GROUP"
   if [[ -n "${METER_RECOVERY:-}" ]]; then
     [[ "$METER_RECOVERY" =~ ^(cold|warm)$ && "$METER_PROTOCOL" == slices && "$METER_LAYOUT" == sliced ]]
+    if [[ "${METER_BOUNDED:-}" == 1 ]]; then key="$key-bounded"; fi
     key="$key-$METER_RECOVERY"
   fi
   key="$key-$METER_LAYOUT"
@@ -18,6 +19,7 @@ volume=""
 cleanup() {
   docker unpause "$name-grafana" >/dev/null 2>&1 || true
   docker rm -f "$name-grafana" "$name-prom" "$name" >/dev/null 2>&1 || true
+  if [[ -n "${spare:-}" ]]; then docker rm -f "$spare" >/dev/null 2>&1 || true; fi
   if [[ -n "$volume" ]]; then docker volume rm "$volume" >/dev/null; fi
   rm -rf "$signals"
 }
@@ -29,7 +31,17 @@ if [[ -n "${METER_RECOVERY:-}" ]]; then
   mount=(--mount "type=volume,src=$volume,dst=/meter" -e METER_RECOVERY="$METER_RECOVERY")
 fi
 docker build -f order.Dockerfile -t "$name" .
-docker run -d --name "$name" "${mount[@]}" -v "$signals:/signals" -e METER_LAYOUT="${METER_LAYOUT:-}" -e STOP_PATH="${STOP_PATH:-}" -e INFLIGHT="${INFLIGHT:-0}" -e ORDER_OUTAGE="${ORDER_OUTAGE:-0}" --network none --init --cpus=2 --memory=6g --shm-size=512m \
+cpus=2
+memory=6144m
+spare=""
+if [[ "${METER_BOUNDED:-}" == 1 && "$METER_RECOVERY" == warm ]]; then
+  cpus=1.75
+  memory=6112m
+  spare=$(docker run -d --mount "type=volume,src=$volume,dst=/meter" --network none --read-only \
+    --cpus=0.25 --memory=32m --memory-swap=32m "$name" python -B meter_takeover.py listen "$key")
+  mount+=(-e METER_ISOLATED=1)
+fi
+docker run -d --name "$name" "${mount[@]}" -v "$signals:/signals" -e METER_LAYOUT="${METER_LAYOUT:-}" -e STOP_PATH="${STOP_PATH:-}" -e INFLIGHT="${INFLIGHT:-0}" -e ORDER_OUTAGE="${ORDER_OUTAGE:-0}" --network none --init --cpus="$cpus" --memory="$memory" --shm-size=512m \
   -e ORDER_RUN="$key" -e GITHUB_SHA="$GITHUB_SHA" -e GF_SECURITY_ADMIN_PASSWORD="$secret" "$name" sleep 540
 docker run -d --name "$name-prom" --network "container:$name" \
   -v "$PWD/evening.yml:/etc/prom.yml:ro" prom/prometheus:v3.5.0 \
@@ -62,12 +74,20 @@ if [[ "${INFLIGHT:-0}" == 1 && "${ORDER_OUTAGE:-0}" == 2 ]]; then
   fi
 fi
 if [[ -n "$volume" ]]; then
+  extra=()
+  if [[ "${METER_BOUNDED:-}" == 1 ]]; then
+    if [[ -n "$spare" ]]; then
+      [[ "$(timeout 15 docker wait "$spare")" == 42 ]]
+    fi
+    docker inspect --format '{{.Id}} {{.HostConfig.NanoCpus}} {{.HostConfig.Memory}} {{.HostConfig.MemorySwap}} {{.HostConfig.NetworkMode}} {{.State.OOMKilled}} {{.State.ExitCode}} {{.State.Status}}' "$name" ${spare:+"$spare"} >"$signals/containers"
+    extra=("$signals/containers")
+  fi
   docker rm -f "$name-grafana" "$name-prom" >/dev/null
   docker rm -f "$name" >/dev/null
   docker run --rm --network none --read-only --memory=256m --cpus=1 \
     --mount "type=volume,src=$volume,dst=/meter,readonly" "$name" \
     python -B meter_takeover.py verify > "$signals/volume.json"
-  python3 -B takeover_review.py order.json "$GITHUB_SHA" "$key" "$METER_RECOVERY" "$signals/volume.json" | tee -a "$GITHUB_STEP_SUMMARY"
+  python3 -B takeover_review.py order.json "$GITHUB_SHA" "$key" "$METER_RECOVERY" "$signals/volume.json" "${extra[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
   exit 0
 fi
 python3 -B "$review" order.json "$GITHUB_SHA" "$key" "${flags[@]}" | tee -a "$GITHUB_STEP_SUMMARY"

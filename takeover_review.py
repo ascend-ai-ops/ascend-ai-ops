@@ -11,7 +11,28 @@ from meter_review import inspect_order,ordered,positive
 SEQUENCES = {"A":("cold","warm"),"B":("warm","cold")}
 
 
-def inspect(data,rev,key,mode):
+def containers(data,isolated):
+    rows = data["containers"]
+    require(len(rows)==(2 if isolated else 1),"wrong container count")
+    ids = set()
+    for i,(uid,cpu,ram,swap,network,oom,code,state) in enumerate(rows):
+        require(re.fullmatch("[0-9a-f]{64}",uid) and uid not in ids and network=="none" and
+                oom=="false","unexpected container")
+        ids.add(uid)
+        if i==0:
+            require((int(cpu),int(ram),code,state)==
+                    (1750000000 if isolated else 2000000000,(6112 if isolated else 6144)*2**20,
+                     "0","running"),"wrong primary limit")
+        else:
+            require((int(cpu),int(ram),int(swap),code,state)==
+                    (250000000,32*2**20,32*2**20,"42","exited"),"wrong spare limit or exit")
+
+
+def inspect(data,rev,key,mode,*,bounded=False):
+    isolated = bounded and mode=="warm"
+    require(("containers" in data)==bounded,"missing or unexpected host proof")
+    if bounded:
+        containers(data,isolated)
     require(mode in ("cold","warm") and key.endswith("-"+mode+"-sliced"),"wrong launch policy")
     r = inspect_order(data,rev,key,"sliced")
     interruption = data["interruption"]
@@ -28,7 +49,7 @@ def inspect(data,rev,key,mode):
     ids = [first["pid"],second["pid"]]
     used = set(map(int,data["owners"])) | {pid for pid,_ in data["dispatch"]["exits"]}
     require(positive(*ids) and len(set(ids))==2 and not used.intersection(ids)
-            and first["exit"]==41 and second["exit"]==42,"unexpected writer lifecycle")
+            and first["exit"]==41 and ("exit" not in second if isolated else second["exit"]==42),"unexpected writer lifecycle")
     require(ordered(first["started"],first["ready"],data["window"][0],chunks[0]["start"],
                     chunks[3]["committed"],first["in_transaction"],first["observed"],
                     anchor["at"],h["rejected"],chunks[4]["start"],chunks[7]["ending"],
@@ -36,7 +57,14 @@ def inspect(data,rev,key,mode):
             writer["committed"]==h["confirmed"],"lost acknowledgement ordering")
     require(positive(second["cpu"],second["peak_kib"]) and
             ordered(second["started"],second["ready"],anchor["at"]),"standby resources")
-    if mode=="cold":
+    if isolated:
+        sample = chunks[6]["usage_sample"]
+        require(second["run"]==key and second["cap"]==32*2**20 and
+                ordered(second["ready"],first["started"],first["ready"],second["connected"],data["window"][0])
+                and ordered(chunks[6]["committed"],sample["at"],chunks[7]["start"])
+                and positive(sample["current"],sample["cpu"],sample["peak_kib"])
+                and sample["cpu"]>=second["cpu"],"unverified standby")
+    elif mode=="cold":
         require(first["observed"]<second["started"],"not on demand")
     else:
         require(first["ready"]<second["started"]<second["ready"]<data["window"][0],"not prestarted")
@@ -66,7 +94,8 @@ def inspect(data,rev,key,mode):
                              history=history,scope=meter["scope"],entries=data["dispatch"]["entries"],
                              load_digest=io["digest"],read_only=True,at=volume["at"])),
             "mount or receipt readback mismatch")
-    return dict(mode=mode,alarm_ns=r["alarm_ns"],late=r["late"],meter_ns=r["meter_ns"],
+    extra = dict(active_peak_kib=sample["peak_kib"],active_cgroup_bytes=sample["current"]) if isolated else {}
+    return dict(**extra,mode=mode,alarm_ns=r["alarm_ns"],late=r["late"],meter_ns=r["meter_ns"],
                 ordinary_max_ns=max(r["ordinary_ns"]),priority_timeout=r["priority_timeout"],
                 takeover_ns=anchor["at"]-first["observed"],confirmed_ns=h["confirmed"]-chunks[-1]["ending"],
                 prestart_ns=max(0,first["observed"]-second["ready"]),syncs=len(during),
@@ -74,7 +103,7 @@ def inspect(data,rev,key,mode):
                 billed=r["usage"],training=r["units"],release=False)
 
 
-def compare(orders,rev,key):
+def compare(orders,rev,key,*,bounded=False):
     require(set(orders)==set(SEQUENCES),"incomplete experiment")
     hosts,volumes = set(),set()
     results = {}
@@ -89,7 +118,8 @@ def compare(orders,rev,key):
         results[group] = {}
         for mode in sequence:
             order = rows[mode]
-            results[group][mode] = inspect(order,rev,key+"-"+group+"-"+mode+"-sliced",mode)
+            trial = key+"-"+group+("-bounded" if bounded else "")+"-"+mode+"-sliced"
+            results[group][mode] = inspect(order,rev,trial,mode,bounded=bounded)
             volumes.add(order["volume_check"]["authority"][0][1])
     require(len(volumes)==4,"reused order volume")
     # Synthetic acceptance limits for the experiment. No automatic deployment.
@@ -101,7 +131,8 @@ def compare(orders,rev,key):
                 ("ordinary",warm["ordinary_max_ns"]<=250_000_000),
                 ("billing",warm["meter_ns"]<=500_000_000 and warm["meter_ns"]<cold["meter_ns"]),
                 ("recovery",warm["takeover_ns"]<cold["takeover_ns"]),
-                ("memory",warm["startup_peak_kib"]<=32768)):
+                ("memory",warm["startup_peak_kib"]<=32768 and (not bounded or
+                 (warm["active_peak_kib"]<=32768 and warm["active_cgroup_bytes"]<=32*2**20)))):
             if not ok:
                 veto.append([host,check])
     return dict(results=results,veto=veto,paired_gate=not veto,release=False)
@@ -110,13 +141,15 @@ def compare(orders,rev,key):
 if __name__=="__main__":
     path,rev,key,mode = sys.argv[1:5]
     root = Path(path)
-    if mode=="compare":
+    if mode in ("compare","bounded"):
         orders = {g:{m:json.loads((root/("recovery-"+g)/(m+".json")).read_bytes()) for m in seq}
                   for g,seq in SEQUENCES.items()}
-        result = compare(orders,rev,key)
+        result = compare(orders,rev,key,bounded=mode=="bounded")
     else:
         data = json.loads(root.read_bytes())
         data["volume_check"] = json.loads(Path(sys.argv[5]).read_bytes())
+        if len(sys.argv)==7:
+            data["containers"] = [line.split() for line in Path(sys.argv[6]).read_text().splitlines()]
         root.write_text(json.dumps(data,sort_keys=True))
-        result = inspect(data,rev,key,mode)
+        result = inspect(data,rev,key,mode,bounded=len(sys.argv)==7)
     print(json.dumps(result,sort_keys=True))

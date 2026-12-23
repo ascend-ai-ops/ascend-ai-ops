@@ -64,8 +64,9 @@ def resources():
     return dict(cpu=process_time_ns(),peak_kib=rss//1024 if sys.platform=="darwin" else rss)
 
 
-def worker(path,run):
-    send(dict(pid=os.getpid(),ready=now(),**resources()))
+def worker(path,run,external=False):
+    if not external:
+        send(dict(pid=os.getpid(),ready=now(),**resources()))
     for line in sys.stdin:
         vol,epoch,index = json.loads(line)
         class Marker:
@@ -78,7 +79,56 @@ def worker(path,run):
         result = stage(path,run,index,opened=Marker(),delay=.0375,binding=Binding(str(path),vol,epoch))
         if index==7:
             os._exit(42)  # Commit succeeded. Only a readback can tell the supervisor.
+        if index==6 and external:
+            result["usage_sample"] = dict(current=int(Path("/sys/fs/cgroup/memory.current").read_text()),
+                                          at=now(),**resources())
         send(result)
+
+
+def serve_socket(path,run):
+    import socket
+    started = now()
+    with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as listener:
+        listener.bind(str(path.with_name("spare.sock")))
+        listener.listen(1)
+        ready = now()
+        listener.settimeout(240)
+        client,_ = listener.accept()
+        with client:
+            sys.stdin,sys.stdout = client.makefile("r"),client.makefile("w")
+            send(dict(pid=os.getpid(),ready=ready,started=started,run=run,connected=now(),
+                      cap=int(Path("/sys/fs/cgroup/memory.max").read_text()),**resources()))
+            worker(path,run,external=True)
+
+
+class Standby:
+    def __init__(self,path,run):
+        import socket
+        self.sock = socket.socket(socket.AF_UNIX,socket.SOCK_STREAM)
+        self.sock.settimeout(8)
+        self.sock.connect(str(path.with_name("spare.sock")))
+        self.incoming,self.outgoing = self.sock.makefile("r"),self.sock.makefile("w")
+        self.info = self.read()
+        if self.info["run"]!=run:
+            raise RuntimeError("wrong standby")
+
+    def read(self):
+        return json.loads(self.incoming.readline())
+
+    def post(self,binding,index):
+        self.outgoing.write(json.dumps([binding.volume,binding.epoch,index])+"\n")
+        self.outgoing.flush()
+
+    def exited(self,code):
+        # Only the host can verify the other container's exit code.
+        if code!=42 or self.incoming.read():
+            raise RuntimeError("unexpected completion")
+        self.info.update(observed=now())
+
+    def close(self):
+        self.incoming.close()
+        self.outgoing.close()
+        self.sock.close()
 
 
 class Writer:
@@ -153,7 +203,9 @@ class Recovery:
         self.file = identity(path)
         self.first = configure(path)
         self.active = Writer(path,run)
-        self.next = Writer(path,run) if mode=="warm" else None
+        self.next = None
+        if mode=="warm":
+            self.next = Standby(self.path,run) if os.environ.get("METER_ISOLATED")=="1" else Writer(path,run)
 
     def execute(self,ready,reply):
         try:
@@ -222,7 +274,9 @@ class Recovery:
 
 
 if __name__=="__main__":
-    if sys.argv[1:]==["verify"]:
+    if sys.argv[1]=="listen":
+        serve_socket(Path("/meter/alarms.db"),sys.argv[2])
+    elif sys.argv[1:]==["verify"]:
         path = Path("/meter/alarms.db")
         image = snapshot(path)
         image.update(load_digest=sha256(path.with_name("load.bin").read_bytes()).hexdigest(),
