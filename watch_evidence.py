@@ -21,5 +21,21 @@ def replay(data):
     return audit(data["result"],REV,data["key"])
 
 
+LATER = "51457382812"
+LATER_REV = "bd971e32da7914bfbd103ec41e3945b9009a00d2"
+LATER_PIN = "4cfefaf8e4458c352f32352441e9a598fce95f4c96add2e0e1403c0d916049ef"
+
+
+def followup():
+    return json.loads((ROOT/f"watch-{LATER}.json").read_bytes())
+
+
+def verify_followup(data):
+    require(data["key"]==LATER+"-1" and data["sha"]==LATER_REV and fingerprint(data)==LATER_PIN,
+            "changed follow-up archive")
+    return audit(data["result"],LATER_REV,data["key"],with_veto=True)
+
+
 if __name__=="__main__":
     print(json.dumps(replay(load()),sort_keys=True))
+    print(json.dumps(verify_followup(followup()),sort_keys=True))

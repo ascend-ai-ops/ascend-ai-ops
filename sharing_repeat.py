@@ -6,6 +6,7 @@ from alarm_review import require,same
 from cpu_sharing import MODES
 from cpu_sharing_review import compare
 from cut_review import fingerprint
+from quota_cadence_review import vote
 from sharing_evidence import ROOT,load,replay,table
 
 SECOND = "51456137873"
@@ -34,6 +35,22 @@ def summarize(report):
     return result
 
 
+def deviations(report,mode):
+    gaps = []
+    for host,pairs in report["pairs"].items():
+        for arm,d in pairs.items():
+            for i,(base,candidate) in enumerate(zip(d["free"],d[mode])):
+                reasons = vote(base,candidate)
+                if not reasons:
+                    continue
+                other = d["free"][1-i]
+                gaps.append(dict(host=host,arm=arm,pass_number=i+1,veto=reasons,
+                    missed=180-candidate["timely"],protected_lost=len(set(base["protected"])-set(candidate["protected"])),
+                    p95_ns=candidate["p95_ns"],steps=candidate["steps"],floor=(9*base["steps"]+9)//10,
+                    other_floor=(9*other["steps"]+9)//10,throttled=candidate["nr_throttled"]))
+    return gaps
+
+
 def audit(first,second):
     development = replay(first)
     require(second["key"]==SECOND+"-1" and second["rev"]==first["rev"] and fingerprint(second)==PIN,
@@ -46,7 +63,8 @@ def audit(first,second):
     require(same(trial,second["decision"]),"different repeat verdict")
     advance = trial["summary"][frozen[0]]["decision"]=="retest"
     return dict(first=summarize(development),second=summarize(trial),review=trial["summary"],
-                selected=frozen[0],action="independent-pilot-review" if advance else "keep-reference",release=False)
+                selected=frozen[0],failures=deviations(trial,frozen[0]),
+                action="independent-pilot-review" if advance else "keep-reference",release=False)
 
 
 def denied_table():

@@ -31,6 +31,14 @@ def millis():
     return time.time_ns()//1_000_000
 
 
+class Collector(ThreadingHTTPServer):
+    failures = 0
+
+    def handle_error(self,request,client_address):
+        self.failures += 1
+        super().handle_error(request,client_address)
+
+
 class Export(BaseHTTPRequestHandler):
     def log_message(self,*args):
         pass
@@ -51,9 +59,10 @@ class Export(BaseHTTPRequestHandler):
 def live():
     from observability.live import api,wait,query
     expected = table(replay(load()))
-    server = ThreadingHTTPServer(("127.0.0.1",8102),Export)
+    denied = denied_table()
+    server = Collector(("127.0.0.1",8102),Export)
     server.stage,server.verified = (WITH_VETO[0],0),expected
-    server.denied = denied_table()
+    server.denied = denied
     Thread(target=server.serve_forever,daemon=True).start()
     proc = None
     events = []
@@ -104,6 +113,7 @@ def live():
             events.append(dict(case=case,rows=rows,now=now,gauges=gauges,decision=decision,receipt=receipt))
             print(case,decision,flush=True)
         require(proc is None,"orphan reader")
+        require(server.failures==0,"exporter connection failure")
         out = dict(events=events,rev=os.environ["GITHUB_SHA"],key=os.environ["RUN_KEY"],exprs=exprs,release=False)
         Path("/tmp/watch.json").write_text(json.dumps(out,separators=(",",":")))
     finally:

@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[同核与训练优先级复测](docs/cpu-sharing.md)共 128 窗。运行 `python3 -B sharing_repeat.py` 重建原始配对、训练门槛和失败清单。`python3 -B watch_evidence.py` 核对 [Prometheus 与 Grafana](observability/README.md) 的两次采集回放、只读进程和复测否决。
+
 [两种撤回顺序与两条对照路径](docs/rollback-cross.md)及[同模型推理优化](docs/query-pair.md)各有 64 窗，运行 `python3 -B paired_archives.py`。用 `python3 -B query_work.py` 复算矩阵乘加量。独立的双节点报告使用 `python3 -B ray_query_receipt.py ../ray-ascend` 核验，子仓提交为 `5b1b39b`。[配额周期](docs/quota-cadence.md)运行 `python3 -B cadence_evidence.py`。
 
 [重复对照](docs/paired-control.md)用 `python3 -B paired_evidence.py` 重放 36 窗。[调度策略与提案方法](docs/dispatch-policy.md)用 `python3 -B proposal_replay.py` 核验 72 窗和撤回依据，`python3 -B question_candidates.py` 输出待审问题。`python3 -B withdrawal_evidence.py` 独立核对两种顺序的 8 次回退、960 次尝试和 720 个原始批次。

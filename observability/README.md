@@ -1,5 +1,15 @@
 # Prometheus 与 Grafana 服务联调
 
+## 共享 CPU 下的候选复核
+
+[六个 Grafana 面板](sharing.json)按执行机和调度配置展示按时交付、重点交付、训练步数、推理线程等待、出现限流的窗口和全部检查通过的窗口。采集使用[专用 Prometheus 配置](sharing.yml)。每个点对应一次已完成的实验汇总。查询链路为真实服务，历史负载以[两轮 CPU 记录](../docs/cpu-sharing.md)回放，资源池历史和授权事件为实验输入。
+
+[第一轮](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/51456417795)经 Grafana 数据源代理读取原始序列，逐个执行面板查询。核对 24 个阶段和 8 个独立只读进程。缺少训练步数、过期数据、重复序号、可用带宽变化、导出端 503、人工接管、撤权和关闭都要求退出。要重新启动，须连续两次取得完整且新鲜的授权数据。[原始回执](../examples/watch-51456417795.json)记录查询、进程标识与退出结果。
+
+[第二轮](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/51457382812)在复测失败后引入独立审核结果。[30 阶段记录](../examples/watch-51457382812.json)中，第 9 个只读进程在收到复测否决时退出，随后两次首轮数据回放均未重新开启它。该次作业在开始记录前出现过一次连接中断。后续先完成证据复算再监听端口，导出端处理请求出现异常时整轮作业失败。只读进程执行的是原始证据复算。该实验没有修改生产业务、模型副本或调度权限。当前否决状态只在同一控制进程中保持。跨控制器重启和双机切换需要独立持久化与恢复验收。
+
+[工作流](../.github/workflows/sharing-watch.yml) · [审核程序](../sharing_watch_review.py)
+
 [监控进程中断演练](../docs/outage.md)分别核对 Grafana 暂停、Prometheus 退出、导出端返回 503 和迟到的健康答复。主监控没有应答时保留未知状态，避免将无数据转换成零负载。
 
 [工单接收与计量](recipient.json)通过 [recipient 工作流](../.github/workflows/recipient.yml) 复核十二个阶段。新旧接收端证据、获批补发、已入账争议单分别统计。工单侧不可达和监控抓取失败是两种独立状态。详见[恢复演练](../docs/recipient.md)。
