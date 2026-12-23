@@ -18,6 +18,14 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -B -m unittest -v
+      - run: python3 -B checkpoint_lab.py
+      - run: python3 -B checkpoint_review.py "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checkpoint
+          path: checkpoint.json
+          retention-days: 14
+          if-no-files-found: error
       - run: python3 -B proposal.py
       - uses: actions/upload-artifact@v4
         with:
@@ -56,3 +64,16 @@ jobs:
           retention-days: 14
           if-no-files-found: error
       - run: python3 -B holdout_review.py "$GITHUB_SHA" "$GITHUB_RUN_ID"
+  independent-review:
+    needs: timed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: inputs
+      - run: python3 -B method_review.py inputs "$GITHUB_SHA" "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
