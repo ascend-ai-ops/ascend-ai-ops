@@ -73,7 +73,7 @@ def send(conn, kind, payload):
         raise IOError("missing ACK")
 
 
-def transfer(data, path, phase, mode, notify, scenario):
+def transfer(data, path, phase, mode, notify, scenario, offsets=(10,40,120,420)):
     """Inject a control request near startup and four during the slow interval."""
     sender = Sender(mode)
     separate = mode=="separate" and bool(data)
@@ -130,7 +130,7 @@ def transfer(data, path, phase, mode, notify, scenario):
                 continue
             n = sender.length(pos,len(data)-pos)
             if pos==scenario[0]:
-                for ms in (10,40,120,420):
+                for ms in offsets:
                     schedule(start+ms*1_000_000)
             send(main,b"D",data[pos:pos+n])
             end = clock()

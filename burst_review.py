@@ -18,14 +18,15 @@ def wire(sent, received, durations):
         end = b
 
 
-def check_link(event, mode, i, service, lower, upper, arm):
+def check_link(event, mode, i, service, lower, upper, arm, limit=None):
     link = event["link"]
     size = link["bytes"]
     packets = link["packets"]
     separate = mode=="separate" and size>0
     edge,fast,slow = event["scenario"]
+    slow_min,slow_max = (310,390) if limit is None else (limit-20,limit)
     require(edge in (32768,65536) and all(type(r) is int and r%1_000_000==0 for r in (fast,slow))
-            and 24e6<=fast<=48e6 and 310e6<=slow<=390e6,"invalid pace envelope")
+            and 24e6<=fast<=48e6 and slow_min*1e6<=slow<=slow_max*1e6,"invalid pace envelope")
     first,done = link["arrival"],link["complete"]
     require(lower<=first<done<upper,"transfer window")
     require(type(size) is int and (size==0 or edge+32768<size<=4194304),"file size")
@@ -47,7 +48,8 @@ def check_link(event, mode, i, service, lower, upper, arm):
         service_cost.append((n*rate+16383)//16384)
         cursor += n
     require(cursor==size and (not size or change is not None),"data coverage")
-    releases = [first] if not size else [first+3_000_000]+[change+v*1_000_000 for v in (10,40,120,420)]
+    offsets = (10,40,120,420) if limit is None else (10,40,100,200)
+    releases = [first] if not size else [first+3_000_000]+[change+v*1_000_000 for v in offsets]
     alarms = link["alarms"]
     require(len(alarms)==len(releases),"missing alarm pair")
     last = first
@@ -87,6 +89,7 @@ def audit(data,commit):
     schedule = [(f"{i}-{m}",m) for i,order in enumerate((POLICIES,POLICIES[::-1])) for m in order]
     require([(r["arm"],r["mode"]) for r in rows]==schedule,"missing or reordered policy")
     result = {}
+    completed = 0
     for index,row in enumerate(rows):
         if index:
             previous = rows[index-1]
@@ -100,6 +103,9 @@ def audit(data,commit):
             link = e["link"]
             require(e["scenario"]==base["scenario"] and link["bytes"]==base["link"]["bytes"],
                     "unequal byte service profile")
+            for _,_,_,reply in link["alarms"]:
+                require(reply[3]==completed+sum(r[5]<reply[2] for r in row["api"]),
+                        "inconsistent actor count")
             if not link["bytes"]:
                 continue
             pos = 0
@@ -108,6 +114,7 @@ def audit(data,commit):
                     transitions.append(n)
                 pos += n
                 overlap += sum(a<alarm[1]<b for alarm in link["alarms"])
+        completed += len(row["api"])
         stats.update(first_slow_bytes=transitions,overlapping_alert_pairs=overlap,
                      extra_lane=row["mode"]=="separate")
         result[row["arm"]] = stats
