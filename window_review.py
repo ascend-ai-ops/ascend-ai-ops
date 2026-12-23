@@ -25,10 +25,14 @@ SCENES = (
 
 
 def inspect(point,seq,route,groups):
-    frame = point["inventory"]
     cutoff = 4<=seq<=12
     offline = 8<=seq<=10
     manual = 19<=seq<=20
+    check_frame(point,seq,route,groups,ARCHIVE,cutoff,offline,manual,seq==16)
+
+
+def check_frame(point,seq,route,groups,obj,cutoff,offline,manual,rebuild=False):
+    frame = point["inventory"]
     require(point["seq"]==seq and point["allowed"] is (not manual)
             and 0<point["end"]-point["start"]<5_000_000_000
             and 0<=frame["age_ms"]<=5000,"sampling window")
@@ -41,7 +45,7 @@ def inspect(point,seq,route,groups):
                 and service["read_only"] is True,"network or volume")
         ports.extend(service["ports"].values())
         m = service["mount"]
-        require(m["matches"] is True and m["readonly"] is True and m["object"]==ARCHIVE
+        require(m["matches"] is True and m["readonly"] is True and m["object"]==obj
                 and m["available"]>=3200*2**20 and m["inodes"]>=16
                 and re.fullmatch("[0-9a-f]{64}",m["group"])
                 and groups.setdefault(side,m["group"])==m["group"],"mount")
@@ -57,13 +61,13 @@ def inspect(point,seq,route,groups):
         require(key not in rows and labels=={"job":"ascend-ops-path","instance":"127.0.0.1:8101"}
                 and math.isclose(row["value"][0],mon["at"],rel_tol=0,abs_tol=.002),"series")
         rows[key] = float(row["value"][1])
-    reference = expected(8 if offline else 3 if seq==16 else 2 if cutoff else 0)
+    reference = expected(8 if offline else 3 if rebuild else 2 if cutoff else 0)
     if not offline:
         raw = json.dumps([seq,frame],sort_keys=True,separators=(",",":")).encode()
         reference["site_binding",None,None] = int(sha256(raw).hexdigest()[:12],16)
         reference["ascend_ops_path_frame",None,None] = seq
     require(reference==rows,"monitor and discovery diverged")
-    reason = "manual" if manual else "telemetry" if offline else "capacity" if seq==16 else "read"
+    reason = "manual" if manual else "telemetry" if offline else "capacity" if rebuild else "read"
     require(same(point["decision"],dict(reason=reason,route=route,experiment=False,
             streams={"east":3,"west":2,None:0}[route])),"planner")
 

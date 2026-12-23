@@ -1,0 +1,84 @@
+name: Run a monitored tenant order through training delivery and settlement
+on:
+  workflow_dispatch:
+    inputs:
+      replay_only:
+        description: Only verify retained checkpoints and regression tests
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  receipts:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest -v
+  actors:
+    needs: receipts
+    if: inputs.replay_only != true && github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ray-ascend
+          ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
+          path: ray-source
+          persist-credentials: false
+      - name: Train, interrupt, receive, verify and compare contract outcomes
+        shell: bash
+        run: |
+          docker build -t usage-lab -f files.Dockerfile .
+          cleanup() {
+            docker rm -f client copy-east copy-west site-grafana site-prom monitor meter spare journal reader trainers >/dev/null 2>&1 || true
+            docker network rm net-east net-west usage-net journal-net || true
+            docker volume rm site-east site-west meter-data spare-data journal-data || true
+          }
+          trap cleanup EXIT
+          docker network create --internal usage-net
+          docker network create --internal journal-net
+          python3 -Bu fork_trial.py || {
+            for node in trainers meter spare journal; do
+              docker logs "$node" 2>&1 | tail -20 | cut -c1-250 || true
+            done
+            exit 1
+          }
+          secret=$(openssl rand -hex 20)
+          docker pull python:3.11-slim
+          docker run -d --name monitor --network none -v "$PWD/observability:/work/observability:ro" \
+            -v "$PWD/examples/load-candidate.json:/work/examples/load-candidate.json:ro" \
+            -e GF_SECURITY_ADMIN_PASSWORD="$secret" python:3.11-slim python -B /work/observability/site_monitor.py serve
+          docker run -d --name site-prom --network container:monitor -v "$PWD/observability:/etc/ops:ro" \
+            prom/prometheus:v3.5.0 --config.file=/etc/ops/live.yml --storage.tsdb.path=/prometheus
+          docker run -d --name site-grafana --network container:monitor -e GF_SECURITY_ADMIN_PASSWORD="$secret" \
+            -e GF_ANALYTICS_REPORTING_ENABLED=false -e GF_ANALYTICS_CHECK_FOR_UPDATES=false \
+            -e GF_PLUGINS_PREINSTALL_DISABLED=true grafana/grafana:12.1.0
+          docker exec monitor python -B /work/observability/site_monitor.py setup
+          python3 -Bu journey_run.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: journey
+          path: journey.json
+          retention-days: 14
+          if-no-files-found: error
+  independent-review:
+    needs: actors
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: journey
+      - run: python3 -B journey_review.py "$GITHUB_SHA" "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
