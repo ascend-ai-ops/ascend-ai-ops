@@ -22,7 +22,7 @@ def movement(first,last,pid,mask,nice):
     return dict(run_ns=delta[0],wait_ns=delta[1],switches=delta[2])
 
 
-def observe(r,w,mode):
+def observe(r,w,mode,*,increment=LOWER):
     original = r["original"]
     mask = original["mask"][:1] if mode in ("pin","both") else original["mask"]
     base = original["nice"]
@@ -31,7 +31,7 @@ def observe(r,w,mode):
     before,after = w["threads"]
     train = w["training"]["train_mask"]
     require(train["pid"]!=original["pid"],"missing learner")
-    lower = base+(LOWER if mode in ("nice","both") else 0)
+    lower = base+(increment if mode in ("nice","both") else 0)
     if mask==original["mask"]:
         movement(original,before["infer"],original["pid"],mask,base)
     movement(train,before["learn"],train["pid"],mask,lower)

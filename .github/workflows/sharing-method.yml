@@ -1,0 +1,120 @@
+name: Compare additive and interaction based proposals at equal budget
+on:
+  workflow_dispatch:
+    inputs:
+      replay_only:
+        description: Only verify retained clocks and regression tests
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  authorize:
+    outputs:
+      pin: ${{ steps.seal.outputs.pin }}
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ray-ascend
+          ref: 5b1b39b079f189e830ed52cd568a0e752c3c2d6c
+          path: ray-source
+          persist-credentials: false
+      - if: inputs.replay_only
+        run: python3 -B -m unittest -v
+      - run: |
+          python3 -B ray_query_receipt.py ray-source
+          python3 -B query_work.py
+          python3 -B paired_archives.py
+          python3 -B cadence_evidence.py
+      - run: python3 -B -m unittest test_sharing_method test_cpu_sharing test_quota_cadence test_query_pair test_rollback_cross test_dispatch_restore test_dispatch_policy test_paired_control test_command_reuse test_matrix test_holdout
+      - run: |
+          python3 -B withdrawal_evidence.py
+          python3 -B question_candidates.py
+          python3 -B paired_evidence.py
+          python3 -B proposal_replay.py order
+      - id: seal
+        run: |
+          python3 -B sharing_proposal.py "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          python3 -B -c 'from cut_review import fingerprint;import json;print("pin="+fingerprint(json.load(open("proposal.json"))))' >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: proposal
+          path: proposal.json
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: order
+          path: rollback.json
+          retention-days: 14
+          if-no-files-found: error
+  canary:
+    strategy:
+      fail-fast: false
+      matrix:
+        draw: [A, B, C]
+    needs: authorize
+    if: inputs.replay_only != true && github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ray-ascend
+          ref: 5b1b39b079f189e830ed52cd568a0e752c3c2d6c
+          path: ray-source
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: order
+      - uses: actions/download-artifact@v4
+        with:
+          name: proposal
+      - run: docker build -t dispatch -f matrix.Dockerfile .
+      - name: Include the reviewed implementation from Ray-Ascend
+        run: |
+          docker build -t query -f - . <<'DOCKER'
+          FROM dispatch
+          COPY ray-source/ci/cpu_last_query.py quota_cadence.py cpu_sharing.py sharing_trial.py ./
+          DOCKER
+      - name: Compare two frozen proposals with their common baseline
+        env:
+          PIN: ${{ needs.authorize.outputs.pin }}
+          DRAW: ${{ matrix.draw }}
+        run: |
+          export RAY_REV="$(git -C ray-source rev-parse HEAD)"
+          python3 -Bu sharing_draw.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: held-${{ matrix.draw }}
+          path: held-*.json
+          retention-days: 14
+          if-no-files-found: error
+  review:
+    needs: canary
+    if: inputs.replay_only != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - run: python3 -B sharing_method_review.py "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: method-review
+          path: method-review.json
+          retention-days: 14
+          if-no-files-found: error

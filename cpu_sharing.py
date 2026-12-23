@@ -28,14 +28,15 @@ def probe(pid):
 
 
 class Learner:
-    def __init__(self,mode):
+    def __init__(self,mode,lower=LOWER):
+        self.lower = lower
         self.mode = mode
         self.configured = False
 
     def place(self,arm):
         if not self.configured:
             if self.mode in ("nice","both"):
-                os.nice(LOWER)
+                os.nice(self.lower)
             self.configured = True
         return probe(os.getpid())
 
@@ -53,18 +54,17 @@ class Threads(Monitor):
         self.snapshots[window].append([idx,before,after,{k:int(s[k]) for k in STAT}])
 
 
-if __name__=="__main__":
+def run_trial(mode,lower,reverse):
     from matrix_trial import run
     seed,trial = int(os.environ["SEED"]),int(os.environ["TRIAL"])
     decision = json.loads(os.environ["ROLLBACK"])
-    mode = design(os.environ["DRAW"])[trial]
     original = probe(os.getpid())
     if len(original["mask"])<2:
         raise ValueError("no placement contrast")
     if mode in ("pin","both"):
         os.sched_setaffinity(0,{min(original["mask"])})
     items = simultaneous(seed)
-    meter,logs,arms = Threads(items),[],schedule(seed,trial)
+    meter,logs,arms = Threads(items),[],plan(seed,2 if reverse else 0)
 
     def dispatch(stream):
         arm = arms[len(logs)]
@@ -75,10 +75,15 @@ if __name__=="__main__":
 
     begin = time.monotonic_ns()
     r = run([("last","ort")]*4,items,dispatcher=dispatch,thread_clock=True,decoder_pair=True,
-            meter=meter,training_probe=Learner(mode))
+            meter=meter,training_probe=Learner(mode,lower))
     r.update(begin=begin,end=time.monotonic_ns(),trial=trial,seed=seed,decision=decision,original=original,
              mode=mode,limit=int(Path("/sys/fs/cgroup/memory.max").read_text()))
     for w,arm,log,stats,threads in zip(r["runs"],arms,logs,meter.snapshots,meter.threads):
         w.update(arm=arm,switches=log,stats=stats,threads=threads)
     Path("trial.json").write_text(json.dumps(r,separators=(",",":")))
     Path("peak.txt").write_text(Path("/sys/fs/cgroup/memory.peak").read_text())
+
+
+if __name__=="__main__":
+    trial = int(os.environ["TRIAL"])
+    run_trial(design(os.environ["DRAW"])[trial],LOWER,trial>=4)
