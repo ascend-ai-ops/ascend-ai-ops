@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[同一托管订单全程验证](docs/tenant-journey.md)使用 `python3 -B -m unittest test_journey` 复核训练、故障和两种模拟账本。运行 `python3 -B journey_questions.py` 比较不同检查时机。
+
 [训练检查点跨容器读取](docs/checkpoint-delivery.md)用 `python3 -B -m unittest test_checkpoint_delivery` 检查读取长度、传输授权、客户副本和下一步更新的一致性。
 
 [文件交付中断](docs/file-delivery.md)运行 `python3 -B -m unittest test_delivery` 验证端点提交、发送中断、客户端退出、重复读取与两次模拟入账。

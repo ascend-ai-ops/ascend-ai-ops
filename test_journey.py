@@ -89,3 +89,55 @@ class Billing(unittest.TestCase):
             self.close(2)
         self.sign_fixture(2)
         self.assertEqual(self.close(2)["verified"]["added"],[])
+
+
+class IntegratedReceipt(unittest.TestCase):
+    def test_timing_heuristic(self):
+        from journey_questions import study
+        result = study()
+        self.assertEqual(result["candidate"],["score","next_model","next_version","next_adam","load_rng"])
+        self.assertEqual(result["calibration_pairs"],2)
+        self.assertEqual(result["baseline"],dict(false_accept=1,false_reject=0))
+        self.assertEqual(result["changed"],dict(false_accept=0,false_reject=0))
+        self.assertFalse(result["release"])
+
+    def test_reject_mixed_evidence(self):
+        from journey_questions import independent
+        from journey_review import audit
+        original = independent()
+        def check(d):
+            return audit(d,original["commit"],original["run"])
+        proof = check(original)
+        self.assertEqual([proof[k] for k in ("crashes","units","samples","short_bytes",
+            "verified_before_retry","verified_after_retry")],[12,3,16,4096,2,3])
+        self.assertFalse(proof["release"])
+        j = original["journey"]
+        for keys,value in [
+                (("journey","lines",0,"order"),"other"),
+                (("journey","client","binds"),["/export"]),
+                (("journey","attempts",1,"armed"),True),
+                (("journey","attempts",2,"reply","size"),136096),
+                (("journey","attempts",2,"reply","orders",1,"stored"),j["orders"][1]["stored"]),
+                (("journey","attempts",4,"last","monitor","rows",0,"value",1),"1"),
+                (("journey","attempts",5,"last","allowed"),True),
+                (("journey","attempts",6,"reply","status"),200),
+                (("journey","endpoints",1,"logs","west","trace",2,1),"duplicate"),
+                (("journey","stages",1,"books","verified","posted"),["early"]),
+                (("journey","stages",3,"books","verified","held"),[]),
+                (("journey","stages",5,"books","published","added"),["double"]),
+                (("journey","stages",1,"at"),j["end"]),
+                (("journey","retention_byte_ns"),0),
+                (("journey","first_restore",2,"fields","rng"),True),
+                (("journey","first_restore",2,"random_probe",1),j["first_restore"][2]["random_probe"][0]),
+                (("journey","challenges",1),j["challenges"][0]),
+                (("proofs",0,"binding","run"),"51312011017"),
+                (("proofs",2,"binding","challenge"),j["challenges"][0]),
+                (("journey","first_restore",1,"binding","event"),j["lines"][0]["event"])]:
+            with self.subTest(keys=keys):
+                altered = deepcopy(original)
+                dst = altered
+                for k in keys[:-1]:
+                    dst = dst[k]
+                dst[keys[-1]] = value
+                with self.assertRaises(ValueError):
+                    check(altered)
