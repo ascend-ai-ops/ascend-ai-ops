@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[跨机收件与接替](docs/remote-post.md)运行 `python3 -B remote_evidence.py` 复核 4 个执行环境的九份消息。[企业助手预测复用](docs/command-reuse.md)运行 `python3 -B command_evidence.py`，重算两轮并发推理、按时回执、训练进度和容器开销。
+
 [告警预留与计量等待](docs/wait-policy.md)运行 `python3 -B wait_evidence.py`，复核 4 笔跨仓订单、36 轮单独写入对照及上一轮的 8 个样本。[提交中断与冲销](docs/receipt-restart.md)运行 `python3 -B receipt_evidence.py`，核对原始记录并在新进程重演两种退出位置。
 
 [训练订单跨机核账](docs/closed-order.md)运行 `python3 -B cut_evidence.py`，根据保留的订单重建 SQLite 文件，复现共同回退后的多计与封账副本的只读恢复。

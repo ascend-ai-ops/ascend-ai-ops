@@ -66,3 +66,15 @@ class PredictionReuse(TestCase):
         result = audit(json.loads(Path("examples/commands-51445656813.json").read_bytes()))
         self.assertEqual(len(result["original_veto"]),5)
         self.assertFalse(result["retest"])
+
+    def test_rotated_archive_and_ignored_replies(self):
+        from command_evidence import load,replay
+        from command_review import rotated
+        summary = replay()
+        self.assertFalse(summary["release"])
+        self.assertEqual(len(summary["summary"]),4)
+        _,trial = load()
+        samples = trial["samples"]
+        arm, = [s["receipt"] for s in samples["A"]["trials"] if s["receipt"]["mode"]=="native"]
+        arm["events"][0][0][1] = 0
+        self.assertRaisesRegex(ValueError,"cross-scope",rotated,samples,trial["rev"],trial["key"])
