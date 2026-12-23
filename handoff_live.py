@@ -4,6 +4,7 @@ from contextlib import ExitStack
 from handoff_pair import pair,reconcile
 from threading import get_native_id
 from delivery_pressure import Pressure,pressure_schedule
+from delivery_turn import Turn
 import pressure_overlap
 from pressure_retest import SUPPORTED,blocks
 from delivery_lanes import LANES,STALL_MS,lane_schedule
@@ -104,11 +105,17 @@ def run_case(fixed,scope,case,gen,endpoint,trainer,pool,ledger,writer=None,urgen
     writes = []
     begin = clock()+15*MS
     pressure = Pressure(mode,writer,urgent,ledger,second,begin) if mode in SUPPORTED else None
+    if case.get("turn"):
+        if mode!="shared":
+            raise ValueError("ungranted secondary")
+        pressure = Turn(pressure,begin)
     pending,events = {},[]
     job = train = approval = None
     applied = False
     next_index = 0
     while pending or next_index<len(ARRIVALS) or not applied:
+        if case.get("turn"):
+            pressure.tick()
         now = clock()
         if train is None and now>=begin+case["train"]:
             train_sent = clock()
@@ -193,7 +200,7 @@ def produce(fixed):
         with ThreadPoolExecutor(1) as pool,ThreadPoolExecutor(1) as writer,ThreadPoolExecutor(1) as urgent:
             def invoke(n,item,stores):
                 return run_case(fixed,sha([bound,n]),item,n,endpoint,trainer,pool,stores[0],writer,urgent,stores[1])
-            records,accepted,manifests = exercise(bound,keys,[endpoint,trainer],workers,invoke)
+            records,accepted,manifests = exercise(bound,keys,[endpoint,trainer],workers,invoke,fixed.get("restricted",False))
     else:
         records,accepted,manifests = run_static(fixed,seed,bound,endpoint,trainer)
     return dict(**({"manifests":manifests} if manifests else {}),seal=sha(fixed),seed=seed,workers=workers,catalog=catalog,weights=weights,
@@ -260,7 +267,7 @@ def consume(fixed,source,grant):
             or grant["boot"]==boot(fixed) or grant["release"] is not False):
         raise ValueError("wrong assignment")
     from handoff_review import source_review
-    profile = ("overlap" if "overlap" in fixed else "live" if "steering" in fixed else "retest" if "plan" in fixed else "confirmed" if fixed.get("confirmed") else "pressure" if "pressure" in fixed
+    profile = ("turn" if "restricted" in fixed else "overlap" if "overlap" in fixed else "live" if "steering" in fixed else "retest" if "plan" in fixed else "confirmed" if fixed.get("confirmed") else "pressure" if "pressure" in fixed
                else "lanes" if "stall_ms" in fixed else "modes" in fixed)
     validated,_ = source_review(fixed,source,fixed["commit"],fixed["run"],paired=profile)
     if grant!=validated:

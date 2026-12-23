@@ -9,6 +9,7 @@ from time import monotonic_ns as clock,sleep
 import ray
 from ray.util.placement_group import placement_group,remove_placement_group
 
+from delivery_turn import program
 from delivery_gate import Gate,STEPS,NAMES,readings,prior,task
 from observability.live import api,query,wait
 from slot_live import get
@@ -87,7 +88,7 @@ def reserve(actors,workers,name,order,n,probe):
                 at=begin,returned=end)
 
 
-def exercise(bound,keys,actors,workers,invoke):
+def exercise(bound,keys,actors,workers,invoke,expanded=False):
     from handoff_pair import pair,reconcile
     root = Path("/tmp/routing")
     root.mkdir()
@@ -96,7 +97,8 @@ def exercise(bound,keys,actors,workers,invoke):
     with collector() as server,pair(root,bound,"routing",keys,True) as stores:
         # Wait for the first actual scrape before timing the observation window.
         wait(lambda:query('up{job="evening"}')==[0])
-        for n,(fault,name,cmd) in enumerate(STEPS,1):
+        for n,(scenario,variation) in enumerate(program(expanded),1):
+            fault,name,cmd = STEPS[scenario-1]
             occupied = None
             try:
                 if fault=="busy":
@@ -110,7 +112,7 @@ def exercise(bound,keys,actors,workers,invoke):
                 frame = dict(order=bound,epoch=n,probe=probe,command=cmd,up=up,observed=observed,
                              failures=server.failed,received=received,fallback=fallback,used=clock())
                 decision = policy.apply(n,frame,frame["used"])
-                result = invoke(n,task(n,decision["mode"]),stores)
+                result = invoke(n,dict(task(scenario,decision["mode"]),**variation),stores)
                 rows.append(dict(result,frame=frame,routing=decision))
             finally:
                 if occupied is not None:

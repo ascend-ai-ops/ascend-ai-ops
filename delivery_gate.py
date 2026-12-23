@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import sys
 
+from delivery_turn import program,MARGIN,GRACE
 from delivery_pressure import confirmed_contract
 from handoff_contract import MS
 from slot_protocol import sha
@@ -30,6 +31,11 @@ def contract(commit,run):
     return dict(confirmed_contract(commit,run),modes=["routing"],copies=1,
                 steering=json.loads(json.dumps(STEPS)),ttl=TTL,reserve_ttl=BACKUP_TTL,
                 min_bytes=MIN_BYTES,scope="one-cpu-lab-window",streak=2)
+
+
+def turn_contract(commit,run):
+    return dict(contract(commit,run),steering=[list(STEPS[i-1]) for i,_ in program(True)],
+                margin=MARGIN,grace=GRACE,restricted=True)
 
 
 def task(n,mode):
@@ -112,14 +118,16 @@ class Gate:
                     sequence=self.sequence,manual=self.manual,spent=len(self.spent),release=False)
 
 
-def audit_frames(source,bound):
+def audit_frames(source,bound,expanded=False):
     rows = source["records"]
-    need(len(rows)==len(STEPS),"missing observation")
+    timeline = list(program(expanded))
+    need(len(rows)==len(timeline),"missing observation")
     policy = Gate(bound)
     work,counts = [],Counter()
     previous = None
     failures = 0
-    for n,((fault,name,cmd),row) in enumerate(zip(STEPS,rows),1):
+    for n,((scenario,variation),row) in enumerate(zip(timeline,rows),1):
+        fault,name,cmd = STEPS[scenario-1]
         f = row["frame"]
         probe = f["probe"]
         up = int(fault!="down")
@@ -146,13 +154,16 @@ def audit_frames(source,bound):
         decision = policy.apply(n,f,f["used"])
         need(decision==row["routing"],"policy replay")
         counts[decision["reason"]] += 1
-        work.append(task(n,decision["mode"]))
+        work.append(dict(task(scenario,decision["mode"]),**variation))
         previous = row
-    need(counts["manual"]==2 and counts["reserve"]==counts["withdrawn"]==counts["expired"]==
-         counts["spent"]==counts["no-headroom"]==counts["unobserved"]==1 and counts["recovering"]==5
+    count = 8 if expanded else 1
+    need(counts["manual"]==2 and counts["reserve"]==counts["withdrawn"]==
+         counts["spent"]==counts["unobserved"]==1 and counts["recovering"]==5
+         and counts["expired"]==counts["no-headroom"]==count
          and counts["trial"]+counts["protect"]==3,"missing transition")
     return work,counts
 
 
 if __name__=="__main__":
-    Path("slot-seal.json").write_text(json.dumps(contract(*sys.argv[1:]),sort_keys=True)+"\n")
+    rule = turn_contract if sys.argv[3:]==["turn"] else contract
+    Path("slot-seal.json").write_text(json.dumps(rule(*sys.argv[1:3]),sort_keys=True)+"\n")

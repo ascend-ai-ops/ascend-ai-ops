@@ -9,7 +9,8 @@ import sys
 
 from engine_path import expected,versions
 from delivery_protocol import delivery_contract,schedule
-from delivery_gate import contract as live_contract,audit_frames
+from delivery_gate import contract as live_contract,audit_frames,turn_contract
+from delivery_turn import compare_turn,verify_turn
 import pressure_overlap
 from pressure_retest import SUPPORTED,blocks,retest_contract,target_record,verdict
 from delivery_pressure import confirmed_contract,pressure_contract,pressure_schedule
@@ -166,10 +167,10 @@ def validate_case(case,row,bound,gen,base,previous):
 
 
 def source_review(fixed,source,commit,run,paired=False):
-    live = paired=="live"
+    live = paired in ("live","turn")
     repeat = paired in ("retest","overlap")
     pressure = repeat or paired in ("pressure","confirmed")
-    rule = {"overlap":pressure_overlap.contract,"live":live_contract,"retest":lambda c,r:retest_contract(c,r,fixed["plan"]),"confirmed":confirmed_contract,"pressure":pressure_contract,"lanes":lane_contract,
+    rule = {"turn":turn_contract,"overlap":pressure_overlap.contract,"live":live_contract,"retest":lambda c,r:retest_contract(c,r,fixed["plan"]),"confirmed":confirmed_contract,"pressure":pressure_contract,"lanes":lane_contract,
             True:delivery_contract,False:contract}[paired]
     need(sha(fixed)==sha(rule(commit,run)),"changed experiment")
     base = header(source,fixed,"a")
@@ -180,7 +181,7 @@ def source_review(fixed,source,commit,run,paired=False):
     if paired=="overlap":
         work = list(pressure_overlap.blocks(source["seed"]))
     elif live:
-        work,transitions = audit_frames(source,bound)
+        work,transitions = audit_frames(source,bound,paired=="turn")
     else:
         work = list(blocks(source["seed"],fixed) if repeat else draw(source["seed"]))
     previous = 0
@@ -188,10 +189,14 @@ def source_review(fixed,source,commit,run,paired=False):
     billed,outstanding = [],[]
     totals,decisions,groups = Counter(),Counter(),{}
     methods,orders,strata = {},{},{}
+    windows = []
     for generation,(case,row) in enumerate(zip(work,source["records"]),1):
         choice,counts,accepted,pending = validate_case(case,row,bound,generation,base,previous)
-        if paired in ("confirmed","retest","live","overlap"):
+        if paired in ("confirmed","retest","live","overlap","turn"):
             counts.update(accounting(row))
+        if live:
+            counts.update(verify_turn(case,row))
+            windows.append(counts)
         if repeat:
             counts.update(target_record(case,row))
             name = case["stratum"]
@@ -225,6 +230,8 @@ def source_review(fixed,source,commit,run,paired=False):
     report = dict(totals=totals,decisions=decisions,groups=groups)
     if live:
         report.update(transitions=transitions,modes=methods)
+        if paired=="turn":
+            report["turn"] = compare_turn(work,source["records"],windows)
     elif repeat:
         report["reviews"] = verdict(strata,methods,orders,fixed["modes"])
         report["modes"] = methods
@@ -289,7 +296,7 @@ if __name__=="__main__":
     def read(tag):
         return json.loads(Path("slot-"+tag+".json").read_bytes())
     fixed,source = read("seal"),read("a")
-    paired = {"overlap":"overlap","live":"live","retest":"retest","pressure":"pressure","confirmed":"confirmed","lanes":"lanes","paired":True,
+    paired = {"turn":"turn","overlap":"overlap","live":"live","retest":"retest","pressure":"pressure","confirmed":"confirmed","lanes":"lanes","paired":True,
               "":False}[sys.argv[1].partition("-")[2]]
     if sys.argv[1].partition("-")[0]=="grant":
         permit,stats = source_review(fixed,source,*sys.argv[2:],paired=paired)
