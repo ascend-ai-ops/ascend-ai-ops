@@ -132,7 +132,8 @@ def audit(case,row):
 
 def review(work,windows):
     strata = {}
-    for case,stats in zip(work,windows,strict=True):
+    need(len(work)==len(windows),"incomplete comparison")
+    for case,stats in zip(work,windows):
         strata.setdefault(case["stratum"],{}).setdefault(case["mode"],Counter()).update(stats)
     need(len(strata)==24 and all(group[m]["windows"]==2 for group in strata.values() for m in ARMS),
          "missing treatment")

@@ -22,6 +22,8 @@ jobs:
         run: python3 -B pressure_archive.py > pressure-study.json
       - name: Reconstruct live decisions and paired counterexamples
         run: python3 -B dispatch_evidence.py > dispatch-evidence.json
+      - name: Replay irregular arrivals and the separately measured two-node Ray sample
+        run: python3 -B runtime_evidence.py > runtime-evidence.json
       - name: Rebuild source and destination counts
         run: python3 -B handoff_metrics.py
       - name: Check all nine panels and three alerts
@@ -43,6 +45,7 @@ jobs:
             delivery-proof.json
             pressure-study.json
             dispatch-evidence.json
+            runtime-evidence.json
             delivery-metrics.json
             handoff-trace.json
           retention-days: 14

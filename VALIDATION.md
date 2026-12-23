@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[不规则到达与资源计时](docs/irregular.md)运行 `python3 -B runtime_evidence.py`。核对 Ray-Ascend 两节点的 26 次调用，总控仓 144 个单容器窗口及两项策略否决。[主备路径](docs/domain-evolution.md)运行 `python3 -B -m unittest test_protected_pair`，只核对声明依赖和合成容量。
+
 [普通请求复测、相邻慢写、实时接管和单线程保护](docs/dispatch-evidence.md)运行 `python3 -B dispatch_evidence.py`。逐窗复核原始证据、策略决策、重复补做、资源回收与反例。自动推荐与实验执行分别记录。
 
 [动态回执、进程退出和两层决策](docs/delivery-pressure.md)运行 `python3 -B pressure_archive.py`。复算两轮 288 窗、18,432 批、3,456 次训练更新和跨执行机补做。独立核对普通分组退化、未确认记录和提案方法否决。

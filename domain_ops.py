@@ -57,3 +57,58 @@ def plan(paths,inventory,tenant,authorized,stable):
 
 def affected(paths,resource):
     return sorted(k for k,path in paths.items() if resource in path)
+
+
+@dataclass(frozen=True)
+class Binding:
+    """Owner's declared dependencies at one inventory revision, for shadow planning only."""
+    revision: str
+    age_s: int
+    groups: tuple[str,...]
+
+
+def protected_pair(paths,inventory,bindings,revision,tenant,authorized,stable):
+    """Capacity cannot establish independence. Reject a common resource or declared risk."""
+    from itertools import combinations
+
+    result = dict(mode="hold",apply=False,excluded={},conflicts=[])
+    if authorized is not True or not tenant:
+        return dict(result,reason="authorization")
+    if not isinstance(revision,str) or not revision.strip():
+        return dict(result,reason="missing revision")
+    eligible = {}
+    for name,objects in sorted(paths.items()):
+        single = plan({name:objects},inventory,tenant,authorized,stable)
+        if single["mode"]=="hold":
+            result["excluded"][name] = single["failures"][name]
+            continue
+        hazards = set()
+        missing = []
+        for obj in objects:
+            link = bindings.get(obj)
+            if (not isinstance(link,Binding) or link.revision!=revision
+                    or type(link.age_s)!=int or not 0<=link.age_s<=15
+                    or not isinstance(link.groups,tuple) or not link.groups
+                    or not all(isinstance(h,str) and h.strip()==h and h for h in link.groups)):
+                missing.append(obj+":unverified")
+            else:
+                hazards.update(link.groups)
+        if missing:
+            result["excluded"][name] = missing
+        else:
+            eligible[name] = single["streams"],hazards
+    choices = []
+    for first,second in combinations(eligible,2):
+        left,a = eligible[first]
+        right,b = eligible[second]
+        shared = set(paths[first]).intersection(paths[second])
+        if shared or a&b:
+            result["conflicts"].append(dict(paths=[first,second],resources=sorted(shared),
+                                            groups=sorted(a&b)))
+        else:
+            choices.append((min(left,right),first,second))
+    if not choices:
+        return dict(result,reason="no verified pair")
+    copies,first,second = min(choices,key=lambda c:(-c[0],c[1],c[2]))
+    mode = "lab-candidate" if stable is True and copies>=2 else "schedule"
+    return dict(result,paths=[first,second],protected_streams=copies,mode=mode,revision=revision)
