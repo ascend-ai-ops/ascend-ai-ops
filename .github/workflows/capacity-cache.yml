@@ -20,7 +20,9 @@ jobs:
         with:
           persist-credentials: false
       - if: inputs.replay_only
-        run: python3 -B -m unittest -v
+        run: |
+          python3 -B -m unittest -v
+          python3 -B capacity_evidence.py
       - if: inputs.replay_only != true
         run: python3 -B -m unittest -v test_capacity test_relay_contract
   timed:

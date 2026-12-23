@@ -73,3 +73,60 @@ class Withdrawals(TestCase):
             arm,history = route(path,"trial",rules)
             self.assertEqual(arm,"demand")
             self.assertEqual(len(history),2)
+
+    def test_reviewed_return_receipts(self):
+        from capacity_evidence import RESTORED,restored
+        from capacity_revert import verify
+        from pathlib import Path
+        import json
+        run,commit,_ = RESTORED
+        self.assertEqual(restored()["withdrawals"],12)
+        data = json.loads(Path(__file__).with_name("examples").joinpath("return-"+run+".json").read_bytes())
+        for keys,value in (
+            (("withdrawals",0,"selected"),"reserve"),
+            (("withdrawals",0,"history",0,3),"screen"),
+            (("withdrawals",0,"duplicate_denied"),0),
+            (("cases",0,"series",0,"mode"),"reserve")):
+            trial = deepcopy(data)
+            target = trial
+            for k in keys[:-1]:
+                target = target[k]
+            target[keys[-1]] = value
+            with self.subTest(keys=keys),self.assertRaises(ValueError):
+                verify(trial,commit,run+"-1")
+
+
+class ReuseEvidence(TestCase):
+    def test_no_carry_over_after_manual_control(self):
+        from capacity_cache import verify_cache
+        from capacity_evidence import REUSED
+        raw = replay(*REUSED)["a"]
+        found = [next(r for r in case["series"] if r["arm"]=="cached") for case in raw["cases"]]
+        self.assertEqual(verify_cache(raw)["clears"],2)
+        for invalid in (0,4):
+            result = found[invalid]["service"]
+            self.assertFalse(result["cache"][2])
+            result["cache"][2] = True
+            with self.assertRaises(ValueError):
+                verify_cache(raw)
+            result["cache"][2] = False
+        raw["host"]["boot"] = "0"*64
+        with self.assertRaises(ValueError):
+            verify_cache(raw)
+
+    def test_reversed_trials_have_matched_invoices_and_cohorts(self):
+        from capacity_evidence import ROTATED,summarize
+        from capacity_cache import verify_cache
+        data = replay(*ROTATED)
+        summary = summarize(data,3)
+        self.assertEqual(summary["cached"]["billed"],168)
+        self.assertEqual(summary["demand"]["updates"],72)
+        self.assertEqual(sum(x["cached"]["windows"] for x in data["review"]["cohorts"].values()),48)
+        for pair in data["review"]["cohorts"].values():
+            for field in ("priority","batches","recoveries","windows"):
+                self.assertEqual(pair["demand"][field],pair["cached"][field])
+        raw = data["a"]
+        first = next(r for r in raw["cases"][0]["series"] if r["mode"]=="cached")
+        first["service"]["cache"][2] = True
+        with self.assertRaises(ValueError):
+            verify_cache(raw)
