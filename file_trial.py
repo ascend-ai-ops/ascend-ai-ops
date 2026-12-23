@@ -10,7 +10,8 @@ import subprocess
 import sys
 
 from file_gate import Catalog, Grant, SCOPE
-from lease_bill import Line, _match
+from lease_bill import Line
+from publication_bill import reconcile
 from observability.paths import decode
 from path_replay import recorded, ARCHIVE, DIGEST
 
@@ -108,13 +109,21 @@ def exercise(root,run,commit,owners,produce):
         cat.pool.publish(version,items)
         for i,case in enumerate(CASES):
             owner = owners[i%2]
-            epoch = 2*i+1
+            if i==1:
+                # A storage-only renewal must not advance the compute authority.
+                cat.pool.change(SCOPE[1],3,False)
+                cat.pool.change(SCOPE[1],4,True)
+            epoch = 2*i+1 if i==0 else 2*i+3
             grant = Grant(owner,cat.ledger.issue(owner,60_000_000_000),
                           cat.pool.reserve(*SCOPE,epoch,version),epoch,version)
             step,data,source = produce(i%2,grant)
             name = cat.stage(grant,step,data)
             event = f"attempt-{i}"
-            meter.append(Line(event,*SCOPE,run,step,owner,1))
+            worker_epoch = cat.db.execute("SELECT epoch FROM leases WHERE token=?",
+                                          (grant.lease,)).fetchone()[0]
+            def charge(line):
+                return dict(name=name,epoch=worker_epoch,storage=grant.epoch,line=asdict(line))
+            meter.append(charge(Line(event,*SCOPE,run,step,owner,1)))
             trace = drive(cat,case,grant,name,data)
             current = cat.desk.snapshot(SCOPE)
             auth = cat.db.execute("SELECT enabled,epoch FROM orders WHERE id=?",(SCOPE[1],)).fetchone()
@@ -132,7 +141,7 @@ def exercise(root,run,commit,owners,produce):
             if cat.reconcile(name) != action:
                 raise RuntimeError("non-idempotent reconciliation")
             if action=="removed":
-                meter.append(Line(f"reverse-{i}",*SCOPE,run,step,owner,-1,event))
+                meter.append(charge(Line(f"reverse-{i}",*SCOPE,run,step,owner,-1,event)))
             cat.pool.confirm_drain(SCOPE[1],grant.hold)
             cat.ledger.close(grant.lease,owner)
             objects = sorted([sha256(p.read_bytes()).hexdigest(),p.stat().st_size,p.name]
@@ -152,8 +161,12 @@ def exercise(root,run,commit,owners,produce):
                 ON lease=token WHERE status='live' ORDER BY step""").fetchall()
         leases = cat.db.execute("SELECT owner,epoch,closed FROM leases ORDER BY rowid").fetchall()
         holds = cat.db.execute("SELECT id,epoch,version,drained FROM holds ORDER BY rowid").fetchall()
-    return dict(commit=commit,run=run,archive=DIGEST,rows=rows,steps=steps,leases=leases,
-                holds=holds,meter=[asdict(x) for x in meter],settled=_match(steps,run,meter),
+        attempts = cat.db.execute("""SELECT a.name,l.owner,l.epoch,h.epoch,a.step,a.digest,a.status
+                FROM attempts a JOIN leases l ON l.token=a.lease JOIN holds h ON h.token=a.hold
+                WHERE l.closed='released' AND h.drained=1 ORDER BY a.rowid""").fetchall()
+    return dict(schema=2,commit=commit,run=run,archive=DIGEST,rows=rows,steps=steps,leases=leases,
+                holds=holds,attempts=attempts,meter=meter,
+                settled=reconcile(run,steps,leases,attempts,meter),
                 release=False)
 
 

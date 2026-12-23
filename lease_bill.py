@@ -31,8 +31,14 @@ def settle_reclaim(data, revision, run, case, lines):
     return _match(rows[0]["steps"], f"{run}/{case}", lines)
 
 
-def _match(steps, run, lines):
-    expected = Counter((step, owner) for step,owner,_,_ in steps)
+def _match(steps, run, lines, generations=None):
+    def key(step, owner, epoch):
+        return (step,owner) if generations is None else (step,owner,epoch)
+
+    def billed_key(line):
+        return key(line.step,line.owner,None if generations is None else generations[line.event])
+
+    expected = Counter(key(step,owner,epoch) for step,owner,epoch,_ in steps)
     seen, reversed_ids = {}, set()
     billed = Counter()
     # Rebuild from the complete append-only history. Delivery order is irrelevant.
@@ -45,16 +51,16 @@ def _match(steps, run, lines):
         if seen.setdefault(line.event, line) != line:
             return "conflict"
     for line in seen.values():
-        key = line.step, line.owner
+        charge = billed_key(line)
         if line.reverses:
             original = seen.get(line.reverses)
             if original is None:
                 return "pending"
-            if (original.units != 1 or (original.step,original.owner) != key
+            if (original.units != 1 or billed_key(original) != charge
                     or line.reverses in reversed_ids):
                 return "conflict"
             reversed_ids.add(line.reverses)
-        billed[key] += line.units
+        billed[charge] += line.units
     # A fully reversed attempt has no outstanding units. Keep negative entries
     # visible and compare the exact key set independently of Counter semantics.
     outstanding = {key: units for key, units in billed.items() if units != 0}
@@ -66,12 +72,17 @@ def match_epochs(steps, leases, run, meter):
     released = {(owner,epoch) for owner,epoch,state in leases if state=="released"}
     if not released or len(released) != len(leases):
         return "pending"
+    if any(type(epoch) is not int for _,epoch,_ in leases):
+        return "invalid"
     lines = []
+    generations = {}
     for row in meter:
         line = Line(**row["line"])
         if type(row["epoch"]) is not int or (line.owner,row["epoch"]) not in released:
             return "invalid"
+        if generations.setdefault(line.event,row["epoch"]) != row["epoch"]:
+            return "conflict"
         lines.append(line)
-    if any((owner,epoch) not in released for _,owner,epoch,_ in steps):
+    if any(type(epoch) is not int or (owner,epoch) not in released for _,owner,epoch,_ in steps):
         return "invalid"
-    return _match(steps,run,lines)
+    return _match(steps,run,lines,generations)
