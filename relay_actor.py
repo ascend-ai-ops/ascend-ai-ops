@@ -14,7 +14,7 @@ from alarm_review import require
 from assistant_drill import Desk
 from lease_ledger import Ledger,SCOPE
 from lease_bill import Line,match_epochs
-from relay_contract import accept,claim,contract,stamp,fresh
+from relay_contract import accept,claim,contract,stamp,fresh,stage
 
 WORK = Path("/work")
 OUT = Path("/out")
@@ -96,7 +96,7 @@ def source(desk,ledger,clocks):
     require(result["receipts"]==["committed"]*2 and (WORK/"uncommitted").is_file(),"no pending step")
     clocks["cut"] = stamp()
     ray.kill(job,no_restart=True)
-    desk.change(SCOPE,"v1",mode="manual")
+    stage(desk,"retired")
     slots.append(available(1,owner))
     clocks["free"] = stamp()
     ledger.close(token,owner)
@@ -107,7 +107,7 @@ def source(desk,ledger,clocks):
     for i,(blob,) in enumerate(blobs,1):
         (OUT/f"step-{i}.pt").write_bytes(blob)
     clocks["sealed"] = stamp()
-    return dict(result,contract=contract(SHA,RUN),owner=owner,slot=slots,dead=True,
+    return dict(result,contract=contract(SHA,RUN),owner=owner,slot=slots,dead=True,policy=desk.snapshot(SCOPE),
                 stale=stale,blocked=blocked,lost=3,steps=ledger.receipts(),
                 sizes=[len(b[0]) for b in blobs],clocks=clocks,
                 closed=ledger.db.execute("SELECT owner,epoch,closed FROM leases").fetchall())
@@ -127,7 +127,7 @@ def bill(rows,leases):
 
 
 def receive(desk,ledger,clocks,standby=False):
-    desk.change(SCOPE,"v1",mode="manual")
+    stage(desk,"awaiting_transfer")
     job,owner,slots = start(clocks)
     if standby:
         begin = stamp()
@@ -150,7 +150,9 @@ def receive(desk,ledger,clocks,standby=False):
     def issue():
         return accept(ledger,source,machine,grant,blobs,SHA,RUN,owner)
     fresh(load("screen"),time.monotonic_ns(),SHA,RUN)
+    before = desk.snapshot(SCOPE)
     token = issue()
+    after = desk.snapshot(SCOPE)
     clocks["lease"] = stamp()
     denied = [refused(issue),refused(lambda:ledger.read(grant["source"],source["owner"]))]
     result = ray.get(job.execute.remote("target",token,machine),timeout=180)
@@ -164,7 +166,7 @@ def receive(desk,ledger,clocks,standby=False):
     meter,balance = bill(rows,leases)
     clocks["settled"] = stamp()
     return dict(result,contract=contract(SHA,RUN),owner=owner,slot=slots,closed=leases,steps=rows,
-                denied=denied,meter=meter,balance=balance,clocks=clocks)
+                policies=[before,after],denied=denied,meter=meter,balance=balance,clocks=clocks)
 
 
 def main(action):

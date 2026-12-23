@@ -10,7 +10,7 @@ from unittest import TestCase
 
 from assistant_drill import Desk
 from lease_ledger import Ledger,SCOPE
-from relay_contract import accept,claim,contract,eligible
+from relay_contract import accept,claim,contract,eligible,stage
 
 SHA,RUN = "f"*40,"0000-1"
 
@@ -23,7 +23,7 @@ def scenario():
     a,b = machine("source"),machine("b")
     old = a["boot"]+"/12"
     blobs = [b"first",b"second"]
-    source = dict(machine=a,contract=contract(SHA,RUN),slot=[1,0,1],owner=old,
+    source = dict(policy=['v1',1,'retired',2,0],machine=a,contract=contract(SHA,RUN),slot=[1,0,1],owner=old,
                   dead=True,closed=[[old,1,"released"]],lost=3,stale="denied",blocked="denied",
                   prepared=deepcopy(a["baseline"][:3]),receipts=["committed"]*2,
                   sizes=list(map(len,blobs)),steps=[[i,old,1,sha256(blob).hexdigest()]
@@ -54,13 +54,13 @@ class LeaseTransfer(TestCase):
         with TemporaryDirectory() as root:
             with closing(Desk(root)) as desk:
                 desk.configure(SCOPE,"v1")
-                desk.change(SCOPE,"v1",mode="manual")
+                desk.change(SCOPE,"v1",mode="awaiting_transfer")
                 ledger = Ledger(desk)
                 for data,grant in ((blobs[::-1],permit),(blobs[:1],permit),(blobs,dict(permit,epoch=5))):
                     with self.assertRaises(ValueError):
                         accept(ledger,src,dst,grant,data,SHA,RUN,new)
                 self.assertEqual(ledger.receipts(),[])
-                self.assertEqual(desk.current(SCOPE)[1:],("manual",2))
+                self.assertEqual(desk.current(SCOPE)[1:],("awaiting_transfer",2))
             gate = Barrier(2)
             def compete(index):
                 with closing(Desk(root)) as desk:
@@ -92,3 +92,35 @@ class LeaseTransfer(TestCase):
         for when,name in ((99,RUN),(240_000_000_100,RUN),(102,"different-run")):
             with self.subTest(when=when,name=name),self.assertRaises(ValueError):
                 fresh(check,when,SHA,name)
+
+    def test_staging_respects_project_changes(self):
+        for role in ("retired","awaiting_transfer"):
+            with self.subTest(role=role),TemporaryDirectory() as root,closing(Desk(root)) as desk:
+                desk.configure(SCOPE,"v1")
+                stage(desk,role)
+                self.assertEqual(desk.snapshot(SCOPE),("v1",1,role,2,0))
+                with self.assertRaises(PermissionError):
+                    stage(desk,role)
+            for version,mode in (("v1","manual"),("v2","auto"),("v1","auto")):
+                with self.subTest(role=role,version=version,mode=mode),TemporaryDirectory() as root,closing(Desk(root)) as desk:
+                    desk.configure(SCOPE,"v1")
+                    desk.change(SCOPE,version,mode=mode)
+                    before = desk.snapshot(SCOPE)
+                    with self.assertRaises(PermissionError):
+                        stage(desk,role)
+                    self.assertEqual(before,desk.snapshot(SCOPE))
+
+    def test_cannot_take_over_human_control_or_another_version(self):
+        src,dst,blobs = scenario()
+        grant = claim(src,dst,SHA,RUN)
+        for version,mode in (("v1","manual"),("v2","manual"),("v2","awaiting_transfer"),("v1","auto")):
+            with self.subTest(mode=mode,version=version),TemporaryDirectory() as root,closing(Desk(root)) as desk:
+                desk.configure(SCOPE,"v1")
+                desk.change(SCOPE,version,mode=mode)
+                store = Ledger(desk)
+                before = desk.snapshot(SCOPE)
+                with self.assertRaises(PermissionError):
+                    accept(store,src,dst,grant,blobs,SHA,RUN,dst["boot"]+"/12")
+                self.assertEqual(before,desk.snapshot(SCOPE))
+                self.assertFalse(store.receipts())
+                self.assertFalse(store.db.execute("SELECT 1 FROM leases").fetchall())

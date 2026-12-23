@@ -6,7 +6,7 @@ import sys
 from alarm_review import require,same
 from lease_bill import match_epochs
 from lease_ledger import SCOPE
-from relay_contract import claim,stamp,seal,fresh
+from relay_contract import claim,stamp,seal,fresh,UNVERSIONED
 
 ORDER = ("target_start","download_start","downloaded","build_start","built","screen_start","screened",
          "transfer_start","transferred","start_actor")
@@ -23,6 +23,9 @@ def valid_clock(series):
 def audit(data,sha,run,*,warm=False,standby=False):
     old,new,check,permit,host = (data[k] for k in ("source","target","screen","grant","host"))
     seal(old,sha,run)
+    if (sha,run) not in UNVERSIONED:
+        require(same(new["policies"],[["v1",1,"awaiting_transfer",2,0],["v1",1,"auto",3,0]]),
+                "unexpected policy or manual control")
     machine = check["machine"]
     require(same(claim(old,machine,sha,run),permit) and same(old["contract"],new["contract"]),
             "grant binding")
