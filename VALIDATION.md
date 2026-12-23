@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[网口、共享存储和文件系统](observability/README.md)的 11 帧合成指标已通过 Prometheus 与 Grafana 采集，再用于[训练租约回放](docs/training-lease.md)。4 次计算产生 2 步有效进度。运行 `python3 -B -m unittest test_path_metrics test_path_archive test_routed_archive`。跨轮模型摘要存在差异，不能宣称跨主机逐位复现。
+
 [双容器分片恢复](docs/training-lease.md)已在隔离 CPU 网络完成。7 次计算形成 6 步有效进度。运行 `python3 -B -m unittest test_shards test_shard_archive` 核查回执，再运行 `python3 -B lease_questions.py` 复测授权反例。
 
 [训练状态与续训结果](docs/training-lease.md)已在单机 Ray 交接后复算 18 个隔离样本。运行 `python3 -B -m unittest test_resume_archive` 可核验留存的租约、模型摘要与故障回执。

@@ -64,3 +64,16 @@ jobs:
           path: routed.json
           retention-days: 14
           if-no-files-found: error
+      - name: Compare fresh CPU runs under different numerical dispatch settings
+        run: |
+          set -euo pipefail
+          trap 'docker rm -f repeat || true' EXIT
+          docker run --network none --cpus 1 --memory 3g --cap-drop ALL --security-opt no-new-privileges -e GITHUB_SHA --name repeat checkpoint python -u cpu_repeat.py
+          docker cp repeat:/lab/repeat.json repeat.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: repeat
+          path: repeat.json
+          retention-days: 14
+          if-no-files-found: error
+      - run: python3 -B repeat_review.py "$GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"

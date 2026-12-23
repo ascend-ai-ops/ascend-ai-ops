@@ -6,3 +6,4 @@ COPY ray-source/ci/cpu_sequence.py ray-source/ci/cpu_harness.py assistant_drill.
 COPY route_training.py route_review.py path_review.py path_replay.py domain_ops.py ./
 COPY observability/paths.py ./observability/
 COPY examples/pathtrace-51275937813.json ./examples/
+COPY cpu_repeat.py ./
