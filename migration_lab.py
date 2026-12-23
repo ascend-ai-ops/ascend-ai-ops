@@ -73,7 +73,9 @@ def execute(stage,mode,folder):
         data = path.read_bytes()
         if len(data)!=manifest["bytes"] or sha256(data).hexdigest()!=manifest["digest"]:
             raise ValueError("wrong checkpoint")
-        row = dict(base,**resume(data),identity=identity())
+        from checkpoint_start import pairs
+        baseline = resume(data)
+        row = dict(base,**baseline,identity=identity(),comparison=pairs(data,baseline["rows"]))
     else:
         rows,blob,elapsed = training()
         row = dict(base,rows=rows,elapsed=elapsed,identity=identity(),

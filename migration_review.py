@@ -64,6 +64,8 @@ def review(reports,sha,run):
     require(len(set(x[0] for x in machines.values()))==len(SITES),"same boot")
     source = reports["source"]
     summary = {}
+    speed = {}
+    previous = (sha,run)==("d033a09d957b7393a91b039a4cf77abdcf59046d","51411099266-1")
     for site in SITES[1:]:
         target = reports[site]
         expected = gate(source,target,site,sha,run)
@@ -79,11 +81,14 @@ def review(reports,sha,run):
             elapsed = receipt["elapsed"]
             require(len(elapsed)==2 and all(type(t) is int and t>0 for t in elapsed)
                     and elapsed[0]<receipt["container_ns"],"resume clock")
+            if not previous:
+                from migration_pair import score
+                speed[site+"/"+m] = score(receipt)
         summary[site] = admitted
     costs = {s:{m:[round(t["elapsed"][-1][1]/1e6,3) for t in r["trials"][m]] for m in MODES}
              for s,r in reports.items()}
     return dict(cpus={s:row[1] for s,row in machines.items()},resumed=summary,
-                cpu_ms=costs,release=False)
+                cpu_ms=costs,speed=speed,release=False)
 
 
 def load(path):

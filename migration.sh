@@ -14,7 +14,7 @@ measure() {
   echo "$SITE $stage $mode"
   local start finish
   start=$(date +%s%N)
-  timeout 150s docker run "${args[@]}" migrate-lab "${cmd[@]}" /usr/local/bin/python migration_lab.py "$stage" "$mode"
+  timeout 240s docker run "${args[@]}" migrate-lab "${cmd[@]}" /usr/local/bin/python migration_lab.py "$stage" "$mode"
   finish=$(date +%s%N)
   echo "$((finish-start))" > "results/$mode-$stage.ns"
 }

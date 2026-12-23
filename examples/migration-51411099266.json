@@ -1,0 +1,1917 @@
+{
+ "b": {
+  "emulator": "qemu-x86_64 version 7.2.22 (Debian 1:7.2+dfsg-7+deb12u18+b3)",
+  "gate": {
+   "commit": "d033a09d957b7393a91b039a4cf77abdcf59046d",
+   "inputs": {
+    "fixed": {
+     "allowed": true,
+     "bytes": 136096,
+     "differences": {
+      "adam": [],
+      "reference": [],
+      "rng": []
+     },
+     "digest": "1eea0b213414d15020659cfd386daeda3006e1c1b18030eb091477166754cce0"
+    },
+    "native": {
+     "allowed": false,
+     "bytes": 136096,
+     "differences": {
+      "adam": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "reference": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "rng": []
+     },
+     "digest": "07082484a78e90c9fc5a9a421c6045fb2c78ac59c8ed36964dbd5c8143164c11"
+    },
+    "portable": {
+     "allowed": false,
+     "bytes": 136096,
+     "differences": {
+      "adam": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "reference": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "rng": []
+     },
+     "digest": "4669892650b15730e3c4a4252804022ed34a391060bde0e3b760138a0f6fb470"
+    }
+   },
+   "run": "51411099266-1",
+   "site": "b"
+  },
+  "resumed": {
+   "fixed": {
+    "bytes": 136096,
+    "commit": "d033a09d957b7393a91b039a4cf77abdcf59046d",
+    "container_ns": 24522942505,
+    "digest": "1eea0b213414d15020659cfd386daeda3006e1c1b18030eb091477166754cce0",
+    "elapsed": [
+     15409537329,
+     15411927387
+    ],
+    "identity": {
+     "boot": "e67736910ef8f6861868821260c0d2f816017503ee78d368ad7acff8807c5dd0",
+     "cpu": "Intel(R) Xeon(R) 6975P-C",
+     "dispatch": "NO AVX",
+     "fastpath": false,
+     "flash": false,
+     "math": true,
+     "mkl": "COMPATIBLE",
+     "mkldnn": false,
+     "source": {
+      "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+      "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+      "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+      "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+     },
+     "threads": 1,
+     "torch": "2.7.1+cpu"
+    },
+    "mode": "fixed",
+    "rows": [
+     {
+      "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+      "reference": {
+       "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+       "exact_matches": 32,
+       "expected_reward": 0.6390218734741211,
+       "version": 3
+      },
+      "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+     },
+     {
+      "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+      "reference": {
+       "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+       "exact_matches": 32,
+       "expected_reward": 0.676872968673706,
+       "version": 4
+      },
+      "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+     },
+     {
+      "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+      "reference": {
+       "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+       "exact_matches": 32,
+       "expected_reward": 0.7107682824134827,
+       "version": 5
+      },
+      "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+     }
+    ],
+    "run": "51411099266-1",
+    "site": "b"
+   }
+  },
+  "trials": {
+   "fixed": [
+    {
+     "bytes": 136096,
+     "commit": "d033a09d957b7393a91b039a4cf77abdcf59046d",
+     "container_ns": 26043344422,
+     "digest": "1eea0b213414d15020659cfd386daeda3006e1c1b18030eb091477166754cce0",
+     "elapsed": [
+      [
+       13269263207,
+       13268316726
+      ],
+      [
+       14233797363,
+       14233475184
+      ],
+      [
+       15179379085,
+       15178991907
+      ],
+      [
+       16074003626,
+       16073550946
+      ],
+      [
+       16973993604,
+       16973452585
+      ]
+     ],
+     "identity": {
+      "boot": "e67736910ef8f6861868821260c0d2f816017503ee78d368ad7acff8807c5dd0",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "fixed",
+     "rows": [
+      {
+       "adam": "8c323a013c096115beaa1f5219279c1c2119d7e6b932f6e8206ca259ed037303",
+       "reference": {
+        "digest": "40650dcb50e91a3b2800416174e181bf0e53f079d675477da6ded125324d729d",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+       "reference": {
+        "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+        "exact_matches": 32,
+        "expected_reward": 0.6390218734741211,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+       "reference": {
+        "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+       "reference": {
+        "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51411099266-1",
+     "site": "b"
+    },
+    {
+     "bytes": 136096,
+     "commit": "d033a09d957b7393a91b039a4cf77abdcf59046d",
+     "container_ns": 26096716665,
+     "digest": "1eea0b213414d15020659cfd386daeda3006e1c1b18030eb091477166754cce0",
+     "elapsed": [
+      [
+       13294050474,
+       13295067356
+      ],
+      [
+       14263446128,
+       14264927240
+      ],
+      [
+       15213383491,
+       15214833093
+      ],
+      [
+       16112973462,
+       16114368685
+      ],
+      [
+       17009673632,
+       17011013802
+      ]
+     ],
+     "identity": {
+      "boot": "e67736910ef8f6861868821260c0d2f816017503ee78d368ad7acff8807c5dd0",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "fixed",
+     "rows": [
+      {
+       "adam": "8c323a013c096115beaa1f5219279c1c2119d7e6b932f6e8206ca259ed037303",
+       "reference": {
+        "digest": "40650dcb50e91a3b2800416174e181bf0e53f079d675477da6ded125324d729d",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+       "reference": {
+        "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+        "exact_matches": 32,
+        "expected_reward": 0.6390218734741211,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+       "reference": {
+        "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+       "reference": {
+        "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51411099266-1",
+     "site": "b"
+    }
+   ],
+   "native": [
+    {
+     "bytes": 136096,
+     "commit": "d033a09d957b7393a91b039a4cf77abdcf59046d",
+     "container_ns": 2079092858,
+     "digest": "d6d65766f13db83556c8cd4faf20c6bd9c1a8ef2cf196f2ce54ad993ab5cd955",
+     "elapsed": [
+      [
+       730132483,
+       730089728
+      ],
+      [
+       747491106,
+       747445955
+      ],
+      [
+       763934755,
+       763888691
+      ],
+      [
+       778076903,
+       778030807
+      ],
+      [
+       792358519,
+       792312223
+      ]
+     ],
+     "identity": {
+      "boot": "e67736910ef8f6861868821260c0d2f816017503ee78d368ad7acff8807c5dd0",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "dispatch": "AVX512",
+      "fastpath": true,
+      "flash": true,
+      "math": true,
+      "mkl": null,
+      "mkldnn": true,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "native",
+     "rows": [
+      {
+       "adam": "c0e6efb6e0f9b43d4a86468a187fba36a66800f083bdb7f572505dd878c77f52",
+       "reference": {
+        "digest": "179197b8d2ac683a6a4a5c4586d308826be086a7e806ae80dcba41c89776eacb",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+       "reference": {
+        "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+        "exact_matches": 32,
+        "expected_reward": 0.6390219330787659,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+       "reference": {
+        "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+       "reference": {
+        "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51411099266-1",
+     "site": "b"
+    },
+    {
+     "bytes": 136096,
+     "commit": "d033a09d957b7393a91b039a4cf77abdcf59046d",
+     "container_ns": 2041718469,
+     "digest": "d6d65766f13db83556c8cd4faf20c6bd9c1a8ef2cf196f2ce54ad993ab5cd955",
+     "elapsed": [
+      [
+       719707206,
+       719663179
+      ],
+      [
+       736693033,
+       736648070
+      ],
+      [
+       753313425,
+       753263163
+      ],
+      [
+       767622017,
+       767571948
+      ],
+      [
+       781733551,
+       781683283
+      ]
+     ],
+     "identity": {
+      "boot": "e67736910ef8f6861868821260c0d2f816017503ee78d368ad7acff8807c5dd0",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "dispatch": "AVX512",
+      "fastpath": true,
+      "flash": true,
+      "math": true,
+      "mkl": null,
+      "mkldnn": true,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "native",
+     "rows": [
+      {
+       "adam": "c0e6efb6e0f9b43d4a86468a187fba36a66800f083bdb7f572505dd878c77f52",
+       "reference": {
+        "digest": "179197b8d2ac683a6a4a5c4586d308826be086a7e806ae80dcba41c89776eacb",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+       "reference": {
+        "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+        "exact_matches": 32,
+        "expected_reward": 0.6390219330787659,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+       "reference": {
+        "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+       "reference": {
+        "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51411099266-1",
+     "site": "b"
+    }
+   ],
+   "portable": [
+    {
+     "bytes": 136096,
+     "commit": "d033a09d957b7393a91b039a4cf77abdcf59046d",
+     "container_ns": 2162253619,
+     "digest": "9981b6e8681f3031d4ac6e3f4118968cac3aa8399de6ea2c304a34d557368f7d",
+     "elapsed": [
+      [
+       785432979,
+       785401345
+      ],
+      [
+       809094404,
+       809061078
+      ],
+      [
+       831170384,
+       831135062
+      ],
+      [
+       850668705,
+       850633778
+      ],
+      [
+       870675499,
+       870640818
+      ]
+     ],
+     "identity": {
+      "boot": "e67736910ef8f6861868821260c0d2f816017503ee78d368ad7acff8807c5dd0",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "portable",
+     "rows": [
+      {
+       "adam": "85b4c48c405c6e48d0f11ec8435b49ed236918e668f1e4004d5debafb12de741",
+       "reference": {
+        "digest": "a34c4b3f640f106676af596353364209ac76a6f733ced773c7d68632a9e49ad1",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+       "reference": {
+        "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+        "exact_matches": 32,
+        "expected_reward": 0.6390218734741211,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+       "reference": {
+        "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+        "exact_matches": 32,
+        "expected_reward": 0.6768729090690613,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+       "reference": {
+        "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+        "exact_matches": 32,
+        "expected_reward": 0.7107683420181274,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51411099266-1",
+     "site": "b"
+    },
+    {
+     "bytes": 136096,
+     "commit": "d033a09d957b7393a91b039a4cf77abdcf59046d",
+     "container_ns": 2125392053,
+     "digest": "9981b6e8681f3031d4ac6e3f4118968cac3aa8399de6ea2c304a34d557368f7d",
+     "elapsed": [
+      [
+       782143935,
+       782121163
+      ],
+      [
+       805789591,
+       805765574
+      ],
+      [
+       827735129,
+       827710592
+      ],
+      [
+       847403944,
+       847378994
+      ],
+      [
+       867503960,
+       867478529
+      ]
+     ],
+     "identity": {
+      "boot": "e67736910ef8f6861868821260c0d2f816017503ee78d368ad7acff8807c5dd0",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "portable",
+     "rows": [
+      {
+       "adam": "85b4c48c405c6e48d0f11ec8435b49ed236918e668f1e4004d5debafb12de741",
+       "reference": {
+        "digest": "a34c4b3f640f106676af596353364209ac76a6f733ced773c7d68632a9e49ad1",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+       "reference": {
+        "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+        "exact_matches": 32,
+        "expected_reward": 0.6390218734741211,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+       "reference": {
+        "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+        "exact_matches": 32,
+        "expected_reward": 0.6768729090690613,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+       "reference": {
+        "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+        "exact_matches": 32,
+        "expected_reward": 0.7107683420181274,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51411099266-1",
+     "site": "b"
+    }
+   ]
+  }
+ },
+ "c": {
+  "emulator": "qemu-x86_64 version 7.2.22 (Debian 1:7.2+dfsg-7+deb12u18+b3)",
+  "gate": {
+   "commit": "d033a09d957b7393a91b039a4cf77abdcf59046d",
+   "inputs": {
+    "fixed": {
+     "allowed": true,
+     "bytes": 136096,
+     "differences": {
+      "adam": [],
+      "reference": [],
+      "rng": []
+     },
+     "digest": "1eea0b213414d15020659cfd386daeda3006e1c1b18030eb091477166754cce0"
+    },
+    "native": {
+     "allowed": false,
+     "bytes": 136096,
+     "differences": {
+      "adam": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "reference": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "rng": []
+     },
+     "digest": "07082484a78e90c9fc5a9a421c6045fb2c78ac59c8ed36964dbd5c8143164c11"
+    },
+    "portable": {
+     "allowed": false,
+     "bytes": 136096,
+     "differences": {
+      "adam": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "reference": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "rng": []
+     },
+     "digest": "4669892650b15730e3c4a4252804022ed34a391060bde0e3b760138a0f6fb470"
+    }
+   },
+   "run": "51411099266-1",
+   "site": "c"
+  },
+  "resumed": {
+   "fixed": {
+    "bytes": 136096,
+    "commit": "d033a09d957b7393a91b039a4cf77abdcf59046d",
+    "container_ns": 31292137393,
+    "digest": "1eea0b213414d15020659cfd386daeda3006e1c1b18030eb091477166754cce0",
+    "elapsed": [
+     19654010945,
+     19656968628
+    ],
+    "identity": {
+     "boot": "e8d1a1d03ebd929679059f04f0a11af8a63d03d33e534f8a2f6fc71ad95e692d",
+     "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+     "dispatch": "NO AVX",
+     "fastpath": false,
+     "flash": false,
+     "math": true,
+     "mkl": "COMPATIBLE",
+     "mkldnn": false,
+     "source": {
+      "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+      "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+      "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+      "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+     },
+     "threads": 1,
+     "torch": "2.7.1+cpu"
+    },
+    "mode": "fixed",
+    "rows": [
+     {
+      "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+      "reference": {
+       "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+       "exact_matches": 32,
+       "expected_reward": 0.6390218734741211,
+       "version": 3
+      },
+      "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+     },
+     {
+      "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+      "reference": {
+       "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+       "exact_matches": 32,
+       "expected_reward": 0.676872968673706,
+       "version": 4
+      },
+      "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+     },
+     {
+      "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+      "reference": {
+       "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+       "exact_matches": 32,
+       "expected_reward": 0.7107682824134827,
+       "version": 5
+      },
+      "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+     }
+    ],
+    "run": "51411099266-1",
+    "site": "c"
+   }
+  },
+  "trials": {
+   "fixed": [
+    {
+     "bytes": 136096,
+     "commit": "d033a09d957b7393a91b039a4cf77abdcf59046d",
+     "container_ns": 33493251922,
+     "digest": "1eea0b213414d15020659cfd386daeda3006e1c1b18030eb091477166754cce0",
+     "elapsed": [
+      [
+       17052243617,
+       17050660364
+      ],
+      [
+       18299401418,
+       18298171922
+      ],
+      [
+       19519563391,
+       19518212213
+      ],
+      [
+       20687072735,
+       20685624170
+      ],
+      [
+       21847187208,
+       21845590832
+      ]
+     ],
+     "identity": {
+      "boot": "e8d1a1d03ebd929679059f04f0a11af8a63d03d33e534f8a2f6fc71ad95e692d",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "fixed",
+     "rows": [
+      {
+       "adam": "8c323a013c096115beaa1f5219279c1c2119d7e6b932f6e8206ca259ed037303",
+       "reference": {
+        "digest": "40650dcb50e91a3b2800416174e181bf0e53f079d675477da6ded125324d729d",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+       "reference": {
+        "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+        "exact_matches": 32,
+        "expected_reward": 0.6390218734741211,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+       "reference": {
+        "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+       "reference": {
+        "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51411099266-1",
+     "site": "c"
+    },
+    {
+     "bytes": 136096,
+     "commit": "d033a09d957b7393a91b039a4cf77abdcf59046d",
+     "container_ns": 33472586176,
+     "digest": "1eea0b213414d15020659cfd386daeda3006e1c1b18030eb091477166754cce0",
+     "elapsed": [
+      [
+       17097636938,
+       17094589650
+      ],
+      [
+       18343013479,
+       18340335647
+      ],
+      [
+       19566363158,
+       19563621748
+      ],
+      [
+       20732327576,
+       20729464407
+      ],
+      [
+       21886554710,
+       21883554606
+      ]
+     ],
+     "identity": {
+      "boot": "e8d1a1d03ebd929679059f04f0a11af8a63d03d33e534f8a2f6fc71ad95e692d",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "fixed",
+     "rows": [
+      {
+       "adam": "8c323a013c096115beaa1f5219279c1c2119d7e6b932f6e8206ca259ed037303",
+       "reference": {
+        "digest": "40650dcb50e91a3b2800416174e181bf0e53f079d675477da6ded125324d729d",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+       "reference": {
+        "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+        "exact_matches": 32,
+        "expected_reward": 0.6390218734741211,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+       "reference": {
+        "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+       "reference": {
+        "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51411099266-1",
+     "site": "c"
+    }
+   ],
+   "native": [
+    {
+     "bytes": 136096,
+     "commit": "d033a09d957b7393a91b039a4cf77abdcf59046d",
+     "container_ns": 2672634665,
+     "digest": "d6d65766f13db83556c8cd4faf20c6bd9c1a8ef2cf196f2ce54ad993ab5cd955",
+     "elapsed": [
+      [
+       938696018,
+       938587611
+      ],
+      [
+       960732764,
+       960607416
+      ],
+      [
+       982662348,
+       982536187
+      ],
+      [
+       1001143445,
+       1001018397
+      ],
+      [
+       1019530971,
+       1019406618
+      ]
+     ],
+     "identity": {
+      "boot": "e8d1a1d03ebd929679059f04f0a11af8a63d03d33e534f8a2f6fc71ad95e692d",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "dispatch": "AVX512",
+      "fastpath": true,
+      "flash": true,
+      "math": true,
+      "mkl": null,
+      "mkldnn": true,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "native",
+     "rows": [
+      {
+       "adam": "c0e6efb6e0f9b43d4a86468a187fba36a66800f083bdb7f572505dd878c77f52",
+       "reference": {
+        "digest": "179197b8d2ac683a6a4a5c4586d308826be086a7e806ae80dcba41c89776eacb",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+       "reference": {
+        "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+        "exact_matches": 32,
+        "expected_reward": 0.6390219330787659,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+       "reference": {
+        "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+       "reference": {
+        "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51411099266-1",
+     "site": "c"
+    },
+    {
+     "bytes": 136096,
+     "commit": "d033a09d957b7393a91b039a4cf77abdcf59046d",
+     "container_ns": 2630036056,
+     "digest": "d6d65766f13db83556c8cd4faf20c6bd9c1a8ef2cf196f2ce54ad993ab5cd955",
+     "elapsed": [
+      [
+       934710187,
+       934598446
+      ],
+      [
+       956526805,
+       956414317
+      ],
+      [
+       978169012,
+       978046482
+      ],
+      [
+       997053948,
+       996933009
+      ],
+      [
+       1016349106,
+       1016230076
+      ]
+     ],
+     "identity": {
+      "boot": "e8d1a1d03ebd929679059f04f0a11af8a63d03d33e534f8a2f6fc71ad95e692d",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "dispatch": "AVX512",
+      "fastpath": true,
+      "flash": true,
+      "math": true,
+      "mkl": null,
+      "mkldnn": true,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "native",
+     "rows": [
+      {
+       "adam": "c0e6efb6e0f9b43d4a86468a187fba36a66800f083bdb7f572505dd878c77f52",
+       "reference": {
+        "digest": "179197b8d2ac683a6a4a5c4586d308826be086a7e806ae80dcba41c89776eacb",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "21393704d1e642f98efaa4c3df94696120e0220e7f3cfc990d1a110d011dbcbc",
+       "reference": {
+        "digest": "e403e00904998d59c7cae18e097eaf8db5465fc888f3adaba996b4e68fe3d674",
+        "exact_matches": 32,
+        "expected_reward": 0.6390219330787659,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "2e609392220e78c466bffe15eb387662684c9c8541ae904a45b25b6a007f850c",
+       "reference": {
+        "digest": "a2ab58681787bc66990ec3e2df06c0caa44b8e333b6e771f925654b9ccda9ba7",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "f4c79c98abe8e4a8d8a7d1a2ab5a9f5a7648029871dbb7818fcc7ee91593fa78",
+       "reference": {
+        "digest": "dbad6ea56891bb5ccde43c893d9bb3276e5492e16d17464d7cad2154a06a13ec",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51411099266-1",
+     "site": "c"
+    }
+   ],
+   "portable": [
+    {
+     "bytes": 136096,
+     "commit": "d033a09d957b7393a91b039a4cf77abdcf59046d",
+     "container_ns": 2804870110,
+     "digest": "9981b6e8681f3031d4ac6e3f4118968cac3aa8399de6ea2c304a34d557368f7d",
+     "elapsed": [
+      [
+       1017585836,
+       1017485396
+      ],
+      [
+       1046879775,
+       1046770460
+      ],
+      [
+       1075941378,
+       1075831909
+      ],
+      [
+       1101554615,
+       1101446542
+      ],
+      [
+       1127354694,
+       1127246845
+      ]
+     ],
+     "identity": {
+      "boot": "e8d1a1d03ebd929679059f04f0a11af8a63d03d33e534f8a2f6fc71ad95e692d",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "portable",
+     "rows": [
+      {
+       "adam": "85b4c48c405c6e48d0f11ec8435b49ed236918e668f1e4004d5debafb12de741",
+       "reference": {
+        "digest": "a34c4b3f640f106676af596353364209ac76a6f733ced773c7d68632a9e49ad1",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+       "reference": {
+        "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+        "exact_matches": 32,
+        "expected_reward": 0.6390218734741211,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+       "reference": {
+        "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+        "exact_matches": 32,
+        "expected_reward": 0.6768729090690613,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+       "reference": {
+        "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+        "exact_matches": 32,
+        "expected_reward": 0.7107683420181274,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51411099266-1",
+     "site": "c"
+    },
+    {
+     "bytes": 136096,
+     "commit": "d033a09d957b7393a91b039a4cf77abdcf59046d",
+     "container_ns": 2769130255,
+     "digest": "9981b6e8681f3031d4ac6e3f4118968cac3aa8399de6ea2c304a34d557368f7d",
+     "elapsed": [
+      [
+       1006950527,
+       1006845620
+      ],
+      [
+       1036242299,
+       1036135878
+      ],
+      [
+       1064735737,
+       1064629138
+      ],
+      [
+       1089480725,
+       1089374982
+      ],
+      [
+       1114348022,
+       1114242566
+      ]
+     ],
+     "identity": {
+      "boot": "e8d1a1d03ebd929679059f04f0a11af8a63d03d33e534f8a2f6fc71ad95e692d",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "portable",
+     "rows": [
+      {
+       "adam": "85b4c48c405c6e48d0f11ec8435b49ed236918e668f1e4004d5debafb12de741",
+       "reference": {
+        "digest": "a34c4b3f640f106676af596353364209ac76a6f733ced773c7d68632a9e49ad1",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "db49d9a27e3f4afeba2240c88e4677bfc67982e7fac92c64a7789b2c515af418",
+       "reference": {
+        "digest": "fdc2d19486329deec1adc9be734b38eb8f0943ec2c342d979da443ec2530b266",
+        "exact_matches": 32,
+        "expected_reward": 0.6390218734741211,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "af47d9dbf84cc52b559d75f055c3ff87b5a5db7a3079f5aaf6415eacf189ee6b",
+       "reference": {
+        "digest": "a9718bf4e77a58e000df8e08dd2771dbeafe40e83074974ba978686a7e8fe99d",
+        "exact_matches": 32,
+        "expected_reward": 0.6768729090690613,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "68125d24a98096ae9929ee5addb2f87fb27b91963dc5c39b2ecb31eaebd770ab",
+       "reference": {
+        "digest": "d00e1350b78b42880b49b6cead6c5e31c4688b633b49df257484b65bf5e15293",
+        "exact_matches": 32,
+        "expected_reward": 0.7107683420181274,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51411099266-1",
+     "site": "c"
+    }
+   ]
+  }
+ },
+ "source": {
+  "emulator": "qemu-x86_64 version 7.2.22 (Debian 1:7.2+dfsg-7+deb12u18+b3)",
+  "trials": {
+   "fixed": [
+    {
+     "bytes": 136096,
+     "commit": "d033a09d957b7393a91b039a4cf77abdcf59046d",
+     "container_ns": 31001240182,
+     "digest": "1eea0b213414d15020659cfd386daeda3006e1c1b18030eb091477166754cce0",
+     "elapsed": [
+      [
+       15042031181,
+       15038105535
+      ],
+      [
+       16137666869,
+       16134082023
+      ],
+      [
+       17210930335,
+       17207327063
+      ],
+      [
+       18218250269,
+       18214583069
+      ],
+      [
+       19221583846,
+       19217888179
+      ]
+     ],
+     "identity": {
+      "boot": "0a0b207bd0a77e67030b7c35d908d4fd570f88dea9722a7d17d2083bd11bd485",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "fixed",
+     "rows": [
+      {
+       "adam": "8c323a013c096115beaa1f5219279c1c2119d7e6b932f6e8206ca259ed037303",
+       "reference": {
+        "digest": "40650dcb50e91a3b2800416174e181bf0e53f079d675477da6ded125324d729d",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+       "reference": {
+        "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+        "exact_matches": 32,
+        "expected_reward": 0.6390218734741211,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+       "reference": {
+        "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+       "reference": {
+        "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51411099266-1",
+     "site": "source"
+    },
+    {
+     "bytes": 136096,
+     "commit": "d033a09d957b7393a91b039a4cf77abdcf59046d",
+     "container_ns": 30810937290,
+     "digest": "1eea0b213414d15020659cfd386daeda3006e1c1b18030eb091477166754cce0",
+     "elapsed": [
+      [
+       14890244772,
+       14892150567
+      ],
+      [
+       15983725631,
+       15986046528
+      ],
+      [
+       17052874240,
+       17055132281
+      ],
+      [
+       18064429395,
+       18066633260
+      ],
+      [
+       19074810582,
+       19076933589
+      ]
+     ],
+     "identity": {
+      "boot": "0a0b207bd0a77e67030b7c35d908d4fd570f88dea9722a7d17d2083bd11bd485",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "fixed",
+     "rows": [
+      {
+       "adam": "8c323a013c096115beaa1f5219279c1c2119d7e6b932f6e8206ca259ed037303",
+       "reference": {
+        "digest": "40650dcb50e91a3b2800416174e181bf0e53f079d675477da6ded125324d729d",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "59206c8d09c10f14bc142752c4cf571ce4b3121a4c81b642e4b71fd461c8e794",
+       "reference": {
+        "digest": "aa6132db7c2de982b9ed40fd5f8ad007d8b34b3f31b446dfd57b63d91f9b2902",
+        "exact_matches": 32,
+        "expected_reward": 0.6390218734741211,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "174699d018aacc037dcdd4ce6d3d2638a9cb55dbaae67617012b01eeb146cc5e",
+       "reference": {
+        "digest": "92c81c7f7b414796b0d5d0a590908660e99ec2806d8c6c919a2e085a9fc1cda4",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "53cbb7630a28bf789cc79fbbc4ea6f80be7ab08689cbe28d6d43421a71504c3a",
+       "reference": {
+        "digest": "f146c7bcb95e75a14e67762efb85b6f761addb27e8b1c03c3f1b4e8e7ba60a4e",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51411099266-1",
+     "site": "source"
+    }
+   ],
+   "native": [
+    {
+     "bytes": 136096,
+     "commit": "d033a09d957b7393a91b039a4cf77abdcf59046d",
+     "container_ns": 2927474426,
+     "digest": "07082484a78e90c9fc5a9a421c6045fb2c78ac59c8ed36964dbd5c8143164c11",
+     "elapsed": [
+      [
+       1063752968,
+       1063640115
+      ],
+      [
+       1087229488,
+       1087107626
+      ],
+      [
+       1110458389,
+       1110336943
+      ],
+      [
+       1130072551,
+       1129950970
+      ],
+      [
+       1150233177,
+       1150111917
+      ]
+     ],
+     "identity": {
+      "boot": "0a0b207bd0a77e67030b7c35d908d4fd570f88dea9722a7d17d2083bd11bd485",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "dispatch": "AVX2",
+      "fastpath": true,
+      "flash": true,
+      "math": true,
+      "mkl": null,
+      "mkldnn": true,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "native",
+     "rows": [
+      {
+       "adam": "19c5bb81d45d120591ad8be509cd5e0607cec6dd1a1d721bb8b1741355e36544",
+       "reference": {
+        "digest": "f1b8ba68024a87693b3f006acc0c20cdc0378272c88678d0f7814c48bd626eb8",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "54fe6ff7c00868777d8ed4c2ea0fc649c4dd439f6631b1ca95f8f2a80c8695e5",
+       "reference": {
+        "digest": "8f00d830b271f5ed32be1a8dce7f27e43a801f53a95146614e9b213f631d91ca",
+        "exact_matches": 32,
+        "expected_reward": 0.6390219330787659,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "3a902dadac8865423c6e92419fbacf4cc87a5f054f8da5101568e74d69734df1",
+       "reference": {
+        "digest": "b88bf57fd0d6358d361393cf15d3abb9008ee5dabfaa125e794f52859874e9f0",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "d50a8dbf78c9ddb6a0e15f263bb26f361858163e427fdd7c6845070a3cb86e48",
+       "reference": {
+        "digest": "47373723e20b78ebf2de90ccc2af196d78973aa928274954ab6a369ca5e117ef",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51411099266-1",
+     "site": "source"
+    },
+    {
+     "bytes": 136096,
+     "commit": "d033a09d957b7393a91b039a4cf77abdcf59046d",
+     "container_ns": 2950916002,
+     "digest": "07082484a78e90c9fc5a9a421c6045fb2c78ac59c8ed36964dbd5c8143164c11",
+     "elapsed": [
+      [
+       1078987018,
+       1078927061
+      ],
+      [
+       1103376141,
+       1103315582
+      ],
+      [
+       1126437441,
+       1126376856
+      ],
+      [
+       1146228708,
+       1146169716
+      ],
+      [
+       1166282402,
+       1166221981
+      ]
+     ],
+     "identity": {
+      "boot": "0a0b207bd0a77e67030b7c35d908d4fd570f88dea9722a7d17d2083bd11bd485",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "dispatch": "AVX2",
+      "fastpath": true,
+      "flash": true,
+      "math": true,
+      "mkl": null,
+      "mkldnn": true,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "native",
+     "rows": [
+      {
+       "adam": "19c5bb81d45d120591ad8be509cd5e0607cec6dd1a1d721bb8b1741355e36544",
+       "reference": {
+        "digest": "f1b8ba68024a87693b3f006acc0c20cdc0378272c88678d0f7814c48bd626eb8",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "54fe6ff7c00868777d8ed4c2ea0fc649c4dd439f6631b1ca95f8f2a80c8695e5",
+       "reference": {
+        "digest": "8f00d830b271f5ed32be1a8dce7f27e43a801f53a95146614e9b213f631d91ca",
+        "exact_matches": 32,
+        "expected_reward": 0.6390219330787659,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "3a902dadac8865423c6e92419fbacf4cc87a5f054f8da5101568e74d69734df1",
+       "reference": {
+        "digest": "b88bf57fd0d6358d361393cf15d3abb9008ee5dabfaa125e794f52859874e9f0",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "d50a8dbf78c9ddb6a0e15f263bb26f361858163e427fdd7c6845070a3cb86e48",
+       "reference": {
+        "digest": "47373723e20b78ebf2de90ccc2af196d78973aa928274954ab6a369ca5e117ef",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51411099266-1",
+     "site": "source"
+    }
+   ],
+   "portable": [
+    {
+     "bytes": 136096,
+     "commit": "d033a09d957b7393a91b039a4cf77abdcf59046d",
+     "container_ns": 3069675968,
+     "digest": "4669892650b15730e3c4a4252804022ed34a391060bde0e3b760138a0f6fb470",
+     "elapsed": [
+      [
+       1150994063,
+       1148871098
+      ],
+      [
+       1183352150,
+       1181228741
+      ],
+      [
+       1213398286,
+       1211266852
+      ],
+      [
+       1240476011,
+       1238345468
+      ],
+      [
+       1267600272,
+       1265469137
+      ]
+     ],
+     "identity": {
+      "boot": "0a0b207bd0a77e67030b7c35d908d4fd570f88dea9722a7d17d2083bd11bd485",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "portable",
+     "rows": [
+      {
+       "adam": "08b5cf058f4b9bbf543ea7dee07be0a0a7fbddaae5d491be74b112c0dec9b168",
+       "reference": {
+        "digest": "3932440a0f87aa656c5439aada826b98bc36a9bcb30d71a06aea77c3d75bfb1c",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "4bd6dda8e12e2304fb119f8f5fbbd57fea2262f5c54de13f131463baa3dfa356",
+       "reference": {
+        "digest": "d373e473b1816b3768c49647e9678c29751a88d30ed29b53ffff1f5f1f8ddd19",
+        "exact_matches": 32,
+        "expected_reward": 0.6390219330787659,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "c2cc182a9fc2de31b75c8510677cdf6f08e86a15e8010df8349f1f0d42b4a51d",
+       "reference": {
+        "digest": "94f3abd5af1e6e934d16f676f467605fc4ebfc1952630d7c0926bef1963023cb",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "bdbb15926d8544925d9b244df0b6c9a67ce0fb94ff88edb631cc74374a12d890",
+       "reference": {
+        "digest": "079f20f38801d8b9079d3f43548d1b77b1dc905889ceb459775be5ac5d3f2370",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51411099266-1",
+     "site": "source"
+    },
+    {
+     "bytes": 136096,
+     "commit": "d033a09d957b7393a91b039a4cf77abdcf59046d",
+     "container_ns": 3086277997,
+     "digest": "4669892650b15730e3c4a4252804022ed34a391060bde0e3b760138a0f6fb470",
+     "elapsed": [
+      [
+       1147940654,
+       1147810208
+      ],
+      [
+       1181292577,
+       1181163800
+      ],
+      [
+       1213183799,
+       1213053880
+      ],
+      [
+       1240471971,
+       1240343259
+      ],
+      [
+       1268224892,
+       1268097025
+      ]
+     ],
+     "identity": {
+      "boot": "0a0b207bd0a77e67030b7c35d908d4fd570f88dea9722a7d17d2083bd11bd485",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "dispatch": "NO AVX",
+      "fastpath": false,
+      "flash": false,
+      "math": true,
+      "mkl": "COMPATIBLE",
+      "mkldnn": false,
+      "source": {
+       "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
+       "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+       "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
+       "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee"
+      },
+      "threads": 1,
+      "torch": "2.7.1+cpu"
+     },
+     "mode": "portable",
+     "rows": [
+      {
+       "adam": "08b5cf058f4b9bbf543ea7dee07be0a0a7fbddaae5d491be74b112c0dec9b168",
+       "reference": {
+        "digest": "3932440a0f87aa656c5439aada826b98bc36a9bcb30d71a06aea77c3d75bfb1c",
+        "exact_matches": 32,
+        "expected_reward": 0.596142590045929,
+        "version": 2
+       },
+       "rng": "d03500f13c89f08d4bb185197c9bec88ac78c713c6e57a8975c3e1d27871fc55"
+      },
+      {
+       "adam": "4bd6dda8e12e2304fb119f8f5fbbd57fea2262f5c54de13f131463baa3dfa356",
+       "reference": {
+        "digest": "d373e473b1816b3768c49647e9678c29751a88d30ed29b53ffff1f5f1f8ddd19",
+        "exact_matches": 32,
+        "expected_reward": 0.6390219330787659,
+        "version": 3
+       },
+       "rng": "feb9c884fb6b3cc623b451de752665ba7ed0aed4845bf9d373fc69c4a1e704a0"
+      },
+      {
+       "adam": "c2cc182a9fc2de31b75c8510677cdf6f08e86a15e8010df8349f1f0d42b4a51d",
+       "reference": {
+        "digest": "94f3abd5af1e6e934d16f676f467605fc4ebfc1952630d7c0926bef1963023cb",
+        "exact_matches": 32,
+        "expected_reward": 0.676872968673706,
+        "version": 4
+       },
+       "rng": "797dad4ba0e3c003282eba3f239f7da5ee9fee9ad76e2e01ae1ed46dcc47d326"
+      },
+      {
+       "adam": "bdbb15926d8544925d9b244df0b6c9a67ce0fb94ff88edb631cc74374a12d890",
+       "reference": {
+        "digest": "079f20f38801d8b9079d3f43548d1b77b1dc905889ceb459775be5ac5d3f2370",
+        "exact_matches": 32,
+        "expected_reward": 0.7107682824134827,
+        "version": 5
+       },
+       "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+      }
+     ],
+     "run": "51411099266-1",
+     "site": "source"
+    }
+   ]
+  }
+ }
+}
