@@ -13,18 +13,18 @@ from lease_bill import match_epochs
 class OrderTest(unittest.TestCase):
     def test_order_with_drill_ledger(self):
         with TemporaryDirectory() as folder, closing(Desk(folder)) as desk:
-            desk.configure(SCOPE,"v1", reviewers=("security-duty","security-backup"))
+            desk.configure(SCOPE,"v1", reviewers=("ops-duty","ops-reviewer"))
             ledger = Ledger(desk)
             flow = OrderFlow("unit")
             token = ledger.issue("a",10**10)
             flow.open(desk)
             for i in (1,2):
                 ledger.commit(token,"a",i,bytes([i]))
-            desk.incident(SCOPE,"alert","security-duty")
+            desk.incident(SCOPE,"alert","ops-duty")
             flow.freeze(desk)
             ledger.close(token,"a")
             flow.healthy(desk,ledger)
-            desk.incident(SCOPE,"alert","security-backup",True)
+            desk.incident(SCOPE,"alert","ops-reviewer",True)
             flow.manual(desk,ledger)
             token = ledger.issue("b",10**10)
             flow.resumed(desk)
@@ -36,6 +36,10 @@ class OrderTest(unittest.TestCase):
             flow.finish(desk,d)
             order = json.loads(json.dumps(d["order"]))
             check_business(order,d["steps"],d["leases"],"unit")
+            order["incidents"][0][3:] = ["security-duty","security-backup"]
+            with self.assertRaises(ValueError):
+                check_business(order,d["steps"],d["leases"],"unit")
+            order["incidents"][0][3:] = ["ops-duty","ops-reviewer"]
             meter = order["meter"]
             meter[2]["epoch"] = 5
             self.assertEqual(match_epochs(d["steps"],d["leases"],"unit",meter),"invalid")

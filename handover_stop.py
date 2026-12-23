@@ -42,6 +42,8 @@ def permitted(db,scope,epoch):
     # BEGIN IMMEDIATE on the attached connection locks both files through commit.
     run = db.execute("SELECT run FROM bound_stop WHERE tenant=? AND project=?",scope).fetchone()
     if not run:
+        if tuple(scope)==SCOPE:
+            raise PermissionError("missing order binding")
         return
     if "operator" not in {r[1] for r in db.execute("PRAGMA database_list")}:
         raise PermissionError("connection predates binding")
@@ -109,7 +111,8 @@ if __name__=="__main__":
             # Observe actual contention instead of assuming a scheduled overlap.
             with closing(sqlite3.connect(Path(folder)/"operator.db",timeout=0)) as busy:
                 try:
-                    busy.execute("BEGIN IMMEDIATE")
+                    # A reader may allow a reservation but block the exclusive commit.
+                    busy.execute("BEGIN EXCLUSIVE")
                 except sqlite3.OperationalError as exc:
                     if exc.sqlite_errorcode!=sqlite3.SQLITE_BUSY:
                         raise

@@ -63,14 +63,14 @@ def audit(data,revision,run,expected=None):
         missed = 2*sum(t>250_000_000 for t in business)
         extra = dict(method=expected,intake_ns=first["durable"]-arrival,
                      queue_ns=primary-arrival,monitor_only_ns=report["alarm_ns"],
-                     alarm_ns=business,late=missed,alarm_budget_met=missed==0,all_within_budget=missed==0)
+                     alarm_ns=business,restarted_pair_ns=business[1],late=missed,alarm_budget_met=missed==0,all_within_budget=missed==0)
     return dict(report,**extra,lock_ns=row["unlock"]-row["locked"],stale_wait_ns=task["finish"]-task["start"],
                 projection_gap_ns=second["durable"]-first["durable"],concurrent=len(concurrent),
                 controllers=2,projected_once=True,release=False)
 
 
 if __name__=="__main__":
-    result = audit(json.loads(Path(sys.argv[1]).read_bytes()),sys.argv[2],sys.argv[3],sys.argv[4] if len(sys.argv)>4 else None)
+    result = audit(json.loads(Path(sys.argv[1]).read_bytes()),sys.argv[2],sys.argv[3],(sys.argv[4] or None) if len(sys.argv)>4 else None)
     print(json.dumps(result,sort_keys=True))
     if result.get("method")=="inline":
         require(result["late"]==2 and result["monitor_only_ns"][1]<250_000_000,

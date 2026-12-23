@@ -99,3 +99,31 @@ class StopOrder(TestCase):
             Desk(self.root)
         with self.assertRaises(sqlite3.OperationalError):
             request(self.root,"trial")
+
+    def test_stale_policy_cannot_revive_prior_permission(self):
+        install(self.root,self.desk,"trial")
+        request(self.root,"trial")
+        self.desk.configure((SCOPE[0],"west"),"v1")
+        self.desk.open_request((SCOPE[0],"west"),"old","valve")
+        self.assertEqual(self.desk.submit((SCOPE[0],"west"),"old"),"confirmed")
+        self.desk.change(SCOPE,"v2",mode="manual")
+        self.desk.change(SCOPE,"v1",mode="auto")
+        with self.assertRaises(PermissionError):
+            self.desk.open_request(SCOPE,"other","pump")
+        with self.assertRaises(PermissionError):
+            project(self.desk,"trial")
+        with self.desk.control as db:
+            db.execute("DELETE FROM bound_stop")
+        with self.assertRaises(PermissionError):
+            self.desk.current(SCOPE)
+
+    def test_pending_tool_intent_rechecks_interrupted_stop(self):
+        install(self.root,self.desk,"trial")
+        send = self.desk._deliver
+        def paused(*args):
+            self.assertEqual(self.desk.intent(SCOPE,"old")[2],"pending")
+            request(self.root,"trial")
+            return send(*args)
+        self.desk._deliver = paused
+        self.assertEqual(self.desk.submit(SCOPE,"old"),"hold")
+        self.assertFalse(self.desk.tool.execute("SELECT * FROM tickets").fetchall())

@@ -178,7 +178,7 @@ def alarm(d, service, phase):
 def exercise(root, desk, monitor=None, order=None):
     dispatch = monitor.dispatch if monitor else alarm
     joint = order is not None and hasattr(monitor,"bind")
-    duty,reviewer = ("ops-duty","ops-reviewer") if joint else ("security-duty","security-backup")
+    duty,reviewer = ("ops-duty","ops-reviewer")
     desk.configure(SCOPE,"v1", reviewers=(duty,reviewer))
     ledger = Ledger(desk)
     journal = None

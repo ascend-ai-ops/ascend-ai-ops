@@ -89,7 +89,7 @@ class IncidentTest(unittest.TestCase):
                 for scope in (a,b,c,d):
                     desk.incident(scope,"maintenance","ops-duty")
             with closing(Desk(root)) as desk:
-                for scope,actor in ((a,"ops-duty"),(a,"security-backup"),(a,"other-tenant"),
+                for scope,actor in ((a,"ops-duty"),(a,"unassigned-backup"),(a,"other-tenant"),
                                     (a,"service-owner"),(b,"shift-lead"),(d,"shift-lead")):
                     before = desk.snapshot(scope)
                     with self.subTest(scope=scope,actor=actor),self.assertRaises(PermissionError):

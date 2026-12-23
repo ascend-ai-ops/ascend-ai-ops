@@ -17,7 +17,7 @@ def refusal(fn, *args):
 
 
 class OrderFlow:
-    duty = "security-duty"
+    duty = "ops-duty"
 
     def __init__(self, run):
         self.run = run

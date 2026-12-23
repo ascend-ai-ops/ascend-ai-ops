@@ -24,7 +24,6 @@ class Joint(Burst):
     def bind(self,root,desk,order,d):
         self.root = root
         self.run = order.run
-        order.duty = "ops-duty"
         install(root,desk,self.run)
         self.log = d["inflight"] = dict(run=self.run,scope=list(SCOPE),driver=os.getpid())
 

@@ -24,4 +24,8 @@ else
   docker exec "$name" python -u order_live.py
 fi
 docker cp "$name:/tmp/order.json" order.json
+if [[ "${INFLIGHT:-0}" == 1 && "${ORDER_OUTAGE:-0}" == 2 ]]; then
+  review=inflight_review.py
+  flags=("${STOP_PATH:-}")
+fi
 python3 -B "$review" order.json "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "${flags[@]}" | tee -a "$GITHUB_STEP_SUMMARY"

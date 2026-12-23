@@ -8,7 +8,21 @@ from lease_bill import match_epochs
 from tenant_drill import JOB
 
 
-def check_business(order, steps, leases, run, *, held=False):
+# Exact archived fixtures only. All new orders require the Ops reviewer roster.
+LEGACY_ROSTERS = {
+    ("ddd56d3f131496dfea869ee2b0b461217b002cea","51077227292-1"),
+    ("a66484e38257374534a1e3fc9632b5517736a1ba","51193326642-1"),
+    ("8059a9c5fef3b967e7f3877f6464a743c841ddbe","51272153856-1"),
+    ("3277e25ed466b1090d104d611a0f8d66f17c227c","51358527103-1"),
+    ("3444a5564e858c624fbd1063a59702b2bc6d2fa6","51359342491-1"),
+    ("9d8de83c87122017ece4ead6d0baf69cea7fe8ee","51406401589-1"),
+    ("e13eb2a0349d0d9e658e010da506461e7197e067","51407173711-1"),
+    ("2cc1aafc2c6408c7a5960b7e0d615b43cb56b067","51408484254-1"),
+    ("9133f7a25168e11d67b8eaa142093bdbfea1ab0b","51412976185-1"),
+}
+
+
+def check_business(order, steps, leases, run, *, revision=None):
     scope = [JOB.tenant, JOB.number]
     peer = [JOB.tenant,"west"]
     if order["contract"] != asdict(JOB) or order["run"] != run or not run:
@@ -27,7 +41,7 @@ def check_business(order, steps, leases, run, *, held=False):
             or type(e["at"]) is not int or (i and events[i-1]["at"] >= e["at"])
             for i,(e,spec) in enumerate(zip(events,expected)))):
         raise ValueError("wrong policy event")
-    roles = ("ops-duty","ops-reviewer") if held else ("security-duty","security-backup")
+    roles = ("security-duty","security-backup") if (revision,run) in LEGACY_ROSTERS else ("ops-duty","ops-reviewer")
     if (order["incidents"] != [[*scope,"alert",*roles]]
             or order["tickets"] != [[1,*scope,"prior","v1","valve"],
                                      [2,*peer,"repair","v1","pump"],
@@ -50,7 +64,7 @@ def audit(d, revision, run, *, stalled=False):
     result = review_pool(d, revision, new_epoch=5, stalled=stalled)
     if not d["flap"]:
         raise ValueError("missing second interruption")
-    t = check_business(d["order"],d["steps"],d["leases"],run,held="inflight" in d)
+    t = check_business(d["order"],d["steps"],d["leases"],run,revision=revision)
     a,b,c,e,f = [s["at"] for s in d["states"]]
     if not (a < t[0] < b < d["alarms"][1][5] < t[1] < t[2] < c
             < d["admitted_ns"] < t[3] < t[4] < t[5] < e < t[6] < d["alarms"][3][2] < f):

@@ -21,4 +21,9 @@ if __name__ == "__main__":
     order.inspect_states = factory is not Monitor
     if order.inspect_states:
         from outage_review import audit
-    run(order,lambda data,sha: audit(data,sha,key,stalled=stalled),"/tmp/order.json",factory)
+    def review(data,sha):
+        if stalled and os.environ.get("INFLIGHT")=="1":
+            from inflight_review import audit as check_order
+            return check_order(data,sha,key,os.environ.get("STOP_PATH") or None)
+        return audit(data,sha,key,stalled=stalled)
+    run(order,review,"/tmp/order.json",factory)
