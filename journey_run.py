@@ -7,6 +7,7 @@ from time import monotonic_ns
 from uuid import uuid4
 
 from checkpoint_bridge import export_received
+from journey_budget import Controller
 from journey_ledger import close_stage, initialize, manifest, request_review
 from site_live import observe
 from site_trial import LOCK, SIDES
@@ -44,9 +45,8 @@ def publish(step):
     return ids
 
 
-def attempt(scope,seq,line,stimulus):
+def attempt(scope,seq,line,stimulus,allowed):
     step,obj = line["step"],line["digest"]
-    allowed = stimulus!="manual"
     first,_ = observe(scope,seq,obj,allowed,"normal")
     side = first["decision"]["route"]
     key = uuid4().hex
@@ -95,27 +95,33 @@ def experiment():
     flow = dict(prefix=prefix,lines=lines,start=begin,client=bootstrap(lines),stages=stages,
                 attempts=[],endpoints=[])
     scope = uuid4().hex
-    scripts = (("normal",),("disconnect","short","reissue"),("outage","manual","revoke","resume"))
-    for line,script in zip(lines,scripts):
+    # Exogenous changes are independent of the controller. No fault name enters its decisions.
+    injected = {(2,1):"disconnect",(2,2):"short",(2,3):"reissue",
+                (3,1):"outage",(3,2):"manual",(3,3):"revoke",(3,4):"resume"}
+    permissions = {(3,2):(2,False),(3,3):(3,True),(3,4):(5,True)}
+    controller = Controller(lines,begin)
+    flow["budget"] = dict(cap=controller.cap,decisions=controller.history)
+    for line in lines:
         step = line["step"]
         if step==3:
             docker("network","connect","net-east","client")
         ids = publish(step)
         delivered = False
-        for stimulus in script:
-            event = attempt(scope,len(flow["attempts"])*2+1,line,stimulus)
+        while not delivered:
+            tick = (step,controller.step_count+1)
+            epoch,allowed = permissions.get(tick,(1,True))
+            controller.admit(line,epoch,allowed,monotonic_ns())
+            stimulus = injected.get(tick,"normal")
+            event = attempt(scope,len(flow["attempts"])*2+1,line,stimulus,allowed)
             flow["attempts"].append(event)
-            reply = event["reply"]
-            print(step,stimulus,event["first"]["decision"]["route"],event["last"]["decision"]["route"],
-                  reply and reply["status"],flush=True)
-            if reply and reply["status"]==0:
-                check(reply["repeat"]==409 and reply["object"]==prefix and reply["orders"][step-1]["stored"] is None,
-                      "unresolved partial delivery")
-                stages.append(close_stage(BOOK,lines,2,reply["orders"],[]))
-            if reply and reply["status"]==200:
-                delivered = True
-                break
-        check(delivered,"no complete delivery")
+            side = event["first"]["decision"]["route"]
+            ledger = (json.loads(docker("exec","copy-"+side,"python","-B","site_guard.py","audit"))
+                      if side else dict(grants=[],trace=[]))
+            action = controller.finish(event,ledger,prefix)
+            print(step,event["first"]["seq"],action,controller.balance,flush=True)
+            if action=="reissue":
+                stages.append(close_stage(BOOK,lines,2,event["reply"]["orders"],[]))
+            delivered = action=="advance"
         logs = {k:json.loads(docker("exec","copy-"+k,"python","-B","site_guard.py","audit")) for k in SIDES}
         flow["endpoints"].append(dict(ids=ids,logs=logs))
         docker("rm","-f","copy-east","copy-west")
@@ -129,6 +135,7 @@ def experiment():
     failed = restore("fault",challenges[0])
     flow["first_restore"] = failed
     stages.append(close_stage(BOOK,lines,4,orders,failed))
+    flow["budget"]["restore"] = controller.retry_restore(orders,failed)
     challenges.append(request_review(BOOK,5))
     proofs = restore("clean",challenges[1])
     try:

@@ -110,6 +110,24 @@ def check_bills(flow,lines):
             "logical retention")
 
 
+def check_budget(flow,lines):
+    amounts = [line["size"] for line in lines]
+    cap = sum(amounts)+max(amounts)
+    balance = cap
+    reference = []
+    actions = ("advance","reprobe","reissue","advance","await_observation",
+               "await_authority","await_authority","advance")
+    for i,(action,epoch) in enumerate(zip(actions,(1,1,1,1,1,2,3,5))):
+        step = CASES[i][0]
+        debit = amounts[step-1] if action in ("reissue","advance") else 0
+        balance -= debit
+        reference.append(dict(seq=2*i+1,step=step,action=action,epoch=epoch,debit=debit,
+                              observed_bytes=4096 if action=="reissue" else debit,left=balance))
+    require(flow["attempts"][-1]["last"]["end"]-flow["start"]<90_000_000_000
+            and same(flow["budget"],dict(cap=cap,decisions=reference,
+                     restore=dict(action="clean_restore",failed=[3],left=0))),"recovery budget")
+
+
 def audit(d,commit,run):
     result = training(d,commit,run)
     flow = d["journey"]
@@ -133,6 +151,8 @@ def audit(d,commit,run):
         fields = dict(clean["fields"],rng=p["step"]!=3)
         require(same(p,dict(clean,fields=fields,random_probe=probe,binding=p["binding"])),"state vs next update")
     check_bills(flow,lines)
+    if (commit,run)!=("1acf3f8fad78e2dfee89facb85892a1064a04d4e","51312676969"):
+        check_budget(flow,lines)
     return dict(**result,samples=16,short_bytes=4096,verified_before_retry=2,
                 verified_after_retry=3,retention_byte_ns=flow["retention_byte_ns"])
 
