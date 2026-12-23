@@ -6,7 +6,10 @@ import sys
 import time
 from urllib.parse import urlencode
 
-from live import api, wait
+if __package__:
+    from .live import api, wait
+else:
+    from live import api, wait
 
 ACTIVE = Path("/tmp/scrape.json")
 
@@ -41,7 +44,8 @@ def collect(text):
     while time.monotonic()<end:
         at = time.time()
         marks = vector('timestamp(up{job="ascend-ops-path"})',at)
-        if len(marks)==1 and float(marks[0]["value"][1])>issued:
+        # Do not return a scrape newer than the query instant, even at a millisecond boundary.
+        if len(marks)==1 and issued<float(marks[0]["value"][1])<=at:
             rows = vector('{job="ascend-ops-path",__name__=~"up|ascend_ops_path_.*|site_binding"}',at)
             return dict(issued=issued,scraped=float(marks[0]["value"][1]),at=at,rows=rows)
         time.sleep(.12)

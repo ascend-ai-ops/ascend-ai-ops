@@ -10,6 +10,21 @@ from durable_budget import install, transaction
 from volume_trial import check
 
 
+def receipt_trial(preview):
+    """A cancelled grant is not an interrupted read. Never settle it under the missing-receipt test."""
+    if preview and preview.get("armed") is True:
+        return
+    signals = []
+    if preview:
+        for point in (preview["first"],preview["last"]):
+            mon = point["monitor"]
+            signals.append(dict(seq=point["seq"],reason=point["decision"]["reason"],
+                                route=point["decision"]["route"],elapsed=point["end"]-point["start"],
+                                scraped=mon["scraped"],at=mon["at"],issued=mon["issued"],
+                                rows=len(mon["rows"])))
+    raise RuntimeError("receipt test requires a dispatched read "+json.dumps(signals))
+
+
 class Driver:
     def __init__(self,path,lines,start,prefix):
         self.path = path
@@ -40,7 +55,9 @@ class Driver:
                 check(code in (0,-9,42),"unexpected worker exit")
                 result.append([child.pid,code,note])
         expected = [42] if blocked else ([-9] if cut else [0])+([42] if race else [])
-        check(sorted(r[1] for r in result)==sorted(expected),"unexpected admission or replay")
+        check(sorted(r[1] for r in result)==sorted(expected),
+              f"unexpected admission or replay op={op} window={item.get('n')} "
+              f"expected={expected} observed={result!r}")
         snapshot = self.state()
         self.proof["operations"].append(dict(op=op,cut=cut,n=item.get("n",0),exits=result,
                                              at=monotonic_ns(),status=snapshot))
@@ -56,6 +73,8 @@ class Driver:
         self.execute("dispatch",item,"after" if n in (3,7,8) else "",
                      race=True,scope=scope,stimulus=stimulus)
         if n==3:
+            with transaction(self.path,self.run) as db:
+                receipt_trial(db.pending[2] if db.pending else None)
             self.execute("settle",item,blocked=True,withhold=True)
             self.execute("dispatch",item,blocked=True,scope=scope,stimulus=stimulus)
         if n==4:
