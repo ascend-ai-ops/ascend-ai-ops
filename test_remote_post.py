@@ -58,3 +58,9 @@ class Exchange(TestCase):
         data = deepcopy(self.msg)
         data["take"]["body"]["before"]["approval"]["exit_observed"] = False
         self.assertRaisesRegex(ValueError,"invalid take",self.review,data)
+
+    def test_four_runner_archive(self):
+        from remote_evidence import replay
+        result = replay()
+        self.assertEqual(result["cases"]["acked"]["positive_returned"],1)
+        self.assertFalse(result["release"])

@@ -13,17 +13,20 @@ from matrix_review import CELLS,admission
 GROUPS = {"A":["direct","reuse"],"B":["reuse","direct"]}
 
 
+ROTATION = {"A":["direct","reuse","native"],"B":["reuse","native","direct"],"C":["native","direct","reuse"]}
+
+
 def check_trace(items,events,records,mode):
     pending = {}
     hits,cpu = 0,0
     latency = []
-    require(len(items)==len(events)==len(records) and mode in GROUPS["A"],"short trace")
+    require(len(items)==len(events)==len(records) and mode in ROTATION["A"],"short trace")
     for index,((due,rid,chunk,retry),row,rec) in enumerate(zip(items,events,records)):
         checked,source,size,cost = row
         require(all(type(v)==int for v in row) and rec[1]<=checked<=rec[2]
                 and 0<cost<=rec[2]-rec[1]+100_000,"missing processor or time evidence")
         expected = -1
-        if mode=="reuse":
+        if mode!="direct":
             prior = pending.pop((rid%2,rid),None)
             if retry:
                 if prior and rid%5!=0 and prior[2]==chunk and checked<prior[1]+20_000_000:
@@ -41,16 +44,17 @@ def check_trace(items,events,records,mode):
     return dict(hits=hits,calls=len(items)-hits,thread_ns=cpu,p95_ns=p95(latency))
 
 
-def compare(samples,rev,key):
-    require(set(samples)==set(GROUPS),"missing host")
+def compare(samples,rev,key,*,rotation=False):
+    groups = ROTATION if rotation else GROUPS
+    require(set(samples)==set(groups),"missing host")
     hosts,seeds = set(),set()
     summary,veto = {},[]
-    for group,sequence in GROUPS.items():
+    for group,sequence in groups.items():
         d = samples[group]
         seed = d["seed"]
         require(type(seed)==int and 0<=seed<2**52 and seed not in seeds
                 and d["rev"]==rev and d["key"]==key and d["group"]==group
-                and d["boot"] not in hosts and len(d["boot"])==64 and len(d["trials"])==2,
+                and d["boot"] not in hosts and len(d["boot"])==64 and len(d["trials"])==len(sequence),
                 "scope or duplicate host")
         hosts.add(d["boot"])
         seeds.add(seed)
@@ -86,27 +90,47 @@ def compare(samples,rev,key):
                 metrics[model+"-"+engine] = dict(**measurements,**check_trace(items,trace,records,mode))
             require(len(set(seen.values()))>=2,"collapsed model assignment")
             result[mode] = dict(metrics=metrics,elapsed=stop-begin,peak=trial["peak"])
-        base,new = result["direct"],result["reuse"]
-        for name,row in new["metrics"].items():
-            orig = base["metrics"][name]
-            gates = {"predictions":row["calls"]<orig["calls"],
-                     "cpu":row["thread_ns"]*10<=orig["thread_ns"]*9,
-                     "protected":set(orig["protected"])<=set(row["protected"]),
-                     "timely":row["timely"]>=orig["timely"],
-                     "latency":row["p95_ns"]<=20_000_000,
-                     "learning":row["steps"]*10>=orig["steps"]*9 and orig["matches"]==row["matches"]==32}
-            for reason,ok in gates.items():
-                if not ok:
-                    veto.append([group,name,reason])
-        for resource in ("elapsed","peak"):
-            if new[resource]*10>base[resource]*11:
-                veto.append([group,"all",resource])
+            if rotation:
+                probe = r["probe"]
+                require(same([row[:2] for row in probe],[[k,4000] for k in (False,True,True,False)])
+                        and all(len(row)==3 and type(row[2])==int and row[2]>0 for row in probe),
+                        "missing key measurements")
+                result[mode]["probe"] = probe
+        for variant in (("reuse","native") if rotation else ("reuse",)):
+            base,new = result["direct"],result[variant]
+            for name,row in new["metrics"].items():
+                orig = base["metrics"][name]
+                gates = {"predictions":row["calls"]<orig["calls"],
+                         "cpu":row["thread_ns"]*10<=orig["thread_ns"]*9,
+                         "protected":set(orig["protected"])<=set(row["protected"]),
+                         "timely":row["timely"]>=orig["timely"],
+                         "latency":row["p95_ns"]<=20_000_000,
+                         "learning":row["steps"]*10>=orig["steps"]*9 and orig["matches"]==row["matches"]==32}
+                for reason,ok in gates.items():
+                    if not ok:
+                        veto.append([group,variant,name,reason] if rotation else [group,name,reason])
+            for resource in ("elapsed","peak"):
+                if new[resource]*10>base[resource]*11:
+                    veto.append([group,variant,"all",resource] if rotation else [group,"all",resource])
     return dict(hosts=summary,veto=veto,retest=not veto,release=False)
+
+
+def rotated(samples,rev,key):
+    from retry_delivery import audit
+    result = compare(samples,rev,key,rotation=True)
+    delivered = audit(dict(samples=samples,rev=rev,key=key,decision=result),rotation=True)
+    result["delivery"] = delivered
+    failures = result["veto"]+delivered["additional_veto"]
+    result["retest"] = not failures
+    result["next"] = {variant:{cell:"direct" if any(v==variant and name in (cell,"all")
+                     for _,v,name,_ in failures) else "repeat" for cell in result["hosts"]["A"]["direct"]["metrics"]}
+                     for variant in ("reuse","native")}
+    return result
 
 
 if __name__=="__main__":
     rev,key = sys.argv[1:]
-    samples = {g:json.loads(Path("commands-"+g+".json").read_bytes()) for g in GROUPS}
-    result = compare(samples,rev,key)
-    print(json.dumps(dict(veto=result["veto"],retest=result["retest"],release=False)))
+    samples = {g:json.loads(Path("commands-"+g+".json").read_bytes()) for g in ROTATION}
+    result = rotated(samples,rev,key)
+    print(json.dumps(result["next"],sort_keys=True))
     Path("command-review.json").write_text(json.dumps(result,sort_keys=True))

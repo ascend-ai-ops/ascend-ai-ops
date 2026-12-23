@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [A, B]
+        group: [A, B, C]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -35,7 +35,7 @@ jobs:
           ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
           path: ray-source
           persist-credentials: false
-      - name: Compare direct inference with scoped retry reuse while the RL learner runs
+      - name: Rotate direct inference and two key representations while the RL learner runs
         if: inputs.replay_only != true
         env:
           GROUP: ${{ matrix.group }}

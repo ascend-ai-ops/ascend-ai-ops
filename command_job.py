@@ -7,7 +7,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 import time
 
-from command_review import GROUPS
+from command_review import ROTATION
 from cut_review import boot
 
 
@@ -19,7 +19,7 @@ def run():
     group = os.environ["GROUP"]
     seed = 2*secrets.randbits(51)+int(group=="A")
     trials = []
-    for mode in GROUPS[group]:
+    for mode in ROTATION[group]:
         with TemporaryDirectory() as folder:
             root = Path(folder)
             name = "trial-"+group.lower()+"-"+mode

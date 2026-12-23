@@ -6,9 +6,14 @@ TTL = 20_000_000
 CAPACITY = 8
 
 
+def key(x,revision,native):
+    return (revision,x.dtype if native else str(x.dtype),x.shape,x.tobytes())
+
+
 class Window:
     """Single model, checkpoint, runtime and batch schema for the entire window."""
-    def __init__(self,model,items,start,enabled):
+    def __init__(self,model,items,start,enabled,native=False):
+        self.native = native
         self.model,self.items,self.start,self.enabled = model,items,start,enabled
         self.memo = OrderedDict()
         self.events = []
@@ -24,7 +29,7 @@ class Window:
         if self.enabled:
             # A changed authorization revision invalidates this request's previous entry.
             ident = tenant,rid
-            payload = (revision,str(x.dtype),x.shape,x.tobytes())
+            payload = key(x,revision,self.native)
             saved = self.memo.pop(ident,None)
             checked = time.monotonic_ns()-self.start
             if retry and saved and saved[0]==payload and checked<saved[1]:
@@ -44,11 +49,12 @@ class Window:
 
 
 class Adapter:
-    def __init__(self,enabled):
+    def __init__(self,enabled,native=False):
+        self.native = native
         self.enabled = enabled
         self.windows = []
 
     def __call__(self,fn,items,start):
-        cache = Window(fn,items,start,self.enabled)
+        cache = Window(fn,items,start,self.enabled,self.native)
         self.windows.append(cache.events)
         return cache

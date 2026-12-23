@@ -37,3 +37,32 @@ class PredictionReuse(TestCase):
         self.assertRaises(ValueError,check_trace,items,events,rows,"reuse")
         events[1][1] = -1
         self.assertEqual(check_trace(items,events,rows,"reuse")["calls"],2)
+
+    def test_lost_reply_does_not_reset_original_deadline(self):
+        from retry_delivery import deliveries
+        items = [[0,5,1,False],[4_000_000,5,1,True]]
+        rows = [[0,1,2,[1]],[4_000_000,4_000_010,20_000_001,[1]]]
+        result = deliveries(items,rows)
+        self.assertEqual((result["timely"],result["protected"],result["missing"]),(0,[],[5]))
+        rows[1][2] -= 1
+        self.assertEqual(deliveries(items,rows)["retried_on_time"],1)
+        items[1][2] = 0
+        self.assertRaises(ValueError,deliveries,items,rows)
+
+    def test_dtype_object_cannot_collapse_equal_display_names(self):
+        from command_reuse import key
+        class Type:
+            def __str__(self):
+                return "same"
+        a,b = Frame(1),Frame(1)
+        a.dtype,b.dtype = Type(),Type()
+        self.assertEqual(key(a,0,False),key(b,0,False))
+        self.assertNotEqual(key(a,0,True),key(b,0,True))
+
+    def test_first_holdout_retains_cost_vetoes(self):
+        from retry_delivery import audit
+        import json
+        from pathlib import Path
+        result = audit(json.loads(Path("examples/commands-51445656813.json").read_bytes()))
+        self.assertEqual(len(result["original_veto"]),5)
+        self.assertFalse(result["retest"])
