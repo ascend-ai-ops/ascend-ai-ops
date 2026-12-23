@@ -1,6 +1,7 @@
 """Fixed lab inventory. Prometheus supplies readings, never tenant identity or permission."""
 from dataclasses import replace
 import math
+from time import monotonic
 
 from domain_ops import DEMAND, Resource, plan
 
@@ -11,6 +12,7 @@ TARGET = {"job":"ascend-ops-path", "instance":"127.0.0.1:8101"}
 PREFIX = "ascend_ops_path_"
 FIELDS = ("free","age_s","healthy")
 CASES = (
+    ("initial", "schedule","east",3),
     ("stable", "lab-candidate","east",3),
     ("port_down", "schedule","west",2),
     ("controller_rebuild", "hold",None,None),
@@ -53,9 +55,9 @@ def sample(index):
                                      "s" if field=="age_s" else "bool"), int(getattr(r,field))
 
 
-def decide(rows, stable, authorized):
+def decode(rows):
     """Decode a single target at one PromQL instant. Fail closed on schema drift."""
-    empty = dict(mode="hold",reason="telemetry",apply=False)
+    empty = None
     items = inventory()
     frame = None
     try:
@@ -90,4 +92,32 @@ def decide(rows, stable, authorized):
                                   healthy=bool(seen[PREFIX+"healthy",name]))
     except (KeyError, ValueError, TypeError, IndexError, OverflowError):
         return None, empty
-    return frame, dict(plan(PATHS,items,"blue",authorized,stable), apply=False)
+    return frame, items
+
+
+class History:
+    """Single exporter session. Restarting the exporter requires a new session."""
+    def __init__(self, clock=monotonic):
+        self.clock = clock
+        self.latest = -1
+        self.reference = None
+        self.previous_time = None
+
+    def observe(self, rows, authorized):
+        frame, items = decode(rows)
+        now = self.clock()
+        if frame is None or frame <= self.latest:
+            self.reference = None
+            return dict(mode="hold",reason="telemetry",apply=False)
+        previous = self.latest
+        self.latest = frame
+        # Evidence for experimental headroom must cover both routes. Ordinary
+        # scheduling can still use one complete route during a port outage.
+        complete = all(r.healthy and r.age_s <= 15 for r in items.values())
+        signature = tuple((k,r.free) for k,r in sorted(items.items()))
+        stable = (complete and previous+1 == frame and self.reference == signature
+                  and 0 < now-self.previous_time <= 5)
+        result = plan(PATHS,items,"blue",authorized,stable)
+        self.reference = signature if complete and result["mode"] != "hold" else None
+        self.previous_time = now
+        return dict(result,apply=False)

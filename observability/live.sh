@@ -16,4 +16,6 @@ docker run -d --name "$runner-grafana" --network "container:$runner" \
   -e GF_ANALYTICS_CHECK_FOR_UPDATES=false -e GF_PLUGINS_PREINSTALL_DISABLED=true \
   grafana/grafana:12.1.0
 docker exec "$runner" python -B /work/observability/live.py | tee -a "$GITHUB_STEP_SUMMARY"
-docker exec -e PYTHONPATH=/work "$runner" python -B /work/observability/path_live.py | tee -a "$GITHUB_STEP_SUMMARY"
+docker exec -e GITHUB_SHA -e PYTHONPATH=/work "$runner" python -B /work/observability/path_live.py | tee -a "$GITHUB_STEP_SUMMARY"
+docker cp "$runner:/tmp/pathtrace.json" pathtrace.json
+python3 -B path_review.py pathtrace.json "${GITHUB_SHA:-local}" | tee -a "$GITHUB_STEP_SUMMARY"
