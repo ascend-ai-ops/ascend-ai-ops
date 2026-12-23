@@ -1,5 +1,6 @@
 """Verify the exact four job artifacts before reconstructing the transfer."""
 import base64
+from functools import partial
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -25,5 +26,12 @@ def replay(run,commit,digest,grant_fn=source_review,review=compare):
     return seal,a,grant,b,review(a,b,seal,commit,run)
 
 
+SECOND = ("51377952831","559a73a795d4e925f2105feb2267764769717cac","3867036eee7d071aca47e92c640d0146d76b28eb77a9cc158e654fc058f61bae")
+
+
+def paired():
+    return replay(*SECOND,grant_fn=partial(source_review,paired=True),review=partial(compare,paired=True))
+
+
 if __name__=="__main__":
-    print(json.dumps(replay(*FIRST)[-1],indent=2))
+    print(json.dumps(dict(first=replay(*FIRST)[-1],paired=paired()[-1]),indent=2))

@@ -42,3 +42,24 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(stats["discarded_compute"],12)
         self.assertEqual(set(grant["keys"]) & {r[0] for r in a["accepted"]},set())
         self.assertNotEqual(a["boot"],b["boot"])
+
+    def test_lane_parity(self):
+        from delivery_lanes import lane_schedule,LANES
+        rows = list(lane_schedule(12))
+        self.assertEqual(len(rows),96)
+        for n in range(0,96,4):
+            batch = rows[n:n+4]
+            self.assertEqual({c["mode"] for c in batch},set(LANES))
+            self.assertEqual(len({(c["train"],c["old"],c["approval"]) for c in batch}),1)
+
+    def test_paired_ledger(self):
+        from handoff_archive import paired
+        from handoff_review import source_review
+        fixed,a,grant,b,stats = paired()
+        self.assertEqual(stats["billable"],6144)
+        self.assertEqual(stats["recovered"],1997)
+        self.assertEqual(stats["modes"]["standby"]["priority_missed"],3)
+        self.assertTrue(all(v["status"]=="reject" for v in stats["reviews"].values()))
+        a["records"][0]["events"][0]["finished"] = 1
+        with self.assertRaisesRegex(ValueError,"unverified commit"):
+            source_review(fixed,a,fixed["commit"],fixed["run"],paired=True)

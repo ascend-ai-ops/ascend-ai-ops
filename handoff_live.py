@@ -1,5 +1,7 @@
 """Run model requests across revocation, then carry only the remaining work to a new job."""
 from concurrent.futures import ThreadPoolExecutor
+from threading import get_native_id
+from delivery_lanes import LANES,STALL_MS,lane_schedule
 import json
 import os
 from pathlib import Path
@@ -77,12 +79,22 @@ def issue(scope,approval,probe):
     return dict(scope=scope,asked=asked,issued=issued,sent=clock(),probe=probe)
 
 
-def run_case(fixed,scope,case,gen,endpoint,trainer,pool,ledger,writer=None):
+def write_lane(store,args,delay):
+    started = clock()
+    if delay:
+        sleep(STALL_MS/1000)
+    receipt = store.deliver(*args)
+    receipt.update(writer_id=get_native_id(),started=started)
+    return receipt
+
+
+def run_case(fixed,scope,case,gen,endpoint,trainer,pool,ledger,writer=None,urgent=None,second=None):
     ready = get(endpoint.begin_window.remote(gen,"decoder-replace"))
     probe = get(endpoint.probe.remote(gen,0))
     mode = case.get("mode")
-    standby = get(endpoint.reserve.remote(gen)) if mode=="standby" else None
-    if mode=="standby" and standby!=expected(0):
+    local = mode=="standby" or mode in LANES
+    standby = get(endpoint.reserve.remote(gen)) if local else None
+    if local and standby!=expected(0):
         raise ValueError("standby probe")
     writes = []
     begin = clock()+15*MS
@@ -107,7 +119,7 @@ def run_case(fixed,scope,case,gen,endpoint,trainer,pool,ledger,writer=None):
             next_index += 1
             dispatched = clock()
             epoch,limit = route(case,begin,dispatched,applied and decision=="active")
-            if epoch is None and mode=="standby" and i in ALLOWED and dispatched<begin+END:
+            if epoch is None and local and i in ALLOWED and dispatched<begin+END:
                 epoch,limit = 3,begin+END
             event = dict(index=i,dispatch=dispatched,epoch=epoch,limit=limit)
             events.append(event)
@@ -130,6 +142,12 @@ def run_case(fixed,scope,case,gen,endpoint,trainer,pool,ledger,writer=None):
                     if mode is None:
                         status,stamp = ledger.accept(ledger.scope,*args)
                         event.update(state=status,consumed=stamp)
+                    elif mode in LANES:
+                        priority = i%16==0 and mode.startswith("split")
+                        runner,store = (urgent,second) if priority else (writer,ledger)
+                        event.update(enqueued=clock(),lane="priority" if priority else "normal")
+                        delayed = mode.endswith("_delay") and i==15
+                        writes.append((event,runner.submit(write_lane,store,args,delayed)))
                     elif mode in ("writer","standby"):
                         writes.append((event,writer.submit(ledger.deliver,*args)))
                     else:
@@ -143,6 +161,8 @@ def run_case(fixed,scope,case,gen,endpoint,trainer,pool,ledger,writer=None):
                 decision=decision,applied=used,train_sent=train_sent,training=training,events=events)
     if mode:
         receipt.update(storage=[ledger.journal,ledger.sync],reserve=standby)
+    if second is not None:
+        receipt["second"] = [second.journal,second.sync]
     return receipt
 
 
@@ -153,14 +173,23 @@ def produce(fixed):
     workers = get([endpoint.identity.remote(),trainer.identity.remote()])
     catalog = get(endpoint.catalog.remote())
     weights = get(endpoint.export_joint.remote())
-    work = list(schedule(seed) if "modes" in fixed else cases(seed))
+    if "stall_ms" in fixed:
+        work = list(lane_schedule(seed))
+    else:
+        work = list(schedule(seed) if "modes" in fixed else cases(seed))
     bound = sha([sha(fixed),seed,"source"])
-    modes = MODES if "modes" in fixed else (None,)
-    stores = {m:Ledger("/tmp/source-"+str(m)+".db",bound,
-                       [f"{i}/{j}" for i,c in enumerate(work,1) if c.get("mode")==m
-                        for j in range(len(ARRIVALS))],m) for m in modes}
-    with ThreadPoolExecutor(max_workers=1) as pool,ThreadPoolExecutor(max_workers=1) as writer:
-        records = [run_case(fixed,sha([bound,i]),item,i,endpoint,trainer,pool,stores[item.get("mode")],writer)
+    keys = {}
+    for gen,c in enumerate(work,1):
+        name = c.get("mode")
+        for i in range(len(ARRIVALS)):
+            priority = name in LANES and name.startswith("split") and i%16==0
+            keys.setdefault((name,priority),[]).append(f"{gen}/{i}")
+    stores = {(name,lane):Ledger(f"/tmp/source-{name}-{lane}.db",bound,allowed,
+                                "writer" if name in LANES else name)
+              for (name,lane),allowed in keys.items()}
+    with ThreadPoolExecutor(1) as pool,ThreadPoolExecutor(1) as writer,ThreadPoolExecutor(1) as urgent:
+        records = [run_case(fixed,sha([bound,i]),item,i,endpoint,trainer,pool,
+                            stores[item.get("mode"),False],writer,urgent,stores.get((item.get("mode"),True)))
                    for i,item in enumerate(work,1)]
     accepted = sorted(row for db in stores.values() for row in db.seal())
     for db in stores.values():
@@ -176,7 +205,7 @@ def consume(fixed,source,grant):
             or grant["boot"]==boot(fixed) or grant["release"] is not False):
         raise ValueError("wrong assignment")
     from handoff_review import source_review
-    validated,_ = source_review(fixed,source,fixed["commit"],fixed["run"],paired="modes" in fixed)
+    validated,_ = source_review(fixed,source,fixed["commit"],fixed["run"],paired="lanes" if "stall_ms" in fixed else "modes" in fixed)
     if grant!=validated:
         raise ValueError("changed successor grant")
     scope = sha(grant)

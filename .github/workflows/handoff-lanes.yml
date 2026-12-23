@@ -1,0 +1,140 @@
+name: Isolate priority delivery receipts during delayed ordinary commits
+on:
+  workflow_dispatch:
+    inputs:
+      replay_only:
+        description: Only verify retained checkpoints and regression tests
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  receipts:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest -v
+      - run: python3 -B delivery_lanes.py "$GITHUB_SHA" "$GITHUB_RUN_ID"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slot-seal
+          path: slot-seal.json
+          retention-days: 14
+          if-no-files-found: error
+  source:
+    needs: receipts
+    if: inputs.replay_only != true && github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ray-ascend
+          ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
+          path: ray-source
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ascend-serving
+          ref: fa951f87b014aa2045694051c9488ce3c5fba8e6
+          path: serving-source
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: slot-seal
+      - name: Exercise a scoped delivery ledger
+        shell: bash
+        env:
+          SAMPLE: a
+        run: |
+          cat order.Dockerfile slots.Dockerfile engine.Dockerfile handoff.Dockerfile | docker build -t slot-lab -f - .
+          trap 'docker rm -f slots >/dev/null 2>&1 || true' EXIT
+          docker run --name slots --network none --cpus=2 --memory=6g --shm-size=512m --init -e SAMPLE -v "$PWD/slot-seal.json:/seal.json:ro" slot-lab python -Bu handoff_live.py
+          docker cp slots:/tmp/result.json slot-$SAMPLE.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slot-a
+          path: slot-a.json
+          retention-days: 14
+          if-no-files-found: error
+  issue:
+    needs: source
+    timeout-minutes: 3
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: slot-*
+          merge-multiple: true
+      - shell: bash
+        run: python3 -B handoff_review.py grant-lanes "$GITHUB_SHA" "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slot-grant
+          path: slot-grant.json
+          retention-days: 14
+          if-no-files-found: error
+  successor:
+    needs: issue
+    if: inputs.replay_only != true && github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ray-ascend
+          ref: dbdc8aecfba3b31fe9623f4668debd2d9c938a26
+          path: ray-source
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ascend-serving
+          ref: fa951f87b014aa2045694051c9488ce3c5fba8e6
+          path: serving-source
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: slot-*
+          merge-multiple: true
+      - name: Exercise a scoped delivery ledger
+        shell: bash
+        env:
+          SAMPLE: b
+        run: |
+          cat order.Dockerfile slots.Dockerfile engine.Dockerfile handoff.Dockerfile | docker build -t slot-lab -f - .
+          trap 'docker rm -f slots >/dev/null 2>&1 || true' EXIT
+          docker run --name slots --network none --cpus=2 --memory=6g --shm-size=512m --init -e SAMPLE -v "$PWD/slot-seal.json:/seal.json:ro" -v "$PWD/slot-a.json:/source.json:ro" -v "$PWD/slot-grant.json:/grant.json:ro" slot-lab python -Bu handoff_live.py
+          docker cp slots:/tmp/result.json slot-$SAMPLE.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slot-b
+          path: slot-b.json
+          retention-days: 14
+          if-no-files-found: error
+  independent-review:
+    needs: successor
+    timeout-minutes: 3
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: slot-*
+          merge-multiple: true
+      - shell: bash
+        run: python3 -B handoff_review.py audit-lanes "$GITHUB_SHA" "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"

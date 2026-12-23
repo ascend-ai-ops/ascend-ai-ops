@@ -9,6 +9,7 @@ import sys
 
 from engine_path import expected,versions
 from delivery_protocol import delivery_contract,schedule
+from delivery_lanes import LANES,STALL_MS,lane_contract,lane_schedule
 from handoff_contract import ARRIVALS,ASK,DELAYS,EXPIRES,MS,REVOKE,ROLLBACK,SLO,cases,contract
 from slot_protocol import sha
 from slot_review import header,need
@@ -58,15 +59,19 @@ def validate_case(case,row,bound,gen,base,previous):
         need(version==number and last<stamp<tr["end"],"training clock")
         last = stamp
     mode = case.get("mode")
+    local = mode=="standby" or mode in LANES
     if mode:
         need(row["storage"]==["delete" if mode=="inline" else "wal",2] and
-             row["reserve"]==(expected(0) if mode=="standby" else None),"durability or standby")
+             row["reserve"]==(expected(0) if local else None),"durability or standby")
     events = row["events"]
     need(len(events)==len(ARRIVALS),"lost requests")
     counts = Counter(dict(windows=1,offered=len(events),updates=12,train_late=int(tr["start"]-due>75*MS)))
     accepted,pending = [],[]
     prev = idle = begin
     overlap = False
+    lane_ids,lane_clocks = {},{}
+    split = mode in LANES and mode.startswith("split")
+    need((row.get("second")==["wal",2])==split,"second store")
     for i,(e,offset) in enumerate(zip(events,ARRIVALS)):
         key = f"{gen}/{i}"
         dispatch = e["dispatch"]
@@ -80,7 +85,7 @@ def validate_case(case,row,bound,gen,base,previous):
         else:
             epoch = 2 if active else 0
             until = None if case["old"]=="retain" else begin+REVOKE
-        if epoch is None and mode=="standby" and i in (32,48) and dispatch<begin+640*MS:
+        if epoch is None and local and i in (32,48) and dispatch<begin+640*MS:
             epoch,until = 3,begin+640*MS
         need(e["epoch"]==epoch and e["limit"]==until,"unauthorized route")
         if epoch is None:
@@ -107,6 +112,18 @@ def validate_case(case,row,bound,gen,base,previous):
                 if mode:
                     finished = e["finished"]
                     need(returned<=e["writing"]<=consumed<=finished<=end,"unverified commit")
+                    if mode in LANES:
+                        lane = "priority" if split and i%16==0 else "normal"
+                        ident = lane_ids.setdefault(lane,e["writer_id"])
+                        need(e["lane"]==lane and ident==e["writer_id"] and
+                             returned<=e["enqueued"]<=e["started"]<=e["writing"],"writer timeline")
+                        lane_clocks.setdefault(lane,[]).append((e["enqueued"],e["started"],finished))
+                        if i==15 and mode.endswith("_delay"):
+                            need(e["writing"]-e["started"]>=STALL_MS*MS,"ordinary delay missing")
+                            counts["injected"] += 1
+                        if i==16:
+                            counts["wait16_ns"] += e["started"]-e["enqueued"]
+                            counts["seen16"] += 1
                     counts["commit_ns"] += finished-e["writing"]
                     counts["voided"] += int(until is not None and consumed<until<=finished)
                     counts["standby_calls"] += int(epoch==3)
@@ -127,18 +144,26 @@ def validate_case(case,row,bound,gen,base,previous):
             counts["priority_missed"] += int(state!="accept" or finished>begin+offset+100*MS)
         elif mode:
             counts["ordinary_missed"] += int(state!="accept" or finished>begin+offset+25*MS)
+    if mode in LANES:
+        for intervals in lane_clocks.values():
+            prev_end = 0
+            for _,started,finished in sorted(intervals):
+                need(prev_end<=started,"writer overlap")
+                prev_end = finished
+        need(len(lane_ids)==len(set(lane_ids.values()))==1+int(split),"unproven isolation")
     counts["overlap"] = int(overlap)
     counts["unserved"] = len(pending)
     return decision,counts,accepted,pending
 
 
 def source_review(fixed,source,commit,run,paired=False):
-    rule = delivery_contract if paired else contract
+    rule = lane_contract if paired=="lanes" else delivery_contract if paired else contract
     need(sha(fixed)==sha(rule(commit,run)),"changed experiment")
     base = header(source,fixed,"a")
     identity = checkpoint(source)
     need(re.fullmatch("[0-9a-f]{64}",source["boot"]),"host")
-    work = list((schedule if paired else cases)(source["seed"]))
+    draw = lane_schedule if paired=="lanes" else schedule if paired else cases
+    work = list(draw(source["seed"]))
     bound = sha([sha(fixed),source["seed"],"source"])
     previous = 0
     need(len(work)==len(source["records"])==(96 if paired else 18),"incomplete schedule")
@@ -169,7 +194,10 @@ def source_review(fixed,source,commit,run,paired=False):
     if paired:
         report["modes"] = methods
         report["reviews"] = {}
-        for old,new in (("inline","wal"),("wal","writer"),("writer","standby")):
+        comparisons = (("inline","wal"),("wal","writer"),("writer","standby"))
+        if paired=="lanes":
+            comparisons = (("pool","split"),("pool_delay","split_delay"))
+        for old,new in comparisons:
             reasons = []
             for name,stats in groups.items():
                 if name.endswith("/"+new):
@@ -222,8 +250,8 @@ if __name__=="__main__":
     def read(tag):
         return json.loads(Path("slot-"+tag+".json").read_bytes())
     fixed,source = read("seal"),read("a")
-    paired = sys.argv[1].endswith("-paired")
-    if sys.argv[1] in ("grant","grant-paired"):
+    paired = "lanes" if sys.argv[1].endswith("-lanes") else sys.argv[1].endswith("-paired")
+    if sys.argv[1] in ("grant","grant-paired","grant-lanes"):
         permit,stats = source_review(fixed,source,*sys.argv[2:],paired=paired)
         Path("slot-grant.json").write_text(json.dumps(permit,sort_keys=True)+"\n")
         print(json.dumps(stats,indent=2))
