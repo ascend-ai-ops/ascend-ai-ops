@@ -16,6 +16,12 @@ from lease_worker import train
 def measure(folder):
     torch.set_num_threads(1)
     policy = SequencePolicy()
+    generated = fingerprint(policy.model)
+    start = Path(folder).parent/"initial.pt"
+    if Path(folder).name == "native":
+        torch.save(policy.model.state_dict(),start)
+    else:
+        policy.model.load_state_dict(torch.load(start,map_location="cpu",weights_only=True))
     stages = [fingerprint(policy.model)]
     policy.supervised()
     stages.append(fingerprint(policy.model))
@@ -26,7 +32,7 @@ def measure(folder):
     if not torch.isfinite(params).all():
         raise ValueError("invalid parameters")
     torch.save(params,folder)
-    print(json.dumps(dict(stages=stages, evaluation=policy.evaluate(),
+    print(json.dumps(dict(generated=generated, stages=stages, evaluation=policy.evaluate(),
                           capability=torch.backends.cpu.get_cpu_capability(),
                           threads=torch.get_num_threads())))
 

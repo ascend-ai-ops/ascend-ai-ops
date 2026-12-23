@@ -34,6 +34,7 @@ jobs:
           path: ray-source
           persist-credentials: false
       - name: Check cooperative stop, crash and missing receipt
+        shell: bash
         run: |
           docker build -t handover -f reclaim.Dockerfile .
           trap 'docker rm -f handover >/dev/null 2>&1 || true' EXIT

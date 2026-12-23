@@ -34,6 +34,7 @@ jobs:
           path: ray-source
           persist-credentials: false
       - name: Keep inference live while releasing and resuming training
+        shell: bash
         run: |
           docker build -t handover -f pool.Dockerfile .
           trap 'docker rm -f handover >/dev/null 2>&1 || true' EXIT

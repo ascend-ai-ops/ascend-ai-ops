@@ -34,6 +34,7 @@ jobs:
           path: ray-source
           persist-credentials: false
       - name: Revoke an in-flight update and restore on a second Ray worker
+        shell: bash
         run: |
           docker build -t handover -f lease.Dockerfile .
           trap 'docker rm -f handover >/dev/null 2>&1 || true' EXIT
