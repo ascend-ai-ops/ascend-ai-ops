@@ -43,7 +43,7 @@ class Ready:
     def next_due(self):
         return 0 if self.pending else self.items[self.cursor][0]
 
-    def choose(self,tick):
+    def peek(self,tick):
         while self.cursor<len(self.items) and self.items[self.cursor][0]<=tick:
             at,rid,_,retry = self.items[self.cursor]
             if not retry:
@@ -63,6 +63,10 @@ class Ready:
 
         selected = min((i for i in self.pending if not self.items[i][3]
                         or self.items[i][1] in self.sent),key=priority)
+        return selected
+
+    def choose(self,tick):
+        selected = self.peek(tick)
         self.pending.remove(selected)
         self.sent.add(self.items[selected][1])
         self.trace.append([tick,selected])
