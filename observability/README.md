@@ -1,5 +1,7 @@
 # Prometheus 与 Grafana 服务联调
 
+[实时准入联调](../docs/dispatch-evidence.md)通过 Grafana 代理查询 Prometheus 的抓取状态与五项窗口读数。用 [delivery_gate.sh](../delivery_gate.sh) 共享隔离回环环境。现场信号只控制回执派发，不能扩大模型或租户权限。后续双账本面板回放单独验收。
+
 [双账本确认面板](delivery-proof.json)使用 Prometheus 数据源 `ops-prom`。在仓库根目录运行 `python3 -B handoff_metrics.py --confirmed` 和 `GITHUB_STEP_SUMMARY=/dev/null bash observability/handoff.sh --confirmed`。第 10 至 12 个面板分别为独立线程处理批次、按时完成计量确认和源端已确认计量。[实测记录](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/51385129963)的六阶段序列数为 `[144, 143, 144, 144, 0, 144]`。离线复核可运行 `python3 -B -m unittest test_proof_watch`。详见[交付与记账边界](../docs/delivery-pressure.md)。
 
 [换版交付监控](../docs/delivery-handoff.md)使用[九个面板](handoff.json)分开核对按时服务与补做。离线执行 `python3 -B -c 'from handoff_panel_review import archived; print(archived()[1])'`，预期为 `[36, 35, 36, 0, 36]`。启动临时容器前先在仓库根目录执行 `python3 -B handoff_metrics.py`，再运行 `GITHUB_STEP_SUMMARY=/dev/null bash observability/handoff.sh`。

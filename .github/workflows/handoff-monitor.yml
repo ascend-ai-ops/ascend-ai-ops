@@ -20,6 +20,8 @@ jobs:
       - run: python3 -B -m unittest -v
       - name: Verify proposals and rejections on pinned evidence
         run: python3 -B pressure_archive.py > pressure-study.json
+      - name: Reconstruct live decisions and paired counterexamples
+        run: python3 -B dispatch_evidence.py > dispatch-evidence.json
       - name: Rebuild source and destination counts
         run: python3 -B handoff_metrics.py
       - name: Check all nine panels and three alerts
@@ -40,6 +42,7 @@ jobs:
             baseline-trace.json
             delivery-proof.json
             pressure-study.json
+            dispatch-evidence.json
             delivery-metrics.json
             handoff-trace.json
           retention-days: 14

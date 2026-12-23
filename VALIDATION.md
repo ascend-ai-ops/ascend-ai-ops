@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[普通请求复测、相邻慢写、实时接管和单线程保护](docs/dispatch-evidence.md)运行 `python3 -B dispatch_evidence.py`。逐窗复核原始证据、策略决策、重复补做、资源回收与反例。自动推荐与实验执行分别记录。
+
 [动态回执、进程退出和两层决策](docs/delivery-pressure.md)运行 `python3 -B pressure_archive.py`。复算两轮 288 窗、18,432 批、3,456 次训练更新和跨执行机补做。独立核对普通分组退化、未确认记录和提案方法否决。
 
 [换版、跨执行机补做与监控](docs/delivery-handoff.md)运行 `python3 -B handoff_archive.py`。三轮重建 210 个窗口。按时交付、撤权失效、补做和最终计量单列。监控复算见[服务联调](observability/README.md)。
