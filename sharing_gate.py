@@ -7,6 +7,7 @@ from campaign import Pool,Trial,admit
 CASES = ("start","confirm","missing","recover","confirm","stale","recover","confirm",
          "duplicate","recover","confirm","changed","recover","confirm","down","recover","confirm",
          "manual","return","confirm","revoked","recover","confirm","close")
+WITH_VETO = CASES+("reopen","confirm","review","old_result","old_result","review")
 MAX_MS = 5000
 PREFIX = "ascend_ops_sharing_"
 
@@ -59,7 +60,9 @@ def resource(bandwidth,authorized,active):
 
 
 class Gate:
-    def __init__(self,expected):
+    def __init__(self,expected,denied=None):
+        self.denied = denied
+        self.blocked = False
         self.expected = expected
         self.previous = -1
         self.streak = self.epoch = 0
@@ -68,7 +71,9 @@ class Gate:
 
     def observe(self,d,now):
         reason = "eligible"
-        if d.get("up")!=1:
+        if self.blocked:
+            reason = "repeat_veto"
+        elif d.get("up")!=1:
             reason = "down"
         elif set(d)!={"up","values","frame","stamp","sequence","authorized","manual","bandwidth"}:
             reason = "incomplete"
@@ -78,6 +83,9 @@ class Gate:
             reason = "stale"
         elif d["manual"]!=0:
             reason = "manual"
+        elif self.denied is not None and same(d["values"],self.denied):
+            self.blocked = True
+            reason = "repeat_veto"
         elif not same(d["values"],self.expected):
             reason = "incomplete"
         else:

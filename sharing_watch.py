@@ -13,7 +13,8 @@ from urllib.parse import urlencode
 from alarm_review import require,same
 from cut_review import fingerprint
 from sharing_evidence import load,replay,table
-from sharing_gate import CASES,Gate,decode,lines,readings
+from sharing_repeat import denied_table
+from sharing_gate import WITH_VETO,Gate,decode,lines,readings
 
 
 def worker(epoch):
@@ -39,7 +40,8 @@ class Export(BaseHTTPRequestHandler):
         if case=="down":
             self.send_error(503)
             return
-        values = readings(case,frame,millis(),self.server.verified)
+        source = self.server.denied if case=="review" else self.server.verified
+        values = readings(case,frame,millis(),source)
         self.send_response(200)
         self.send_header("Content-Type","text/plain; version=0.0.4")
         self.end_headers()
@@ -50,11 +52,12 @@ def live():
     from observability.live import api,wait,query
     expected = table(replay(load()))
     server = ThreadingHTTPServer(("127.0.0.1",8102),Export)
-    server.stage,server.verified = (CASES[0],0),expected
+    server.stage,server.verified = (WITH_VETO[0],0),expected
+    server.denied = denied_table()
     Thread(target=server.serve_forever,daemon=True).start()
     proc = None
     events = []
-    gate = Gate(expected)
+    gate = Gate(expected,server.denied)
     try:
         wait(lambda:api("health")["database"]=="ok")
         api("datasources",dict(uid="ops-prom",name="Ops",type="prometheus",access="proxy",url="http://127.0.0.1:9090"))
@@ -65,7 +68,7 @@ def live():
         require(exprs==[p["targets"][0]["expr"] for p in board["panels"]],"dashboard")
         path = "datasources/proxy/uid/ops-prom/api/v1/query?"+urlencode(
             {"query":'{job="sharing",__name__=~"up|ascend_ops_sharing_.*"}'})
-        for index,case in enumerate(CASES):
+        for index,case in enumerate(WITH_VETO):
             server.stage = (case,index)
             def ready():
                 rows = api(path)["data"]["result"]

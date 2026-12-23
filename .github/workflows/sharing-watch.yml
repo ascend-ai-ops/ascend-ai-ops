@@ -22,6 +22,8 @@ jobs:
       - run: |
           python3 -B -m unittest test_sharing_gate test_cpu_sharing test_paired_archives
           python3 -B sharing_evidence.py
+          python3 -B sharing_repeat.py
+          python3 -B watch_evidence.py
       - if: inputs.replay_only != true
         run: bash observability/sharing.sh
       - if: inputs.replay_only != true

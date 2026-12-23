@@ -39,3 +39,20 @@ class GateTests(TestCase):
         self.assertEqual(len(list(lines(readings("start",2,500,self.gauges)))),86)
         item = {"metric":{"__name__":"up","job":"sharing","instance":"127.0.0.1:8102"},"value":[0,"1"]}
         self.assertRaises(ValueError,decode,[item,item])
+
+    def test_clear_frames_do_not_undo_repeat_veto(self):
+        from sharing_gate import WITH_VETO
+        from sharing_repeat import denied_table
+        denied = denied_table()
+        gate = Gate(self.gauges,denied)
+        actions = []
+        for i,case in enumerate(WITH_VETO):
+            now = 1_000_000+i*1000
+            src = denied if case=="review" else self.gauges
+            d = dict(up=int(case!="down"),**readings(case,i,now,src))
+            result = gate.observe(d,now)
+            actions.append(result["action"])
+            if i>=WITH_VETO.index("review"):
+                self.assertEqual(result["reason"],"repeat_veto")
+        self.assertEqual(actions[-6:],["hold","open","drain","hold","hold","hold"])
+        self.assertFalse(gate.active)
