@@ -1,6 +1,6 @@
 import unittest
 
-from engine_archive import PATH_RUN,RESTART_RUN,paths,replay,restarts
+from engine_archive import PATH_RUN,RESTART_RUN,IDLE_RUN,paths,replay,restarts,idle
 from engine_review import audit
 from slot_archive import archived
 
@@ -42,3 +42,19 @@ class EngineEvidence(unittest.TestCase):
         self.assertEqual(affected["priority"],2)
         self.assertGreater(affected["max_switch"],100_000_000)
         self.assertLess(affected["max_restore"],100_000_000)
+
+    def test_idle_traffic_still_counts_against_the_original_deadline(self):
+        report = replay(IDLE_RUN,idle)
+        self.assertEqual(report["exposure"],128)
+        self.assertEqual(report["carryover"],2)
+        self.assertEqual(report["paired"]["serve/timer"]["active"],32)
+        self.assertEqual(report["paired"]["wait/timer"]["during"],0)
+        for trigger in ("arrival","timer"):
+            for mode in ("serve","wait"):
+                cells = [r for site in report["sites"].values() for name,values in site.items()
+                         if name.endswith(mode+"@"+trigger) for r in values.values()]
+                self.assertEqual(sum(r["switch_over"] for r in cells),32)
+                self.assertEqual(sum(r["before_traffic"] for r in cells),32 if trigger=="timer" else 0)
+                if mode=="serve":
+                    self.assertEqual(sum(r["priority"] for r in cells),0)
+        self.assertTrue(all(x["status"]=="reject" for x in report["decisions"].values()))

@@ -99,6 +99,7 @@ def audit(raw,fixed,sample,recovery=False):
         need(len({sha(t["training"]["result"]) for t in trials})==1,"training drift")
         for row in trials:
             generation += 1
+            need(("treatment" in row)==recovery and ("journal" in row)==recovery,"unexpected controller")
             need(row["arm"]=="reserve" and row["merge_limit"]==2 and
                  row["prioritize"] is (case["shape"]=="burst") and len(row["ready"])==2
                  and previous<min(row["ready"])<=max(row["ready"])<row["begin"],"window isolation")
