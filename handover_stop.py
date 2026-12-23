@@ -103,13 +103,25 @@ def project(desk,run):
 if __name__=="__main__":
     action,folder,run = sys.argv[1:]
     start = now()
+    probe = {}
     if action=="accept":
+        if os.environ.get("STOP_PATH"):
+            # Observe actual contention instead of assuming a scheduled overlap.
+            with closing(sqlite3.connect(Path(folder)/"operator.db",timeout=0)) as busy:
+                try:
+                    busy.execute("BEGIN IMMEDIATE")
+                except sqlite3.OperationalError as exc:
+                    if exc.sqlite_errorcode!=sqlite3.SQLITE_BUSY:
+                        raise
+                    probe["busy"] = now()
+                else:
+                    raise RuntimeError("missing prior transaction")
         status = request(folder,run)
     elif action=="project":
         with closing(Desk(folder)) as desk:
             status = project(desk,run)
     else:
         raise ValueError(action)
-    print(json.dumps(dict(action=action,status=status,pid=os.getpid(),start=start,durable=now())),flush=True)
+    print(json.dumps(dict(action=action,status=status,pid=os.getpid(),start=start,durable=now(),**probe)),flush=True)
     # After the hold, then again after projection, terminate before the next action.
     os._exit(42)

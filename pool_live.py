@@ -219,6 +219,8 @@ def exercise(root, desk, monitor=None, order=None):
                 ledger.issue("early",1000)
             except RuntimeError:
                 d["early"] = "held"
+            if joint:
+                monitor.prime(token,old)
             dispatch(d,service,PHASES[1])
             if joint:
                 attempt = get(task)

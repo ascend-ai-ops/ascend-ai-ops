@@ -5,7 +5,7 @@ secret=$(openssl rand -hex 20)
 signals=$(mktemp -d)
 trap 'docker unpause "$name-grafana" >/dev/null 2>&1 || true; rm -rf "$signals"; docker rm -f "$name-grafana" "$name-prom" "$name" >/dev/null 2>&1 || true' EXIT
 docker build -f order.Dockerfile -t "$name" .
-docker run -d --name "$name" -v "$signals:/signals" -e INFLIGHT="${INFLIGHT:-0}" -e ORDER_OUTAGE="${ORDER_OUTAGE:-0}" --network none --init --cpus=2 --memory=6g --shm-size=512m \
+docker run -d --name "$name" -v "$signals:/signals" -e STOP_PATH="${STOP_PATH:-}" -e INFLIGHT="${INFLIGHT:-0}" -e ORDER_OUTAGE="${ORDER_OUTAGE:-0}" --network none --init --cpus=2 --memory=6g --shm-size=512m \
   -e ORDER_RUN="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" -e GITHUB_SHA="$GITHUB_SHA" -e GF_SECURITY_ADMIN_PASSWORD="$secret" "$name" sleep 540
 docker run -d --name "$name-prom" --network "container:$name" \
   -v "$PWD/evening.yml:/etc/prom.yml:ro" prom/prometheus:v3.5.0 \

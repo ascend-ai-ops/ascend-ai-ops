@@ -60,9 +60,9 @@ class Burst(Outage):
         if phase=="other_free":
             signal("burst-inject")
             d["interruption"] = dict(fault=receive("burst-ready"))
+            signal("burst-begin")
             if hasattr(self,"before_probe"):
                 self.before_probe()
-            signal("burst-begin")
         sample = self.watch.sample(phase,primary)
         d["primary_checks"].append(sample)
         if phase=="other_free":
