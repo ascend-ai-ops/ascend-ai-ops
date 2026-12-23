@@ -1,0 +1,48 @@
+name: Recover work orders against independent recipient evidence
+on:
+  workflow_dispatch:
+    inputs:
+      replay_only:
+        description: Verify retained receipts without new work
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  exercise:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ascend-serving
+          ref: 54fdb0dee364e1e5cf14d463beefce0e182f9409
+          path: serving-source
+          persist-credentials: false
+      - run: python3 -B -m unittest -v
+      - if: inputs.replay_only != true
+        run: python3 -B recipient_trial.py
+      - if: inputs.replay_only != true
+        uses: actions/upload-artifact@v4
+        with:
+          name: recipient-flow
+          path: recipient-flow.json
+          retention-days: 14
+          if-no-files-found: error
+  reconcile:
+    if: inputs.replay_only != true
+    needs: exercise
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: recipient-flow
+      - run: python3 -B recipient_review.py "$GITHUB_SHA" "$GITHUB_RUN_ID"

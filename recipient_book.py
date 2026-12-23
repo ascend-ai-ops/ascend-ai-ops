@@ -1,0 +1,144 @@
+"""Ledger for a synthetic work-order controller. It cannot open the recipient database."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import sqlite3
+
+
+def digest(data):
+    return sha256(json.dumps(data,sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest()
+
+
+def require(check,reason):
+    if not check:
+        raise ValueError(reason)
+
+
+class Book:
+    def __init__(self,path,run,create=False):
+        path = Path(path).resolve()
+        if create:
+            path.touch(exist_ok=False)
+        self.db = sqlite3.connect(path.as_uri()+"?mode=rw",uri=True)
+        self.db.execute("PRAGMA synchronous=FULL")
+        if create:
+            self.db.executescript("""
+              CREATE TABLE session(run TEXT PRIMARY KEY);
+              CREATE TABLE state(run TEXT,epoch INTEGER,store TEXT UNIQUE,seal TEXT,PRIMARY KEY(epoch));
+              CREATE TABLE orders(id TEXT,epoch INTEGER,body TEXT,phase TEXT,ticket INTEGER,
+                          PRIMARY KEY(id,epoch),UNIQUE(epoch,ticket));
+              CREATE TABLE review(id TEXT PRIMARY KEY,decision TEXT UNIQUE,verdict TEXT);
+              CREATE TABLE posted(id TEXT PRIMARY KEY,epoch INTEGER,store TEXT,ticket INTEGER,
+                          UNIQUE(store,ticket));
+            """)
+            with self.db:
+                self.db.execute("INSERT INTO session VALUES(?)",(run,))
+        if self.db.execute("SELECT run FROM session").fetchall()!=[(run,)]:
+            self.db.close()
+            raise ValueError("changed run")
+        self.run = run
+
+    def close(self):
+        self.db.close()
+
+    def begin(self,store,orders):
+        require(orders and isinstance(store,str) and len(store)==32,"missing recipient")
+        epoch = orders[0][3]
+        with self.db as db:
+            db.execute("BEGIN IMMEDIATE")
+            if epoch==1:
+                require(not db.execute("SELECT * FROM state").fetchone(),"already provisioned")
+            elif epoch==2:
+                approved = db.execute("""SELECT o.body FROM orders o JOIN review USING(id)
+                    WHERE epoch=1 AND phase='approved' AND verdict='retry' ORDER BY id""").fetchall()
+                expected = [json.loads(row[0]) for row in approved]
+                for order in expected:
+                    order[3] = 2
+                require(sorted(orders)==expected,"outside reviewed retry list")
+            else:
+                raise ValueError("invalid epoch")
+            db.execute("INSERT INTO state VALUES(?,?,?,NULL)",(self.run,epoch,store))
+            for order in orders:
+                require(len(order)==7 and order[:2]==["blue","desk"] and order[3]==epoch
+                        and type(order[3]) is int and all(type(v)==str and v for i,v in enumerate(order) if i!=3),
+                        "wrong scope")
+                db.execute("INSERT INTO orders VALUES(?,?,?,'ready',NULL)",(order[2],epoch,json.dumps(order)))
+
+    def claim(self,epoch,key):
+        with self.db as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("""SELECT store,body FROM orders JOIN state USING(epoch)
+                WHERE epoch=? AND id=? AND phase='ready' AND seal IS NULL""",(epoch,key)).fetchone()
+            if not row or db.execute("SELECT 1 FROM orders WHERE id=? AND phase='dispute'",(key,)).fetchone():
+                return None
+            db.execute("UPDATE orders SET phase='unknown' WHERE id=? AND epoch=?",(key,epoch))
+            return [row[0],json.loads(row[1])]
+
+    def seal(self,epoch,manifest):
+        """Trusted controller path only. An ordinary reply cannot close a grant."""
+        with self.db as db:
+            db.execute("BEGIN IMMEDIATE")
+            store,previous = db.execute("SELECT store,seal FROM state WHERE epoch=?",(epoch,)).fetchone()
+            scope = ["blue","desk",epoch]
+            rows = manifest["rows"]
+            planned = [[k,digest(json.loads(b))] for k,b in db.execute(
+                "SELECT id,body FROM orders WHERE epoch=? ORDER BY id",(epoch,))]
+            tickets = [t for _,_,t in rows if t is not None]
+            require([[k,b] for k,b,_ in rows]==planned and len(set(tickets))==len(tickets)
+                    and all(type(t) is int and t>0 for t in tickets),"invalid inventory")
+            seal = digest([store,scope,rows])
+            require(manifest==dict(store=store,scope=scope,rows=rows,seal=seal)
+                    and previous in (None,seal),"changed closure")
+            db.execute("UPDATE state SET seal=? WHERE epoch=?",(seal,epoch))
+            for key,_,ticket in rows:
+                if ticket is not None:
+                    require(db.execute("SELECT phase FROM orders WHERE epoch=? AND id=?",
+                                       (epoch,key)).fetchone()!=("ready",),"unclaimed service")
+                db.execute("UPDATE orders SET ticket=? WHERE epoch=? AND id=?",(ticket,epoch,key))
+
+    def observe(self,epoch,key,reply):
+        with self.db as db:
+            db.execute("BEGIN IMMEDIATE")
+            store,seal,body,phase,ticket = db.execute("""SELECT store,seal,body,phase,ticket
+                FROM orders JOIN state USING(epoch) WHERE id=? AND epoch=?""",(key,epoch)).fetchone()
+            if db.execute("SELECT 1 FROM orders WHERE id=? AND phase='dispute'",(key,)).fetchone():
+                return "dispute"
+            if not seal or reply.get("status") in ("no_reply","unavailable","unknown"):
+                return "hold"
+            expected = dict(store=store,order=json.loads(body),ticket=ticket,
+                            status="present" if ticket is not None else "absent",seal=seal)
+            if digest(expected)!=digest(reply):
+                # Never create a charge from an unsolicited ACK or a different order.
+                if reply.get("store")==store and reply.get("seal")==seal and reply.get("order")==expected["order"]:
+                    db.execute("UPDATE orders SET phase='dispute' WHERE id=? AND epoch=?",(key,epoch))
+                    return "dispute"
+                return "hold"
+            if phase in ("posted","absent","approved","cancelled"):
+                return "duplicate"
+            require(phase in ("unknown","ready"),"invalid phase")
+            if ticket is not None:
+                db.execute("INSERT INTO posted VALUES(?,?,?,?)",(key,epoch,store,ticket))
+            result = "posted" if ticket is not None else "absent"
+            db.execute("UPDATE orders SET phase=? WHERE id=? AND epoch=?",(result,key,epoch))
+            return result
+
+    def decide(self,key,epoch,seal,ref,action,actor,reviewer):
+        """Simulated two-role decision scoped to the old work order, never a new dispatch."""
+        with self.db as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("""SELECT phase,seal FROM orders JOIN state USING(epoch)
+                       WHERE id=? AND epoch=?""",(key,epoch)).fetchone()
+            if (epoch!=1 or not seal or row!=("absent",seal) or action not in ("retry","cancel")
+                    or (actor,reviewer)!=("ops","owner") or not ref):
+                return "denied"
+            db.execute("INSERT INTO review VALUES(?,?,?)",(key,ref,action))
+            outcome = "approved" if action=="retry" else "cancelled"
+            db.execute("UPDATE orders SET phase=? WHERE id=? AND epoch=?",(outcome,key,epoch))
+            return outcome
+
+    def snapshot(self):
+        return {name:[list(r) for r in self.db.execute(query)] for name,query in (
+            ("phases","SELECT id,epoch,phase,ticket FROM orders ORDER BY epoch,id"),
+            ("reviews","SELECT id,decision,verdict FROM review ORDER BY id"),
+            ("units","SELECT * FROM posted ORDER BY id"),
+            ("grants","SELECT * FROM state ORDER BY epoch"))}
