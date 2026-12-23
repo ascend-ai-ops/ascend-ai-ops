@@ -1,5 +1,7 @@
 # 团队关联仓与组合复测
 
+版本清单中的 `repositories` 继续固定早期复测所需的版本，`verified_trials` 单列[服务仓工单接收](recipient.md)和[Ray 双节点调用](irregular.md)的提交、运行编号与证据摘要。仓库首页由 [directory.py](../directory.py) 同时核对两类入口，避免新的复测版本替换历史回执所依赖的代码。
+
 公共生态见[上游清单和两条复测路线](upstreams.md)。RSI-Harness 只负责固定模型下训练和评测 Harness。它的 Docker 兼容验证只涉及该实验所用的沙箱。
 
 总控 [ascend-ai-ops](https://github.com/ascend-ai-ops/ascend-ai-ops/tree/codex/platform) 维护[版本清单](../platform.lock.json)、[变更影响范围](../portfolio.py)与脱敏验收记录。现登记 7 个团队关联仓。其中 1 个有已验收的 CPU 基线，1 个暂停，5 个固定公开分支快照。仓库有独立生命周期，进入清单不会获得部署、训练或发布权限。

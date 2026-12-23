@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[工单接收、旧副本与计量争议](docs/recipient.md)运行 `python3 -B recipient_evidence.py`，重算服务仓 kind 演练、总控接收对账和两轮监控回放。仓库首页的跨仓专项验证单独固定代码版本和原始证据摘要。
+
 [确认队列、两层审核与中断恢复](docs/confirmation.md)运行 `python3 -B proof_replay.py`。复算 288 个窗口的业务回执与两种目标，核对八次提交前后中断和 18 项面板。
 
 [不规则到达与资源计时](docs/irregular.md)运行 `python3 -B runtime_evidence.py`。核对 Ray-Ascend 两节点的 26 次调用，总控仓 144 个单容器窗口及两项策略否决。[主备路径](docs/domain-evolution.md)运行 `python3 -B -m unittest test_protected_pair`，只核对声明依赖和合成容量。

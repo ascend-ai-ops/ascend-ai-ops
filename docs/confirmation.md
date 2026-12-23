@@ -68,4 +68,4 @@ python3 -B -m unittest test_proof_pipeline test_proof_holdout test_proof_monitor
 
 [压力工作流](../.github/workflows/handoff-pressure.yml)中分别选择 pipeline 或 proof_holdout，关闭 replay_only 和其他试验项。[监控工作流](../.github/workflows/handoff-monitor.yml)会重新执行进程中断，其他业务读数来自留存回执。
 
-下一次试验先让业务方区分内部交付与有外部副作用的订单。对后者，先验证接收方幂等编号、已接收但回执遗失、回执迟到和人工裁定。调度侧用独立的写入事件触发干预，避免仅观察成功写入后的确认。现有结果不能推断真实共享存储、网管、昇腾设备或跨主机强制收权已经通过验收。
+[接收端后续实验](recipient.md)区分了内部交付与产生外部业务动作的订单，已验证接收方幂等编号、已接收但回执遗失、回执迟到和模拟人工裁定。调度侧用独立的写入事件触发干预，避免仅观察成功写入后的确认。现有结果不能推断真实共享存储、网管、昇腾设备或跨主机强制收权已经通过验收。
