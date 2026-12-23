@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[队列机制分项与提案留出](docs/dispatch-factors.md)运行 `python3 -B factor_archive.py`。按执行机与流量类型复算两轮计时、三个搜索方法、两种目标及十二次进程内回退演练。
+
 [在线推理与回归训练争用](docs/queue-priority.md)运行 `python3 -B slot_archive.py` 复查三轮 Ray 计时、逐台派发顺序、训练进度及目标和方法的单独判定。仅优先派发的四个候选被否决。加入合批后三个候选可复核，固定借用仍被否决，未发布。
 
 [晚高峰告警接替与容量预留](docs/order-continuity.md)运行 `python3 -B -m unittest test_alarm_journal test_order_dispatch` 复核派发进程退出、未知结果、已完成回执与实时部署计划。独立订单审核使用 `--deadline` 单独判定时限。
