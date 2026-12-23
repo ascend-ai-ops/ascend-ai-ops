@@ -25,7 +25,12 @@ if [[ "${ORDER_OUTAGE:-0}" == 2 ]]; then flags+=(--stalled); fi
 if [[ "${ORDER_OUTAGE:-0}" != 0 ]]; then
   review=outage_review.py
   docker exec "$name" python -B order_apply.py
-  python3 -B outage_host.py "$name" "$signals" "$ORDER_OUTAGE"
+  if ! python3 -B outage_host.py "$name" "$signals" "$ORDER_OUTAGE"; then
+    if [[ "${METER_PROTOCOL:-}" == slices && -d results ]]; then
+      docker cp "$name:/tmp/order.json" "results/rejected-$METER_LAYOUT.json" || true
+    fi
+    exit 1
+  fi
 else
   docker exec "$name" python -u order_live.py
 fi

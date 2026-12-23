@@ -106,8 +106,9 @@ def run(order=None, review=audit, output="/tmp/blackout.json", monitor_factory=M
             try:
                 with TemporaryDirectory() as directory, closing(Desk(directory)) as desk:
                     raw = json.dumps(exercise(Path(directory),desk,monitor_factory(server),order))
-                    print(review(json.loads(raw),os.environ["GITHUB_SHA"]))
+                    # Retain the raw evidence even if the independent checks reject this run.
                     Path(output).write_text(raw)
+                    print(review(json.loads(raw),os.environ["GITHUB_SHA"]))
             finally:
                 server.shutdown()
     finally:

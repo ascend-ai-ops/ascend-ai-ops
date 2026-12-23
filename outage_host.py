@@ -1,5 +1,6 @@
 """Host supervisor. No Docker socket or host credentials inside the experiment."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -44,7 +45,10 @@ def control(name,folder,burst):
             change(target,action,phase+"-ready")
             await_marker(phase+"-begin")
             # The outage duration does not depend on the alarm completing.
-            time.sleep(2.5 if burst else .50)
+            delay = 2.5 if burst else .50
+            if burst and os.environ.get("METER_PROTOCOL")=="slices":
+                delay = 3.25
+            time.sleep(delay)
             change(target,restore,phase+"-restored")
         if proc.wait(timeout=150):
             raise RuntimeError("order failed")

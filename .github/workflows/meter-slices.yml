@@ -45,6 +45,7 @@ jobs:
           ORDER_OUTAGE: '2'
           INFLIGHT: '1'
           STOP_PATH: parallel
+          METER_PROTOCOL: slices
           METER_GROUP: ${{ matrix.group }}
         shell: bash
         run: |

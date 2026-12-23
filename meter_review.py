@@ -114,6 +114,11 @@ def compare(orders,sha,key,*,sliced=False):
         trials = orders[group]
         require(set(trials)==set(sequence),"incomplete layouts")
         left,right = (trials[x] for x in sequence)
+        if sliced:
+            for d in (left,right):
+                pause = d["interruption"]
+                require(pause["restart"]["start"]-pause["fault"]["end"]>=3_250_000_000,
+                        "missing extended monitoring fault")
         host = left["state_audit"]["machine"]
         require(same(host,right["state_audit"]["machine"]) and host["boot"] not in hosts and
                 left["stop_ns"]<right["window"][0],"different host or wrong order")
