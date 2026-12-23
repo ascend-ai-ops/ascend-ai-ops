@@ -2,7 +2,7 @@
 Tenant, clock and drain receipts are simulated trusted inputs, not network APIs.
 """
 from contextlib import contextmanager
-from sqlite3 import connect
+from sqlite3 import Connection, connect
 from time import monotonic_ns
 from uuid import uuid4
 
@@ -33,7 +33,7 @@ class Pool:
     """Separate connections share one durable, single-host, single-boot desk."""
 
     def __init__(self, path, clock=monotonic_ns):
-        self.db = connect(path, timeout=5)
+        self.db = path if isinstance(path, Connection) else connect(path, timeout=5)
         self.clock = clock
 
     def init(self):
@@ -45,6 +45,7 @@ class Pool:
             CREATE TABLE holds(token TEXT PRIMARY KEY, id TEXT, epoch INTEGER, version INTEGER,
                 expires INTEGER, iops INTEGER, mib INTEGER, inodes INTEGER, meta INTEGER,
                 drained INTEGER DEFAULT 0, UNIQUE(id,epoch));
+            CREATE TABLE retained(name TEXT PRIMARY KEY, hold TEXT UNIQUE NOT NULL, bytes INTEGER NOT NULL CHECK(bytes>0));
             CREATE TABLE commits(token TEXT, seq INTEGER, payload BLOB, PRIMARY KEY(token,seq));
         """)
 
@@ -95,8 +96,21 @@ class Pool:
         return row, snap
 
     def used(self):
-        return tuple(v or 0 for v in self.db.execute("""SELECT sum(iops),sum(mib),
+        iops, mib, inodes, meta = (v or 0 for v in self.db.execute("""SELECT sum(iops),sum(mib),
                 sum(inodes),sum(meta) FROM holds WHERE drained=0""").fetchone())
+        saved, files = self.db.execute("""SELECT coalesce(sum(bytes),0), count(*) FROM retained
+                WHERE NOT EXISTS(SELECT 1 FROM holds WHERE token=retained.hold AND drained=0)""").fetchone()
+        return iops, mib + (saved+1048575)//1048576, inodes+files, meta
+
+    def check_hold(self, tenant, order, epoch, version, token, now):
+        """Call inside the same write transaction as the guarded effect."""
+        if not self.db.in_transaction:
+            raise RuntimeError("transaction required")
+        self._check(tenant, order, epoch, version, now)
+        if not self.db.execute("""SELECT 1 FROM holds WHERE token=? AND id=? AND epoch=?
+                AND version=? AND expires>? AND drained=0""",
+                (token, order, epoch, version, now)).fetchone():
+            raise PermissionError("fenced")
 
     def reserve(self, tenant, order, epoch, version):
         with self.transaction() as now:
@@ -120,11 +134,7 @@ class Pool:
         if type(seq) != int or seq < 1 or type(payload) != bytes or not 0 < len(payload) <= 4096:
             raise ValueError("lab payload")
         with self.transaction() as now:
-            self._check(tenant, order, epoch, version, now)
-            if not self.db.execute("""SELECT 1 FROM holds WHERE token=? AND id=? AND epoch=?
-                    AND version=? AND expires>? AND drained=0""",
-                    (token, order, epoch, version, now)).fetchone():
-                raise PermissionError("fenced")
+            self.check_hold(tenant, order, epoch, version, token, now)
             previous = self.db.execute("""SELECT seq,payload FROM commits WHERE token=?
                     ORDER BY seq DESC LIMIT 1""", (token,)).fetchone()
             if previous == (seq,payload):
