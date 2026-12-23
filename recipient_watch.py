@@ -16,6 +16,20 @@ STAGES = ("open","blind","missing","repeat_attempt","known","review","recovered"
           "extra_charge","late","conflict","down","restored")
 
 
+WATCH = ("51403272748","8420e1461b6414518027528019d397edf5b4922f",
+         "e419de203f722db364af3d76db47babd9153343c36fe28ec91f795346e6ddb36")
+
+
+def archive(record=WATCH):
+    run,commit,digest = record
+    raw = Path(__file__).with_name("examples").joinpath("recipient-watch-"+run+".json").read_bytes()
+    need(sha256(raw).hexdigest()==digest,"changed monitor archive")
+    data = json.loads(raw)
+    expected = metrics(data["recipient-flow"],commit,run)
+    need(expected==data["delivery-metrics"],"source changed")
+    return data,verify(data["handoff-trace"])
+
+
 def replay():
     run,commit,digest = FIRST
     raw = Path(__file__).with_name("examples").joinpath("recipient-flow-"+run+".json").read_bytes()

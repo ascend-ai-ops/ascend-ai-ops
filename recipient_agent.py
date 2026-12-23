@@ -17,7 +17,7 @@ def run(action,p):
     run_id = p["run"]
     with closing(Book(DB,run_id,action=="dispatch" and epoch==1)) as ledger:
         if action=="dispatch":
-            ledger.begin(store,orders)
+            ledger.begin(store,orders,p["origin"])
 
             def try_once(order):
                 with closing(Book(DB,run_id)) as client:
@@ -40,7 +40,9 @@ def run(action,p):
             return [call(HOST,store,o,False) for o in orders]
         if action=="recover":
             if p.get("fence"):
-                ledger.seal(epoch,p["fence"])
+                if not ledger.seal(epoch,p["fence"],p["observed"]):
+                    return dict(blocked=True,state=ledger.snapshot(),probes=[
+                        call(HOST,store,o,False) for o in orders])
             probes = [call(HOST,store,o,False) for o in orders]
             results = [ledger.observe(epoch,o[2],r) for o,r in zip(orders,probes)]
             reclaims = [ledger.claim(epoch,o[2]) for o in orders]

@@ -80,6 +80,19 @@ def audit(trace,commit,run):
         challenged["phases"][1][2] = "dispute"
         need(sha(trace["conflict"])==sha(dict(probe=dict(seen[1],ticket=102),
              attempts=["dispute","dispute",None],state=challenged)),"lost dispute or double charge")
+    baseline = {"91af455db4f211c1918471d6802d168e30f0b05f","8420e1461b6414518027528019d397edf5b4922f"}
+    if commit not in baseline:
+        owners = trace["owners"]
+        stale,fresh = trace["old_copy"],trace["fresh_copy"]
+        instances = [r[0] for r in owners]+[stale["origin"],fresh["origin"]]
+        need(len(owners)==2 and all(len(pair)==2 and pair[0]==pair[1] for pair in owners) and
+             len(set(instances))==4 and all(re.fullmatch("[a-f0-9]{64}",v) for v in instances),
+             "replacement is not independent")
+        invalid = manifest(a,orders,[None]*6)
+        need(sha(stale["manifest"])==sha(invalid) and sha(fresh["manifest"])==sha(first),
+             "wrong snapshot")
+        refused = dict(blocked=True,state=state("open"),probes=answers(a,orders,[None]*6,invalid["seal"]))
+        need(sha(stale["result"])==sha(refused),"old snapshot accepted as authoritative")
     return dict(requests=6,first_accepted=4,proved_absent=2,blind_held=6,
                 approved_retries=1,cancelled=1,posted=5,duplicate_units=0,release=False)
 

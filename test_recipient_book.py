@@ -16,7 +16,7 @@ class ReceiptBook(TestCase):
         self.order = ["blue","desk","abc",1,"stable","pump","output"]
         self.db = Book(self.path,"job",True)
         self.addCleanup(self.db.close)
-        self.db.begin(self.store,[self.order])
+        self.db.begin(self.store,[self.order],"a"*64)
 
     def fixture(self,ticket):
         scope = ["blue","desk",1]
@@ -31,8 +31,8 @@ class ReceiptBook(TestCase):
         cut,evidence = self.fixture(3)
         self.assertEqual(self.db.observe(1,"abc",evidence),"hold")
         with self.assertRaises(ValueError):
-            self.db.seal(1,dict(cut,rows=[]))
-        self.db.seal(1,cut)
+            self.db.seal(1,dict(cut,rows=[]),"a"*64)
+        self.db.seal(1,cut,"a"*64)
         for value in (dict(status="unavailable"),dict(evidence,store="other"),dict(evidence,seal=None)):
             self.assertEqual(self.db.observe(1,"abc",value),"hold")
         self.assertEqual(self.db.observe(1,"abc",evidence),"posted")
@@ -43,13 +43,13 @@ class ReceiptBook(TestCase):
     def test_conflict_after_approval(self):
         self.db.claim(1,"abc")
         manifest,proof = self.fixture(None)
-        self.db.seal(1,manifest)
+        self.db.seal(1,manifest,"a"*64)
         self.assertEqual(self.db.observe(1,"abc",proof),"absent")
         next_order = [*self.order[:3],2,*self.order[4:]]
         with self.assertRaises(ValueError):
-            self.db.begin("2"*32,[next_order])
+            self.db.begin("2"*32,[next_order],"b"*64)
         self.assertEqual(self.db.decide("abc",1,proof["seal"],"vote","retry","ops","owner"),"approved")
-        self.db.begin("2"*32,[next_order])
+        self.db.begin("2"*32,[next_order],"b"*64)
         self.assertEqual(self.db.observe(1,"abc",dict(proof,ticket=1,status="present")),"dispute")
         self.assertIsNone(self.db.claim(2,"abc"))
 
@@ -66,5 +66,18 @@ class ReceiptBook(TestCase):
     def test_unclaimed_service(self):
         self.assertIsNone(self.db.claim(2,"abc"))
         with self.assertRaises(ValueError):
-            self.db.seal(1,self.fixture(1)[0])
+            self.db.seal(1,self.fixture(1)[0],"a"*64)
         self.assertEqual(self.db.snapshot()["grants"][0][-1],None)
+
+    def test_copy_cannot_originate_a_negative(self):
+        self.db.claim(1,"abc")
+        old,missing = self.fixture(None)
+        self.assertFalse(self.db.seal(1,old,"b"*64))
+        self.assertEqual(self.db.observe(1,"abc",missing),"hold")
+        self.assertEqual(self.db.decide("abc",1,old["seal"],"vote","retry","ops","owner"),"denied")
+        current,present = self.fixture(1)
+        self.assertTrue(self.db.seal(1,current,"a"*64))
+        with self.assertRaises(ValueError):
+            self.db.seal(1,old,"b"*64)
+        self.assertTrue(self.db.seal(1,current,"c"*64))
+        self.assertEqual(self.db.observe(1,"abc",present),"posted")

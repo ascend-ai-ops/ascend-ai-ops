@@ -30,3 +30,11 @@ class RecipientReplay(TestCase):
         for i,(panel,key) in enumerate(zip(board["panels"],FIELDS),1):
             self.assertEqual(panel["id"],i)
             self.assertIn('kind="w_'+key+'"',panel["targets"][0]["expr"])
+
+    def test_dispute_survives_monitor_outage(self):
+        from recipient_watch import archive,verify
+        data,sizes = archive()
+        self.assertEqual(sizes,[12,12,11,12,12,12,12,12,12,12,0,12])
+        data["handoff-trace"][-1]["alerts"].clear()
+        with self.assertRaises(ValueError):
+            verify(data["handoff-trace"])

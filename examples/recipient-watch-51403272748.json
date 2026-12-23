@@ -1,0 +1,2090 @@
+{
+ "delivery-metrics": {
+  "blind": {
+   "w_authorized": 0,
+   "w_cancelled": 0,
+   "w_delivered": 0,
+   "w_disputes": 0,
+   "w_fenced": 1,
+   "w_orders": 6,
+   "w_posted": 0,
+   "w_reissued": 0,
+   "w_review": 0,
+   "w_unavailable": 6,
+   "w_unknown": 6,
+   "w_waiting": 0
+  },
+  "conflict": {
+   "w_authorized": 1,
+   "w_cancelled": 1,
+   "w_delivered": 5,
+   "w_disputes": 1,
+   "w_fenced": 2,
+   "w_orders": 6,
+   "w_posted": 5,
+   "w_reissued": 1,
+   "w_review": 0,
+   "w_unavailable": 0,
+   "w_unknown": 0,
+   "w_waiting": 0
+  },
+  "known": {
+   "w_authorized": 0,
+   "w_cancelled": 0,
+   "w_delivered": 4,
+   "w_disputes": 0,
+   "w_fenced": 1,
+   "w_orders": 6,
+   "w_posted": 4,
+   "w_reissued": 0,
+   "w_review": 2,
+   "w_unavailable": 0,
+   "w_unknown": 0,
+   "w_waiting": 0
+  },
+  "late": {
+   "w_authorized": 1,
+   "w_cancelled": 1,
+   "w_delivered": 5,
+   "w_disputes": 0,
+   "w_fenced": 2,
+   "w_orders": 6,
+   "w_posted": 5,
+   "w_reissued": 1,
+   "w_review": 0,
+   "w_unavailable": 0,
+   "w_unknown": 0,
+   "w_waiting": 0
+  },
+  "open": {
+   "w_authorized": 0,
+   "w_cancelled": 0,
+   "w_delivered": 0,
+   "w_disputes": 0,
+   "w_fenced": 0,
+   "w_orders": 6,
+   "w_posted": 0,
+   "w_reissued": 0,
+   "w_review": 0,
+   "w_unavailable": 0,
+   "w_unknown": 6,
+   "w_waiting": 0
+  },
+  "recovered": {
+   "w_authorized": 1,
+   "w_cancelled": 1,
+   "w_delivered": 5,
+   "w_disputes": 0,
+   "w_fenced": 2,
+   "w_orders": 6,
+   "w_posted": 5,
+   "w_reissued": 1,
+   "w_review": 0,
+   "w_unavailable": 0,
+   "w_unknown": 0,
+   "w_waiting": 0
+  },
+  "review": {
+   "w_authorized": 1,
+   "w_cancelled": 1,
+   "w_delivered": 4,
+   "w_disputes": 0,
+   "w_fenced": 1,
+   "w_orders": 6,
+   "w_posted": 4,
+   "w_reissued": 0,
+   "w_review": 0,
+   "w_unavailable": 0,
+   "w_unknown": 0,
+   "w_waiting": 1
+  }
+ },
+ "handoff-trace": [
+  {
+   "alerts": [
+    [
+     "WorkOrderPending",
+     "desk"
+    ]
+   ],
+   "name": "open",
+   "panels": {
+    "1": {
+     "desk": 6.0
+    },
+    "10": {
+     "desk": 0.0
+    },
+    "11": {
+     "desk": 0.0
+    },
+    "12": {
+     "desk": 0.0
+    },
+    "2": {
+     "desk": 6.0
+    },
+    "3": {
+     "desk": 0.0
+    },
+    "4": {
+     "desk": 0.0
+    },
+    "5": {
+     "desk": 0.0
+    },
+    "6": {
+     "desk": 0.0
+    },
+    "7": {
+     "desk": 0.0
+    },
+    "8": {
+     "desk": 0.0
+    },
+    "9": {
+     "desk": 0.0
+    }
+   },
+   "up": [
+    1.0
+   ]
+  },
+  {
+   "alerts": [
+    [
+     "WorkOrderPending",
+     "desk"
+    ]
+   ],
+   "name": "blind",
+   "panels": {
+    "1": {
+     "desk": 6.0
+    },
+    "10": {
+     "desk": 0.0
+    },
+    "11": {
+     "desk": 1.0
+    },
+    "12": {
+     "desk": 0.0
+    },
+    "2": {
+     "desk": 6.0
+    },
+    "3": {
+     "desk": 6.0
+    },
+    "4": {
+     "desk": 0.0
+    },
+    "5": {
+     "desk": 0.0
+    },
+    "6": {
+     "desk": 0.0
+    },
+    "7": {
+     "desk": 0.0
+    },
+    "8": {
+     "desk": 0.0
+    },
+    "9": {
+     "desk": 0.0
+    }
+   },
+   "up": [
+    1.0
+   ]
+  },
+  {
+   "alerts": [
+    [
+     "HandoffReceiptMissing",
+     ""
+    ],
+    [
+     "WorkOrderPending",
+     "desk"
+    ]
+   ],
+   "name": "missing",
+   "panels": {
+    "1": {
+     "desk": 6.0
+    },
+    "10": {
+     "desk": 0.0
+    },
+    "11": {
+     "desk": 1.0
+    },
+    "12": {
+     "desk": 0.0
+    },
+    "2": {
+     "desk": 6.0
+    },
+    "3": {},
+    "4": {
+     "desk": 0.0
+    },
+    "5": {
+     "desk": 0.0
+    },
+    "6": {
+     "desk": 0.0
+    },
+    "7": {
+     "desk": 0.0
+    },
+    "8": {
+     "desk": 0.0
+    },
+    "9": {
+     "desk": 0.0
+    }
+   },
+   "up": [
+    1.0
+   ]
+  },
+  {
+   "alerts": [
+    [
+     "WorkOrderPending",
+     "desk"
+    ],
+    [
+     "WorkOrderRetry",
+     "desk"
+    ]
+   ],
+   "name": "repeat_attempt",
+   "panels": {
+    "1": {
+     "desk": 6.0
+    },
+    "10": {
+     "desk": 0.0
+    },
+    "11": {
+     "desk": 1.0
+    },
+    "12": {
+     "desk": 0.0
+    },
+    "2": {
+     "desk": 6.0
+    },
+    "3": {
+     "desk": 6.0
+    },
+    "4": {
+     "desk": 0.0
+    },
+    "5": {
+     "desk": 0.0
+    },
+    "6": {
+     "desk": 0.0
+    },
+    "7": {
+     "desk": 1.0
+    },
+    "8": {
+     "desk": 0.0
+    },
+    "9": {
+     "desk": 0.0
+    }
+   },
+   "up": [
+    1.0
+   ]
+  },
+  {
+   "alerts": [
+    [
+     "WorkOrderReview",
+     "desk"
+    ]
+   ],
+   "name": "known",
+   "panels": {
+    "1": {
+     "desk": 6.0
+    },
+    "10": {
+     "desk": 0.0
+    },
+    "11": {
+     "desk": 1.0
+    },
+    "12": {
+     "desk": 0.0
+    },
+    "2": {
+     "desk": 0.0
+    },
+    "3": {
+     "desk": 0.0
+    },
+    "4": {
+     "desk": 2.0
+    },
+    "5": {
+     "desk": 0.0
+    },
+    "6": {
+     "desk": 0.0
+    },
+    "7": {
+     "desk": 0.0
+    },
+    "8": {
+     "desk": 4.0
+    },
+    "9": {
+     "desk": 4.0
+    }
+   },
+   "up": [
+    1.0
+   ]
+  },
+  {
+   "alerts": [],
+   "name": "review",
+   "panels": {
+    "1": {
+     "desk": 6.0
+    },
+    "10": {
+     "desk": 0.0
+    },
+    "11": {
+     "desk": 1.0
+    },
+    "12": {
+     "desk": 1.0
+    },
+    "2": {
+     "desk": 0.0
+    },
+    "3": {
+     "desk": 0.0
+    },
+    "4": {
+     "desk": 0.0
+    },
+    "5": {
+     "desk": 1.0
+    },
+    "6": {
+     "desk": 1.0
+    },
+    "7": {
+     "desk": 0.0
+    },
+    "8": {
+     "desk": 4.0
+    },
+    "9": {
+     "desk": 4.0
+    }
+   },
+   "up": [
+    1.0
+   ]
+  },
+  {
+   "alerts": [],
+   "name": "recovered",
+   "panels": {
+    "1": {
+     "desk": 6.0
+    },
+    "10": {
+     "desk": 0.0
+    },
+    "11": {
+     "desk": 2.0
+    },
+    "12": {
+     "desk": 0.0
+    },
+    "2": {
+     "desk": 0.0
+    },
+    "3": {
+     "desk": 0.0
+    },
+    "4": {
+     "desk": 0.0
+    },
+    "5": {
+     "desk": 1.0
+    },
+    "6": {
+     "desk": 1.0
+    },
+    "7": {
+     "desk": 1.0
+    },
+    "8": {
+     "desk": 5.0
+    },
+    "9": {
+     "desk": 5.0
+    }
+   },
+   "up": [
+    1.0
+   ]
+  },
+  {
+   "alerts": [
+    [
+     "WorkOrderBilling",
+     "desk"
+    ]
+   ],
+   "name": "extra_charge",
+   "panels": {
+    "1": {
+     "desk": 6.0
+    },
+    "10": {
+     "desk": 0.0
+    },
+    "11": {
+     "desk": 2.0
+    },
+    "12": {
+     "desk": 0.0
+    },
+    "2": {
+     "desk": 0.0
+    },
+    "3": {
+     "desk": 0.0
+    },
+    "4": {
+     "desk": 0.0
+    },
+    "5": {
+     "desk": 1.0
+    },
+    "6": {
+     "desk": 1.0
+    },
+    "7": {
+     "desk": 1.0
+    },
+    "8": {
+     "desk": 5.0
+    },
+    "9": {
+     "desk": 6.0
+    }
+   },
+   "up": [
+    1.0
+   ]
+  },
+  {
+   "alerts": [],
+   "name": "late",
+   "panels": {
+    "1": {
+     "desk": 6.0
+    },
+    "10": {
+     "desk": 0.0
+    },
+    "11": {
+     "desk": 2.0
+    },
+    "12": {
+     "desk": 0.0
+    },
+    "2": {
+     "desk": 0.0
+    },
+    "3": {
+     "desk": 0.0
+    },
+    "4": {
+     "desk": 0.0
+    },
+    "5": {
+     "desk": 1.0
+    },
+    "6": {
+     "desk": 1.0
+    },
+    "7": {
+     "desk": 1.0
+    },
+    "8": {
+     "desk": 5.0
+    },
+    "9": {
+     "desk": 5.0
+    }
+   },
+   "up": [
+    1.0
+   ]
+  },
+  {
+   "alerts": [
+    [
+     "WorkOrderDispute",
+     "desk"
+    ]
+   ],
+   "name": "conflict",
+   "panels": {
+    "1": {
+     "desk": 6.0
+    },
+    "10": {
+     "desk": 1.0
+    },
+    "11": {
+     "desk": 2.0
+    },
+    "12": {
+     "desk": 0.0
+    },
+    "2": {
+     "desk": 0.0
+    },
+    "3": {
+     "desk": 0.0
+    },
+    "4": {
+     "desk": 0.0
+    },
+    "5": {
+     "desk": 1.0
+    },
+    "6": {
+     "desk": 1.0
+    },
+    "7": {
+     "desk": 1.0
+    },
+    "8": {
+     "desk": 5.0
+    },
+    "9": {
+     "desk": 5.0
+    }
+   },
+   "up": [
+    1.0
+   ]
+  },
+  {
+   "alerts": [
+    [
+     "HandoffScrapeDown",
+     ""
+    ]
+   ],
+   "name": "down",
+   "panels": {
+    "1": {},
+    "10": {},
+    "11": {},
+    "12": {},
+    "2": {},
+    "3": {},
+    "4": {},
+    "5": {},
+    "6": {},
+    "7": {},
+    "8": {},
+    "9": {}
+   },
+   "up": [
+    0.0
+   ]
+  },
+  {
+   "alerts": [
+    [
+     "WorkOrderDispute",
+     "desk"
+    ]
+   ],
+   "name": "restored",
+   "panels": {
+    "1": {
+     "desk": 6.0
+    },
+    "10": {
+     "desk": 1.0
+    },
+    "11": {
+     "desk": 2.0
+    },
+    "12": {
+     "desk": 0.0
+    },
+    "2": {
+     "desk": 0.0
+    },
+    "3": {
+     "desk": 0.0
+    },
+    "4": {
+     "desk": 0.0
+    },
+    "5": {
+     "desk": 1.0
+    },
+    "6": {
+     "desk": 1.0
+    },
+    "7": {
+     "desk": 1.0
+    },
+    "8": {
+     "desk": 5.0
+    },
+    "9": {
+     "desk": 5.0
+    }
+   },
+   "up": [
+    1.0
+   ]
+  }
+ ],
+ "recipient-flow": {
+  "blind": {
+   "probes": [
+    {
+     "status": "no_reply"
+    },
+    {
+     "status": "no_reply"
+    },
+    {
+     "status": "no_reply"
+    },
+    {
+     "status": "no_reply"
+    },
+    {
+     "status": "no_reply"
+    },
+    {
+     "status": "no_reply"
+    }
+   ],
+   "reclaims": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "results": [
+    "hold",
+    "hold",
+    "hold",
+    "hold",
+    "hold",
+    "hold"
+   ],
+   "state": {
+    "grants": [
+     [
+      "51403272748",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      "84fe4f3971398a0a07fa33574a7817d3bb59a886ad3b6b20728c40cc87af4d19"
+     ]
+    ],
+    "phases": [
+     [
+      "1/0",
+      1,
+      "unknown",
+      1
+     ],
+     [
+      "1/1",
+      1,
+      "unknown",
+      2
+     ],
+     [
+      "1/2",
+      1,
+      "unknown",
+      null
+     ],
+     [
+      "1/3",
+      1,
+      "unknown",
+      3
+     ],
+     [
+      "1/4",
+      1,
+      "unknown",
+      null
+     ],
+     [
+      "1/5",
+      1,
+      "unknown",
+      4
+     ]
+    ],
+    "reviews": [],
+    "units": []
+   }
+  },
+  "commit": "8420e1461b6414518027528019d397edf5b4922f",
+  "conflict": {
+   "attempts": [
+    "dispute",
+    "dispute",
+    null
+   ],
+   "probe": {
+    "order": [
+     "blue",
+     "desk",
+     "1/1",
+     1,
+     "stable",
+     "pump",
+     "38e0935174c6d18b0c641efdd6b3b67482ddd5288c3944d4cb39ef2bc82a8a0d"
+    ],
+    "seal": "84fe4f3971398a0a07fa33574a7817d3bb59a886ad3b6b20728c40cc87af4d19",
+    "status": "present",
+    "store": "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+    "ticket": 102
+   },
+   "state": {
+    "grants": [
+     [
+      "51403272748",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      "84fe4f3971398a0a07fa33574a7817d3bb59a886ad3b6b20728c40cc87af4d19"
+     ],
+     [
+      "51403272748",
+      2,
+      "03a5f9de7c584d39b36e04e53c0b34b8",
+      "5df01161bddfb1f42bb13adc051bb9d684362ef87f2747fe1a046b48182c9dbd"
+     ]
+    ],
+    "phases": [
+     [
+      "1/0",
+      1,
+      "posted",
+      1
+     ],
+     [
+      "1/1",
+      1,
+      "dispute",
+      2
+     ],
+     [
+      "1/2",
+      1,
+      "approved",
+      null
+     ],
+     [
+      "1/3",
+      1,
+      "posted",
+      3
+     ],
+     [
+      "1/4",
+      1,
+      "cancelled",
+      null
+     ],
+     [
+      "1/5",
+      1,
+      "posted",
+      4
+     ],
+     [
+      "1/2",
+      2,
+      "posted",
+      1
+     ]
+    ],
+    "reviews": [
+     [
+      "1/2",
+      "case-2",
+      "retry"
+     ],
+     [
+      "1/4",
+      "case-4",
+      "cancel"
+     ]
+    ],
+    "units": [
+     [
+      "1/0",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      1
+     ],
+     [
+      "1/1",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      2
+     ],
+     [
+      "1/2",
+      2,
+      "03a5f9de7c584d39b36e04e53c0b34b8",
+      1
+     ],
+     [
+      "1/3",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      3
+     ],
+     [
+      "1/5",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      4
+     ]
+    ]
+   }
+  },
+  "crash": 73,
+  "duplicate": {
+   "probes": [
+    {
+     "order": [
+      "blue",
+      "desk",
+      "1/2",
+      2,
+      "stable",
+      "pump",
+      "72b4daf19e75ce0359b77230769f922f1590f088c71baadc0b32802c00f1ae05"
+     ],
+     "seal": "5df01161bddfb1f42bb13adc051bb9d684362ef87f2747fe1a046b48182c9dbd",
+     "status": "present",
+     "store": "03a5f9de7c584d39b36e04e53c0b34b8",
+     "ticket": 1
+    }
+   ],
+   "reclaims": [
+    null
+   ],
+   "results": [
+    "duplicate"
+   ],
+   "state": {
+    "grants": [
+     [
+      "51403272748",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      "84fe4f3971398a0a07fa33574a7817d3bb59a886ad3b6b20728c40cc87af4d19"
+     ],
+     [
+      "51403272748",
+      2,
+      "03a5f9de7c584d39b36e04e53c0b34b8",
+      "5df01161bddfb1f42bb13adc051bb9d684362ef87f2747fe1a046b48182c9dbd"
+     ]
+    ],
+    "phases": [
+     [
+      "1/0",
+      1,
+      "posted",
+      1
+     ],
+     [
+      "1/1",
+      1,
+      "posted",
+      2
+     ],
+     [
+      "1/2",
+      1,
+      "approved",
+      null
+     ],
+     [
+      "1/3",
+      1,
+      "posted",
+      3
+     ],
+     [
+      "1/4",
+      1,
+      "cancelled",
+      null
+     ],
+     [
+      "1/5",
+      1,
+      "posted",
+      4
+     ],
+     [
+      "1/2",
+      2,
+      "posted",
+      1
+     ]
+    ],
+    "reviews": [
+     [
+      "1/2",
+      "case-2",
+      "retry"
+     ],
+     [
+      "1/4",
+      "case-4",
+      "cancel"
+     ]
+    ],
+    "units": [
+     [
+      "1/0",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      1
+     ],
+     [
+      "1/1",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      2
+     ],
+     [
+      "1/2",
+      2,
+      "03a5f9de7c584d39b36e04e53c0b34b8",
+      1
+     ],
+     [
+      "1/3",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      3
+     ],
+     [
+      "1/5",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      4
+     ]
+    ]
+   }
+  },
+  "first": {
+   "rows": [
+    [
+     "1/0",
+     "b85ad2b1bf79903e3acad1756cababc2221791b1bbf721f891dd02a9abebb98c",
+     1
+    ],
+    [
+     "1/1",
+     "615a0808759840d3b3ce80aee6b0e1410a8e6ae85d835451c3ddf743ed4906c0",
+     2
+    ],
+    [
+     "1/2",
+     "158ad927e40f0d586f9b266b040922a72d13192462ab208a9fa1d363ac81a38f",
+     null
+    ],
+    [
+     "1/3",
+     "32b06700f081ff4ff1aafa75b36ca586746ca79fdcf1670f1b885d9a39639ba4",
+     3
+    ],
+    [
+     "1/4",
+     "26647e681038123b1b70bb0c8e932c7ae01958a7e323309af5b998d6a3b348cb",
+     null
+    ],
+    [
+     "1/5",
+     "754ae14ff8a498c806f08d5fb7d9ccb36f348a2d82409eb87c195872c4b4c030",
+     4
+    ]
+   ],
+   "scope": [
+    "blue",
+    "desk",
+    1
+   ],
+   "seal": "84fe4f3971398a0a07fa33574a7817d3bb59a886ad3b6b20728c40cc87af4d19",
+   "store": "cf941fc7d7d14e4fa7e5e2f3bc938c08"
+  },
+  "kind": {
+   "absent": 2,
+   "accepted": 4,
+   "refused_after_replacement": 6,
+   "release": false,
+   "unresolved_before_close": 2
+  },
+  "known": {
+   "probes": [
+    {
+     "order": [
+      "blue",
+      "desk",
+      "1/0",
+      1,
+      "stable",
+      "pump",
+      "7b8f3fc893bf6ea1ea9502ee82a2b34dd780fdfe92a0b955ddcff732aa8e2ecb"
+     ],
+     "seal": "84fe4f3971398a0a07fa33574a7817d3bb59a886ad3b6b20728c40cc87af4d19",
+     "status": "present",
+     "store": "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+     "ticket": 1
+    },
+    {
+     "order": [
+      "blue",
+      "desk",
+      "1/1",
+      1,
+      "stable",
+      "pump",
+      "38e0935174c6d18b0c641efdd6b3b67482ddd5288c3944d4cb39ef2bc82a8a0d"
+     ],
+     "seal": "84fe4f3971398a0a07fa33574a7817d3bb59a886ad3b6b20728c40cc87af4d19",
+     "status": "present",
+     "store": "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+     "ticket": 2
+    },
+    {
+     "order": [
+      "blue",
+      "desk",
+      "1/2",
+      1,
+      "stable",
+      "pump",
+      "72b4daf19e75ce0359b77230769f922f1590f088c71baadc0b32802c00f1ae05"
+     ],
+     "seal": "84fe4f3971398a0a07fa33574a7817d3bb59a886ad3b6b20728c40cc87af4d19",
+     "status": "absent",
+     "store": "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+     "ticket": null
+    },
+    {
+     "order": [
+      "blue",
+      "desk",
+      "1/3",
+      1,
+      "stable",
+      "pump",
+      "add51c193b934bbad3b1bb0e0c92aaaea301debf4a19a10484787430f766fd93"
+     ],
+     "seal": "84fe4f3971398a0a07fa33574a7817d3bb59a886ad3b6b20728c40cc87af4d19",
+     "status": "present",
+     "store": "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+     "ticket": 3
+    },
+    {
+     "order": [
+      "blue",
+      "desk",
+      "1/4",
+      1,
+      "stable",
+      "pump",
+      "001888888aa2ee5ac784a6d8a9b51215b982cf7943d51eae6dcb7b0426f55064"
+     ],
+     "seal": "84fe4f3971398a0a07fa33574a7817d3bb59a886ad3b6b20728c40cc87af4d19",
+     "status": "absent",
+     "store": "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+     "ticket": null
+    },
+    {
+     "order": [
+      "blue",
+      "desk",
+      "1/5",
+      1,
+      "stable",
+      "pump",
+      "c675402ff33596c9901ebbdea72cc0b4e2a9567644474e33a30042af99d192a8"
+     ],
+     "seal": "84fe4f3971398a0a07fa33574a7817d3bb59a886ad3b6b20728c40cc87af4d19",
+     "status": "present",
+     "store": "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+     "ticket": 4
+    }
+   ],
+   "reclaims": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "results": [
+    "posted",
+    "posted",
+    "absent",
+    "posted",
+    "absent",
+    "posted"
+   ],
+   "state": {
+    "grants": [
+     [
+      "51403272748",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      "84fe4f3971398a0a07fa33574a7817d3bb59a886ad3b6b20728c40cc87af4d19"
+     ]
+    ],
+    "phases": [
+     [
+      "1/0",
+      1,
+      "posted",
+      1
+     ],
+     [
+      "1/1",
+      1,
+      "posted",
+      2
+     ],
+     [
+      "1/2",
+      1,
+      "absent",
+      null
+     ],
+     [
+      "1/3",
+      1,
+      "posted",
+      3
+     ],
+     [
+      "1/4",
+      1,
+      "absent",
+      null
+     ],
+     [
+      "1/5",
+      1,
+      "posted",
+      4
+     ]
+    ],
+    "reviews": [],
+    "units": [
+     [
+      "1/0",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      1
+     ],
+     [
+      "1/1",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      2
+     ],
+     [
+      "1/3",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      3
+     ],
+     [
+      "1/5",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      4
+     ]
+    ]
+   }
+  },
+  "late": {
+   "outcome": "duplicate",
+   "state": {
+    "grants": [
+     [
+      "51403272748",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      "84fe4f3971398a0a07fa33574a7817d3bb59a886ad3b6b20728c40cc87af4d19"
+     ],
+     [
+      "51403272748",
+      2,
+      "03a5f9de7c584d39b36e04e53c0b34b8",
+      "5df01161bddfb1f42bb13adc051bb9d684362ef87f2747fe1a046b48182c9dbd"
+     ]
+    ],
+    "phases": [
+     [
+      "1/0",
+      1,
+      "posted",
+      1
+     ],
+     [
+      "1/1",
+      1,
+      "posted",
+      2
+     ],
+     [
+      "1/2",
+      1,
+      "approved",
+      null
+     ],
+     [
+      "1/3",
+      1,
+      "posted",
+      3
+     ],
+     [
+      "1/4",
+      1,
+      "cancelled",
+      null
+     ],
+     [
+      "1/5",
+      1,
+      "posted",
+      4
+     ],
+     [
+      "1/2",
+      2,
+      "posted",
+      1
+     ]
+    ],
+    "reviews": [
+     [
+      "1/2",
+      "case-2",
+      "retry"
+     ],
+     [
+      "1/4",
+      "case-4",
+      "cancel"
+     ]
+    ],
+    "units": [
+     [
+      "1/0",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      1
+     ],
+     [
+      "1/1",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      2
+     ],
+     [
+      "1/2",
+      2,
+      "03a5f9de7c584d39b36e04e53c0b34b8",
+      1
+     ],
+     [
+      "1/3",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      3
+     ],
+     [
+      "1/5",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      4
+     ]
+    ]
+   }
+  },
+  "open": {
+   "probes": [
+    {
+     "order": [
+      "blue",
+      "desk",
+      "1/0",
+      1,
+      "stable",
+      "pump",
+      "7b8f3fc893bf6ea1ea9502ee82a2b34dd780fdfe92a0b955ddcff732aa8e2ecb"
+     ],
+     "seal": null,
+     "status": "present",
+     "store": "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+     "ticket": 1
+    },
+    {
+     "order": [
+      "blue",
+      "desk",
+      "1/1",
+      1,
+      "stable",
+      "pump",
+      "38e0935174c6d18b0c641efdd6b3b67482ddd5288c3944d4cb39ef2bc82a8a0d"
+     ],
+     "seal": null,
+     "status": "present",
+     "store": "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+     "ticket": 2
+    },
+    {
+     "order": [
+      "blue",
+      "desk",
+      "1/2",
+      1,
+      "stable",
+      "pump",
+      "72b4daf19e75ce0359b77230769f922f1590f088c71baadc0b32802c00f1ae05"
+     ],
+     "seal": null,
+     "status": "unknown",
+     "store": "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+     "ticket": null
+    },
+    {
+     "order": [
+      "blue",
+      "desk",
+      "1/3",
+      1,
+      "stable",
+      "pump",
+      "add51c193b934bbad3b1bb0e0c92aaaea301debf4a19a10484787430f766fd93"
+     ],
+     "seal": null,
+     "status": "present",
+     "store": "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+     "ticket": 3
+    },
+    {
+     "order": [
+      "blue",
+      "desk",
+      "1/4",
+      1,
+      "stable",
+      "pump",
+      "001888888aa2ee5ac784a6d8a9b51215b982cf7943d51eae6dcb7b0426f55064"
+     ],
+     "seal": null,
+     "status": "unknown",
+     "store": "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+     "ticket": null
+    },
+    {
+     "order": [
+      "blue",
+      "desk",
+      "1/5",
+      1,
+      "stable",
+      "pump",
+      "c675402ff33596c9901ebbdea72cc0b4e2a9567644474e33a30042af99d192a8"
+     ],
+     "seal": null,
+     "status": "present",
+     "store": "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+     "ticket": 4
+    }
+   ],
+   "reclaims": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "results": [
+    "hold",
+    "hold",
+    "hold",
+    "hold",
+    "hold",
+    "hold"
+   ],
+   "state": {
+    "grants": [
+     [
+      "51403272748",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      null
+     ]
+    ],
+    "phases": [
+     [
+      "1/0",
+      1,
+      "unknown",
+      null
+     ],
+     [
+      "1/1",
+      1,
+      "unknown",
+      null
+     ],
+     [
+      "1/2",
+      1,
+      "unknown",
+      null
+     ],
+     [
+      "1/3",
+      1,
+      "unknown",
+      null
+     ],
+     [
+      "1/4",
+      1,
+      "unknown",
+      null
+     ],
+     [
+      "1/5",
+      1,
+      "unknown",
+      null
+     ]
+    ],
+    "reviews": [],
+    "units": []
+   }
+  },
+  "orders": [
+   [
+    "blue",
+    "desk",
+    "1/0",
+    1,
+    "stable",
+    "pump",
+    "7b8f3fc893bf6ea1ea9502ee82a2b34dd780fdfe92a0b955ddcff732aa8e2ecb"
+   ],
+   [
+    "blue",
+    "desk",
+    "1/1",
+    1,
+    "stable",
+    "pump",
+    "38e0935174c6d18b0c641efdd6b3b67482ddd5288c3944d4cb39ef2bc82a8a0d"
+   ],
+   [
+    "blue",
+    "desk",
+    "1/2",
+    1,
+    "stable",
+    "pump",
+    "72b4daf19e75ce0359b77230769f922f1590f088c71baadc0b32802c00f1ae05"
+   ],
+   [
+    "blue",
+    "desk",
+    "1/3",
+    1,
+    "stable",
+    "pump",
+    "add51c193b934bbad3b1bb0e0c92aaaea301debf4a19a10484787430f766fd93"
+   ],
+   [
+    "blue",
+    "desk",
+    "1/4",
+    1,
+    "stable",
+    "pump",
+    "001888888aa2ee5ac784a6d8a9b51215b982cf7943d51eae6dcb7b0426f55064"
+   ],
+   [
+    "blue",
+    "desk",
+    "1/5",
+    1,
+    "stable",
+    "pump",
+    "c675402ff33596c9901ebbdea72cc0b4e2a9567644474e33a30042af99d192a8"
+   ]
+  ],
+  "primary": "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+  "recovered": {
+   "probes": [
+    {
+     "order": [
+      "blue",
+      "desk",
+      "1/2",
+      2,
+      "stable",
+      "pump",
+      "72b4daf19e75ce0359b77230769f922f1590f088c71baadc0b32802c00f1ae05"
+     ],
+     "seal": "5df01161bddfb1f42bb13adc051bb9d684362ef87f2747fe1a046b48182c9dbd",
+     "status": "present",
+     "store": "03a5f9de7c584d39b36e04e53c0b34b8",
+     "ticket": 1
+    }
+   ],
+   "reclaims": [
+    null
+   ],
+   "results": [
+    "posted"
+   ],
+   "state": {
+    "grants": [
+     [
+      "51403272748",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      "84fe4f3971398a0a07fa33574a7817d3bb59a886ad3b6b20728c40cc87af4d19"
+     ],
+     [
+      "51403272748",
+      2,
+      "03a5f9de7c584d39b36e04e53c0b34b8",
+      "5df01161bddfb1f42bb13adc051bb9d684362ef87f2747fe1a046b48182c9dbd"
+     ]
+    ],
+    "phases": [
+     [
+      "1/0",
+      1,
+      "posted",
+      1
+     ],
+     [
+      "1/1",
+      1,
+      "posted",
+      2
+     ],
+     [
+      "1/2",
+      1,
+      "approved",
+      null
+     ],
+     [
+      "1/3",
+      1,
+      "posted",
+      3
+     ],
+     [
+      "1/4",
+      1,
+      "cancelled",
+      null
+     ],
+     [
+      "1/5",
+      1,
+      "posted",
+      4
+     ],
+     [
+      "1/2",
+      2,
+      "posted",
+      1
+     ]
+    ],
+    "reviews": [
+     [
+      "1/2",
+      "case-2",
+      "retry"
+     ],
+     [
+      "1/4",
+      "case-4",
+      "cancel"
+     ]
+    ],
+    "units": [
+     [
+      "1/0",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      1
+     ],
+     [
+      "1/1",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      2
+     ],
+     [
+      "1/2",
+      2,
+      "03a5f9de7c584d39b36e04e53c0b34b8",
+      1
+     ],
+     [
+      "1/3",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      3
+     ],
+     [
+      "1/5",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      4
+     ]
+    ]
+   }
+  },
+  "reference": "d34225f3e0f4ee562e939e9b7a5b13f74c9afdfee0e26ebe2bd14c0311e4ba9b",
+  "release": false,
+  "repeat": {
+   "probes": [
+    {
+     "order": [
+      "blue",
+      "desk",
+      "1/0",
+      1,
+      "stable",
+      "pump",
+      "7b8f3fc893bf6ea1ea9502ee82a2b34dd780fdfe92a0b955ddcff732aa8e2ecb"
+     ],
+     "seal": "84fe4f3971398a0a07fa33574a7817d3bb59a886ad3b6b20728c40cc87af4d19",
+     "status": "present",
+     "store": "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+     "ticket": 1
+    },
+    {
+     "order": [
+      "blue",
+      "desk",
+      "1/1",
+      1,
+      "stable",
+      "pump",
+      "38e0935174c6d18b0c641efdd6b3b67482ddd5288c3944d4cb39ef2bc82a8a0d"
+     ],
+     "seal": "84fe4f3971398a0a07fa33574a7817d3bb59a886ad3b6b20728c40cc87af4d19",
+     "status": "present",
+     "store": "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+     "ticket": 2
+    },
+    {
+     "order": [
+      "blue",
+      "desk",
+      "1/2",
+      1,
+      "stable",
+      "pump",
+      "72b4daf19e75ce0359b77230769f922f1590f088c71baadc0b32802c00f1ae05"
+     ],
+     "seal": "84fe4f3971398a0a07fa33574a7817d3bb59a886ad3b6b20728c40cc87af4d19",
+     "status": "absent",
+     "store": "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+     "ticket": null
+    },
+    {
+     "order": [
+      "blue",
+      "desk",
+      "1/3",
+      1,
+      "stable",
+      "pump",
+      "add51c193b934bbad3b1bb0e0c92aaaea301debf4a19a10484787430f766fd93"
+     ],
+     "seal": "84fe4f3971398a0a07fa33574a7817d3bb59a886ad3b6b20728c40cc87af4d19",
+     "status": "present",
+     "store": "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+     "ticket": 3
+    },
+    {
+     "order": [
+      "blue",
+      "desk",
+      "1/4",
+      1,
+      "stable",
+      "pump",
+      "001888888aa2ee5ac784a6d8a9b51215b982cf7943d51eae6dcb7b0426f55064"
+     ],
+     "seal": "84fe4f3971398a0a07fa33574a7817d3bb59a886ad3b6b20728c40cc87af4d19",
+     "status": "absent",
+     "store": "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+     "ticket": null
+    },
+    {
+     "order": [
+      "blue",
+      "desk",
+      "1/5",
+      1,
+      "stable",
+      "pump",
+      "c675402ff33596c9901ebbdea72cc0b4e2a9567644474e33a30042af99d192a8"
+     ],
+     "seal": "84fe4f3971398a0a07fa33574a7817d3bb59a886ad3b6b20728c40cc87af4d19",
+     "status": "present",
+     "store": "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+     "ticket": 4
+    }
+   ],
+   "reclaims": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "results": [
+    "duplicate",
+    "duplicate",
+    "duplicate",
+    "duplicate",
+    "duplicate",
+    "duplicate"
+   ],
+   "state": {
+    "grants": [
+     [
+      "51403272748",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      "84fe4f3971398a0a07fa33574a7817d3bb59a886ad3b6b20728c40cc87af4d19"
+     ]
+    ],
+    "phases": [
+     [
+      "1/0",
+      1,
+      "posted",
+      1
+     ],
+     [
+      "1/1",
+      1,
+      "posted",
+      2
+     ],
+     [
+      "1/2",
+      1,
+      "absent",
+      null
+     ],
+     [
+      "1/3",
+      1,
+      "posted",
+      3
+     ],
+     [
+      "1/4",
+      1,
+      "absent",
+      null
+     ],
+     [
+      "1/5",
+      1,
+      "posted",
+      4
+     ]
+    ],
+    "reviews": [],
+    "units": [
+     [
+      "1/0",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      1
+     ],
+     [
+      "1/1",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      2
+     ],
+     [
+      "1/3",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      3
+     ],
+     [
+      "1/5",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      4
+     ]
+    ]
+   }
+  },
+  "retry": [
+   {
+    "status": "no_reply"
+   }
+  ],
+  "review": {
+   "state": {
+    "grants": [
+     [
+      "51403272748",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      "84fe4f3971398a0a07fa33574a7817d3bb59a886ad3b6b20728c40cc87af4d19"
+     ]
+    ],
+    "phases": [
+     [
+      "1/0",
+      1,
+      "posted",
+      1
+     ],
+     [
+      "1/1",
+      1,
+      "posted",
+      2
+     ],
+     [
+      "1/2",
+      1,
+      "approved",
+      null
+     ],
+     [
+      "1/3",
+      1,
+      "posted",
+      3
+     ],
+     [
+      "1/4",
+      1,
+      "cancelled",
+      null
+     ],
+     [
+      "1/5",
+      1,
+      "posted",
+      4
+     ]
+    ],
+    "reviews": [
+     [
+      "1/2",
+      "case-2",
+      "retry"
+     ],
+     [
+      "1/4",
+      "case-4",
+      "cancel"
+     ]
+    ],
+    "units": [
+     [
+      "1/0",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      1
+     ],
+     [
+      "1/1",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      2
+     ],
+     [
+      "1/3",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      3
+     ],
+     [
+      "1/5",
+      1,
+      "cf941fc7d7d14e4fa7e5e2f3bc938c08",
+      4
+     ]
+    ]
+   },
+   "votes": [
+    "denied",
+    "denied",
+    "denied",
+    "approved",
+    "denied",
+    "cancelled"
+   ]
+  },
+  "run": "51403272748",
+  "sealed_again": [
+   {
+    "rows": [
+     [
+      "1/0",
+      "b85ad2b1bf79903e3acad1756cababc2221791b1bbf721f891dd02a9abebb98c",
+      1
+     ],
+     [
+      "1/1",
+      "615a0808759840d3b3ce80aee6b0e1410a8e6ae85d835451c3ddf743ed4906c0",
+      2
+     ],
+     [
+      "1/2",
+      "158ad927e40f0d586f9b266b040922a72d13192462ab208a9fa1d363ac81a38f",
+      null
+     ],
+     [
+      "1/3",
+      "32b06700f081ff4ff1aafa75b36ca586746ca79fdcf1670f1b885d9a39639ba4",
+      3
+     ],
+     [
+      "1/4",
+      "26647e681038123b1b70bb0c8e932c7ae01958a7e323309af5b998d6a3b348cb",
+      null
+     ],
+     [
+      "1/5",
+      "754ae14ff8a498c806f08d5fb7d9ccb36f348a2d82409eb87c195872c4b4c030",
+      4
+     ]
+    ],
+    "scope": [
+     "blue",
+     "desk",
+     1
+    ],
+    "seal": "84fe4f3971398a0a07fa33574a7817d3bb59a886ad3b6b20728c40cc87af4d19",
+    "store": "cf941fc7d7d14e4fa7e5e2f3bc938c08"
+   },
+   {
+    "rows": [
+     [
+      "1/2",
+      "10320c9a18eb087b6ca22d0b9ce9f0e38ff135d02161e7e7a78082e88068a212",
+      1
+     ]
+    ],
+    "scope": [
+     "blue",
+     "desk",
+     2
+    ],
+    "seal": "5df01161bddfb1f42bb13adc051bb9d684362ef87f2747fe1a046b48182c9dbd",
+    "store": "03a5f9de7c584d39b36e04e53c0b34b8"
+   }
+  ],
+  "second": {
+   "rows": [
+    [
+     "1/2",
+     "10320c9a18eb087b6ca22d0b9ce9f0e38ff135d02161e7e7a78082e88068a212",
+     1
+    ]
+   ],
+   "scope": [
+    "blue",
+    "desk",
+    2
+   ],
+   "seal": "5df01161bddfb1f42bb13adc051bb9d684362ef87f2747fe1a046b48182c9dbd",
+   "store": "03a5f9de7c584d39b36e04e53c0b34b8"
+  },
+  "serving": "54fdb0dee364e1e5cf14d463beefce0e182f9409",
+  "stale": [
+   {
+    "status": "closed"
+   },
+   {
+    "status": "closed"
+   },
+   {
+    "status": "closed"
+   },
+   {
+    "status": "closed"
+   },
+   {
+    "status": "closed"
+   },
+   {
+    "status": "closed"
+   }
+  ],
+  "successor": "03a5f9de7c584d39b36e04e53c0b34b8"
+ }
+}

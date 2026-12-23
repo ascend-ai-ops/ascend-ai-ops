@@ -24,7 +24,7 @@ class Book:
         if create:
             self.db.executescript("""
               CREATE TABLE session(run TEXT PRIMARY KEY);
-              CREATE TABLE state(run TEXT,epoch INTEGER,store TEXT UNIQUE,seal TEXT,PRIMARY KEY(epoch));
+              CREATE TABLE state(run TEXT,epoch INTEGER,store TEXT UNIQUE,seal TEXT,origin TEXT NOT NULL,PRIMARY KEY(epoch));
               CREATE TABLE orders(id TEXT,epoch INTEGER,body TEXT,phase TEXT,ticket INTEGER,
                           PRIMARY KEY(id,epoch),UNIQUE(epoch,ticket));
               CREATE TABLE review(id TEXT PRIMARY KEY,decision TEXT UNIQUE,verdict TEXT);
@@ -41,7 +41,8 @@ class Book:
     def close(self):
         self.db.close()
 
-    def begin(self,store,orders):
+    def begin(self,store,orders,origin):
+        require(type(origin) is str and len(origin)==64,"missing externally observed owner")
         require(orders and isinstance(store,str) and len(store)==32,"missing recipient")
         epoch = orders[0][3]
         with self.db as db:
@@ -57,7 +58,7 @@ class Book:
                 require(sorted(orders)==expected,"outside reviewed retry list")
             else:
                 raise ValueError("invalid epoch")
-            db.execute("INSERT INTO state VALUES(?,?,?,NULL)",(self.run,epoch,store))
+            db.execute("INSERT INTO state VALUES(?,?,?,NULL,?)",(self.run,epoch,store,origin))
             for order in orders:
                 require(len(order)==7 and order[:2]==["blue","desk"] and order[3]==epoch
                         and type(order[3]) is int and all(type(v)==str and v for i,v in enumerate(order) if i!=3),
@@ -74,11 +75,14 @@ class Book:
             db.execute("UPDATE orders SET phase='unknown' WHERE id=? AND epoch=?",(key,epoch))
             return [row[0],json.loads(row[1])]
 
-    def seal(self,epoch,manifest):
+    def seal(self,epoch,manifest,origin):
         """Trusted controller path only. An ordinary reply cannot close a grant."""
         with self.db as db:
             db.execute("BEGIN IMMEDIATE")
-            store,previous = db.execute("SELECT store,seal FROM state WHERE epoch=?",(epoch,)).fetchone()
+            store,previous,owner = db.execute("SELECT store,seal,origin FROM state WHERE epoch=?",(epoch,)).fetchone()
+            # Another instance can corroborate an already pinned cut but cannot originate it.
+            if previous is None and origin!=owner:
+                return False
             scope = ["blue","desk",epoch]
             rows = manifest["rows"]
             planned = [[k,digest(json.loads(b))] for k,b in db.execute(
@@ -95,6 +99,7 @@ class Book:
                     require(db.execute("SELECT phase FROM orders WHERE epoch=? AND id=?",
                                        (epoch,key)).fetchone()!=("ready",),"unclaimed service")
                 db.execute("UPDATE orders SET ticket=? WHERE epoch=? AND id=?",(ticket,epoch,key))
+            return True
 
     def observe(self,epoch,key,reply):
         with self.db as db:
@@ -141,4 +146,4 @@ class Book:
             ("phases","SELECT id,epoch,phase,ticket FROM orders ORDER BY epoch,id"),
             ("reviews","SELECT id,decision,verdict FROM review ORDER BY id"),
             ("units","SELECT * FROM posted ORDER BY id"),
-            ("grants","SELECT * FROM state ORDER BY epoch"))}
+            ("grants","SELECT run,epoch,store,seal FROM state ORDER BY epoch"))}
