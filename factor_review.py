@@ -83,8 +83,11 @@ def decide(groups,mode):
     return dict(status="reject" if reasons else "review",reasons=reasons,rollback="raw")
 
 
-def compare(a,b,fixed,commit,run):
-    need(sha(fixed)==sha(seal(commit,run)) and a["seed"]!=b["seed"],"seal or duplicate input")
+def compare(a,b,fixed,commit,run,plan=None):
+    expected = seal(commit,run)
+    if plan is not None:
+        expected["plan"] = plan
+    need(sha(fixed)==sha(expected) and a["seed"]!=b["seed"],"seal or duplicate input")
     records = {s:audit(raw,fixed,s) for s,raw in (("a",a),("b",b))}
     result = {}
     for arm in ARMS:
