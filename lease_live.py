@@ -64,6 +64,9 @@ if __name__ == "__main__":
             def call(worker, method, *args):
                 return ray.get(getattr(worker, method).remote(*args), timeout=60)
             result = exercise(directory, a,b,call)
+            from resume_probe import study
+            replay=study(directory,result)
+            Path("resume.json").write_text(json.dumps(replay))
             Path("lease.json").write_text(json.dumps(result))
             print("LEASE", json.dumps(result))
             print(audit(json.loads(Path("lease.json").read_text()), os.environ["GITHUB_SHA"]))

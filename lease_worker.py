@@ -24,6 +24,39 @@ def initial():
     return policy
 
 
+def same_state(a,b):
+    if type(a) is not type(b):
+        return False
+    if isinstance(a,torch.Tensor):
+        return a.dtype==b.dtype and a.shape==b.shape and torch.equal(a,b)
+    if isinstance(a,dict):
+        return a.keys()==b.keys() and all(same_state(v,b[k]) for k,v in a.items())
+    if isinstance(a,(list,tuple)):
+        return len(a)==len(b) and all(same_state(x,y) for x,y in zip(a,b))
+    return a==b
+
+
+def loaded_fields(policy,source):
+    loaded=dict(model=policy.model.state_dict(),version=policy.version,
+                adam=policy.optimizer.state_dict(),rng=torch.get_rng_state())
+    return {key:same_state(value,source[key]) for key,value in loaded.items()}
+
+
+def validate_loaded(policy,source):
+    mismatches=[k for k,ok in loaded_fields(policy,source).items() if not ok]
+    if mismatches:
+        raise ValueError("restore mismatch: "+",".join(mismatches))
+
+
+def restore(policy,state,step):
+    if type(state["version"]) is not int or state["version"]!=step+1:
+        raise ValueError("checkpoint version mismatch")
+    policy.model.load_state_dict(state["model"])
+    policy.optimizer.load_state_dict(state["adam"])
+    policy.version=state["version"]
+    torch.set_rng_state(state["rng"])
+
+
 class Worker:
     def __init__(self, directory):
         self.directory = directory
@@ -39,15 +72,14 @@ class Worker:
                 step, payload = Ledger(desk).read(token, self.owner)
             except PermissionError:
                 return "denied"
+        self.pending=None
         policy = initial()
         if payload is not None:
             state = torch.load(BytesIO(payload), map_location="cpu", weights_only=True)
-            if state["version"] != step + 1:
-                raise ValueError("checkpoint version mismatch")
-            policy.model.load_state_dict(state["model"])
-            policy.optimizer.load_state_dict(state["adam"])
-            policy.version = state["version"]
-            torch.set_rng_state(state["rng"])
+            restore(policy,state,step)
+            # Optimizer tensors may alias the input state after loading.
+            reference=torch.load(BytesIO(payload), map_location="cpu", weights_only=True)
+            validate_loaded(policy,reference)
         train(policy)
         buf = BytesIO()
         torch.save(dict(version=policy.version, model=policy.model.state_dict(),
@@ -56,6 +88,8 @@ class Worker:
         return step+1
 
     def publish(self):
+        if self.pending is None:
+            return "denied"
         token, step, payload = self.pending
         with closing(Desk(self.directory)) as desk:
             try:
