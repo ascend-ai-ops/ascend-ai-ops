@@ -93,12 +93,37 @@ def checks(data,stalled=False):
                 missed_including_monitor=2*sum(v>250*NS for v in durations))
 
 
+def canary(data):
+    steps = data["steps"]
+    trials = data["canary"]
+    require(len(trials)==2,"missing comparison or rollback")
+    previous = data["order"]["events"][-1]["at"]
+    for step,row in enumerate(trials,3):
+        digest = steps[step-1][3]
+        require(row["owner"]==data["owners"][-1] and row["step"]==step
+                and row["source"]==steps[step-2][3] and row["baseline"]==row["chosen"]==digest
+                and row["program"]=="2792ed2bc7dbadc0dcf8dc6bd6d3b0be1a34ec6de26b375841d66468005527ba",
+                "wrong checkpoint selection")
+        require(previous<row["begin"]<row["compared_at"]<row["ready"]<row["committed_at"]
+                <data["primary_checks"][-1]["due"],"canary timeline")
+        previous = row["committed_at"]
+        if step==3:
+            require(row["method"]=="direct" and row["candidate"]==digest
+                    and row["candidate_cpu_ns"]>0,"direct restore did not match")
+        else:
+            require(row["method"]=="full" and row["candidate"] is None
+                    and row["candidate_cpu_ns"]==0,"rollback incomplete")
+    return dict(verified_direct_step=3,rollback_step=4,duplicate_training_charged=False)
+
+
 def audit(data,sha,run,*,stalled=False):
     summary = audit_order(data,sha,run,stalled=stalled)
     result = checks(data,stalled)
     if "state_audit" in data or run not in ("51406401589-1","51407173711-1"):
         from order_compat import source
         source(data)
+        if (sha,run)!=("2cc1aafc2c6408c7a5960b7e0d615b43cb56b067","51408484254-1"):
+            result.update(canary(data))
     intervals = result["including_monitor_ns"]
     missed = result["missed_including_monitor"]
     # Consumers of the original fields must see the same verdict as the CLI.

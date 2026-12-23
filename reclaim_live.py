@@ -23,6 +23,10 @@ def wait_for(path):
 
 @ray.remote(num_cpus=1, max_restarts=0, max_task_retries=0)
 class Trainer(Worker):
+    def canary(self,token,step):
+        from order_apply import prepare
+        return prepare(self,token,step)
+
     def interrupt(self, token, case):
         root = Path(self.directory)
         step = self.prepare(token)

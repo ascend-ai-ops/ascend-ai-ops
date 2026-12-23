@@ -18,6 +18,7 @@ review=order_review.py
 if [[ "${ORDER_OUTAGE:-0}" == 2 ]]; then flags+=(--stalled); fi
 if [[ "${ORDER_OUTAGE:-0}" != 0 ]]; then
   review=outage_review.py
+  docker exec "$name" python -B order_apply.py
   python3 -B outage_host.py "$name" "$signals" "$ORDER_OUTAGE"
 else
   docker exec "$name" python -u order_live.py

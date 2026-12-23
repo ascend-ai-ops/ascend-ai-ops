@@ -241,8 +241,16 @@ def exercise(root, desk, monitor=None, order=None):
                 order.resumed(desk)
             d["stale"] = get(b.prepare.remote(token))
             for step in (3,4):
-                if get(b.prepare.remote(fresh)) != step or get(b.publish.remote()) != "committed":
+                if getattr(order,"inspect_states",False):
+                    trial = get(b.canary.remote(fresh,step))
+                    d.setdefault("canary",[]).append(trial)
+                    prepared = trial["step"]
+                else:
+                    prepared = get(b.prepare.remote(fresh))
+                if prepared != step or get(b.publish.remote()) != "committed":
                     raise ValueError("resume")
+                if "canary" in d:
+                    d["canary"][-1]["committed_at"] = clock()
             dispatch(d,service,PHASES[3])
             d["restored"] = get(b.evaluate.remote(fresh))
             b.stop.remote()
