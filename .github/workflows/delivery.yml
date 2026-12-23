@@ -1,0 +1,59 @@
+name: Recover file receipts after lost responses and client termination
+on:
+  workflow_dispatch:
+    inputs:
+      replay_only:
+        description: Only verify retained checkpoints and regression tests
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  receipts:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest -v
+  actors:
+    needs: receipts
+    if: inputs.replay_only != true && github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Interrupt the HTTP server and downloader around durable commits
+        shell: bash
+        run: |
+          mkdir lab
+          mkdir lab/examples
+          cp delivery_trial.py delivery_book.py site_guard.py lab/
+          cp examples/fork-51300143809.json lab/examples/
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --user 65534:65534 --memory 256m --cpus 1 --tmpfs /tmp:rw,noexec,nosuid,size=16m,mode=1777 \
+            -v "$PWD/lab:/lab:ro" -w /lab -e GITHUB_SHA -e GITHUB_RUN_ID python:3.11-slim \
+            python -B -c 'import json,delivery_trial; print(json.dumps(delivery_trial.run()))' > delivery.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: delivery
+          path: delivery.json
+          retention-days: 14
+          if-no-files-found: error
+  independent-review:
+    needs: actors
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: delivery
+      - run: python3 -B delivery_review.py "$GITHUB_SHA" "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash

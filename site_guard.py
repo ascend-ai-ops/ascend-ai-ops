@@ -82,7 +82,12 @@ class Handler(BaseHTTPRequestHandler):
         if self.path!="/receipt":
             self.send_error(404)
             return
-        code,data = transition(STATE,None,"get",self.headers.get("X-Lab-Read"))
+        code,data = transition(getattr(self.server,"database",STATE),None,"get",
+                               self.headers.get("X-Lab-Read"),
+                               receipt=getattr(self.server,"receipt",DATA))
+        self.respond(code,data)
+
+    def respond(self,code,data):
         self.send_response(code)
         self.send_header("Content-Length",str(len(data)))
         self.end_headers()
