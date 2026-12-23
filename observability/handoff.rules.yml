@@ -4,7 +4,7 @@ groups:
       - alert: HandoffScrapeDown
         expr: up{job="handoff"} == 0
       - alert: HandoffReceiptMissing
-        expr: (up{job="handoff"} == 1) unless on(job,instance) (count by(job,instance) (ascend_handoff_events{job="handoff"}) == 36)
+        expr: (up{job="handoff"} == 1) unless on(job,instance) (count by(job,instance) (ascend_handoff_events{job="handoff"}) == on(job,instance) ascend_handoff_expected{job="handoff"})
       - alert: HandoffBillingMismatch
         expr: |
           (sum by(mode) (ascend_handoff_events{kind="billed",job="handoff"})
@@ -13,3 +13,7 @@ groups:
           (sum by(mode) (ascend_handoff_events{kind="billed",job="handoff"})
             != (sum by(mode) (ascend_handoff_events{kind="source",job="handoff"})
                + sum by(mode) (ascend_handoff_events{kind="recovered",job="handoff"})))
+      - alert: HandoffProofMismatch
+        expr: |
+          sum by(mode) (ascend_handoff_events{kind="confirmed",job="handoff"})
+            != sum by(mode) (ascend_handoff_events{kind="source",job="handoff"})

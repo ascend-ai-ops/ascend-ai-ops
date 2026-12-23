@@ -17,4 +17,7 @@ docker run -d --name "$runner-grafana" --network "container:$runner" \
   grafana/grafana:12.1.0
 docker exec "$runner" python -B /work/observability/handoff_live.py | tee -a "$GITHUB_STEP_SUMMARY"
 docker cp "$runner:/tmp/handoff-trace.json" handoff-trace.json
+if [[ "${1:-}" == "--confirmed" ]]; then
+  docker cp "$runner:/tmp/delivery-proof.json" delivery-proof.json
+fi
 python3 -B handoff_panel_review.py | tee -a "$GITHUB_STEP_SUMMARY"

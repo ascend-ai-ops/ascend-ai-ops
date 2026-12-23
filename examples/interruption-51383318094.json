@@ -1,0 +1,392 @@
+[
+  {
+    "attempt": "fee7c5a734170a75b27cb8b14410cef843c1e403c702ff8d76ee6a9e3adfe8c2",
+    "cut": [
+      "1/5",
+      52052744136,
+      52202695561,
+      52203587642
+    ],
+    "exit": 81,
+    "naive_seal": [
+      [
+        "1/5",
+        52052744136,
+        "f9761455509f42bcdf8f56250db7b9db3531f1944140659b946bf8da01ff3ae7"
+      ]
+    ],
+    "point": 0
+  },
+  {
+    "attempt": "d5d8468f0de485a550b607cca9b7ca77accde076ff3d36cbf3cde6636744e925",
+    "closed": [
+      0,
+      0
+    ],
+    "cut": [
+      "1/5",
+      52260969927,
+      52410936879,
+      52411686521
+    ],
+    "exit": 81,
+    "point": 1,
+    "reopen": {
+      "accepted": [
+        [
+          "1/0",
+          52258421713,
+          "4f224c87b235684e2c0ac07056fd62ce0ce5c5bce74c1f810db735833bd4416e"
+        ],
+        [
+          "1/1",
+          52258940251,
+          "1ecead7957e661f05624e204ca5736b758bcb84849362e689f6591d4103ece60"
+        ],
+        [
+          "1/2",
+          52259440087,
+          "e64db8244dee9ba5a9cc0a04c4fa3188e41a519bf1d05119d0cdee5bd174f41f"
+        ],
+        [
+          "1/3",
+          52259974643,
+          "c455ffe78cad4807fb6840933ca7370c49bacdeeb14876f21d4f86011ef7d45f"
+        ],
+        [
+          "1/4",
+          52260491318,
+          "0e6cd14b123e261b9f75d15087804336c1ca49a6fc76ac56928c2fd1d473c9a1"
+        ]
+      ],
+      "partitions": [
+        "90af173aa69e200103e6d14c833f76efd1ff695c38e91e0d320873d79f05214d",
+        "5a010e7ffc4f4e48f96139b058003439ec4af30d975ca5373e3873fecaee4e5e"
+      ],
+      "pending": [
+        "1/5"
+      ],
+      "release": false,
+      "unconfirmed": [
+        "1/5"
+      ]
+    },
+    "result": {
+      "accepted": [
+        [
+          "1/0",
+          52258421713,
+          "4f224c87b235684e2c0ac07056fd62ce0ce5c5bce74c1f810db735833bd4416e"
+        ],
+        [
+          "1/1",
+          52258940251,
+          "1ecead7957e661f05624e204ca5736b758bcb84849362e689f6591d4103ece60"
+        ],
+        [
+          "1/2",
+          52259440087,
+          "e64db8244dee9ba5a9cc0a04c4fa3188e41a519bf1d05119d0cdee5bd174f41f"
+        ],
+        [
+          "1/3",
+          52259974643,
+          "c455ffe78cad4807fb6840933ca7370c49bacdeeb14876f21d4f86011ef7d45f"
+        ],
+        [
+          "1/4",
+          52260491318,
+          "0e6cd14b123e261b9f75d15087804336c1ca49a6fc76ac56928c2fd1d473c9a1"
+        ]
+      ],
+      "partitions": [
+        "90af173aa69e200103e6d14c833f76efd1ff695c38e91e0d320873d79f05214d",
+        "5a010e7ffc4f4e48f96139b058003439ec4af30d975ca5373e3873fecaee4e5e"
+      ],
+      "pending": [
+        "1/5"
+      ],
+      "release": false,
+      "unconfirmed": [
+        "1/5"
+      ]
+    },
+    "visible": false
+  },
+  {
+    "attempt": "aa139ad22b039c7c74fe98f8569dd0258bbe5734952c958910e67bc45c948b95",
+    "closed": [
+      0,
+      0
+    ],
+    "exit": 82,
+    "point": 2,
+    "reopen": {
+      "accepted": [
+        [
+          "1/0",
+          52473077372,
+          "4f224c87b235684e2c0ac07056fd62ce0ce5c5bce74c1f810db735833bd4416e"
+        ],
+        [
+          "1/1",
+          52473657881,
+          "1ecead7957e661f05624e204ca5736b758bcb84849362e689f6591d4103ece60"
+        ],
+        [
+          "1/2",
+          52474188264,
+          "e64db8244dee9ba5a9cc0a04c4fa3188e41a519bf1d05119d0cdee5bd174f41f"
+        ],
+        [
+          "1/3",
+          52474704405,
+          "c455ffe78cad4807fb6840933ca7370c49bacdeeb14876f21d4f86011ef7d45f"
+        ],
+        [
+          "1/4",
+          52475204812,
+          "0e6cd14b123e261b9f75d15087804336c1ca49a6fc76ac56928c2fd1d473c9a1"
+        ],
+        [
+          "1/5",
+          52475714373,
+          "f9761455509f42bcdf8f56250db7b9db3531f1944140659b946bf8da01ff3ae7"
+        ]
+      ],
+      "partitions": [
+        "e39e84bddbfe86895165fe555b1e4cd6f8683b667329fe9f36f4d8e42bbafed6",
+        "02301b459fe2d1bba94b7158f642883e53b8dc3c005bb4e63bf491bf62a928c3"
+      ],
+      "pending": [],
+      "release": false,
+      "unconfirmed": []
+    },
+    "result": {
+      "accepted": [
+        [
+          "1/0",
+          52473077372,
+          "4f224c87b235684e2c0ac07056fd62ce0ce5c5bce74c1f810db735833bd4416e"
+        ],
+        [
+          "1/1",
+          52473657881,
+          "1ecead7957e661f05624e204ca5736b758bcb84849362e689f6591d4103ece60"
+        ],
+        [
+          "1/2",
+          52474188264,
+          "e64db8244dee9ba5a9cc0a04c4fa3188e41a519bf1d05119d0cdee5bd174f41f"
+        ],
+        [
+          "1/3",
+          52474704405,
+          "c455ffe78cad4807fb6840933ca7370c49bacdeeb14876f21d4f86011ef7d45f"
+        ],
+        [
+          "1/4",
+          52475204812,
+          "0e6cd14b123e261b9f75d15087804336c1ca49a6fc76ac56928c2fd1d473c9a1"
+        ],
+        [
+          "1/5",
+          52475714373,
+          "f9761455509f42bcdf8f56250db7b9db3531f1944140659b946bf8da01ff3ae7"
+        ]
+      ],
+      "partitions": [
+        "e39e84bddbfe86895165fe555b1e4cd6f8683b667329fe9f36f4d8e42bbafed6",
+        "02301b459fe2d1bba94b7158f642883e53b8dc3c005bb4e63bf491bf62a928c3"
+      ],
+      "pending": [],
+      "release": false,
+      "unconfirmed": []
+    },
+    "visible": false
+  },
+  {
+    "attempt": "fe4bacf053dc28e94f761ee35623ce7315a88fd25f2496ce6b0107d63c412178",
+    "closed": [
+      1,
+      0
+    ],
+    "exit": 83,
+    "point": 3,
+    "reopen": {
+      "accepted": [
+        [
+          "1/0",
+          52535841116,
+          "4f224c87b235684e2c0ac07056fd62ce0ce5c5bce74c1f810db735833bd4416e"
+        ],
+        [
+          "1/1",
+          52536523269,
+          "1ecead7957e661f05624e204ca5736b758bcb84849362e689f6591d4103ece60"
+        ],
+        [
+          "1/2",
+          52537198731,
+          "e64db8244dee9ba5a9cc0a04c4fa3188e41a519bf1d05119d0cdee5bd174f41f"
+        ],
+        [
+          "1/3",
+          52538528423,
+          "c455ffe78cad4807fb6840933ca7370c49bacdeeb14876f21d4f86011ef7d45f"
+        ],
+        [
+          "1/4",
+          52539126498,
+          "0e6cd14b123e261b9f75d15087804336c1ca49a6fc76ac56928c2fd1d473c9a1"
+        ],
+        [
+          "1/5",
+          52539702520,
+          "f9761455509f42bcdf8f56250db7b9db3531f1944140659b946bf8da01ff3ae7"
+        ]
+      ],
+      "partitions": [
+        "87aafc50b5044fe6b1049233f5169da1d0826f88ce16e55390a9df98a5dcc48b",
+        "30df6689c142199b21af842a2b6a62dc83011b98c4d29cfb8a8d00f4b2a04bde"
+      ],
+      "pending": [],
+      "release": false,
+      "unconfirmed": []
+    },
+    "result": {
+      "accepted": [
+        [
+          "1/0",
+          52535841116,
+          "4f224c87b235684e2c0ac07056fd62ce0ce5c5bce74c1f810db735833bd4416e"
+        ],
+        [
+          "1/1",
+          52536523269,
+          "1ecead7957e661f05624e204ca5736b758bcb84849362e689f6591d4103ece60"
+        ],
+        [
+          "1/2",
+          52537198731,
+          "e64db8244dee9ba5a9cc0a04c4fa3188e41a519bf1d05119d0cdee5bd174f41f"
+        ],
+        [
+          "1/3",
+          52538528423,
+          "c455ffe78cad4807fb6840933ca7370c49bacdeeb14876f21d4f86011ef7d45f"
+        ],
+        [
+          "1/4",
+          52539126498,
+          "0e6cd14b123e261b9f75d15087804336c1ca49a6fc76ac56928c2fd1d473c9a1"
+        ],
+        [
+          "1/5",
+          52539702520,
+          "f9761455509f42bcdf8f56250db7b9db3531f1944140659b946bf8da01ff3ae7"
+        ]
+      ],
+      "partitions": [
+        "87aafc50b5044fe6b1049233f5169da1d0826f88ce16e55390a9df98a5dcc48b",
+        "30df6689c142199b21af842a2b6a62dc83011b98c4d29cfb8a8d00f4b2a04bde"
+      ],
+      "pending": [],
+      "release": false,
+      "unconfirmed": []
+    },
+    "visible": false
+  },
+  {
+    "attempt": "2fa452d45ce3949d6d9169db4c2292e709f7b0fe0e8b0fa8f772b969d0ef0b8c",
+    "closed": [
+      1,
+      1
+    ],
+    "exit": 84,
+    "point": 4,
+    "reopen": {
+      "accepted": [
+        [
+          "1/0",
+          52600283805,
+          "4f224c87b235684e2c0ac07056fd62ce0ce5c5bce74c1f810db735833bd4416e"
+        ],
+        [
+          "1/1",
+          52600870223,
+          "1ecead7957e661f05624e204ca5736b758bcb84849362e689f6591d4103ece60"
+        ],
+        [
+          "1/2",
+          52601461688,
+          "e64db8244dee9ba5a9cc0a04c4fa3188e41a519bf1d05119d0cdee5bd174f41f"
+        ],
+        [
+          "1/3",
+          52602028505,
+          "c455ffe78cad4807fb6840933ca7370c49bacdeeb14876f21d4f86011ef7d45f"
+        ],
+        [
+          "1/4",
+          52602548012,
+          "0e6cd14b123e261b9f75d15087804336c1ca49a6fc76ac56928c2fd1d473c9a1"
+        ],
+        [
+          "1/5",
+          52603056070,
+          "f9761455509f42bcdf8f56250db7b9db3531f1944140659b946bf8da01ff3ae7"
+        ]
+      ],
+      "partitions": [
+        "53d36669b3581e991e4b16ee2fbb900fc0a422ef0b54f6da94dfdd6dcbd7c9f8",
+        "0a2bd31bf9a881f06722e3049c20e998b8062ddef9f719fae6339804e4a2eefe"
+      ],
+      "pending": [],
+      "release": false,
+      "unconfirmed": []
+    },
+    "result": {
+      "accepted": [
+        [
+          "1/0",
+          52600283805,
+          "4f224c87b235684e2c0ac07056fd62ce0ce5c5bce74c1f810db735833bd4416e"
+        ],
+        [
+          "1/1",
+          52600870223,
+          "1ecead7957e661f05624e204ca5736b758bcb84849362e689f6591d4103ece60"
+        ],
+        [
+          "1/2",
+          52601461688,
+          "e64db8244dee9ba5a9cc0a04c4fa3188e41a519bf1d05119d0cdee5bd174f41f"
+        ],
+        [
+          "1/3",
+          52602028505,
+          "c455ffe78cad4807fb6840933ca7370c49bacdeeb14876f21d4f86011ef7d45f"
+        ],
+        [
+          "1/4",
+          52602548012,
+          "0e6cd14b123e261b9f75d15087804336c1ca49a6fc76ac56928c2fd1d473c9a1"
+        ],
+        [
+          "1/5",
+          52603056070,
+          "f9761455509f42bcdf8f56250db7b9db3531f1944140659b946bf8da01ff3ae7"
+        ]
+      ],
+      "partitions": [
+        "53d36669b3581e991e4b16ee2fbb900fc0a422ef0b54f6da94dfdd6dcbd7c9f8",
+        "0a2bd31bf9a881f06722e3049c20e998b8062ddef9f719fae6339804e4a2eefe"
+      ],
+      "pending": [],
+      "release": false,
+      "unconfirmed": []
+    },
+    "visible": true
+  }
+]

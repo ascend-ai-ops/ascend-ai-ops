@@ -1,5 +1,6 @@
 """Drive fault-injected snapshots through real Prometheus rules and the Grafana proxy."""
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+from copy import deepcopy
 import json
 from pathlib import Path
 from threading import Thread
@@ -10,17 +11,23 @@ from live import api,wait
 ROOT = Path(__file__).parent
 snapshot = json.loads(Path("/work/delivery-metrics.json").read_bytes())
 sequence = ("normal","missing","extra","down","restored")
+confirmed = "quiet/shared" in snapshot
+if confirmed:
+    sequence = sequence[:3]+("unconfirmed",)+sequence[3:]
+missing = "flush/adaptive" if confirmed else "standby"
+extra = "writer/shared" if confirmed else "writer"
 stage = 0
 
 
 def export(index):
     mode = sequence[index]
-    lines = [f"ascend_handoff_frame {index}"]
+    lines = [f"ascend_handoff_frame {index}",f"ascend_handoff_expected {144 if confirmed else 36}"]
     for name,counts in snapshot.items():
         for kind,v in counts.items():
-            if mode=="missing" and name=="standby" and kind=="recovered":
+            if mode=="missing" and name==missing and kind=="recovered":
                 continue
-            value = v+int(mode=="extra" and name=="writer" and kind=="billed")
+            value = v+int(mode=="extra" and name==extra and kind=="billed")
+            value -= int(mode=="unconfirmed" and name=="transport/dedicated" and kind=="confirmed")
             lines.append(f'ascend_handoff_events{{mode="{name}",kind="{kind}"}} {value}')
     return ("\n".join(lines)+"\n").encode()
 
@@ -68,17 +75,31 @@ def main():
     api("datasources",dict(uid="ops-prom",name="Ops",type="prometheus",access="proxy",
                            url="http://127.0.0.1:9090"))
     dashboard = json.loads((ROOT/"handoff.json").read_bytes())
+    if confirmed:
+        dashboard.update(uid="delivery-proof",title="回执分流与计量确认 · CPU 复测")
+        for i,(kind,title) in enumerate([("diverted","独立线程处理批次"),("posted_timely","按时完成计量确认"),
+                                         ("confirmed","源端已确认计量")],10):
+            panel = deepcopy(dashboard["panels"][i-10])
+            panel.update(id=i,title=title)
+            panel["gridPos"].update(y=21,h=10)
+            panel["targets"][0]["expr"] = f'ascend_handoff_events{{job="handoff",kind="{kind}"}}'
+            dashboard["panels"].append(panel)
+        for panel in dashboard["panels"]:
+            panel["gridPos"].update(y=(panel["id"]-1)//3*11,h=11)
+        Path("/tmp/delivery-proof.json").write_text(json.dumps(dashboard,indent=2,ensure_ascii=False)+"\n")
     uid = api("dashboards/db",dict(dashboard=dashboard,overwrite=False))["uid"]
     board = api("dashboards/uid/"+uid)["dashboard"]
     trace = []
     def ready():
-        if [v for m,v in query('up{job="handoff"}')]!=[int(stage!=3)]:
+        if [v for m,v in query('up{job="handoff"}')]!=[int(sequence[stage]!="down")]:
             return False
-        if [v for m,v in query('ascend_handoff_frame')]!=([stage] if stage!=3 else []):
+        if [v for m,v in query('ascend_handoff_frame')]!=([stage] if sequence[stage]!="down" else []):
             return False
         return alarms()==desired
-    checks = [[],[["HandoffReceiptMissing",""]],[["HandoffBillingMismatch","writer"]],
+    checks = [[],[["HandoffReceiptMissing",""]],[["HandoffBillingMismatch",extra]],
               [["HandoffScrapeDown",""]],[]]
+    if confirmed:
+        checks.insert(3,[["HandoffProofMismatch","transport/dedicated"]])
     for stage,desired in enumerate(checks):
         wait(ready)
         data = panels(board)
