@@ -51,3 +51,16 @@ jobs:
           path: shards.json
           retention-days: 14
           if-no-files-found: error
+      - name: Replay the retained path changes against CPU training leases
+        run: |
+          set -euo pipefail
+          trap 'docker rm -f routed || true' EXIT
+          docker run --network none --cpus 1 --memory 3g --cap-drop ALL --security-opt no-new-privileges -e GITHUB_SHA --name routed checkpoint python -u route_training.py
+          docker cp routed:/lab/routed.json routed.json
+          python3 -B route_review.py "$GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: routed
+          path: routed.json
+          retention-days: 14
+          if-no-files-found: error
