@@ -69,3 +69,19 @@ class Denied(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.inspect()
                 self.sites = other
+
+
+class OrdinaryPlacement(unittest.TestCase):
+    def test_compatible_site_needs_no_intervention(self):
+        from recovery_review import selection
+        source,report,*sites = [json.loads(archive(*item)) for item in EVIDENCE[:-1]]
+        source["placement_mode"] = "ordinary"
+        report["anchor"] = sha256(json.dumps(source).encode()).hexdigest()
+        for site in sites:
+            site.update(anchor=report["anchor"],requested_shift=None)
+        selection(source,report,sites)
+        for slot,shift in enumerate((1,2,4)):
+            altered = deepcopy(sites)
+            altered[slot]["requested_shift"] = shift
+            with self.subTest(slot=slot),self.assertRaisesRegex(ValueError,"intervention"):
+                selection(source,report,altered)

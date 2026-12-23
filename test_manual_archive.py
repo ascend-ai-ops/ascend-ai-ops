@@ -53,3 +53,26 @@ class ManualArchive(unittest.TestCase):
             entry[path[-1]]=value
             with self.subTest(field=path),self.assertRaises(ValueError):
                 audit(edited,"abc","test")
+
+    def test_isolated_rehearsal(self):
+        raw = read(("manual-rehearsal-51330058148.json",
+                    "fa3e1e0a33dbb9f16d1f80f1595b806ae93c95a0c92b823c18a396c3e4d28e63"))
+        report = json.loads(raw)
+        def verify(data):
+            return audit(data,"926023acd3f6258230b58eda973f6f52024fcb7b","51330058148")
+        self.assertEqual(verify(report),dict(simulation=True,operator_review_required=True,
+                                             probes=1,updates=1,compatible=False,release=False))
+        mutations = [(("state","owner"),"worker-a"),
+                     (("state","phase"),"ready"),
+                     (("events",7,"actor"),report["events"][6]["actor"]),
+                     (("events",7,"outcome"),"claimed"),
+                     (("events",9,"at"),report["end"]),
+                     (("receipt","permit"),report["events"][1]["subject"])]
+        for path,value in mutations:
+            edited = deepcopy(report)
+            entry = edited
+            for key in path[:-1]:
+                entry = entry[key]
+            entry[path[-1]] = value
+            with self.subTest(field=path),self.assertRaises(ValueError):
+                verify(edited)
