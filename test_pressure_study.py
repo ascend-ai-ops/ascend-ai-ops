@@ -75,3 +75,11 @@ class Study(unittest.TestCase):
         a["records"][0]["events"][0]["accounted"] = 0
         with self.assertRaisesRegex(ValueError,"confirmation mismatch"):
             metrics(a,b,review)
+
+    def test_residuals_before_and_after_the_injection(self):
+        from pressure_questions import losses
+        _,source,_,_,_ = capture(TEST,"confirmed")
+        questions = list(losses(source))
+        self.assertEqual([(q["window"],q["index"],q["first_late"],q["before_intervention"])
+                          for q in questions],[(3,5,"finished",True),(120,22,"started",False)])
+        self.assertFalse(any(q["release"] for q in questions))

@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[动态回执、进程退出和两层决策](docs/delivery-pressure.md)运行 `python3 -B pressure_archive.py`。复算两轮 288 窗、18,432 批、3,456 次训练更新和跨执行机补做。独立核对普通分组退化、未确认记录和提案方法否决。
+
 [换版、跨执行机补做与监控](docs/delivery-handoff.md)运行 `python3 -B handoff_archive.py`。三轮重建 210 个窗口。按时交付、撤权失效、补做和最终计量单列。监控复算见[服务联调](observability/README.md)。
 
 [双模型双后端与在线回退](docs/engine-change.md)运行 `python3 -B engine_archive.py`，复算固定后端、换版、回退提交前后进程退出与无请求间隔。每次结果按窗口世代、模型、后端、批序与输出摘要复核。
