@@ -53,6 +53,10 @@ class Meter:
             with closing(connect(self.meter)) as db,db:
                 db.execute("""CREATE TABLE usage(tenant TEXT,job TEXT,run TEXT,seq INTEGER,units INTEGER,
                               PRIMARY KEY(tenant,job,run,seq))""")
+        self.recovery = None
+        if os.environ.get("METER_RECOVERY"):
+            from meter_takeover import Recovery
+            self.recovery = Recovery(self.meter,scope[2],os.environ["METER_RECOVERY"])
         self.pool = ThreadPoolExecutor(1)
         self.ready = Event()
         self.data = dict(layout=layout,scope=scope,pid=str(os.getpid()),
@@ -83,7 +87,9 @@ class Meter:
         if hasattr(self,"writer"):
             raise RuntimeError("multiple competing writes")
         self.data.update(nonce=nonce,before=before,after=after)
-        if self.data["layout"]=="sliced":
+        if self.recovery:
+            self.writer = self.pool.submit(self.recovery.execute,self.ready,self.reply)
+        elif self.data["layout"]=="sliced":
             from meter_batch import write_batch
             self.writer = self.pool.submit(write_batch,self.meter,self.scope[2],self.ready,self.reply)
         else:

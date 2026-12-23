@@ -22,7 +22,7 @@ def install(path,run):
         db.execute("INSERT INTO contract VALUES('red','batch-2',?,0)",(run,))
 
 
-def stage(path,run,index,*,opened=None,delay=0):
+def stage(path,run,index,*,opened=None,delay=0,binding=None):
     """Resume from a verified prefix. A retry cannot change units, order or owner."""
     rows = expected(run)
     if type(index) is not int or not 0<=index<8:
@@ -30,6 +30,12 @@ def stage(path,run,index,*,opened=None,delay=0):
     with closing(connect(path)) as db,db:
         db.execute("PRAGMA synchronous=FULL")
         db.execute("BEGIN IMMEDIATE")
+        managed = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='authority'").fetchone()
+        if managed or binding is not None:
+            from meter_volume import Binding,Fenced
+            if not managed or not isinstance(binding,Binding):
+                raise Fenced("missing batch authority")
+            binding.guard(db)
         key = rows[0][:3]
         state = db.execute("SELECT * FROM contract").fetchall()
         actual = db.execute("SELECT * FROM staging ORDER BY seq").fetchall()
@@ -51,6 +57,10 @@ def stage(path,run,index,*,opened=None,delay=0):
                 raise ValueError("incomplete batch")
             db.execute("UPDATE contract SET closed=1")
         ending = now()
+        if binding is not None:
+            import os
+            db.execute("INSERT INTO stage_history VALUES(?,?,?,?,?)",
+                       (index,binding.epoch,os.getpid(),start,ending))
     return dict(index=index,start=start,ending=ending,committed=now())
 
 

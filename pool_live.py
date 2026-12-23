@@ -201,7 +201,8 @@ def exercise(root, desk, monitor=None, order=None):
     journal = None
     if order:
         from alarm_journal import create, read
-        path = str(root/"alarms.db")
+        volume = Path("/meter") if os.environ.get("METER_RECOVERY") else root
+        path = str(volume/"alarms.db")
         scope = [*SCOPE,order.run]
         create(path,scope)
         journal = path,scope
