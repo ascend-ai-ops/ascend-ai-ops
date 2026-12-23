@@ -33,6 +33,26 @@ def read(path):
         return None
 
 
+def consume(path,expected):
+    """Apply two alternative lab contracts to one private snapshot at open time."""
+    delivered = dict(bytes=None,object=None)
+    try:
+        with path.open("rb") as handle:
+            meta = os.fstat(handle.fileno())
+            data = handle.read(4097)
+    except FileNotFoundError:
+        return None,delivered
+    digest = sha256(data).hexdigest()
+    identity = [meta.st_dev,meta.st_ino]
+    report = identity+[len(data),digest,meta.st_nlink]
+    # The application processes these exact bytes. Never reopen a verified pathname.
+    if len(data)==expected[2]==4096 and digest==expected[3]:
+        delivered["bytes"] = sha256(b"accepted-bytes/"+data).hexdigest()
+        if identity==expected[:2]:
+            delivered["object"] = sha256(b"accepted-object/"+data).hexdigest()
+    return report,delivered
+
+
 def change(action,path,data):
     if action=="none":
         return
@@ -70,10 +90,12 @@ def trial(action,timing):
                 change(action,path,data)
             # A fresh interpreter inherits neither the handle nor its cached observation.
             reader = subprocess.check_output([sys.executable,"-IB",str(Path(__file__).resolve()),
-                                              "--reader",str(path)],timeout=10,close_fds=True)
-            consumer = public(json.loads(reader))
+                                              "--reader",str(path)],timeout=10,close_fds=True,
+                                              input=json.dumps(original).encode())
+            received,delivered = json.loads(reader)
+            consumer = public(received)
             return dict(seed=seed.hex(),action=action,timing=timing,expected=original[3],probe=seen,held=pinned,
-                        consumer=consumer,final_held=public(fingerprint(held)))
+                        consumer=consumer,delivered=delivered,final_held=public(fingerprint(held)))
 
 
 def rows(data,target):
@@ -114,12 +136,12 @@ def experiment():
         fit.update(baseline=evaluate(rows(dev,t),BASE),train=evaluate(rows(dev,t),fit["candidate"]),
                    shifted=evaluate(rows(test,t),fit["candidate"]))
     return dict(origin_pairs=origin["ambiguous"],development=dev,proposals=fitted,
-                challenges=test,release=False)
+                challenges=test,extra=trial("in_place","after"),release=False)
 
 
 if __name__=="__main__":
     if sys.argv[1:2]==["--reader"]:
-        print(json.dumps(read(Path(sys.argv[2]))))
+        print(json.dumps(consume(Path(sys.argv[2]),json.load(sys.stdin))))
     else:
         result = experiment()
         result.update(commit=sys.argv[1],run=sys.argv[2])

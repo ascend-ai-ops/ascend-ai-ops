@@ -1,10 +1,16 @@
 """Reconstruct the outer clock and data-motion gates from retained Actions job records."""
-from datetime import datetime
+from datetime import datetime, timezone
 from restart_review import require
 
 
+def utc(stamp):
+    # Actions reports UTC seconds. Python 3.9 fromisoformat rejects its trailing Z.
+    require(type(stamp)==str and len(stamp)==20 and stamp.endswith("Z"),"UTC timestamp")
+    return datetime.strptime(stamp,"%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+
+
 def interval(row):
-    return (datetime.fromisoformat(row["started_at"]),datetime.fromisoformat(row["completed_at"]))
+    return (utc(row["started_at"]),utc(row["completed_at"]))
 
 
 def audit(record,commit,run,candidates,*,exhausted=False):
@@ -15,7 +21,7 @@ def audit(record,commit,run,candidates,*,exhausted=False):
     expected = ["receipts","actors"]+[f"site{i+1} / candidate" for i in range(len(candidates))]
     require([r["name"] for r in jobs]==expected+["independent-review"] and
             all(j["conclusion"]=="success" for j in jobs),"site sequence")
-    created = datetime.fromisoformat(record["created"])
+    created = utc(record["created"])
     previous = created
     sites = []
     for j in jobs:

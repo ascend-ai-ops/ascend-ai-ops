@@ -10,7 +10,9 @@ class FileIdentity(unittest.TestCase):
         report = dict(experiment(),commit="dev",run="local")
         result = audit(report,"dev","local")
         self.assertEqual(result["decisions"],"reject")
-        paths = [(("release",),True),(("challenges",1,"held","links"),0),
+        self.assertEqual(result["checked_deliveries"],dict(bytes=4,object=2))
+        paths = [(("release",),True),(("extra","delivered","bytes"),"bad"),
+                 (("challenges",2,"delivered","object"),report["challenges"][0]["delivered"]["object"]),(("challenges",1,"held","links"),0),
                  (("development",1,"consumer","original"),True),
                  (("challenges",2,"seed"),report["challenges"][1]["seed"]),
                  (("proposals","object","shifted","false_accept"),0),
@@ -23,3 +25,12 @@ class FileIdentity(unittest.TestCase):
             entry[path[-1]]=value
             with self.subTest(path=path),self.assertRaises(ValueError):
                 audit(edited,"dev","local")
+
+    def test_first_rejections(self):
+        import json
+        from test_recovery_site import archive
+        raw = archive("file-identity-51331342792.json",
+                      "2c437a1878fcf855173016d55665408b35790a1baace0b5c1c97d5bb04780dc2")
+        result = audit(json.loads(raw),"aebfad627c98a580196d341c3a72272fcc55193a","51331342792")
+        self.assertIsNone(result["checked_deliveries"])
+        self.assertEqual([r["false_accept"] for r in result["shifted"].values()],[3,4])

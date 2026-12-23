@@ -85,3 +85,26 @@ class OrdinaryPlacement(unittest.TestCase):
             altered[slot]["requested_shift"] = shift
             with self.subTest(slot=slot),self.assertRaisesRegex(ValueError,"intervention"):
                 selection(source,report,altered)
+
+    def test_live_ordinary(self):
+        import recovery_review
+        import site_cost
+        run = "51330562139"
+        commit = "43f0a29d0dc0534121512c6edde342c1a6d39430"
+        files = [
+            ("journey-51330562139.json","676000e8d561cbf68f0dae276efb73d5dce4a96e4bf7cd7b2efa391888c1fceb"),
+            ("replacement-51330562139.json","e89bd58685ae9fcd6df39af9077b9867ef0131af2d7e6e2a638607558b7c8671"),
+            ("candidate-1-51330562139.json","d83ee85f5db27ab2dc8481543f1fa45537dc27203ed98a95126a1bee1c191bff"),
+            ("candidate-2-51330562139.json","28424fb044461b1e526bad27789f9bdd2463bacd83dfea38c131b00e88cc6d25"),
+            ("cost-51330562139.json","b2af0a2c71d1e860aecb400eb386069e398c39d088001cfc97facfdc42da8206"),
+        ]
+        raw = archive(*files[0])
+        proof,*sites,ledger = [json.loads(archive(*item)) for item in files[1:]]
+        self.assertEqual(json.loads(raw)["placement_mode"],"ordinary")
+        result = recovery_review.audit(raw,proof,commit,run,sha256(raw).hexdigest(),proof["origin"],sites)
+        self.assertEqual([s["updates"] for s in result["probes"]],[1,4])
+        self.assertEqual((result["checkpoints"],result["computed_batches"],result["accepted_batches"]),
+                         (3,2,1))
+        self.assertFalse(result["release"])
+        jobs = site_cost.audit(ledger,commit,run,sites)
+        self.assertEqual([s["downloaded"] for s in jobs["sites"]],[False,True])

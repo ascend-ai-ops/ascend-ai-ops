@@ -76,3 +76,10 @@ class ManualArchive(unittest.TestCase):
             entry[path[-1]] = value
             with self.subTest(field=path),self.assertRaises(ValueError):
                 verify(edited)
+
+    def test_action_clock_needs_utc(self):
+        from site_cost import utc
+        self.assertEqual(utc("2026-12-23T12:09:46Z").utcoffset().total_seconds(),0)
+        for stamp in ("2026-12-23T12:09:46","2026-12-23T12:09:46-02:00",None):
+            with self.assertRaises(ValueError):
+                utc(stamp)
