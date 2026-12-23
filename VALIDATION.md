@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[迁移筛选和运行时对照](docs/screening.md)使用 `python3 -B -m unittest test_screen_archive test_screening test_receipt_precondition test_screening_methods test_image_pair test_reader_order` 复核首个差异即停、实际传输条件、时钟边界、方案选择和镜像构建。
+
 [换主机和换卷](docs/replacement.md)运行 `python3 -B -m unittest test_recovery_site test_recovery_fence test_replay_ablation` 复核启动周期、过期、状态回退与数值差异。完整验证在 Journey 工作流中将 `replay_only` 设为 false。
 
 [客户回执与文件可用性](docs/receipt-questions.md)通过 `python3 -B -m unittest -v test_receipt_questions` 复核 3 个开发样本、7 个挑战样本与实际导出校验。
