@@ -81,3 +81,35 @@ class Budget(unittest.TestCase):
         self.flow["first_restore"][2]["fields"]["adam"] = False
         with self.assertRaisesRegex(Stop,"manual"):
             self.controller.retry_restore(self.flow["orders"],self.flow["first_restore"])
+
+
+class BudgetArchive(unittest.TestCase):
+    def test_review_detects_hidden_spend_and_bypass(self):
+        from journey_policy_replay import evidence
+        flow = evidence()
+        for keys,value in [
+                (("cap",),0),(("decisions",1,"action"),"advance"),
+                (("decisions",2,"observed_bytes"),0),(("decisions",2,"debit"),4096),
+                (("decisions",2,"left"),0),(("decisions",7,"epoch"),3),
+                (("restore","failed"),[]),(("restore","left"),1)]:
+            with self.subTest(keys=keys):
+                altered = deepcopy(flow)
+                dst = altered["budget"]
+                for k in keys[:-1]:
+                    dst = dst[k]
+                dst[keys[-1]] = value
+                with self.assertRaises(ValueError):
+                    check_budget(altered,altered["lines"])
+
+    def test_only_full_allowance_with_evidence_resumes(self):
+        from journey_policy_replay import study
+        results = study()
+        self.assertEqual(results["observed"],dict(verified_copies=3,debited=544384,
+                         payload=412384,retry_allowed=True,stop=None))
+        for name,count,reason in [
+                ("no_extra",1,"reserved payload budget"),("below",1,"reserved payload budget"),
+                ("shorter",2,"observation budget"),("lost",1,"ambiguous consumption"),
+                ("stale",2,"fresh authorization required"),("no_restore",3,"review budget")]:
+            self.assertEqual(results[name]["verified_copies"],count)
+            self.assertFalse(results[name]["retry_allowed"])
+            self.assertEqual(results[name]["stop"],reason)
