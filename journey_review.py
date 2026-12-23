@@ -153,6 +153,10 @@ def audit(d,commit,run):
     check_bills(flow,lines)
     if (commit,run)!=("1acf3f8fad78e2dfee89facb85892a1064a04d4e","51312676969"):
         check_budget(flow,lines)
+    if (commit,run) not in {("1acf3f8fad78e2dfee89facb85892a1064a04d4e","51312676969"),
+                            ("107120ab0d6d994e49b1f7c6fcb81325e0821da8","51314060582")}:
+        from durable_review import inspect
+        result.update(inspect(flow))
     return dict(**result,samples=16,short_bytes=4096,verified_before_retry=2,
                 verified_after_retry=3,retention_byte_ns=flow["retention_byte_ns"])
 

@@ -2,6 +2,7 @@
 from hashlib import sha256
 import json
 from pathlib import Path
+import sys
 from shutil import copyfile
 from time import monotonic_ns
 from uuid import uuid4
@@ -45,7 +46,7 @@ def publish(step):
     return ids
 
 
-def attempt(scope,seq,line,stimulus,allowed):
+def attempt(scope,seq,line,stimulus,allowed,intent=None,observe_intent=None):
     step,obj = line["step"],line["digest"]
     first,_ = observe(scope,seq,obj,allowed,"normal")
     side = first["decision"]["route"]
@@ -68,13 +69,17 @@ def attempt(scope,seq,line,stimulus,allowed):
         control("arm",min(first["start"]+2*TTL,last["start"]+TTL))
         if stimulus=="revoke":
             control("cancel")
-        cfg = dict(step=step,tracking=line["name"],key=key,source=peers["client"][side],
+    elif side:
+        control("cancel")
+    preview = dict(step=step,stimulus=stimulus,first=first,last=last,armed=armed,reply=None)
+    if observe_intent:
+        observe_intent(preview)
+    if armed:
+        cfg = dict(step=step,intent=intent,tracking=line["name"],key=key,source=peers["client"][side],
                    target=peers["copy-"+side][side])
         response = json.loads(docker("exec","-i","client","python","-B","journey_node.py",
                                      "read",stdin=json.dumps(cfg)))
-    elif side:
-        control("cancel")
-    return dict(step=step,stimulus=stimulus,first=first,last=last,armed=armed,reply=response)
+    return dict(preview,reply=response)
 
 
 def restore(mode,challenge):
@@ -84,7 +89,7 @@ def restore(mode,challenge):
                              "python","-Bu",*script,timeout=100))
 
 
-def experiment():
+def experiment(durable=False):
     report = json.loads((ROOT/"trace.json").read_bytes())
     report.update(json.loads(Path("fork-trace.json").read_bytes()))
     lines = manifest(report,report["receiver"],ROOT)
@@ -99,8 +104,13 @@ def experiment():
     injected = {(2,1):"disconnect",(2,2):"short",(2,3):"reissue",
                 (3,1):"outage",(3,2):"manual",(3,3):"revoke",(3,4):"resume"}
     permissions = {(3,2):(2,False),(3,3):(3,True),(3,4):(5,True)}
-    controller = Controller(lines,begin)
-    flow["budget"] = dict(cap=controller.cap,decisions=controller.history)
+    if durable:
+        from budget_failover import Driver
+        controller = Driver(BOOK,lines,begin,prefix)
+        flow["failover"] = controller.proof
+    else:
+        controller = Controller(lines,begin)
+        flow["budget"] = dict(cap=controller.cap,decisions=controller.history)
     for line in lines:
         step = line["step"]
         if step==3:
@@ -110,15 +120,18 @@ def experiment():
         while not delivered:
             tick = (step,controller.step_count+1)
             epoch,allowed = permissions.get(tick,(1,True))
-            controller.admit(line,epoch,allowed,monotonic_ns())
             stimulus = injected.get(tick,"normal")
-            event = attempt(scope,len(flow["attempts"])*2+1,line,stimulus,allowed)
+            if durable:
+                event,action = controller.window(scope,line,epoch,allowed,stimulus)
+            else:
+                controller.admit(line,epoch,allowed,monotonic_ns())
+                event = attempt(scope,len(flow["attempts"])*2+1,line,stimulus,allowed)
+                side = event["first"]["decision"]["route"]
+                ledger = (json.loads(docker("exec","copy-"+side,"python","-B","site_guard.py","audit"))
+                          if side else dict(grants=[],trace=[]))
+                action = controller.finish(event,ledger,prefix)
             flow["attempts"].append(event)
-            side = event["first"]["decision"]["route"]
-            ledger = (json.loads(docker("exec","copy-"+side,"python","-B","site_guard.py","audit"))
-                      if side else dict(grants=[],trace=[]))
-            action = controller.finish(event,ledger,prefix)
-            print(step,event["first"]["seq"],action,controller.balance,flush=True)
+            print(step,event["first"]["seq"],action,flush=True)
             if action=="reissue":
                 stages.append(close_stage(BOOK,lines,2,event["reply"]["orders"],[]))
             delivered = action=="advance"
@@ -135,9 +148,12 @@ def experiment():
     failed = restore("fault",challenges[0])
     flow["first_restore"] = failed
     stages.append(close_stage(BOOK,lines,4,orders,failed))
-    flow["budget"]["restore"] = controller.retry_restore(orders,failed)
     challenges.append(request_review(BOOK,5))
-    proofs = restore("clean",challenges[1])
+    if durable:
+        flow["budget"],proofs = controller.retry(challenges[1])
+    else:
+        flow["budget"]["restore"] = controller.retry_restore(orders,failed)
+        proofs = restore("clean",challenges[1])
     try:
         close_stage(BOOK,lines,5,orders,failed)
     except ValueError as exc:
@@ -154,4 +170,4 @@ def experiment():
 
 
 if __name__=="__main__":
-    Path("journey.json").write_text(json.dumps(experiment()))
+    Path("journey.json").write_text(json.dumps(experiment(sys.argv[1:]==["--durable"])))

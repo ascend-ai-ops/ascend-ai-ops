@@ -6,7 +6,8 @@ import json
 import sys
 
 from checkpoint_client import DB
-from delivery_book import initialize, expect, save, recover
+from contextlib import closing
+from delivery_book import initialize, expect, save, recover, existing
 from site_guard import Handler, setup, STATE
 from site_path import receive
 
@@ -52,4 +53,18 @@ if __name__=="__main__":
         for row in json.load(sys.stdin):
             expect(DB,row["step"],row["name"],row["digest"],row["size"])
     elif sys.argv[1]=="read":
-        print(json.dumps(download(**json.load(sys.stdin))))
+        cfg = json.load(sys.stdin)
+        intent = cfg.pop("intent",None)
+        result = download(**cfg)
+        if intent is not None:
+            with closing(existing(DB)) as db,db:
+                db.execute("CREATE TABLE IF NOT EXISTS receipts(n INTEGER PRIMARY KEY,body TEXT)")
+                db.execute("INSERT INTO receipts VALUES(?,?)",
+                           (intent["n"],json.dumps(dict(intent=intent,reply=result))))
+        print(json.dumps(result))
+    elif sys.argv[1]=="receipt":
+        with closing(existing(DB)) as db:
+            body, = db.execute("SELECT body FROM receipts WHERE n=?",(int(sys.argv[2]),)).fetchone()
+        if json.loads(body)["reply"]["orders"]!=recover(DB):
+            raise ValueError("client readback changed")
+        print(body)

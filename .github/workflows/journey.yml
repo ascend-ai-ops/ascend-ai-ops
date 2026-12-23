@@ -62,7 +62,7 @@ jobs:
             -e GF_ANALYTICS_REPORTING_ENABLED=false -e GF_ANALYTICS_CHECK_FOR_UPDATES=false \
             -e GF_PLUGINS_PREINSTALL_DISABLED=true grafana/grafana:12.1.0
           docker exec monitor python -B /work/observability/site_monitor.py setup
-          python3 -Bu journey_run.py
+          python3 -Bu journey_run.py --durable
       - uses: actions/upload-artifact@v4
         with:
           name: journey
