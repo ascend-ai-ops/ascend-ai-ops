@@ -66,3 +66,7 @@ if __name__=="__main__":
     policy = contract(*sys.argv[1:])
     Path("slot-seal.json").write_text(json.dumps(policy,sort_keys=True)+"\n")
     print(sha(policy))
+
+
+def bounded_first(arm, case, sample):
+    return (ARMS.index(arm) + case["repeat"] + int(sample == "b")) % 2 == 0

@@ -19,6 +19,7 @@ jobs:
           persist-credentials: false
       - run: python3 -B -m unittest -v
       - run: python3 -B slot_protocol.py "$GITHUB_SHA" "$GITHUB_RUN_ID"
+      - run: python3 -B slot_methods.py
       - uses: actions/upload-artifact@v4
         with:
           name: slot-seal
@@ -81,4 +82,4 @@ jobs:
           pattern: slot-*
           merge-multiple: true
       - shell: bash
-        run: python3 -B slot_review.py "$GITHUB_SHA" "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python3 -B slot_pair.py "$GITHUB_SHA" "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"

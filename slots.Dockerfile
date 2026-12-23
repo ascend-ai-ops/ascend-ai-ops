@@ -1,2 +1,2 @@
 
-COPY slot_protocol.py slot_live.py ./
+COPY slot_protocol.py slot_live.py slot_queue.py ./

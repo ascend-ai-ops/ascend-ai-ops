@@ -1,5 +1,5 @@
 """Independent arithmetic over the frozen trial, before any selection or release."""
-from collections import Counter
+from collections import deque
 import json
 from math import ceil
 from pathlib import Path
@@ -17,6 +17,30 @@ def need(ok,why):
 
 def integer(*values):
     need(all(type(x)==int and x>0 for x in values),"clock")
+
+
+def verify_queue(row):
+    from slot_queue import LIMIT
+    admissions = row["admissions"]
+    calls = row["calls"]
+    need(len(admissions)==len(calls),"incomplete admissions")
+    upcoming = deque(i for i,x in enumerate(calls) if x[1]==0)
+    urgent,normal,inflight = deque(),deque(),deque()
+    last = 0
+    passed = 0
+    for i in sorted(upcoming,key=lambda i:calls[i][0]):
+        sent,_,begin,end,_ = calls[i]
+        while upcoming and admissions[upcoming[0]]<=sent:
+            j = upcoming.popleft()
+            (urgent if j%16==0 else normal).append(j)
+        passed += int(i%16==0 and normal and normal[0]<i) if normal else 0
+        need((urgent or normal) and (urgent or normal).popleft()==i,"priority order")
+        while inflight and inflight[0]<=sent:
+            inflight.popleft()
+        need(len(inflight)<LIMIT and last<=begin,"primary depth or overlap")
+        inflight.append(end)
+        last = end
+    return passed
 
 
 def one(case,row,base):
@@ -68,6 +92,9 @@ def one(case,row,base):
         occupancy += s["drained"]-start
         previous = s["drained"]
     need(len(row["calls"])==len(case["due"]),"dropped requests")
+    bounded = "admissions" in row
+    if bounded:
+        verify_queue(row)
     busy = {0:begin,1:begin,2:begin}
     delays = []
     protected = miss = contributed = attempts = 0
@@ -76,20 +103,23 @@ def one(case,row,base):
         dispatch,worker,start,done,correct = call
         integer(dispatch,start,done,correct)
         want = begin+offset
-        need(type(worker)==int and worker in (0,1,2) and prev<=dispatch
-             and want<=dispatch<=start<done<=end and busy[worker]<=start and correct==64,"command receipt")
+        admit = row["admissions"][i] if bounded else dispatch
+        integer(admit)
+        need(type(worker)==int and worker in (0,1,2) and prev<=admit
+             and want<=admit<=dispatch<=start<done<=end
+             and ((bounded and worker==0) or busy[worker]<=start) and correct==64,"command receipt")
         expected = 0
         if i%2:
             for k,s in slots.items():
-                if s.get("available",end+1)<=dispatch<s["close"]:
+                if s.get("available",end+1)<=admit<s["close"]:
                     expected = k
-        need(worker==expected,"routing")
+        need(worker==expected and (not worker or admit==dispatch),"routing")
         if worker:
             slot = slots[worker]
             need(slot["launch"][2]<=start<done<=slot["drained"],"outside replica")
             attempts += 1
         busy[worker] = done
-        prev = dispatch
+        prev = admit
         latency = done-want
         delays.append(latency)
         missed = latency>SLO["batch_ms"]*MS

@@ -11,7 +11,8 @@ import torch
 
 from cpu_sequence import SequencePolicy, prompts, score, fingerprint
 from lease_worker import initial, train
-from slot_protocol import design, MS, SPAN, SLO, sha
+from slot_queue import Queue
+from slot_protocol import bounded_first, design, MS, SPAN, SLO, sha
 
 clock = time.monotonic_ns
 
@@ -81,8 +82,9 @@ def ready(ref):
     return bool(ray.wait([ref],timeout=0)[0])
 
 
-def window(case,arm,online,shared):
-    slots,observations,work = [],[],[]
+def window(case,arm,online,shared,bounded):
+    slots,observations = [],[]
+    queue = Queue(len(case["due"]),bounded,clock,ready,online.infer.remote,shared.infer.remote)
     begin = clock()+25*MS
     due = begin+case["arrival"]
     stop = begin+SPAN
@@ -100,6 +102,10 @@ def window(case,arm,online,shared):
     def active():
         return bool(slots and "close" not in slots[-1])
     def sleep_until(t):
+        while queue.waiting() and clock()<t:
+            queue.pump()
+            if queue.waiting():
+                time.sleep(min(.00035,max(0,(t-clock())/1e9)))
         if t>clock():
             time.sleep(max(0,(t-clock())/1e9))
     sleep_until(begin)
@@ -129,14 +135,18 @@ def window(case,arm,online,shared):
         if active() and "available" not in slots[-1] and ready(slots[-1]["ref"]):
             slots[-1]["available"] = clock()
         extra = active() and "available" in slots[-1] and i%2==1
-        send = clock()
-        work.append((send,(shared if extra else online).infer.remote(i)))
+        queue.admit(i,extra)
     sleep_until(stop)
     if active():
         drain()
     if train_job is None:
         sent = clock()
         train_job = shared.resume.remote()
+    while queue.waiting():
+        queue.pump()
+        if queue.waiting():
+            time.sleep(.00035)
+    work = queue.work
     training = get(train_job)
     if pending is not None:
         observations.append(get(pending))
@@ -145,8 +155,11 @@ def window(case,arm,online,shared):
         item["drained"] = get(item["drained"])
     values = get([r for _,r in work])
     calls = [[send]+v for (send,_),v in zip(work,values)]
-    return dict(arm=arm,begin=begin,finish=clock(),train_sent=sent,training=training,
+    row = dict(arm=arm,begin=begin,finish=clock(),train_sent=sent,training=training,
                 slots=slots,observations=observations,calls=calls)
+    if bounded:
+        row["admissions"] = queue.admissions
+    return row
 
 
 def experiment(seal,sample):
@@ -154,11 +167,18 @@ def experiment(seal,sample):
     online,shared = Worker.remote("online"),Worker.remote("shared")
     actors = get([online.identity.remote(),shared.identity.remote()])
     remaining = ray.available_resources().get("CPU",0)
-    rows = []
+    rows,priority_rows = [],[]
     for case in design(seed,sample):
-        trials = [window(case,arm,online,shared) for arm in case["order"]]
-        rows.append(dict(input=sha(case),trials=trials))
-    return dict(seal=sha(seal),sample=sample,seed=seed,workers=actors,rows=rows,release=False,remaining=remaining,
+        pair = {False:[],True:[]}
+        for arm in case["order"]:
+            first = bounded_first(arm,case,sample)
+            for mode in (first,not first):
+                pair[mode].append(window(case,arm,online,shared,mode))
+        rows.append(dict(input=sha(case),trials=pair[False]))
+        priority_rows.append(dict(input=sha(case),trials=pair[True]))
+    fixed = seal.pop("fixed")
+    return dict(seal=sha(seal),plans=sha(fixed),sample=sample,seed=seed,workers=actors,
+                rows=rows,priority_rows=priority_rows,release=False,remaining=remaining,
                 quota=Path("/sys/fs/cgroup/cpu.max").read_text().strip(),
                 runtime=[torch.__version__,ray.__version__])
 
