@@ -4,17 +4,17 @@
 
 # Ascend AI Ops
 
-**按客户的安全边界和服务承诺，统一运营异构算力、模型与智能体。**
+**按客户的安全边界和服务承诺，统一运营网络、存储、文件系统、异构算力与 AI 业务。**
 
 优先适配昇腾。覆盖[安全运营、训练、推理、Agent 与成本治理](docs/business-ops.md)，当前处于分项验证阶段。
 
-[系统架构](docs/global-ops.md)　·　[全部仓库](#全部仓库)　·　[验证记录](VALIDATION.md)　·　[项目路线](docs/AI-Ops.md)
+[跨域架构与六层 RSI](docs/domain-evolution.md)　·　[系统架构](docs/global-ops.md)　·　[全部仓库](#全部仓库)　·　[验证记录](VALIDATION.md)　·　[项目路线](docs/AI-Ops.md)
 
 </div>
 
 ## 七层架构
 
-从客户的隔离要求、响应时限和训练目标出发，统一调度算力。各层分别优化引擎、算子和运行环境，再按全局收益和风险决定是否采用改动。
+沿业务路径核对网络、数据和计算依赖。各域按本地权限运行，统一审核服务质量、恢复能力与成本。[双层 RSI 留出实验](docs/held-method.md)比较了两种提案方法，保留原策略。网元与存储设备尚未接入客户现场。
 
 [![七层目标架构与两级 RSI 反馈回路](https://raw.githubusercontent.com/ascend-ai-ops/ascend-ai-ops/codex/platform/docs/overview.png)](https://raw.githubusercontent.com/ascend-ai-ops/ascend-ai-ops/codex/platform/docs/overview.png)
 

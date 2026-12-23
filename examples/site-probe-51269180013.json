@@ -1,0 +1,1 @@
+{"root_type": "overlay", "available_bytes": 90923446272, "available_inodes": 18402387, "interfaces": {"unknown": 1}, "block_inventory": {"virtual": 8, "other": 1}, "root_block_link": false, "elapsed_ns": 776370, "mapping": "unverified", "mode": "hold", "write_allowed": false, "commit": "a3cd7f266ea056a075a3dc87efba2dca99dfe8d3"}
