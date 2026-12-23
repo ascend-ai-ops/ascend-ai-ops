@@ -184,8 +184,13 @@ def window(case,arm,rules,key,main,extra,reference,blobs,root,desk):
 
 
 def run(site,commit,trial):
-    seal = json.loads(Path("capacity-seal.json").read_bytes())
-    rules = seal["rules"]
+    if site=="return":
+        from capacity_revert import decisions,activate
+        seal = decisions()
+        arms,rules = ["demand"],{}
+    else:
+        seal = json.loads(Path("capacity-seal.json").read_bytes())
+        arms,rules = seal["arms"],seal["rules"]
     seed = secrets.randbits(48)
     model = initial()
     baseline,blobs = [],[]
@@ -201,12 +206,18 @@ def run(site,commit,trial):
                   host=dict(identity(),baseline=baseline),runtime=ray.__version__,
                   free=ray.available_resources().get("CPU",0),cpu=Path("/sys/fs/cgroup/cpu.max").read_text().strip(),
                   cases=[],release=False)
-    for j,case in enumerate(design(seed,site,seal["arms"])):
+    if site=="return":
+        report["withdrawals"] = []
+    for j,case in enumerate(design(seed,site,arms)):
         series = []
         for arm in case["order"]:
             key = f"{trial}/{site}/{j}/{arm}"
             with TemporaryDirectory() as folder,closing(Desk(folder)) as desk:
-                series.append(window(case,arm,rules,key,main,extra,baseline,blobs,folder,desk))
+                selected = arm
+                if site=="return":
+                    selected,receipt = activate(folder,key,j,seal)
+                    report["withdrawals"].append(receipt)
+                series.append(window(case,selected,rules,key,main,extra,baseline,blobs,folder,desk))
             print(key,case["load"],len(series[-1]["calls"]),series[-1]["balance"],flush=True)
         report["cases"].append(dict(input=sha(case),series=series))
     return report
