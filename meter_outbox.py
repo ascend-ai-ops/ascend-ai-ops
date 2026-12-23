@@ -14,6 +14,9 @@ def setup(catalog,run):
         CREATE TRIGGER identify AFTER INSERT ON leases BEGIN
             INSERT INTO lease_index VALUES(NEW.token,lower(hex(randomblob(16))));
         END;
+        CREATE TABLE assignments(
+            n INTEGER PRIMARY KEY, lease TEXT UNIQUE NOT NULL, hold TEXT UNIQUE NOT NULL,
+            dispatched INTEGER NOT NULL DEFAULT 0);
         CREATE TABLE outbox(event TEXT PRIMARY KEY, body TEXT NOT NULL, sent INTEGER DEFAULT 0);
         CREATE VIEW bindings AS SELECT a.name AS name, i.public AS lease_id,l.owner AS owner,
              l.epoch AS compute,h.epoch AS storage,a.step AS step,a.digest AS digest,

@@ -28,6 +28,16 @@ class Trainer:
     def __init__(self,root):
         self.root = root
 
+    def dispatch(self,grant,lookup):
+        from restart_trial import LastUpdate
+        if grant.owner != str(os.getpid()):
+            raise PermissionError("wrong trainer")
+        with closing(Catalog(self.root)) as c, c.pool.transaction():
+            c.check(grant)
+        if not hasattr(self,"updates"):
+            self.updates = LastUpdate()
+        return self.updates.handle(grant,lookup,self.produce)
+
     def warm(self):
         train(initial())
         return str(os.getpid())
@@ -95,7 +105,9 @@ def run(experiment=exercise):
         with TemporaryDirectory() as directory:
             workers = [actor.remote(directory) for _ in range(2)]
             owners = ray.get([worker.warm.remote() for worker in workers],timeout=90)
-            def produce(index,grant):
+            def produce(index,grant,lookup=None):
+                if lookup is not None:
+                    return ray.get(workers[index].dispatch.remote(grant,lookup),timeout=30)
                 return ray.get(workers[index].produce.remote(grant),timeout=30)
             report = experiment(directory,os.environ["GITHUB_RUN_ID"],os.environ["GITHUB_SHA"],
                               owners,produce)

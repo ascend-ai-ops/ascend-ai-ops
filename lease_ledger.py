@@ -21,19 +21,24 @@ class Ledger:
         """)
 
     def issue(self, owner, ttl_ns):
-        if not owner or type(ttl_ns) is not int or ttl_ns <= 0:
-            raise ValueError("invalid lease")
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
-            _, mode, epoch = self.desk.current(SCOPE)
-            if mode != "auto":
-                raise PermissionError("manual")
-            if self.db.execute("SELECT 1 FROM leases WHERE closed IS NULL").fetchone():
-                raise RuntimeError("unreleased slot")
-            token = uuid4().hex
-            self.db.execute("INSERT INTO leases VALUES(?,?,?,?,NULL)",
-                            (token, owner, epoch, self.clock()+ttl_ns))
-            return token
+            return self.issue_locked(owner,ttl_ns)
+
+    def issue_locked(self, owner, ttl_ns):
+        if not self.db.in_transaction:
+            raise RuntimeError("lease transaction required")
+        if not owner or type(ttl_ns) is not int or ttl_ns <= 0:
+            raise ValueError("invalid lease")
+        _, mode, epoch = self.desk.current(SCOPE)
+        if mode != "auto":
+            raise PermissionError("manual")
+        if self.db.execute("SELECT 1 FROM leases WHERE closed IS NULL").fetchone():
+            raise RuntimeError("unreleased slot")
+        token = uuid4().hex
+        self.db.execute("INSERT INTO leases VALUES(?,?,?,?,NULL)",
+                        (token, owner, epoch, self.clock()+ttl_ns))
+        return token
 
     def close(self, token, owner):
         with self.db:

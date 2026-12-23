@@ -4,12 +4,13 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
+import json
 import unittest
 
 from file_gate import Catalog
 from meter_outbox import request, settlement
 from meter_service import server, snapshot
-from restart_trial import exercise
+from restart_trial import exercise, LastUpdate
 
 
 class Restart(unittest.TestCase):
@@ -20,7 +21,10 @@ class Restart(unittest.TestCase):
             with server(path,"127.0.0.1",0,lose_at=5) as srv:
                 thread = Thread(target=srv.serve_forever,args=(.02,),daemon=True)
                 thread.start()
-                def produce(i,g):
+                workers = [LastUpdate(),LastUpdate()]
+                def produce(i,g,lookup):
+                    return workers[i].handle(g,lookup,compute)
+                def compute(g):
                     with closing(Catalog(root)) as c:
                         step,data = c.read(g)
                     return step+1,bytes([step+1]),sha256(data).hexdigest() if data else None
@@ -46,12 +50,12 @@ class Restart(unittest.TestCase):
         d = self.d
         self.assertEqual(d["settled"],"matched")
         self.assertEqual(d["inbox"],self.receiver)
-        self.assertEqual(len({r["pid"] for r in d["exits"] if r["code"]==-9}),9)
+        self.assertEqual(len({r["pid"] for r in d["exits"] if r["code"]==-9}),12)
         self.assertEqual(len(self.receiver["visits"]),14)
         self.assertEqual(len(self.receiver["events"]),11)
-        self.assertEqual(d["exits"][2]["evidence"],d["exits"][1]["evidence"])
-        self.assertEqual(d["exits"][6]["evidence"]["received"],5)
-        self.assertEqual(d["exits"][6]["evidence"]["sent"],4)
+        self.assertEqual(d["exits"][4]["evidence"],d["exits"][3]["evidence"])
+        self.assertEqual(d["exits"][9]["evidence"]["received"],5)
+        self.assertEqual(d["exits"][9]["evidence"]["sent"],4)
         self.assertEqual(d["retained"],[0,1,3,0])
 
     def test_conflict(self):
@@ -71,3 +75,34 @@ class Restart(unittest.TestCase):
         self.assertNotEqual(a["lease_id"],b["lease_id"])
         b["lease_id"] = a["lease_id"]
         self.assertEqual(settlement("lab",self.d["records"],data),"disputed")
+
+    def test_indeterminate_dispatch(self):
+        with TemporaryDirectory() as root, server(Path(root)/"m.db","127.0.0.1",0) as srv:
+            thread = Thread(target=srv.serve_forever,args=(.02,),daemon=True)
+            thread.start()
+            calls = []
+            def missing(i,g,lookup):
+                calls.append(lookup)
+                if lookup:
+                    return None
+                return 1,b"submitted",None
+            try:
+                with self.assertRaisesRegex(PermissionError,"unconfirmed"):
+                    exercise(root,"lab","test",["101","102"],missing,
+                             "127.0.0.1:"+str(srv.server_port),stops=((0,"result"),))
+            finally:
+                srv.shutdown()
+                thread.join()
+            self.assertEqual(calls,[False,True])
+            with closing(Catalog(root)) as c:
+                self.assertEqual(c.desk.snapshot(("blue","train-1"))[2],"manual")
+                self.assertEqual(c.pool.used(),(300,800,4,25))
+                self.assertEqual(c.db.execute("SELECT count(*) FROM outbox").fetchone()[0],0)
+                self.assertEqual(c.db.execute("SELECT count(*) FROM leases WHERE closed IS NULL").fetchone()[0],1)
+
+    def test_first_trace(self):
+        from restart_review import audit
+        data = Path(__file__).with_name("examples").joinpath("restart-51293256042.json").read_bytes()
+        self.assertEqual(sha256(data).hexdigest(),"7f3744644ae8b372149bd8fc0d4923897ac2775e1af2a5c01a705c18b55fc672")
+        result = audit(json.loads(data),"ee1ef9ae9804853531f11b5ab6a63f3353d01d7e","51293256042")
+        self.assertEqual((result["crashes"],result["units"]),(9,3))

@@ -114,20 +114,25 @@ class Pool:
 
     def reserve(self, tenant, order, epoch, version):
         with self.transaction() as now:
-            (streams, copies), snap = self._check(tenant, order, epoch, version, now)
-            old = self.db.execute("""SELECT token,epoch,version,expires,drained FROM holds
-                    WHERE id=? AND (epoch=? OR drained=0)""", (order, epoch)).fetchone()
-            if old:
-                if old[1:3] == (epoch,version) and old[3] > now and not old[4]:
-                    return old[0]
-                raise PermissionError("drain and renew order first")
-            need = tuple(DEMAND[k][1]*streams*copies for k in KINDS)
-            if any(u+n > cap for u,n,cap in zip(self.used(),need,snap[2:])):
-                raise BufferError("shared capacity")
-            token = uuid4().hex
-            self.db.execute("INSERT INTO holds VALUES(?,?,?,?,?,?,?,?,?,0)",
-                            (token, order, epoch, version, snap[1], *need))
-            return token
+            return self.reserve_locked(tenant,order,epoch,version,now)
+
+    def reserve_locked(self, tenant, order, epoch, version, now):
+        if not self.db.in_transaction:
+            raise RuntimeError("quota transaction required")
+        (streams, copies), snap = self._check(tenant, order, epoch, version, now)
+        old = self.db.execute("""SELECT token,epoch,version,expires,drained FROM holds
+                WHERE id=? AND (epoch=? OR drained=0)""", (order, epoch)).fetchone()
+        if old:
+            if old[1:3] == (epoch,version) and old[3] > now and not old[4]:
+                return old[0]
+            raise PermissionError("drain and renew order first")
+        need = tuple(DEMAND[k][1]*streams*copies for k in KINDS)
+        if any(u+n > cap for u,n,cap in zip(self.used(),need,snap[2:])):
+            raise BufferError("shared capacity")
+        token = uuid4().hex
+        self.db.execute("INSERT INTO holds VALUES(?,?,?,?,?,?,?,?,?,0)",
+                        (token, order, epoch, version, snap[1], *need))
+        return token
 
     def commit(self, tenant, order, epoch, version, token, seq, payload):
         # Only a tiny lab payload. No filesystem or external writer side effects.

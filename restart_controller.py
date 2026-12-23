@@ -49,7 +49,19 @@ def recover(c,address):
         flush(c,address,lambda label:pause(len(entries)-1,label))
 
 
-def next_grant(c,owner):
+def next_grant(c,owner,index):
+    # A restart may find durable assignments without any checkpoint row.
+    with c.pool.transaction():
+        existing = c.db.execute("""SELECT l.owner,l.token,h.token,h.epoch,h.version,t.dispatched
+            FROM assignments t JOIN leases l ON t.lease=l.token JOIN holds h ON t.hold=h.token
+            WHERE t.n=?""",(index,)).fetchone()
+        if existing:
+            g = Grant(*existing[:5])
+            if g.owner!=owner:
+                raise PermissionError("worker replaced before resolution")
+            c.check(g)
+            return g,bool(existing[5])
+
     # Restore the simulated operator approval only at the prescribed lab gate.
     if c.desk.snapshot(SCOPE)[2]=="manual":
         if exchange(review="manual")!="approved":
@@ -65,8 +77,14 @@ def next_grant(c,owner):
             raise PermissionError("storage hold")
         c.pool.change(SCOPE[1],epoch,True)
         epoch += 1
-    lease = c.ledger.issue(owner,60_000_000_000)
-    return Grant(owner,lease,c.pool.reserve(*SCOPE,epoch,1),epoch,1)
+    with c.pool.transaction() as now:
+        lease = c.ledger.issue_locked(owner,60_000_000_000)
+        pause(index,"lease-in-tx")
+        hold = c.pool.reserve_locked(*SCOPE,epoch,1,now)
+        grant = Grant(owner,lease,hold,epoch,1)
+        c.check(grant)
+        c.db.execute("INSERT INTO assignments(n,lease,hold) VALUES(?,?,?)",(index,lease,hold))
+    return grant,False
 
 
 def control(root,run,address,owners):
@@ -84,9 +102,22 @@ def control(root,run,address,owners):
             i = c.db.execute("SELECT count(*) FROM attempts").fetchone()[0]
             if i==7:
                 break
-            g = next_grant(c,owners[i%2])
-            reply = exchange(train=i,grant=asdict(g))
+            g,sent = next_grant(c,owners[i%2],i)
+            if not sent:
+                pause(i,"assigned")
+                with c.pool.transaction():
+                    c.check(g)
+                    if c.db.execute("""UPDATE assignments SET dispatched=1
+                            WHERE n=? AND lease=? AND hold=? AND dispatched=0""",
+                            (i,g.lease,g.hold)).rowcount!=1:
+                        raise RuntimeError("already dispatched")
+            reply = exchange(train=i,grant=asdict(g),lookup=sent)
+            if reply.get("unknown"):
+                c.desk.change(SCOPE,"v1",mode="manual")
+                print(json.dumps(dict(hold=i,reason="unconfirmed trainer result")),flush=True)
+                return
             payload = sys.stdin.buffer.read(reply["size"])
+            pause(i,"result")
             name = c.stage(g,reply["step"],payload)
             pause(i,"staged")
             if i>=2:
@@ -117,7 +148,10 @@ def control(root,run,address,owners):
                 steps.append([step,owner,epoch,digest])
         outbox = [[json.loads(body),sent] for body,sent in c.db.execute(
             "SELECT body,sent FROM outbox ORDER BY rowid")]
-        result = dict(records=records,inbox=inbox,steps=steps,outbox=outbox,
+        assignments = c.db.execute("""SELECT a.n,i.public,a.dispatched FROM assignments a
+                    JOIN lease_index i ON a.lease=i.token JOIN attempts t
+                    ON a.lease=t.lease AND a.hold=t.hold ORDER BY a.n""").fetchall()
+        result = dict(assignments=assignments,records=records,inbox=inbox,steps=steps,outbox=outbox,
                       retained=c.pool.used(),objects=sorted(p.name for p in c.files.iterdir()),
                       settled=settlement(run,records,inbox))
         print(json.dumps(dict(result=result)),flush=True)

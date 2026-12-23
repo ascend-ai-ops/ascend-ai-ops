@@ -38,15 +38,25 @@ def same(a,b):
 
 
 def audit(d,commit,run):
-    require(d["schema"]=="controller-v1" and d["run"]==run and d["commit"]==commit
+    previous = (commit,run)==("ee1ef9ae9804853531f11b5ab6a63f3353d01d7e","51293256042")
+    require(d["schema"]==("controller-v1" if previous else "controller-v2") and d["run"]==run and d["commit"]==commit
             and d["archive"]=="f08bf68319a5b5aa550169481d0cd37b7e61ae95733bb55f3d51f42b1261410b"
             and d["release"] is False,"source")
-    require(len(d["exits"])==len(BREAKS),"missing crash")
+    breaks = list(BREAKS)
+    if not previous:
+        breaks.insert(4,(2,"result",2,"aborted",1,3,3,1,1,1,3,5))
+        breaks[:0] = [(0,"lease-in-tx",0,None,0,0,0,0,0,0,0,0),
+                      (0,"assigned",0,None,0,0,0,1,1,0,0,0)]
+    require(len(d["exits"])==len(breaks),"missing crash")
     pids = set()
-    for crash,(i,point,*numbers) in zip(d["exits"],BREAKS):
+    for crash,(i,point,*numbers) in zip(d["exits"],breaks):
         pid = crash["pid"]
+        evidence = dict(zip(FIELDS,numbers))
+        if not previous:
+            assigned = { "lease-in-tx":0,"assigned":1,"result":3 }.get(point,numbers[0])
+            evidence.update(assigned=assigned,dispatched=assigned-int(point=="assigned"))
         require(type(pid)==int and pid>0 and pid not in pids and crash["code"]==-9
-                and crash["at"]==[i,point] and same(crash["evidence"],dict(zip(FIELDS,numbers))),
+                and crash["at"]==[i,point] and same(crash["evidence"],evidence),
                 "wrong crash or recovery")
         pids.add(pid)
     observed = []
@@ -55,11 +65,19 @@ def audit(d,commit,run):
             observed.append(["approved","manual"])
         if i:
             observed.append(["approved","storage"])
+        if not previous:
+            observed.extend([[i,"lease-in-tx"],[i,"assigned"],[i,"result"]] if i else [
+                [0,"lease-in-tx"],[0,"lease-in-tx"],[0,"assigned"],[0,"assigned"],[0,"result"]])
+            if i==2:
+                observed.append([i,"result"])
         observed.extend([i,label] for label in labels.split())
     require(d["observed"]==observed,"injection order")
     require(len(d["training"])==len(d["records"])==7,"attempt count")
     owners = [t[1] for t in d["training"][:2]]
     require(owners[0]!=owners[1] and all(re.fullmatch("[1-9][0-9]*",x) for x in owners),"workers")
+    if not previous:
+        require(same(d["assignments"],[[i,r[1],1] for i,r in enumerate(d["records"])])
+                and same(d["lookups"],[d["training"][2]]),"dispatch or duplicate training")
     steps,objects,sizes,messages = [],[],[],[]
     ids = set()
     for i,(row,attempt) in enumerate(zip(d["records"],d["training"])):
@@ -72,7 +90,8 @@ def audit(d,commit,run):
         require(same([owner,compute,storage,step],expected)
                 and same([state,closed,drained],["live" if live else "aborted","released",1]),"grant")
         require(same(attempt[:4],[i,owner,step,steps[-1][3] if steps else None])
-                and len(attempt)==5 and type(attempt[-1])==int and 0<attempt[-1]<=8388608,"source step")
+                and (attempt[5:]==([] if previous else [digest]))
+                and type(attempt[4])==int and 0<attempt[4]<=8388608,"source step")
         charge = dict(tenant="blue",order="train-1",run=run,event="charge-"+name,units=1,
                       name=name,lease_id=lease,owner=owner,compute=compute,storage=storage,
                       step=step,digest=digest,reverses="")
@@ -80,7 +99,7 @@ def audit(d,commit,run):
         if live:
             steps.append([step,owner,compute,digest])
             objects.append(name)
-            sizes.append(attempt[-1])
+            sizes.append(attempt[4])
         else:
             messages.append(dict(charge,event="credit-"+name,units=-1,reverses=charge["event"]))
     require(same(d["outbox"],[[m,1] for m in messages]),"missing or altered sender receipt")
