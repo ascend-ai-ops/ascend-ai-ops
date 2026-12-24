@@ -38,7 +38,8 @@ def start_group(i):
 class Rendezvous:
     """Use the same on-policy trainer and sample clocks as the new order."""
 
-    def __init__(self):
+    def __init__(self,solo=False):
+        self.solo = solo
         self.rows = []
 
     def send(self,value):
@@ -52,14 +53,14 @@ class Rendezvous:
     def recv(self):
         if "training" in self.row:
             return True
-        tick = wait(f"start-{len(self.rows)}")
+        tick = clock()+200_000_000 if self.solo else wait(f"start-{len(self.rows)}")
         self.row.update(start=tick,received=clock())
         return tick,0
 
 
 if __name__=="__main__":
-    if sys.argv[1:]==["resident"]:
-        channel = Rendezvous()
+    if sys.argv[1:] in (["resident"],["solo"]):
+        channel = Rendezvous(sys.argv[1]=="solo")
         trainer(channel,None,["mixed"]*4,Learner("free"))
         root = Path("/sys/fs/cgroup")
         receipt = dict(key=os.environ["PAIR"],commit=os.environ["GITHUB_SHA"],
