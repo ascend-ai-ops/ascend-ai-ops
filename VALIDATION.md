@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[双租户双池](docs/cotenant.md)用 `python3 -B cotenant_evidence.py` 复核 128 个同步窗口和 16 项留出决策。两种改派均挽回 2 项、误接 1 项，没有放行。主机内分池不代表跨站迁移。
+
 [静态注意力与队列余量试验](docs/attention.md)用 `python3 -B attention_evidence.py` 复算 64 窗、源权重和图版本、开销、两种判断及失败清单。新流量有 13/16 对通过全部门槛，两层均未升级。
 
 [Ray-Ascend 规划与联合接单预测](docs/forecast.md)同时保留子仓双节点摘录、四机事前判断和两批后续测量。运行 `python3 -B forecast_evidence.py` 可重算 32 个后续任务。误接从 9 个降至 1 个，未获准发布。
