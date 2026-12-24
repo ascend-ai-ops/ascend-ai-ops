@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[静态注意力与队列余量试验](docs/attention.md)用 `python3 -B attention_evidence.py` 复算 64 窗、源权重和图版本、开销、两种判断及失败清单。新流量有 13/16 对通过全部门槛，两层均未升级。
+
 [Ray-Ascend 规划与联合接单预测](docs/forecast.md)同时保留子仓双节点摘录、四机事前判断和两批后续测量。运行 `python3 -B forecast_evidence.py` 可重算 32 个后续任务。误接从 9 个降至 1 个，未获准发布。
 
 [四机容量对照](docs/learning-probe.md)运行 `python3 -B learning_evidence.py` 从 16 个容器复核 32 组配对。单训 24 组达标，联合达标 10 组。单靠训练进度会误接 14 组。控制器未获得业务授权。
