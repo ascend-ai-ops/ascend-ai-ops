@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[同机拓扑和独跑参照](docs/topology.md)用 `python3 -B topology_evidence.py` 复核 64 个独跑、128 个并跑窗口。新流量下两种方法分别误接 3 项、2 项。用 `python3 -B reference_questions.py` 复核算力、文件系统和模拟路径三类依赖。没有变更执行授权。
+
 [双租户双池](docs/cotenant.md)用 `python3 -B cotenant_evidence.py` 复核 128 个同步窗口和 16 项留出决策。两种改派均挽回 2 项、误接 1 项，没有放行。主机内分池不代表跨站迁移。
 
 [静态注意力与队列余量试验](docs/attention.md)用 `python3 -B attention_evidence.py` 复算 64 窗、源权重和图版本、开销、两种判断及失败清单。新流量有 13/16 对通过全部门槛，两层均未升级。
