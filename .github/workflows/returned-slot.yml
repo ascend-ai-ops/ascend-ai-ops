@@ -72,6 +72,6 @@ jobs:
       - name: Check the old actor write, both controller exits, service receipts and invoice
         run: |
           for method in A B; do
-            python3 -B slot_review.py "order-$method/order.json" "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$method" | tee -a "$GITHUB_STEP_SUMMARY"
+            python3 -B returned_slot_review.py "order-$method/order.json" "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$method" | tee -a "$GITHUB_STEP_SUMMARY"
           done
         shell: bash

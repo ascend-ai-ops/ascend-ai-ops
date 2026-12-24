@@ -91,7 +91,7 @@ class LiveOrder(OrderFlow):
             self.sample("frame-"+str(epoch),desk.snapshot(SCOPE))
 
         if os.environ.get("SLOT_TRIAL")=="1":
-            from slot_live import exercise
+            from returned_slot_live import exercise
             self.slot_trial = exercise(self,desk,monitor)
 
     def finish(self,desk,d):
