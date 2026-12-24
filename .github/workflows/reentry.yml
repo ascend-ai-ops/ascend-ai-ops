@@ -22,7 +22,10 @@ jobs:
         with:
           persist-credentials: false
       - if: inputs.replay_only && matrix.site == 'A'
-        run: python3 -B -m unittest -v
+        run: |
+          python3 -B -m unittest -v
+          python3 -B returned_slot_evidence.py
+          python3 -B reentry_evidence.py
       - if: inputs.replay_only != true
         run: python3 -B -m unittest -v test_reentry test_slot_gate test_handover_stop test_order_flow test_incident_drill
       - if: inputs.replay_only != true

@@ -23,6 +23,8 @@
 
 这是两个独立的单机 CPU 订单。每个 Ray 池声明 3 个逻辑 CPU，主容器实际限 2 个 CPU 和 6 GiB。使用同一隔离环境内的独立进程，未证明物理隔离。试验许可只在进程中保存，撤权发生在两段之间，并未验证段内抢占、撤权进程重启或跨机迁移。订单、人员和账单为合成输入。该实验没有安装现场系统、修改客户租约或放行新策略。
 
+[下一轮业务回流](reentry.md)已在一段更新期间提交 Ray 复核任务，比较两种停止时机。
+
 ## 复核入口
 
 [工作流](../.github/workflows/returned-slot.yml) · [准入与分段权限](../slot_gate.py) · [实际执行](../returned_slot_live.py) · [逐项复核](../returned_slot_review.py) · [A 机原始记录](../examples/returned-slot-51477833133-A.json) · [B 机原始记录](../examples/returned-slot-51477833133-B.json)
