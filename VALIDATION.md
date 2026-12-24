@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[释放后的槽位复用](docs/returned-slot.md)用 `python3 -B returned_slot_evidence.py` 复核两机各 4 步训练计费、80 步试验、撤权及资源归还。[同一分组重复测量](docs/bracket.md)用 `python3 -B bracket_evidence.py` 复核 320 个窗口、32 项接单决策与参照波动。两个实验独立运行，未授予自动改派权限。
+
 [同机拓扑和独跑参照](docs/topology.md)用 `python3 -B topology_evidence.py` 复核 64 个独跑、128 个并跑窗口。新流量下两种方法分别误接 3 项、2 项。用 `python3 -B reference_questions.py` 复核算力、文件系统和模拟路径三类依赖。没有变更执行授权。
 
 [双租户双池](docs/cotenant.md)用 `python3 -B cotenant_evidence.py` 复核 128 个同步窗口和 16 项留出决策。两种改派均挽回 2 项、误接 1 项，没有放行。主机内分池不代表跨站迁移。

@@ -41,6 +41,8 @@ jobs:
           python3 -B reference_questions.py
           python3 -B topology_evidence.py ray-source
           python3 -B delivery_slack.py
+          python3 -B bracket_evidence.py ray-source
+          python3 -B returned_slot_evidence.py
       - run: python3 -B -m unittest test_bracket test_topology test_cotenant test_attention test_forecast test_learning_probe test_sharing_method test_cpu_sharing test_quota_cadence test_query_pair test_rollback_cross test_dispatch_restore test_dispatch_policy test_paired_control test_command_reuse test_matrix test_holdout
       - run: |
           python3 -B withdrawal_evidence.py
