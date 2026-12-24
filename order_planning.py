@@ -9,12 +9,12 @@ from lease_ledger import SCOPE
 from order_flow import OrderFlow
 
 
-def stable(points,now):
+def stable(points,now,*,start_epoch=5):
     if len(points)!=2:
         return False
     first,last = points
     return (0<last["at"]-first["at"]<=2_000_000_000 and 0<=now-last["at"]<1_000_000_000
-            and first["failed"]==last["failed"] and first["epoch"]==[5] and last["epoch"]==[6]
+            and first["failed"]==last["failed"] and first["epoch"]==[start_epoch] and last["epoch"]==[start_epoch+1]
             and all(s["up"]==[1] and s["training"]==[1] and s["online"]==[0] and s["free"]==[2,1,0]
                     for s in points))
 
@@ -93,9 +93,14 @@ class LiveOrder(OrderFlow):
         if os.environ.get("SLOT_TRIAL")=="1":
             from returned_slot_live import exercise
             self.slot_trial = exercise(self,desk,monitor)
+        elif os.environ.get("SLOT_TRIAL")=="reentry":
+            from reentry_live import exercise
+            self.reentry = exercise(self,desk,monitor)
 
     def finish(self,desk,d):
         super().finish(desk,d)
+        if hasattr(self,"reentry"):
+            d["reentry"] = self.reentry
         if hasattr(self,"slot_trial"):
             d["slot_trial"] = self.slot_trial
         if getattr(self,"inspect_states",False):

@@ -43,11 +43,11 @@ class Trial:
         return clock()
 
 
-def observed(monitor,epoch,order):
+def observed(monitor,epoch,order,*,training=None):
     server = monitor.server
     server.epoch = epoch
     start = clock()
-    wanted = int(epoch==8)
+    wanted = int(epoch==8) if training is None else training
     while clock()-start<8_000_000_000:
         point = dict(epoch=query("pool_epoch"),up=query('up{job="evening"}'),
                      online=query("pool_online"),training=query("pool_training"),free=order.free())
