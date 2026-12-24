@@ -71,7 +71,7 @@ def build(model,rows,receipt=None):
 
 
 def run(order=ORDER,items=None,adapter=None,dispatcher=None,thread_clock=False,decoder_pair=False,meter=None,
-        training_probe=None,decoder_variant=None):
+        training_probe=None,decoder_variant=None,barrier=None):
     if dispatcher is not None and (adapter is not None or items is None):
         raise ValueError("dispatch experiment requires direct, identified predictions")
     gate=admission()
@@ -139,7 +139,7 @@ def run(order=ORDER,items=None,adapter=None,dispatcher=None,thread_clock=False,d
                     meter.worker_pid=proc.pid
                 if defer:
                     gc.disable()
-                start=clock()+100_000_000
+                start=clock()+100_000_000 if barrier is None else barrier(window)
                 pipe.send((start,0))
                 if adapter is not None:
                     fn=adapter(fn,items,start)
