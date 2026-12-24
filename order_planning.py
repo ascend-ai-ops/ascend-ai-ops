@@ -1,4 +1,5 @@
 """Feed actual pool occupancy and business transitions into a pinned, plan-only compiler."""
+import os
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -89,8 +90,14 @@ class LiveOrder(OrderFlow):
             self.readings[-1]["free"] = self.free()
             self.sample("frame-"+str(epoch),desk.snapshot(SCOPE))
 
+        if os.environ.get("SLOT_TRIAL")=="1":
+            from slot_live import exercise
+            self.slot_trial = exercise(self,desk,monitor)
+
     def finish(self,desk,d):
         super().finish(desk,d)
+        if hasattr(self,"slot_trial"):
+            d["slot_trial"] = self.slot_trial
         if getattr(self,"inspect_states",False):
             from order_state import inspect_order
             d["state_audit"] = inspect_order(desk)

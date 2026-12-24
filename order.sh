@@ -46,7 +46,7 @@ if [[ "${METER_BOUNDED:-}" == 1 && "$METER_RECOVERY" == warm ]]; then
   mount+=(-e METER_ISOLATED=1)
 fi
 docker run -d --name "$name" "${mount[@]}" -v "$signals:/signals" -e METER_LAYOUT="${METER_LAYOUT:-}" -e METER_WAIT="${METER_WAIT:-}" -e STOP_PATH="${STOP_PATH:-}" -e INFLIGHT="${INFLIGHT:-0}" -e ORDER_OUTAGE="${ORDER_OUTAGE:-0}" --network none --init --cpus="$cpus" --memory="$memory" --shm-size=512m \
-  -e ORDER_RUN="$key" -e GITHUB_SHA="$GITHUB_SHA" -e GF_SECURITY_ADMIN_PASSWORD="$secret" "$name" sleep 540
+  -e SLOT_SITE="${SLOT_SITE:-}" -e SLOT_TRIAL="${SLOT_TRIAL:-0}" -e ORDER_RUN="$key" -e GITHUB_SHA="$GITHUB_SHA" -e GF_SECURITY_ADMIN_PASSWORD="$secret" "$name" sleep 540
 docker run -d --name "$name-prom" --network "container:$name" \
   -v "$PWD/evening.yml:/etc/prom.yml:ro" prom/prometheus:v3.5.0 \
   --config.file=/etc/prom.yml --storage.tsdb.path=/prometheus

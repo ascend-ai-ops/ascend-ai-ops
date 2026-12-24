@@ -1,0 +1,77 @@
+name: Measure an interruptible trial on the returned Ray slot during the live service
+on:
+  workflow_dispatch:
+    inputs:
+      replay_only:
+        description: Only verify retained checkpoints and regression tests
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  actors:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [A, B]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - if: inputs.replay_only && matrix.site == 'A'
+        run: python3 -B -m unittest -v
+      - if: inputs.replay_only != true
+        run: python3 -B -m unittest -v test_slot_gate test_handover_stop test_order_flow test_incident_drill
+      - if: inputs.replay_only != true
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ray-ascend
+          ref: b03b26af4bcfdb02ccf431b1e0574b4e1805fc9a
+          path: ray-source
+          persist-credentials: false
+      - if: inputs.replay_only != true
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ascend-ai-ops/ascend-serving
+          ref: fa951f87b014aa2045694051c9488ce3c5fba8e6
+          path: serving-source
+          persist-credentials: false
+      - name: Inject the selected monitoring faults during the shared order
+        if: inputs.replay_only != true
+        env:
+          ORDER_OUTAGE: '2'
+          INFLIGHT: '1'
+          STOP_PATH: parallel
+          SLOT_TRIAL: '1'
+          SLOT_SITE: ${{ matrix.site }}
+        run: bash order.sh
+      - if: always() && inputs.replay_only != true
+        uses: actions/upload-artifact@v4
+        with:
+          name: order-${{ matrix.site }}
+          path: order.json
+          retention-days: 14
+          if-no-files-found: error
+  order-review:
+    if: inputs.replay_only != true
+    needs: actors
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: order-*
+      - name: Check the old actor write, both controller exits, service receipts and invoice
+        run: |
+          for method in A B; do
+            python3 -B slot_review.py "order-$method/order.json" "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$method" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+        shell: bash
