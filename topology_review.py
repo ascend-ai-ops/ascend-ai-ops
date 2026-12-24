@@ -61,6 +61,38 @@ def solo_steps(w,mask,after,closed):
     return sum(b<=END for a,b in updates)
 
 
+def verify_sample(d,t,layout,pool,pair,prev,decision,observations,identities,graphs):
+    rev,seed,masks = d["rev"],d["seed"],d["masks"]
+    mask = masks[layout]["shared"]
+    other = t["resident"]
+    require(0<prev<t["opened"]<t["closed"] and t["pair"]==pair==other["key"]
+            and other["commit"]==rev and same(other["cpus"],mask) and other["quota"]=="10000 10000"
+            and 0<other["peak"]<=other["limit"]==4*2**30 and len(other["runs"])==4,"wrong reservation")
+    last = t["opened"]
+    if pool=="solo":
+        require(set(t)=={"opened","closed","pair","resident"},"extra workload in control")
+    else:
+        r = t["receipt"]
+        c = r["compile"]
+        require(t["opened"]<t["start"]<t["stop"]<t["closed"] and same(r["cpus"],masks[layout][pool])
+                and c["variant"]=="table" and len(c["graph"])==len(c["source"])==64
+                and c["graph_bytes"]>c["buffers"]==259760 and min(c["prepare_ns"],c["export_ns"])>0
+                and c["prepare_ns"]+c["export_ns"]<r["end"]-r["begin"],"guest engine or placement")
+        vals = measurements(dict(d,trials=[t]),["free"],decision,decoder="table")
+        graphs.add((c["source"],c["graph"],c["graph_bytes"],r["runs"][0]["checkpoint"]))
+    for i,(arm,w) in enumerate(zip(plan(seed,0),other["runs"])):
+        identities.add(w["initial"])
+        row = observations[arm]
+        if pool=="solo":
+            row[pool] = solo_steps(w,mask,last,t["closed"])
+        else:
+            steps = prior_window(w,r["runs"][i],mask,last,t["closed"])
+            v = vals[arm]["free"][0]
+            row[pool] = dict(resident=steps,guest=v["steps"],viable=fits(v),
+                             late=180-v["timely"],protected_late=36-len(v["protected"]))
+        last = w["finish"]
+
+
 def audit(d,label,rev,key,held,decision):
     seed = d["seed"]
     masks = expected(d["topology"])
@@ -72,34 +104,7 @@ def audit(d,label,rev,key,held,decision):
     observations = {l:{a:{} for a in ARMS} for l in LAYOUTS}
     for (layout,pool),t in zip(sequence(label,held),d["samples"]):
         pair = fingerprint([key,label,seed,layout,pool])
-        mask = masks[layout]["shared"]
-        other = t["resident"]
-        require(0<prev<t["opened"]<t["closed"] and t["pair"]==pair==other["key"]
-                and other["commit"]==rev and same(other["cpus"],mask) and other["quota"]=="10000 10000"
-                and 0<other["peak"]<=other["limit"]==4*2**30 and len(other["runs"])==4,"wrong reservation")
-        last = t["opened"]
-        if pool=="solo":
-            require(set(t)=={"opened","closed","pair","resident"},"extra workload in control")
-        else:
-            r = t["receipt"]
-            c = r["compile"]
-            require(t["opened"]<t["start"]<t["stop"]<t["closed"] and same(r["cpus"],masks[layout][pool])
-                    and c["variant"]=="table" and len(c["graph"])==len(c["source"])==64
-                    and c["graph_bytes"]>c["buffers"]==259760 and min(c["prepare_ns"],c["export_ns"])>0
-                    and c["prepare_ns"]+c["export_ns"]<r["end"]-r["begin"],"guest engine or placement")
-            vals = measurements(dict(d,trials=[t]),["free"],decision,decoder="table")
-            graphs.add((c["source"],c["graph"],c["graph_bytes"],r["runs"][0]["checkpoint"]))
-        for i,(arm,w) in enumerate(zip(plan(seed,0),other["runs"])):
-            identities.add(w["initial"])
-            row = observations[layout][arm]
-            if pool=="solo":
-                row[pool] = solo_steps(w,mask,last,t["closed"])
-            else:
-                steps = prior_window(w,r["runs"][i],mask,last,t["closed"])
-                v = vals[arm]["free"][0]
-                row[pool] = dict(resident=steps,guest=v["steps"],viable=fits(v),
-                                 late=180-v["timely"],protected_late=36-len(v["protected"]))
-            last = w["finish"]
+        verify_sample(d,t,layout,pool,pair,prev,decision,observations[layout],identities,graphs)
         prev = t["closed"]
     require(len(identities)==len(graphs)==1,"different model")
     return observations,(d["host"],d["topology"],graphs.pop(),identities.pop())

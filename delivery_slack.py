@@ -24,6 +24,15 @@ def margins(items,records):
     return dict(all_ns=min(remaining.values()),protected_ns=min(v for k,v in remaining.items() if k%5==0))
 
 
+def window_order(w,items,decision):
+    arm,records = w["arm"],w["records"]
+    if arm in ("protected","fifo"):
+        ordered = unchanged(items,w["dispatch"],records,arm)
+    else:
+        ordered = changed(items,w["dispatch"],records,w["switches"],arm,decision)
+    return ordered
+
+
 def read(d,held,decision):
     result = {}
     items = simultaneous(d["seed"])
@@ -31,12 +40,8 @@ def read(d,held,decision):
         if pool=="solo":
             continue
         for w in sample["receipt"]["runs"]:
-            arm,records = w["arm"],w["records"]
-            if arm in ("protected","fifo"):
-                ordered = unchanged(items,w["dispatch"],records,arm)
-            else:
-                ordered = changed(items,w["dispatch"],records,w["switches"],arm,decision)
-            result[layout,pool,arm] = margins(ordered,records)
+            ordered = window_order(w,items,decision)
+            result[layout,pool,w["arm"]] = margins(ordered,w["records"])
     require(len(result)==16,"missing candidate")
     return result
 
