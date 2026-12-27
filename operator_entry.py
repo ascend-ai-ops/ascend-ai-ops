@@ -82,6 +82,24 @@ def review():
     require(report["lab_accepted"], "protection deadline missed")
 
 
+def retained():
+    """Use the exact independent receipt, never treat local replay as fresh site authority."""
+    folder = Path(__file__).with_name("examples") / "order-52090489318"
+    receipt = (folder / "delivery.json").read_bytes()
+    require(sha256(receipt).hexdigest() == "b859b967b399cf7d226f1d01b970380334bf636ea2f35057f14f1f9f1bf95b3e",
+            "unrecognized receipt")
+    expected = json.loads(receipt)
+    inputs = {name: (folder / (name+".json")).read_bytes() for name in ("order", "admission")}
+    require(expected.pop("sha256") == {k: sha256(v).hexdigest() for k,v in inputs.items()},
+            "order/admission changed")
+    report = delivery(json.loads(inputs["order"]), expected["revision"], expected["run"],
+                      json.loads(inputs["admission"]))
+    require(report == expected and report["lab_accepted"], "receipt differs from independent review")
+    print(json.dumps(dict(replayed=True, original_delivery=report, live_authority=False,
+                          engine_trial="hold", missing=["pool_history", "usable_link_gbps",
+                          "experiment_authorization", "model_profile"]), indent=2))
+
+
 def replay():
     from reentry_evidence import load, PIN, REV, RUN
     from cut_review import fingerprint
@@ -91,6 +109,6 @@ def replay():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] not in ([], ["run"], ["review"]):
-        raise SystemExit("usage: operator_entry.py [run|review]")
-    {"run": collect, "review": review, "replay": replay}[sys.argv[1] if len(sys.argv)>1 else "replay"]()
+    if sys.argv[1:] not in ([], ["run"], ["review"], ["legacy"]):
+        raise SystemExit("usage: operator_entry.py [run|review|legacy]")
+    {"run": collect, "review": review, "legacy": replay, "replay": retained}[sys.argv[1] if len(sys.argv)>1 else "replay"]()

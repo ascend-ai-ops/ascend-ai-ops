@@ -1,0 +1,36 @@
+{
+  "evidence": "github-cpu",
+  "run": "52090489318-1",
+  "revision": "fe24043f3659a93d7136d7172ef82698ff3c9c06",
+  "site_bound": true,
+  "order": "train-1",
+  "max_alarm_ms": 120.304314,
+  "late": 0,
+  "billed_steps": 4,
+  "synthetic_bill": "matched",
+  "policy_path": [
+    "open",
+    "frozen",
+    "takeover",
+    "telemetry_restored",
+    "reviewed",
+    "rollback",
+    "resumed"
+  ],
+  "final_policy": [
+    "v1",
+    1,
+    "auto",
+    5,
+    0
+  ],
+  "api_p95_ms": 3.405291,
+  "placement_candidates": 1,
+  "applied": 0,
+  "release": false,
+  "lab_accepted": true,
+  "sha256": {
+    "order": "a94696e759ee87409c20c4a144b840aec9d293d194d91e1fd6b2da9b573ca081",
+    "admission": "dc78b22ec761af53e1076e390208743e67b54c008f7046f612df3f47f65e6a6e"
+  }
+}

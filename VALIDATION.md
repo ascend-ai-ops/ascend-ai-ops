@@ -1,5 +1,7 @@
 # Ascend AI Ops · 联调与验证记录
 
+[现场准入与订单交付](docs/operator-entry.md)已通过一次跨仓 CPU 演练。执行 `python3 -B operator_entry.py` 复算同机绑定、告警、撤权、人工回退和四步模拟对账。尚无实机引擎试验许可。
+
 [回流时的训练槽转交](docs/reentry.md)用 `python3 -B reentry_evidence.py` 核对两机四次回流、七段用时和计量。两机分别提前约 51 和 6 毫秒交付结果，监控确认空闲均变晚。
 
 [释放后的槽位复用](docs/returned-slot.md)用 `python3 -B returned_slot_evidence.py` 复核两机各 4 步训练计费、80 步试验、撤权及资源归还。[同一分组重复测量](docs/bracket.md)用 `python3 -B bracket_evidence.py` 复核 320 个窗口、32 项接单决策与参照波动。两个实验独立运行，未授予自动改派权限。
