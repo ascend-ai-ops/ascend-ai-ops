@@ -45,7 +45,7 @@ def collect():
     admission(site)
     require(not Path("order.json").exists(), "stale receipt")
     subprocess.run(["bash", "order.sh"], check=True,
-                   env=dict(os.environ, ORDER_OUTAGE="2", INFLIGHT="1", STOP_PATH="parallel",
+                   env=dict(os.environ, OPS_STREAM="1", ORDER_OUTAGE="2", INFLIGHT="1", STOP_PATH="parallel",
                             METER_LAYOUT="", SLOT_TRIAL="0", SLOT_SITE=""))
 
 
@@ -71,6 +71,8 @@ def review():
     revision, run = identity()
     inputs = {k: Path(k + ".json").read_bytes() for k in ("order", "admission")}
     report = delivery(json.loads(inputs["order"]), revision, run, json.loads(inputs["admission"]))
+    from inference_receipt import review as review_inference
+    report["inference"] = review_inference(json.loads(inputs["order"]), run)
     report["sha256"] = {k: sha256(v).hexdigest() for k, v in inputs.items()}
     Path("delivery.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report))
@@ -79,6 +81,10 @@ def review():
         print(f"现场绑定通过。保护告警最长 {report['max_alarm_ms']:.2f} ms，超时 {report['late']}。"
               f"模拟对账 {report['synthetic_bill']}，计费 {report['billed_steps']} 步。"
               "人工审核后退回 v1。一个候选，未部署。", file=f)
+        usage = report["inference"]
+        print(f"在线命令 {usage['commands']} 条，按时 {usage['on_time_commands']} 条，"
+              f"输入 {usage['input_tokens']}，输出 {usage['output_tokens']} token。"
+              f"接收端 P99 毫秒 {usage['p99_ms']}。", file=f)
     require(report["lab_accepted"], "protection deadline missed")
 
 

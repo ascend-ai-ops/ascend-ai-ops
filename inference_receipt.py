@@ -1,0 +1,86 @@
+"""Client-side receipt journal for the two-token, four-lane CPU service."""
+from hashlib import sha256
+import json
+from math import ceil
+import re
+import sqlite3
+from time import monotonic_ns
+
+from alarm_review import require, same
+from pool_review import PERIOD
+
+
+def digest(parts):
+    return sha256(json.dumps(parts, separators=(",", ":")).encode()).hexdigest()
+
+
+class Meter:
+    def __init__(self, path, scope):
+        self.db = sqlite3.connect(path)
+        self.scope = scope
+        self.db.execute("CREATE TABLE usage (seq INTEGER PRIMARY KEY, receipt TEXT, inputs INTEGER, outputs INTEGER)")
+        self.events = []
+
+    def record(self, seq, frames):
+        identity = digest([self.scope, seq, frames])
+        with self.db:
+            old = self.db.execute("SELECT receipt FROM usage WHERE seq=?", (seq,)).fetchone()
+            if old:
+                require(old == (identity,), "conflicting inference replay")
+                return "duplicate"
+            self.db.execute("INSERT INTO usage VALUES (?,?,?,?)",
+                            (seq, identity, 4*len(frames[0][-1]), sum(len(f[-1]) for f in frames)))
+        self.events.append(frames)
+        return "charged"
+
+    def close(self):
+        try:
+            seq = len(self.events)-1
+            retry = self.record(seq, self.events[seq])
+            bills = self.db.execute("SELECT * FROM usage ORDER BY seq").fetchall()
+            return dict(scope=self.scope, events=self.events, retry=retry, bills=bills)
+        finally:
+            self.db.close()
+
+
+def receive(service, seq, get, meter):
+    frames = []
+    for part in (0, 1):
+        actor, model, start, ready, tokens, correct = get(service.next_token.remote(seq, part))
+        frames.append([actor, model, start, ready, monotonic_ns(), tokens])
+    require(meter.record(seq, frames) == "charged", "reused request")
+    return (frames[0][0], frames[0][2], frames[1][3], frames[1][4], correct)
+
+
+def review(data, run):
+    usage = data["inference"]
+    scope = data["dispatch"]["scope"]
+    n = len(data["api"])
+    require(usage["scope"] == scope and scope[-1] == run and usage["retry"] == "duplicate"
+            and len(usage["events"]) == len(usage["bills"]) == n and n > 0, "inference ledger")
+    model = usage["events"][0][0][1]
+    require(re.fullmatch("[0-9a-f]{64}", model), "model identity")
+    # Independently derive the held-out actions. No PyTorch or model dependencies.
+    expected = [(a,b) for a in range(4) for b in range(4) for c in range(8) if (a+b+c)%4 == 0]
+    durations = {"ttft": [], "tpot": [], "request": [], "queue_to_actor": []}
+    on_time = 0
+    for api, frames, bill in zip(data["api"], usage["events"], usage["bills"]):
+        seq, owner, due, sent, begin, end, done, matches = api
+        a,b = frames
+        require(a[:2] == b[:2] == [owner,model] and owner == data["owners"][0], "different actor")
+        times = [sent, *a[2:5], *b[2:5]]
+        require(all(type(x) is int for x in times) and all(x <= y for x,y in zip(times,times[1:]))
+                and (a[2],b[3],b[4]) == (begin,end,done), "token clock")
+        answers = expected[seq%8*4:seq%8*4+4]
+        require(matches == 4 and same([a[5],b[5]], [list(x) for x in zip(*answers)])
+                and same(bill, [seq,digest([scope,seq,frames]),16,8]), "wrong command or usage")
+        durations["ttft"].append(a[4]-due)
+        durations["tpot"].append(b[4]-a[4])
+        durations["request"].append(done-due)
+        durations["queue_to_actor"].append(begin-due)
+        on_time += 4*(done-due <= PERIOD)
+    def p99(values):
+        return round(sorted(values)[ceil(.99*n)-1]/1e6, 6)
+    return dict(model=model, batches=n, commands=4*n, input_tokens=16*n, output_tokens=8*n,
+                p99_ms={k:p99(v) for k,v in durations.items()}, synthetic_deadline_ms=PERIOD/1e6,
+                on_time_commands=on_time, duplicate_charge=0, scope="local-ray-client")

@@ -62,6 +62,30 @@ class Service:
         correct = int(score(rows,self.model.generate(rows,greedy=True)).sum())
         return self.identity,begin,clock(),correct
 
+    def next_token(self, seq, part):
+        import torch
+        from cpu_sequence import fingerprint
+        start = clock()
+        if seq != self.count or part not in (0,1):
+            raise ValueError("request sequence mismatch")
+        if not hasattr(self, "model_id"):
+            self.model_id = fingerprint(self.model)
+        rows = self.examples[seq%8*4:seq%8*4+4]
+        if part == 0:
+            if getattr(self, "prefix", None) is not None:
+                raise ValueError("unfinished request")
+            prefix = rows
+        else:
+            prefix = self.prefix
+        with torch.no_grad():
+            token = self.model(prefix)[:, -1].argmax(-1, keepdim=True)
+            output = torch.cat((prefix, token), dim=1)
+            self.prefix = None if part else output
+            matches = int(score(rows, output[:, -2:]).sum()) if part else None
+        if part:
+            self.count += 1
+        return self.identity, self.model_id, start, clock(), token.flatten().tolist(), matches
+
     def probe(self, phase, nonce):
         self.pending = (phase, nonce, clock())
         return self.identity,self.pending[2],self.count
@@ -154,7 +178,10 @@ def get(task):
     return ray.get(task,timeout=60)
 
 
-def traffic(service, d, started, finish):
+def traffic(service, d, started, finish, journal=None):
+    if journal:
+        from inference_receipt import Meter, receive
+        meter = Meter(*journal)
     start = clock()
     i = 0
     while True:
@@ -162,13 +189,19 @@ def traffic(service, d, started, finish):
         if finish.wait(max(0,(due-clock())/1e9)) and due >= d["stop_ns"]:
             break
         sent = clock()
-        who,begin,end,correct = get(service.decode.remote(i))
-        d["api"].append([i,who,due,sent,begin,end,clock(),correct])
+        if journal:
+            who,begin,end,done,correct = receive(service,i,get,meter)
+        else:
+            who,begin,end,correct = get(service.decode.remote(i))
+            done = clock()
+        d["api"].append([i,who,due,sent,begin,end,done,correct])
         started.set()
         i += 1
         if i >= 3000:
             raise TimeoutError("traffic limit")
     d["window"] = [start,d["stop_ns"]]
+    if journal:
+        d["inference"] = meter.close()
 
 
 def alive(pid):
@@ -224,7 +257,10 @@ def exercise(root, desk, monitor=None, order=None):
         monitor.bind(root,desk,order,d)
     started, finish = Event(), Event()
     with ThreadPoolExecutor(max_workers=1) as pool:
-        live = pool.submit(traffic,service,d,started,finish)
+        stream = None
+        if order and os.environ.get("OPS_STREAM") == "1":
+            stream = (root/"inference.db", [*SCOPE, order.run])
+        live = pool.submit(traffic,service,d,started,finish,stream)
         try:
             if not started.wait(10):
                 raise TimeoutError("API failed to start")
