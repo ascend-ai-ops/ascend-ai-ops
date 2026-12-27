@@ -2,6 +2,10 @@
 
 2026 年 12 月 27 日 · Ascend AI Ops · 技术评审版
 
+[下载八页 PDF](https://github.com/ascend-ai-ops/ascend-ai-ops/raw/refs/heads/codex/platform/docs/inference-frontier.pdf)　·　[下载含容量计算器的离线 HTML](https://github.com/ascend-ai-ops/ascend-ai-ops/raw/refs/heads/codex/platform/docs/inference-frontier.html)　·　[查看数据与原始日志](inference-frontier.csv)
+
+离线版在浏览器中打开，点顶部「容量计算器」可替换输入输出长度、峰值流量、合格率、租用价格和备用规模。参数留在当前页面，算例不会改写第七页的原始假设。
+
 ## 01　同样的设备，承诺更快响应要付出多少容量
 
 **建议先确定每类业务的响应时间与质量底线，再按满足这些条件的请求量配置资源。** 对装维助手，关注用户要等多久。对开放模型 API，关注同时服务多少请求。对算力租户，关注保留容量、可恢复进度和账单。三者共用基础设施，验收指标各自独立。

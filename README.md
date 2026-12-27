@@ -12,7 +12,9 @@
 
 </div>
 
-**[推理性能前沿与运营商容量决策](docs/inference-frontier.md)**　·　**[一笔订单从现场探查到对账](docs/operator-entry.md)**　·　[运行一次 CPU 演练](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/operator-entry.yml)
+**[推理性能前沿与运营商容量决策](docs/inference-frontier.md)**　·　[八页 PDF](docs/inference-frontier.pdf)　·　[离线容量计算器](https://github.com/ascend-ai-ops/ascend-ai-ops/raw/refs/heads/codex/platform/docs/inference-frontier.html)
+
+**[一笔订单从现场探查到对账](docs/operator-entry.md)**　·　[运行一次 CPU 演练](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/operator-entry.yml)
 
 ## 七层架构
 

@@ -1,0 +1,154 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>推理性能前沿与运营商容量决策 · Ascend AI Ops</title><style>
+@page{size:210mm 297mm;margin:0}
+*{box-sizing:border-box}body{background:#dfe7ed;font:16px/1.61 "PingFang SC","Microsoft YaHei",sans-serif;color:#1a3548;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+section{position:relative;width:210mm;height:296.8mm;margin:26px auto;background:#fff;padding:11mm 13.2mm 12mm;break-after:page;box-shadow:0 8px 42px #243c541c}section:last-of-type{break-after:auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;color:#37556c;font-size:12px;font-weight:600;letter-spacing:1.3px}header{border-bottom:1.5px solid #0d5264;padding-bottom:12px;margin-bottom:20px}header span{display:flex;align-items:center;gap:10px}header svg{width:26px;height:24px}header b,footer b{color:#007867}
+footer{position:absolute;bottom:8.7mm;left:13.2mm;right:13.2mm;border-top:1px solid #bfcfd5;padding-top:10px;font-size:11.5px}
+h1,h2,h3,h4,p{margin:0}h1,h2,h3{color:#102e46;font-weight:650;line-height:1.32}h2{font-size:1.68em;margin:0 0 .62em;letter-spacing:-.4px}
+h3{font-size:1.12em;border-left:4px solid #009384;padding-left:.6em;margin:1.06em 0 .58em}a{color:#006c78;text-decoration:underline;text-decoration-color:#91c4c8;text-underline-offset:3px}
+p{margin:.74em 0}strong{font-weight:650;color:#102c47}code{font: .86em/1.4 Menlo,monospace;color:#183c59}
+.hero{background:#0b2b43;color:#e2eff1;padding:27px 28px 25px;position:relative;margin-bottom:21px}
+.hero h1{color:white;font-size:2.07em;margin:.4em 0 .24em;letter-spacing:.4px}.hero span{color:#75e2c9;font-size:.8em;letter-spacing:2px}.hero p{font-size:.87em;margin:.4em 0 0;color:#c1d6df}
+.lead{display:grid;grid-template-columns:152px auto;gap:16px;border-top:1px solid #c9d8de;padding:1.03em 0}.lead div:first-child strong{font:650 1.68em/1.4 "Helvetica Neue",sans-serif;color:#00796c;white-space:nowrap}.lead div+div{font-size:.96em}
+.step{display:flex;gap:12px;margin:.63em 0}.step>b{color:#008372;font-family:Arial;font-size:1.04em;min-width:1.15em}.step span{display:block}
+table{width:100%;border-collapse:collapse;margin:1em 0;line-height:1.5;font-size:.89em;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:.57em .65em;vertical-align:top;border-bottom:1px solid #d9e4eb}th{font-weight:600;color:white;background:#123852}td:first-child{color:#113957;font-weight:550}tr:nth-child(odd){background:#f0f5f8}
+#p2 table,#p3 table{font-size:.83em}#p2 th,#p2 td,#p3 th,#p3 td{padding:.65em .42em}#p5 table{font-size:.93em}#p5 td{padding:.72em .66em}#p5 td:first-child{width:21%}#p5 td:nth-child(2){width:38%}#p7 td:first-child,#p8 td:first-child{width:18%}
+aside{padding:1em 1.2em;background:#eef5f5;margin:1em 0}h4{color:#2b5667;font-size:.88em;margin-bottom:.7em;font-weight:580}.bar{display:grid;grid-template-columns:122px 1fr 75px;gap:10px;align-items:center;font:500 .9em/1.83 "Helvetica Neue","PingFang SC",sans-serif}.bar>div{background:#dbe8e9;height:11px}.bar b{text-align:right;font-weight:610}.bar i{display:block;height:100%;background:#31809e}.bar:last-child i{background:#008373}.flow{display:flex;background:#eaf6f3;padding:1em;justify-content:space-evenly;color:#065e56;margin:1.05em 0;font-size:.95em}.flow em{font-style:normal;color:#259885}
+nav{display:flex;justify-content:center;gap:24px;background:#102e46;padding:12px;position:sticky;top:0;z-index:3}nav a,nav button{color:white;font:500 15px "PingFang SC";cursor:pointer;background:none;border:0;text-decoration:none}
+#calc{max-width:210mm;padding:33px;margin:20px auto 48px;background:white;border-top:5px solid #008373;scroll-margin-top:64px}.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 17px;margin:20px 0;font-size:14px}input{width:100%;border:1px solid #b2c8d0;border-radius:5px;padding:9px;font:16px Arial;color:#103a52}#calc output{display:block;padding:17px;background:#043e50;color:white;font-size:18px}#calc button{background:#00786b;color:white;font-weight:bold;border:none;padding:10px 17px;cursor:pointer}
+@media print{section{margin:0;box-shadow:none}article{font-size:16px!important}#p4 article,#p6 article,#p7 article,#p8 article{font-size:15px!important;line-height:1.55}#p8 article{font-size:14.6px!important;line-height:1.49}#p8 p{margin:.67em 0}#p8 .step{margin:.48em 0}#p6 aside{padding:.72em 1.1em}#p6 p{margin:.65em 0} #p3 article,#p5 article{font-size:16.2px!important}nav,#calc{display:none!important}body{background:white}}
+@media screen and (max-width:795px){section{width:100%;height:auto;padding:25px 18px;margin:12px auto;overflow:auto}footer{position:static;margin-top:20px}.lead{display:block}article{font-size:15px!important}table{min-width:590px}.flow{flex-wrap:wrap}.fields{grid-template-columns:1fr 1fr}header,footer{letter-spacing:0}nav{gap:10px}nav a,nav button{font-size:13px}}
+</style>
+<nav><a href="#p1">摘要</a><a href="#p3">原始日志</a><a href="#p4">昇腾</a><a href="#p8">进展</a><a href="#calc">容量计算器</a><button onclick="print()">打印</button></nav>
+<section id="p1"><header><span><svg viewBox="0 0 30 25" aria-hidden="true"><path fill="#009383" d="M0 24 13 1h5L5 24z"/><path fill="#153c5a" d="M10 24 20 6l10 18h-6l-4-8-5 8z"/></svg>ASCEND AI OPS</span><b>推理性能研究　/　决策摘要</b></header><article>
+<div class="hero"><span>技术评审版　　 2026.12.27</span><h1>推理性能前沿与运营商容量决策</h1><p>同样的设备，承诺更快响应要付出多少容量？</p></div>
+<p><strong>建议先确定每类业务的响应时间与质量底线，再按满足这些条件的请求量配置资源。</strong> 对装维助手，关注用户要等多久。对开放模型 API，关注同时服务多少请求。对算力租户，关注保留容量、可恢复进度和账单。三者共用基础设施，验收指标各自独立。</p>
+<div class="lead"><div><strong>57.5%</strong></div><div>DeepSeek-R1 在 NVIDIA 提交的同一款 72 卡 GB300 系统上，从 Server 到 Interactive，系统吞吐从 596,944 降至 253,506 token/s。P99 每输出一个 token 的时间从 76.85 降至 14.72 ms。若按 Server 数字卖交互容量，估算值会达到交互实绩的 2.35 倍。两次提交允许不同配置，差值包含优化策略和负载条件的影响。<a href="https://github.com/mlcommons/inference_results_v6.1/blob/6623c6c8bac460c46a8768ac261bc0889c9c7f13/closed/NVIDIA/results/GB300-NVL72_GB300-288GB_aarch64x72_TRT/deepseek-r1/Server/performance/run_1/mlperf_log_summary.txt">Server 日志</a> · <a href="https://github.com/mlcommons/inference_results_v6.1/blob/6623c6c8bac460c46a8768ac261bc0889c9c7f13/closed/NVIDIA/results/GB300-NVL72_GB300-288GB_aarch64x72_TRT/deepseek-r1/Interactive/performance/run_1/mlperf_log_summary.txt">Interactive 日志</a></div></div>
+<div class="lead"><div><strong>37.2%</strong></div><div>vLLM Ascend 披露，64 卡昇腾 910C 上，DeepSeek-R1 W8A8 处理 128k 输入时，改变预填充并行布局后首字等待从 73.2 降为 46.0 秒，但逐 token 时间从 82 增至 83 ms。长文分析可受益，在线客服仍需控制输入长度。<a href="https://docs.vllm.ai/projects/ascend/en/v0.13.0/user_guide/feature_guide/context_parallel.html">原始条件</a></div></div>
+<div class="lead"><div><strong>246.95 ms</strong></div><div>单机 CPU 订单遇到 Grafana 停顿和人工接管，最慢保护告警距 250 ms 门槛只剩 3.05 ms。普通命令按演练门槛有 24 条迟到。暂缓发布。昇腾吞吐与客户降本幅度尚待实测。<a href="https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52092437509">运行记录</a></div></div>
+<h3>建议本次评审拍板的三件事</h3>
+<div class="step"><b>01</b><span>给内部助手、对外 API、批处理和租赁算力分别定服务目标。授权范围、隔离、可追溯结算是硬约束。</span></div><div class="step"><b>02</b><span>优先接入一条客户授权的匿名请求轨迹，贯通请求、引擎、设备、链路和订单号。先解释每一笔的排队、首字和生成耗时。</span></div><div class="step"><b>03</b><span>确认第一笔昇腾实机验证的可用资源、责任人和可回退基线。资源波动期只动调度。低风险的稳定窗口才允许隔离实验。</span></div>
+</article><footer><span>技术评审　 /　 2026.12.27　　　点击青色文字查阅原始资料</span><b>01　/　08</b></footer></section>
+<section id="p2"><header><span><svg viewBox="0 0 30 25" aria-hidden="true"><path fill="#009383" d="M0 24 13 1h5L5 24z"/><path fill="#153c5a" d="M10 24 20 6l10 18h-6l-4-8-5 8z"/></svg>ASCEND AI OPS</span><b>推理性能研究　/　系统性能</b></header><article>
+<h2>公开基准能回答哪些规模问题</h2>
+<p><a href="https://mlcommons.org/2026/09/mlperf-inference-v6.1-results/">MLPerf Inference v6.1</a> 于 2026 年 9 月发布。以下是对<a href="https://github.com/mlcommons/inference_results_v6.1/blob/6623c6c8bac460c46a8768ac261bc0889c9c7f13/summary.csv">固定版提交表</a>的二次计算。只在同模型、同场景下找极值。各行对应的任务、精度和输入输出分布不同。</p>
+<h3>Server 场景下的吞吐规模</h3>
+<table><tr><th>模型</th><th>样本行</th><th>最大系统吞吐 token/s</th><th>对应配置</th><th>最高每卡均摊 token/s</th><th>对应配置</th></tr><tr><td>DeepSeek-R1</td><td>30</td><td>2,405,310</td><td>512 × MI355X</td><td>8,846.5</td><td>8 × B300</td></tr><tr><td>gpt-oss-120b</td><td>53</td><td>5,392,930</td><td>512 × MI355X</td><td>16,117.9</td><td>72 × GB300</td></tr><tr><td>Llama 2 70B 99.9</td><td>39</td><td>944,902</td><td>72 × GB300</td><td>15,998.0</td><td>8 × GB300</td></tr><tr><td>Llama 3.1 8B</td><td>21</td><td>173,950</td><td>8 × B300</td><td>21,743.8</td><td>8 × B300</td></tr></table>
+<aside><h4>同为 R1，整体规模领先与均摊效率领先的配置不同　 /　token/s/卡</h4><div class="bar"><span>512 × MI355X</span><div><i style="width:53.1%"></i></div><b>4,698</b></div><div class="bar"><span>8 × B300</span><div><i style="width:100%"></i></div><b>8,846</b></div></aside>
+<p>每卡均摊为系统吞吐除以加速器数，不能当作单卡可独立装载该模型或单用户生成速度。R1 的 512 卡系统均摊约 4,698 token/s，另一个 8 卡系统合计 70,771.7 token/s。硬件、软件、通信域和并发策略一起变化，无法据此估算同类设备从 8 卡扩到 512 卡的效率。</p>
+<h3>同为 512 卡，推理引擎也随模型变化</h3>
+<p>Crusoe 的 R1 提交使用 SGLang 0.5.15.post1，权重标记 fp4。gpt-oss-120b 提交使用 vLLM 0.22.1，权重标记 mxfp4。两者 Offline 各为 2,901,950 和 5,749,440 token/s。离线吞吐适合批量任务预算，在线报价要加上时延约束。<a href="https://github.com/mlcommons/inference_results_v6.1/tree/6623c6c8bac460c46a8768ac261bc0889c9c7f13/closed/Crusoe">提交表与环境</a> · <a href="https://rocm.blogs.amd.com/artificial-intelligence/mlperf-inf_v6.1-repro/README.html">AMD 复现说明</a></p>
+<p>R1 Interactive 的 available 条目中，Azure 72 × GB300 为 260,098 token/s。NVIDIA 72 × Vera Rubin 的 preview 条目约 652,750 token/s。这里保留预览值供路线研判，采购基线仅使用已供货组。<a href="https://github.com/ascend-ai-ops/ascend-ai-ops/blob/8be28068507d4d40e3b6a0903fb6cdc8c38de564/docs/inference-frontier.csv">筛选数据</a></p>
+<h3>筛选边界</h3>
+<p>Closed、datacenter、available、errors 为 0、有加速器、单位 Tokens/s。Server 与 Offline 另限 inferred 为 0。Interactive 在该版汇总中均标为 1，单列保留。第 3 页的四项对照逐份核对 VALID 性能日志。上述极值仅覆盖该快照及筛选条件，未计入能耗、报价和未提交系统。</p>
+</article><footer><span>技术评审　 /　 2026.12.27　　　点击青色文字查阅原始资料</span><b>02　/　08</b></footer></section>
+<section id="p3"><header><span><svg viewBox="0 0 30 25" aria-hidden="true"><path fill="#009383" d="M0 24 13 1h5L5 24z"/><path fill="#153c5a" d="M10 24 20 6l10 18h-6l-4-8-5 8z"/></svg>ASCEND AI OPS</span><b>推理性能研究　/　服务体验</b></header><article>
+<h2>首字、逐字和整次请求要分开看</h2>
+<p>固定 NVIDIA、GB300 NVL72、72 卡、FP4 权重和同一模型，读取两种服务场景的原始日志。TTFT 是等待首个 token 的时间，TPOT 是后续每个输出 token 的平均耗时。下表 P99 按各自分布独立统计，不能把两个 P99 相加推导整次请求 P99。</p>
+<table><tr><th>模型与原始日志</th><th>TTFT / TPOT 门槛 ms</th><th>实测 P99 ms</th><th>整请求 P99 秒</th><th>样本/秒</th><th>系统 token/s</th></tr><tr><td><a href="https://github.com/mlcommons/inference_results_v6.1/blob/6623c6c8bac460c46a8768ac261bc0889c9c7f13/closed/NVIDIA/results/GB300-NVL72_GB300-288GB_aarch64x72_TRT/deepseek-r1/Server/performance/run_1/mlperf_log_summary.txt">R1 Server</a></td><td>2000 / 80</td><td>1006.05 / 76.85</td><td>1135.41</td><td>156.23</td><td>596,944</td></tr><tr><td><a href="https://github.com/mlcommons/inference_results_v6.1/blob/6623c6c8bac460c46a8768ac261bc0889c9c7f13/closed/NVIDIA/results/GB300-NVL72_GB300-288GB_aarch64x72_TRT/deepseek-r1/Interactive/performance/run_1/mlperf_log_summary.txt">R1 Interactive</a></td><td>1500 / 15</td><td>779.19 / 14.72</td><td>218.48</td><td>66.42</td><td>253,506</td></tr><tr><td><a href="https://github.com/mlcommons/inference_results_v6.1/blob/6623c6c8bac460c46a8768ac261bc0889c9c7f13/closed/NVIDIA/results/GB300-NVL72_GB300-288GB_aarch64x72_TRT/gpt-oss-120b/Server/performance/run_1/mlperf_log_summary.txt">OSS Server</a></td><td>3000 / 80</td><td>362.79 / 74.20</td><td>125.18</td><td>909.92</td><td>1,120,710</td></tr><tr><td><a href="https://github.com/mlcommons/inference_results_v6.1/blob/6623c6c8bac460c46a8768ac261bc0889c9c7f13/closed/NVIDIA/results/GB300-NVL72_GB300-288GB_aarch64x72_TRT/gpt-oss-120b/Interactive/performance/run_1/mlperf_log_summary.txt">OSS Interactive</a></td><td>2000 / 15</td><td>332.67 / 14.66</td><td>27.62</td><td>511.40</td><td>669,305</td></tr></table>
+<aside><h4>交互级吞吐占同平台 Server 的比例　 /　Server = 100%</h4><div class="bar"><span>R1</span><div><i style="width:42.47%"></i></div><b>42.5%</b></div><div class="bar"><span>gpt-oss-120b</span><div><i style="width:59.72%"></i></div><b>59.7%</b></div></aside>
+<p>R1 的系统 token 吞吐降 57.5%，样本速率降 57.5%。gpt-oss-120b 分别降 40.3% 与 43.8%。服务等级对不同模型的容量影响不同。用交互级接口处理全部异步后台任务，会放弃可用吞吐。</p>
+<p><strong>首字很快，整单仍可能很慢。</strong> R1 Interactive 的首字 P99 小于 0.8 秒，整请求 P99 却超过 218 秒。基准包含长推理输出。客服需再约束输出上限、工具往返、取消与超时，复杂任务可转异步并给出进度。</p>
+<h3>为什么行业数字常差几个数量级</h3>
+<div class="step"><b>•</b><span>生产混合流量。DeepSeek 公布的 2025 年 2 月单日 V3/R1 服务，平均输出速度 20–22 token/s，每 H800 节点解码约 14,800 token/s。6080 亿输入 token 中 56.3% 命中磁盘 KV 缓存，输入吞吐含缓存命中。<a href="https://github.com/deepseek-ai/open-infra-index/blob/main/202502OpenSourceWeek/day_6_one_more_thing_deepseekV3R1_inference_system_overview.md">生产披露</a></span></div><div class="step"><b>•</b><span>托管接口。Cerebras 目录给 gpt-oss-120b 标示约 3,000 token/s。目录未给出与上述测试相同的负载、设备数及尾时延条件，适用于筛选供应商。<a href="https://inference-docs.cerebras.ai/models/overview">模型目录</a></span></div><div class="step"><b>•</b><span>规则差异。可变的<a href="https://github.com/mlcommons/inference_policies/blob/master/inference_rules.adoc">规则页</a>和<a href="https://github.com/mlcommons/inference/blob/master/loadgen/mlperf.conf">配置页</a>对 OSS 交互 TPOT 曾显示 20 与 15 ms。本表按这份原始日志的 15 ms。质量门槛由模型对应的任务定义，另需验证运营商业务正确率。</span></div>
+</article><footer><span>技术评审　 /　 2026.12.27　　　点击青色文字查阅原始资料</span><b>03　/　08</b></footer></section>
+<section id="p4"><header><span><svg viewBox="0 0 30 25" aria-hidden="true"><path fill="#009383" d="M0 24 13 1h5L5 24z"/><path fill="#153c5a" d="M10 24 20 6l10 18h-6l-4-8-5 8z"/></svg>ASCEND AI OPS</span><b>推理性能研究　/　昇腾适配</b></header><article>
+<h2>昇腾上最值得先验证什么</h2>
+<p><strong>从长上下文预填充和解码显存两个问题入手。</strong> 两类证据都来自 vLLM Ascend 团队，硬件、任务和测量方式与 MLPerf 不同。先按同平台变化判断技术方向。</p>
+<h3>长上下文的首字等待</h3>
+<p>64 卡 Ascend 910C，单卡 64 GB，预填充与解码分离。R1 W8A8 预填充从两组 DP2 TP8 EP16 改为两组 PCP2 TP8 DCP8 EP16，解码固定 DP32 EP32。下表为文档报告值，未声明 P99，不用作 SLA 承诺。<a href="https://docs.vllm.ai/projects/ascend/en/v0.13.0/user_guide/feature_guide/context_parallel.html">vLLM Ascend 0.13.0</a></p>
+<table><tr><th>模型及输入</th><th>原 TTFT</th><th>调整后 TTFT</th><th>降幅</th><th>TPOT 变化</th></tr><tr><td>R1 · 32k</td><td>9.3 秒</td><td>7.9 秒</td><td>15.1%</td><td>72 → 74 ms</td></tr><tr><td>R1 · 64k</td><td>22.8 秒</td><td>15.9 秒</td><td>30.3%</td><td>74 → 78 ms</td></tr><tr><td>R1 · 128k</td><td>73.2 秒</td><td>46.0 秒</td><td>37.2%</td><td>82 → 83 ms</td></tr><tr><td>Qwen3-235B · 120k</td><td>33.9 秒</td><td>22.7 秒</td><td>33.0%</td><td>120 → 121 ms</td></tr></table>
+<aside><h4>R1 在不同输入长度下的首字时间降幅</h4><div class="bar"><span>32k</span><div><i style="width:37.75%"></i></div><b>15.1%</b></div><div class="bar"><span>64k</span><div><i style="width:75.75%"></i></div><b>30.3%</b></div><div class="bar"><span>128k</span><div><i style="width:93%"></i></div><b>37.2%</b></div></aside>
+<p>Qwen 的预填充调整使用 DCP2。对长工单、合同和网元日志，先按上下文分队列，再评估上下文并行。R1 的 64k 示例节省 6.9 秒首字等待，每个后续 token 多 4 ms。仅按两项均值静态推算，约 1,725 个后续 token 就会抵消这项节省，真实分界随排队和批次变化。</p>
+<h3>显存与逐 token 延迟的取舍</h3>
+<p>32 卡 Atlas A2、64 GB/卡、R1 W8A8、解码 DP32 + EP32、细粒度 TP8、批大小 24。文档列出的四类分片共节约 9.72 GB/卡。其中 o_proj 单独节省 5.8 GB，TPOT 增 1.5 ms。其余三项分别省 1.51、0.90、1.51 GB。空出来的显存是否能兑现为更高并发，还取决于 KV 分页与调度。<a href="https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/Fine_grained_TP.html">细粒度张量并行</a></p>
+<h3>现场该采哪些量</h3>
+<p>采集卡型、芯片互联域、CANN 与引擎版本、量化方法、模型校验值、每卡 KV 水位、专家负载偏斜、集合通信耗时和跨机尾带宽。并行策略切换后，保留相同的服务请求、质量门槛、后台训练义务及回退版本。当前 CPU 门禁只验证业务控制，不能补齐这些数据。</p>
+</article><footer><span>技术评审　 /　 2026.12.27　　　点击青色文字查阅原始资料</span><b>04　/　08</b></footer></section>
+<section id="p5"><header><span><svg viewBox="0 0 30 25" aria-hidden="true"><path fill="#009383" d="M0 24 13 1h5L5 24z"/><path fill="#153c5a" d="M10 24 20 6l10 18h-6l-4-8-5 8z"/></svg>ASCEND AI OPS</span><b>推理性能研究　/　技术路线</b></header><article>
+<h2>从算子到跨机服务，哪些收益可以借鉴</h2>
+<p>下列原始研究各有基线，部分属于历史代表性工作。数字用于解释机制与适用条件，不能将不同实验的倍数相乘，也不能把论文的峰值当成当前产品间的差距。</p>
+<table><tr><th>技术环节与出处</th><th>公开结果及证据类型</th><th>对运营商系统的含义</th></tr><tr><td><a href="https://arxiv.org/abs/2603.05451">FlashAttention-4</a></td><td>B200 BF16 注意力内核最高 1,613 TFLOP/s，较 cuDNN 9.13 最高 1.3 倍</td><td>先看注意力占整单比例。若只占 20%，加速 1.3 倍仅使整单理论加速约 1.05 倍</td></tr><tr><td><a href="https://arxiv.org/abs/2306.00978">AWQ / TinyChat</a></td><td>4 位权重配合融合与打包，相对 Hugging Face FP16 实现超过 3 倍</td><td>边缘低并发先测质量与设备原生低精度支持。权重压缩不保证 KV 同比例缩小</td></tr><tr><td><a href="https://arxiv.org/abs/2309.06180">vLLM 分页管理</a></td><td>早期 vLLM 在近似时延下相对 FasterTransformer、Orca 达 2–4 倍吞吐</td><td>观察碎片、抢占、重算和缓存水位。长短请求混合时更值得检查</td></tr><tr><td><a href="https://arxiv.org/abs/2312.07104">SGLang</a></td><td>结构化生成、Agent 等任务中系统最高 6.4 倍吞吐</td><td>共享提示前缀、约束解码、工具调用合并评价。按租户与版本隔离缓存</td></tr><tr><td><a href="https://arxiv.org/abs/2403.02310">Sarathi-Serve</a></td><td>Mistral-7B 单 A100，尾时延约束下服务容量为对照 vLLM 的 2.6 倍</td><td>分块预填充降低长提示对解码的干扰，须同步核对首字等待</td></tr><tr><td><a href="https://arxiv.org/abs/2503.01840">EAGLE-3</a></td><td>最高加速 6.5 倍。SGLang 批大小 64 的吞吐增益为 1.38 倍</td><td>分代码、中文问答、工具 JSON 跟踪接受长度、验证额外耗时和显存</td></tr><tr><td><a href="https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin">DistServe</a></td><td>满足双时延目标的每卡请求率最高 7.4 倍</td><td>预填充与解码分池时扣除 KV 迁移、排队和闲置成本</td></tr><tr><td><a href="https://arxiv.org/abs/2407.00079">Mooncake</a></td><td>Kimi 真实负载多处理 75% 请求。特定模拟场景吞吐增幅达 525%</td><td>主存与 SSD 纳入缓存调度，考察有效命中、回源时延和训练写盘竞争</td></tr><tr><td><a href="https://developer.nvidia.com/blog/how-nvidia-gb200-nvl72-and-nvidia-dynamo-boost-inference-performance-for-moe-models/">NVIDIA Dynamo</a></td><td>Llama 70B 性能模拟中，部分时延区间吞吐最高 3 倍</td><td>借鉴按输入输出长度匹配两池处理速率，拥塞时保留同机路径</td></tr><tr><td><a href="https://arxiv.org/abs/2609.19969">DeepSeek-V4.1-Flash</a></td><td>作者报告全局常驻 HBM 的 KV 约 890 字节/token，约为 V4-Flash 的四分之一</td><td>稀疏注意力、跨层复用改变容量公式。常驻 KV 与主机持久缓存要分账</td></tr></table>
+</article><footer><span>技术评审　 /　 2026.12.27　　　点击青色文字查阅原始资料</span><b>05　/　08</b></footer></section>
+<section id="p6"><header><span><svg viewBox="0 0 30 25" aria-hidden="true"><path fill="#009383" d="M0 24 13 1h5L5 24z"/><path fill="#153c5a" d="M10 24 20 6l10 18h-6l-4-8-5 8z"/></svg>ASCEND AI OPS</span><b>推理性能研究　/　理论评估</b></header><article>
+<h2>如何判断瓶颈在芯片、显存还是网络</h2>
+<p>对同一设备组、精度、工作负载和批量，设每个有效输出 token 需要 F 次浮点运算、M 字节显存搬运、N 字节经过最拥塞链路。P、B、L 分别为匹配精度的算力、显存带宽和可用链路带宽，带宽统一为字节/秒。<a href="https://github.com/ascend-ai-ops/ascend-ai-ops/blob/8be28068507d4d40e3b6a0903fb6cdc8c38de564/campaign.py">项目上界模型</a> · <a href="https://github.com/ascend-ai-ops/ascend-ai-ops/blob/8be28068507d4d40e3b6a0903fb6cdc8c38de564/docs/engine-lab.md">评估条件</a></p>
+<p><strong>乐观上界 = min(P/F, B/M, L/N)</strong>　这是三类工作完全重叠时的资源约束。没有跨卡流量时去掉通信项。预填充按输入 token、解码按输出 token、训练按有效步各算一次。异构池按关键路径逐设备、逐链路计算。</p>
+<h3>一组可替换的算例</h3>
+<table><tr><th>项目</th><th>假设能力</th><th>每输出 token 的假设消耗</th><th>对应上界</th></tr><tr><td>算力</td><td>1,000 TFLOP/s</td><td>140 GFLOP</td><td>7,143 token/s</td></tr><tr><td>显存</td><td>3.2 TB/s</td><td>2.0 GB</td><td>1,600 token/s</td></tr><tr><td>通信</td><td>200 Gbit/s</td><td>20 MB</td><td>1,250 token/s</td></tr></table>
+<aside><h4>三项中取最低值　 /　token/s</h4><div class="bar"><span>算力</span><div><i style="width:100%"></i></div><b>7,143</b></div><div class="bar"><span>显存</span><div><i style="width:22.4%"></i></div><b>1,600</b></div><div class="bar"><span>通信</span><div><i style="width:17.5%"></i></div><b>1,250</b></div></aside>
+<p>算例使用十进制单位。若同口径有效吞吐为 1,000 token/s，上界达成率为 80%。只把可用链路翻倍，通信项变成 2,500，瓶颈移到显存，整体上界从 1,250 变成 1,600，只提高 28%。这些是假设参数，量纲可复核，不代表某款芯片实测。</p>
+<h3>何时值得拆分预填充与解码</h3>
+<p>以传统 GQA 为例。32 层、8 个 KV 头、头维度 128、每元素 2 字节，K 和 V 各一份。每 token 占 2 × 32 × 8 × 128 × 2 = 131,072 字节，8,192 token 正好 1 GiB。假设 200 Gbit/s 链路只有 70% 可用，完整迁移至少需要 61.4 ms。可用带宽减半就要 122.7 ms，尚未加入排队、同步和复制。</p>
+<p>仅当节省的排队和计算时间大于未隐藏的搬运与调度开销，且解码和训练时限仍满足，才考虑跨机分池。MLA、量化 KV、前缀复用和稀疏注意力必须改用实际搬运字节。模型加载还需单独计入共享文件系统的冷读与热身。</p>
+<h3>为什么局部优化会失效</h3>
+<p><a href="https://github.com/ascend-ai-ops/ascend-ai-ops/blob/8be28068507d4d40e3b6a0903fb6cdc8c38de564/docs/reentry.md">项目回流记录</a>中，B 机停止等待减少约 137 ms，进程关闭到复核入口的耗时却多约 139 ms，客户总等待只减少约 5.7 ms。两个样本不足以发布。相同原则适用于引擎，最终按整单收益决定是否放量。</p>
+</article><footer><span>技术评审　 /　 2026.12.27　　　点击青色文字查阅原始资料</span><b>06　/　08</b></footer></section>
+<section id="p7"><header><span><svg viewBox="0 0 30 25" aria-hidden="true"><path fill="#009383" d="M0 24 13 1h5L5 24z"/><path fill="#153c5a" d="M10 24 20 6l10 18h-6l-4-8-5 8z"/></svg>ASCEND AI OPS</span><b>推理性能研究　/　业务容量</b></header><article>
+<h2>把技术指标换成运营商业务容量</h2>
+<p>以下按天翼云类运营商设计，均为待客户校准的业务假设。客户资源、流量、成本和承诺期限以授权数据为准。<a href="https://github.com/ascend-ai-ops/ascend-ai-ops/blob/8be28068507d4d40e3b6a0903fb6cdc8c38de564/docs/operator-scope.md">运营范围</a></p>
+<table><tr><th>业务</th><th>订单怎样算完成</th><th>资源决策</th><th>拒绝条件</th></tr><tr><td>内部装维与客服助手</td><td>工单答复正确，首字、逐字、整单时延达标</td><td>保护小模型短问答，长文档异步分析</td><td>高优先工单超时或答复质量退步</td></tr><tr><td>外部模型 API</td><td>逐租户核对有效请求、输入输出、错误及取消</td><td>分服务等级排队，按模型长度和缓存亲和调度</td><td>某租户受损、重试重复计量</td></tr><tr><td>企业 Agent</td><td>多步工具链成功，权限、结果与费用一致</td><td>工具等待时释放计算，恢复时校验版本和授权</td><td>撤权后仍执行、同一工具重复写入</td></tr><tr><td>租赁算力与训练</td><td>保留卡时兑现，检查点可恢复，计费步不重复</td><td>保护租约，限制试验流量与跨机写盘</td><td>影响专属资源、恢复点丢失</td></tr><tr><td>网元、存储及共享文件系统</td><td>带宽、时延和数据版本满足业务路径</td><td>同看队列、丢包、读写尾时延与模型冷启动</td><td>拓扑映射不清或变更权限缺失</td></tr></table>
+<h3>容量与费用算例</h3>
+<p>假设目标每秒完成 120 个合格请求，平均输入 2,000、输出 500 token。组合负载下，单个八卡副本每秒可同时处理 60,000 个输入和 18,000 个输出 token。按请求长度相近、合格率 88%、预留 25% 估算。所有数字为教学假设。</p>
+<p>输入需要 240,000 token/s，输出需要 60,000 token/s。每副本原始能力受较小项限制，min(60,000 / 2,000, 18,000 / 500) = 30 请求/秒。折算后每副本可规划 19.8 个合格请求/秒，向上取整需要 7 个副本，再加 1 个故障备用，共 64 卡。</p>
+<div class="flow"><b>120 单/秒</b><em>→</em><b>7 个工作副本</b><em>→</em><b>1 个备用</b><em>→</em><b>共 64 卡</b></div>
+<p>若每卡小时假设 12 元，合计 768 元/小时，满目标时每千个合格请求约 1.78 元。费用仅含设备。上游网络、存储、主机、人力、空闲和重试按实际账单另核。若现场直接测得合格吞吐，不可再次乘合格率。分离部署则分别配置两池，并检查迁移链路。</p>
+<h3>经营报表该保留什么</h3>
+<p>按租户、任务和服务等级分别展示合格请求/卡时、每千合格请求成本、失败和取消占比、训练有效步与计量差异。Agent 报告每个成功业务任务的总费用，纳入多轮推理、缓存回源和工具重试。只看 token 数容易奖励冗长输出。</p>
+</article><footer><span>技术评审　 /　 2026.12.27　　　点击青色文字查阅原始资料</span><b>07　/　08</b></footer></section>
+<section id="p8"><header><span><svg viewBox="0 0 30 25" aria-hidden="true"><path fill="#009383" d="M0 24 13 1h5L5 24z"/><path fill="#153c5a" d="M10 24 20 6l10 18h-6l-4-8-5 8z"/></svg>ASCEND AI OPS</span><b>推理性能研究　/　项目进度</b></header><article>
+<h2>我们已有的证据与下一次验收</h2>
+<p><strong>当前能证明一笔 CPU 合成订单在故障与接管期间完成了交付。</strong> 还需要取得同条件的昇腾数据，才能回答每台机器卖多少并发、可以节约多少成本。<a href="https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52092437509">执行与审核</a> · <a href="https://github.com/ascend-ai-ops/ascend-ai-ops/blob/8be28068507d4d40e3b6a0903fb6cdc8c38de564/examples/order-52092437509/delivery.json">可复算回执</a></p>
+<table><tr><th>环节</th><th>本轮已观察</th><th>未覆盖</th></tr><tr><td>探查与准入</td><td>Linux 四核、内存和根目录空间、网口计数、主机启动摘要</td><td>设备控制协议、可用跨机带宽、真实故障域</td></tr><tr><td>调度和训推</td><td>CPU 模型 224 批，896 条命令中 872 条在 50 ms 内返回，输出全部正确</td><td>昇腾大模型、多节点异构调度与付费云</td></tr><tr><td>动态运维</td><td>Grafana 停顿、备用观测、旧授权拒绝、切换人工、审核回退</td><td>真实值班人员签批、跨场地控制面切换</td></tr><tr><td>经营闭环</td><td>4 步训练对账一致，输入 3,584、输出 1,792 token，重复投递未多记</td><td>客户账单、自动上线、可承诺的成本收益</td></tr></table>
+<div class="flow"><b>只读准入</b><em>→</em><b>控制切换</b><em>→</em><b>训练恢复</b><em>→</em><b>独立对账</b><em>→</em><b>暂缓调优</b></div>
+<p>接收端首个结果 P99 为 94.95 ms，整批 P99 为 143.27 ms。6 个迟到批次中，5 个主要耗时在发出之前。最慢一批 237.11 ms，两段计算总共约 1.56 ms。优先查请求排队和执行器调度，不能据此归咎于芯片。</p>
+<h3>只推进一条新的真实链路</h3>
+<div class="step"><b>01</b><span>让授权脱敏请求贯穿入口、引擎、租约和结算，绑定模型版本、输入输出长度、缓存命中、时延和成本。</span></div><div class="step"><b>02</b><span>采集链路、卡型、拓扑、共享卷冷读与训练进度。资源波动时先调度，保留租户权益和稳定窗口后再考虑试验。</span></div><div class="step"><b>03</b><span>在客户同意后按瓶颈选择一个改动。用相同业务轨迹、预算和未参与优化的留出样本评价。整单质量、尾时延、有效训练量、成本、计费和回退有任一硬约束失败，保留原方案。</span></div>
+<h3>双层 RSI 的边界</h3>
+<p>局部提案者可以更换缓存、路由、并行或算子策略。战略层可以改变选题顺序、提案方法和评测设计。固定原始任务、独立审核者和客户硬约束，对照两个提案者改进同一基线的结果。只有留出集上同等预算产生更多合格改进，才支持方法进步的判断。单次提速无法证明持续自加速。<a href="https://github.com/ascend-ai-ops/ascend-ai-ops/blob/8be28068507d4d40e3b6a0903fb6cdc8c38de564/docs/held-method.md">双层评测</a></p>
+<h3>复算与追溯</h3>
+<p>在总控仓运行 <code>python3 -B operator_entry.py</code> 即可离线校验 GitHub 订单。运行 <code>python3 tools/inference_frontier.py</code> 读取固定版本的公开汇总表和四份性能日志，输出带来源链接的 CSV。记录使用每个场景的原始系统吞吐，展示值按需四舍五入。<a href="https://github.com/ascend-ai-ops/ascend-ai-ops/blob/8be28068507d4d40e3b6a0903fb6cdc8c38de564/tools/inference_frontier.py">复算工具</a> · <a href="https://github.com/ascend-ai-ops/ascend-ai-ops/blob/8be28068507d4d40e3b6a0903fb6cdc8c38de564/docs/inference-frontier.csv">数据表</a></p>
+</article><footer><span>技术评审　 /　 2026.12.27　　　点击青色文字查阅原始资料</span><b>08　/　08</b></footer></section>
+<form id="calc" onsubmit="return false">
+<h2>业务容量与成本计算器</h2>
+<p>以一个同时承担输入和输出的副本为单位。单副本两项处理能力应取自同一混合负载。假设请求长度接近，预留和故障备用分开计算。表单只在本地计算，不向网络提交。</p>
+<div class="fields">
+<label>目标合格请求/秒<input name="q" type="number" step="any" min="0.001" value="120" required></label>
+<label>平均输入 token<input name="n" type="number" min="1" value="2000" required></label>
+<label>平均输出 token<input name="m" type="number" min="1" value="500" required></label>
+<label>副本输入 token/s<input name="p" type="number" step="any" min="0.001" value="60000" required></label>
+<label>副本输出 token/s<input name="d" type="number" step="any" min="0.001" value="18000" required></label>
+<label>合格率 %<input name="pass" type="number" step="any" min="0.001" max="100" value="88" required></label>
+<label>容量预留 %<input name="reserve" type="number" step="any" min="0" max="99.99" value="25" required></label>
+<label>每副本卡数<input name="k" type="number" min="1" value="8" required></label>
+<label>备用副本<input name="spare" type="number" min="0" value="1" required></label>
+<label>每卡小时成本（元）<input name="price" type="number" min="0" step="any" value="12" required></label>
+<label>其他每小时费用（元）<input name="extra" type="number" step="any" min="0" value="0" required></label>
+</div>
+<output id="result" aria-live="polite"></output>
+<p>如果输入已按合格吞吐统计，请把合格率设为 100%。本页不模拟排队、异构副本、分池传输和突发流量，结果适合初估。报告第七页保留原始算例。</p>
+<button type="reset">还原报告算例</button></form>
+<script>
+const form=document.getElementById("calc")
+function update(){
+ const output=document.getElementById("result")
+ if(!form.checkValidity()){output.textContent="请检查必填项及数值范围。";return}
+ const {q,n,m,p,d,pass,reserve,k,spare,price,extra}=Object.fromEntries([...new FormData(form)].map(([key,value])=>[key,Number(value)]))
+ const a=p/n,b=d/m, rate=Math.min(a,b)*pass/100*(1-reserve/100), count=Math.ceil(q/rate),cards=(count+spare)*k, cost=cards*price+extra
+ if(!Number.isSafeInteger(cards)||!Number.isFinite(cost)){output.textContent="数值过大，请核对单位。";return}
+ output.textContent=(a<b?"输入受限":a>b?"输出受限":"两项均衡")+"　·　每副本 "+rate.toFixed(2)+" 合格请求/秒　·　工作 "+count+" 组，备用 "+spare+" 组，共 "+cards+" 卡。每小时 "+cost.toFixed(2)+" 元，每千合格请求 "+(cost/(3600*q)*1000).toFixed(2)+" 元。"
+}
+form.addEventListener("input",update)
+form.addEventListener("reset",()=>setTimeout(update,0))
+update()
+</script>
+
+<script>
+function fit(){document.querySelectorAll('section').forEach(s=>{
+ const a=s.querySelector('article'),ft=s.querySelector('footer')
+ if(window.innerWidth<795 || matchMedia('print').matches)return
+ let v=16.5
+ do{a.style.fontSize=v+'px';v-=0.12}while(a.getBoundingClientRect().bottom>ft.getBoundingClientRect().top-15 && v>11)
+})}
+fit();document.fonts.ready.then(fit);window.addEventListener('beforeprint',fit);window.addEventListener('resize',fit)
+</script></html>
