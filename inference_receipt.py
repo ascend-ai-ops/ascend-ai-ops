@@ -84,3 +84,29 @@ def review(data, run):
     return dict(model=model, batches=n, commands=4*n, input_tokens=16*n, output_tokens=8*n,
                 p99_ms={k:p99(v) for k,v in durations.items()}, synthetic_deadline_ms=PERIOD/1e6,
                 on_time_commands=on_time, duplicate_charge=0, scope="local-ray-client")
+
+
+def proposal(data, receipt):
+    """Identify the dominant observed span per late batch, without assigning causal blame."""
+    from collections import Counter
+    dominant = Counter()
+    slowest = None
+    for api, (a,b) in zip(data["api"], data["inference"]["events"]):
+        seq, _, due, sent, begin, end, done, _ = api
+        if done-due <= PERIOD:
+            continue
+        spans = dict(before_send=sent-due, first_dispatch=begin-sent, first_compute=a[3]-begin,
+                     first_return=a[4]-a[3], next_dispatch=b[2]-a[4], next_compute=end-b[2],
+                     last_return=done-end)
+        require(sum(spans.values()) == done-due and min(spans.values()) >= 0, "missing clock segment")
+        key = max(spans, key=spans.get)
+        dominant[key] += 1
+        if slowest is None or slowest["elapsed_ns"] < done-due:
+            slowest = dict(batch=seq, elapsed_ns=done-due, spans_ns=spans)
+    usage = receipt["inference"]
+    missed = usage["commands"]-usage["on_time_commands"]
+    require(missed == 4*sum(dominant.values()), "unclassified commands")
+    return dict(late_commands=missed, dominant_late_batches=dict(dominant), slowest=slowest,
+                alarm_headroom_ms=round(250-receipt["max_alarm_ms"],6),
+                investigate=dominant.most_common(1)[0][0] if dominant else None,
+                automatic_action=False)

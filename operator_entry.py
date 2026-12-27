@@ -88,11 +88,15 @@ def review():
     require(report["lab_accepted"], "protection deadline missed")
 
 
-def retained():
+def retained(run="52092437509"):
     """Use the exact independent receipt, never treat local replay as fresh site authority."""
-    folder = Path(__file__).with_name("examples") / "order-52090489318"
+    pins = {
+        "52090489318": "b859b967b399cf7d226f1d01b970380334bf636ea2f35057f14f1f9f1bf95b3e",
+        "52092437509": "38f82ed050a6934b6da7ace35ab59267e37f167c4e0f9c6c20d2e61377e81dd3",
+    }
+    folder = Path(__file__).with_name("examples") / ("order-"+run)
     receipt = (folder / "delivery.json").read_bytes()
-    require(sha256(receipt).hexdigest() == "b859b967b399cf7d226f1d01b970380334bf636ea2f35057f14f1f9f1bf95b3e",
+    require(sha256(receipt).hexdigest() == pins[run],
             "unrecognized receipt")
     expected = json.loads(receipt)
     inputs = {name: (folder / (name+".json")).read_bytes() for name in ("order", "admission")}
@@ -100,8 +104,14 @@ def retained():
             "order/admission changed")
     report = delivery(json.loads(inputs["order"]), expected["revision"], expected["run"],
                       json.loads(inputs["admission"]))
+    analysis = None
+    if "inference" in expected:
+        from inference_receipt import review as review_inference, proposal
+        order = json.loads(inputs["order"])
+        report["inference"] = review_inference(order, report["run"])
+        analysis = proposal(order, report)
     require(report == expected and report["lab_accepted"], "receipt differs from independent review")
-    print(json.dumps(dict(replayed=True, original_delivery=report, live_authority=False,
+    print(json.dumps(dict(replayed=True, original_delivery=report, live_authority=False, analysis=analysis,
                           engine_trial="hold", missing=["pool_history", "usable_link_gbps",
                           "experiment_authorization", "model_profile"]), indent=2))
 
@@ -115,6 +125,8 @@ def replay():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] not in ([], ["run"], ["review"], ["legacy"]):
-        raise SystemExit("usage: operator_entry.py [run|review|legacy]")
-    {"run": collect, "review": review, "legacy": replay, "replay": retained}[sys.argv[1] if len(sys.argv)>1 else "replay"]()
+    if sys.argv[1:] not in ([], ["run"], ["review"], ["first"], ["legacy"]):
+        raise SystemExit("usage: operator_entry.py [run|review|first|legacy]")
+    commands = {"run": collect, "review": review, "legacy": replay,
+                "first": lambda: retained("52090489318"), "replay": retained}
+    commands[sys.argv[1] if len(sys.argv)>1 else "replay"]()

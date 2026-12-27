@@ -1,6 +1,6 @@
 # Ascend AI Ops · 联调与验证记录
 
-[现场准入与订单交付](docs/operator-entry.md)已通过一次跨仓 CPU 演练。执行 `python3 -B operator_entry.py` 复算同机绑定、告警、撤权、人工回退和四步模拟对账。尚无实机引擎试验许可。
+[现场准入与订单交付](docs/operator-entry.md)已通过两种跨仓 CPU 链路。最新一次保护告警余量仅 3.055 ms，普通请求按合成门槛有 24 条迟到。执行 `python3 -B operator_entry.py` 复算同机绑定、告警、撤权、人工回退和四步模拟对账。尚无实机引擎试验许可。
 
 [回流时的训练槽转交](docs/reentry.md)用 `python3 -B reentry_evidence.py` 核对两机四次回流、七段用时和计量。两机分别提前约 51 和 6 毫秒交付结果，监控确认空闲均变晚。
 
