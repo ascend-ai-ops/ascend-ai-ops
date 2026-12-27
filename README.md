@@ -12,6 +12,8 @@
 
 </div>
 
+**[一笔订单从现场探查到对账](docs/operator-entry.md)**　·　[运行一次 CPU 演练](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/operator-entry.yml)
+
 ## 七层架构
 
 沿业务路径核对网络、数据和计算依赖。各域按本地权限运行，统一审核服务质量、恢复能力与成本。[双层 RSI 留出实验](docs/held-method.md)比较了两种提案方法，保留原策略。网元与存储设备尚未接入客户现场。

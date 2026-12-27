@@ -1,0 +1,96 @@
+"""One synthetic tenant order. Replay by default, new runs only in the public CPU workflow."""
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+from alarm_review import require
+from inflight_review import audit
+from site_probe import read_site
+
+PINS = {"ray-source": "b03b26af4bcfdb02ccf431b1e0574b4e1805fc9a",
+        "serving-source": "fa951f87b014aa2045694051c9488ce3c5fba8e6"}
+LAB = "ascend-ai-ops/ascend-ai-ops"
+GIB = 1024**3
+
+
+def identity():
+    env = os.environ
+    require(env.get("GITHUB_REPOSITORY") == LAB and env.get("GITHUB_REF") == "refs/heads/codex/platform"
+            and env.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+            and env.get("RUNNER_ENVIRONMENT") == "github-hosted", "public lab only")
+    return env["GITHUB_SHA"], env["GITHUB_RUN_ID"] + "-" + env["GITHUB_RUN_ATTEMPT"]
+
+
+def admission(site):
+    require(site["mapping"] == "unverified" and site["mode"] == "hold" and site["write_allowed"] is False,
+            "external operations forbidden")
+    require(site["cpus"] >= 2 and site["available_ram"] >= 7*GIB
+            and site["available_bytes"] >= 8*GIB and site["available_inodes"] >= 50000
+            and site["interfaces"].get("up", 0) > 0, "insufficient isolated lab capacity")
+
+
+def collect():
+    revision, run = identity()
+    sources = {folder: subprocess.check_output(["git", "-C", folder, "rev-parse", "HEAD"],
+                                               text=True).strip() for folder in PINS}
+    require(sources == PINS, "checkout mismatch")
+    memory = next(line for line in Path("/proc/meminfo").read_text().splitlines() if line.startswith("MemAvailable:"))
+    site = dict(read_site(), cpus=len(os.sched_getaffinity(0)), available_ram=int(memory.split()[1])*1024,
+                boot=sha256(Path("/proc/sys/kernel/random/boot_id").read_bytes()).hexdigest(),
+                revision=revision, run=run, sources=sources)
+    Path("admission.json").write_text(json.dumps(site, sort_keys=True))
+    admission(site)
+    require(not Path("order.json").exists(), "stale receipt")
+    subprocess.run(["bash", "order.sh"], check=True,
+                   env=dict(os.environ, ORDER_OUTAGE="2", INFLIGHT="1", STOP_PATH="parallel",
+                            METER_LAYOUT="", SLOT_TRIAL="0", SLOT_SITE=""))
+
+
+def delivery(order, revision, run, site=None):
+    if site is not None:
+        admission(site)
+        require(site["revision"] == revision and site["run"] == run and site["sources"] == PINS
+                and site["boot"] == order["state_audit"]["machine"]["boot"], "site/order mismatch")
+    r = audit(order, revision, run, "parallel")
+    require(r["billing"] == ["pending", "pending", "matched", "matched"]
+            and r["training_units"] == 4 and r["projected_once"] and r["deployment_candidates"] == 1
+            and r["applied"] == 0 and r["release"] is False, "unsettled order")
+    return dict(evidence="github-cpu" if site else "archive-only", run=run, revision=revision,
+                site_bound=site is not None, order=r["order"], max_alarm_ms=max(r["alarm_ns"])/1e6,
+                late=r["late"], billed_steps=r["training_units"], synthetic_bill=r["billing"][-1],
+                policy_path=[e["name"] for e in order["order"]["events"]],
+                final_policy=order["order"]["events"][-1]["snapshot"], api_p95_ms=r["api_p95_ns"]/1e6,
+                placement_candidates=r["deployment_candidates"], applied=r["applied"],
+                release=False, lab_accepted=site is not None and r["late"] == 0)
+
+
+def review():
+    revision, run = identity()
+    inputs = {k: Path(k + ".json").read_bytes() for k in ("order", "admission")}
+    report = delivery(json.loads(inputs["order"]), revision, run, json.loads(inputs["admission"]))
+    report["sha256"] = {k: sha256(v).hexdigest() for k, v in inputs.items()}
+    Path("delivery.json").write_text(json.dumps(report, indent=2) + "\n")
+    print(json.dumps(report))
+    with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+        print("## 运营商 CPU 合成订单", report["order"], file=f)
+        print(f"现场绑定通过。保护告警最长 {report['max_alarm_ms']:.2f} ms，超时 {report['late']}。"
+              f"模拟对账 {report['synthetic_bill']}，计费 {report['billed_steps']} 步。"
+              "人工审核后退回 v1。一个候选，未部署。", file=f)
+    require(report["lab_accepted"], "protection deadline missed")
+
+
+def replay():
+    from reentry_evidence import load, PIN, REV, RUN
+    from cut_review import fingerprint
+    records = load()
+    require(fingerprint(records) == PIN, "archive changed")
+    print(json.dumps({k: delivery(v, REV, RUN+"-1") for k,v in records.items()}, indent=2))
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] not in ([], ["run"], ["review"]):
+        raise SystemExit("usage: operator_entry.py [run|review]")
+    {"run": collect, "review": review, "replay": replay}[sys.argv[1] if len(sys.argv)>1 else "replay"]()
