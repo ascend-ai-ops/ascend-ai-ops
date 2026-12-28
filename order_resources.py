@@ -309,4 +309,11 @@ def assess(site, order, report, hashes, evidence):
         version["handoff"] = version.pop("next_action")
         resources["training_relay"] = relay
         resources["next_action"] = relay["next_action"]
+    if resources["next_action"] == "review_shared_pool_standby":
+        from shared_pool_standby import review as review_standby
+        relay = resources["training_relay"]
+        standby = review_standby(order, resources)
+        relay["handoff"] = relay.pop("next_action")
+        resources["shared_pool_standby"] = standby
+        resources["next_action"] = standby["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)

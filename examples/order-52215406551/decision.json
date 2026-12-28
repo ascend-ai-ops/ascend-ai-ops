@@ -21,6 +21,7 @@
     "checkpoint_manual_review": "defer",
     "checkpoint_object_version": "defer",
     "training_relay": "defer",
+    "shared_pool_standby": "defer",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -52,6 +53,7 @@
     "checkpoint_manual_review": "hold",
     "checkpoint_object_version": "hold",
     "training_relay": "hold",
+    "shared_pool_standby": "retain_online",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -59,7 +61,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_shared_pool_standby"
+    "next_action": "review_takeover_dispatch"
   },
   "matched_conditions": {
     "model": true,
@@ -824,7 +826,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_shared_pool_standby",
+    "next_action": "review_takeover_dispatch",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -3173,7 +3175,309 @@
         "reserved_ns": 46262122905,
         "first_readback_ns": 136909317
       },
-      "next_action": "review_shared_pool_standby"
+      "handoff": "review_shared_pool_standby"
+    },
+    "shared_pool_standby": {
+      "order": {
+        "run": "52215406551-1",
+        "actor": "174",
+        "arrivals": {
+          "before_takeover": {
+            "commands": 56,
+            "on_time": 56,
+            "input_tokens": 224,
+            "output_tokens": 112,
+            "max_latency_ns": 3754817,
+            "completed_in_phase": 56
+          },
+          "manual": {
+            "commands": 312,
+            "on_time": 312,
+            "input_tokens": 1248,
+            "output_tokens": 624,
+            "max_latency_ns": 5899995,
+            "completed_in_phase": 312
+          },
+          "after_rollback": {
+            "commands": 168,
+            "on_time": 168,
+            "input_tokens": 672,
+            "output_tokens": 336,
+            "max_latency_ns": 4828137,
+            "completed_in_phase": 168
+          }
+        },
+        "manual_bounds_ns": [
+          95870136789,
+          99761439779
+        ],
+        "protected_requests": 2,
+        "protected_margin_ns": 241747124,
+        "extra_slots": 0,
+        "decision": "retain_online",
+        "reserve": false,
+        "missing": [
+          "standby_authority",
+          "priority_mapping",
+          "recovery_deadline",
+          "equivalent_serving_capacity"
+        ]
+      },
+      "reference": {
+        "source": {
+          "run": "51420613486",
+          "revision": "057e8e2aa609097636bb9383f2064505e325748b",
+          "sha256": "539eabdcb7f5b634896c8afa5ecad8f82b4aeb229ea70d7e3365290ab8e5ecf3"
+        },
+        "release": false,
+        "status": "verified_cpu_development_only",
+        "sites": {
+          "a": {
+            "cpu": "AMD EPYC 9V45 96-Core Processor",
+            "cpu_max": "200000 100000",
+            "same_cpu_label": true,
+            "same_boot": false
+          },
+          "b": {
+            "cpu": "AMD EPYC 9V74 80-Core Processor",
+            "cpu_max": "200000 100000",
+            "same_cpu_label": false,
+            "same_boot": false
+          }
+        },
+        "limits_ns": {
+          "batch": 25000000,
+          "priority": 100000000,
+          "recovery": 150000000
+        },
+        "control": "demand",
+        "totals": {
+          "demand": {
+            "batches": 9907,
+            "before_miss": 0,
+            "billed": 56,
+            "extra": 3999,
+            "first_ns": 3812516956,
+            "idle_ns": 0,
+            "late": 12,
+            "miss": 800,
+            "priority": 627,
+            "recoveries": 12,
+            "screen_cpu_ns": 2762771591,
+            "updates": 24,
+            "urgent_miss": 1,
+            "wasted_cpu_ns": 0,
+            "windows": 16,
+            "first_ms": 317.7
+          },
+          "reserve": {
+            "batches": 9907,
+            "before_miss": 780,
+            "billed": 56,
+            "extra": 2044,
+            "first_ns": 596822633,
+            "idle_ns": 9571271664,
+            "late": 0,
+            "miss": 1163,
+            "priority": 627,
+            "recoveries": 12,
+            "screen_cpu_ns": 3425820597,
+            "updates": 24,
+            "urgent_miss": 1,
+            "wasted_cpu_ns": 813005532,
+            "windows": 16,
+            "first_ms": 49.7
+          },
+          "screen": {
+            "batches": 9907,
+            "before_miss": 242,
+            "billed": 56,
+            "extra": 4215,
+            "first_ns": 511262420,
+            "idle_ns": 0,
+            "late": 0,
+            "miss": 413,
+            "priority": 627,
+            "recoveries": 12,
+            "screen_cpu_ns": 3314325567,
+            "updates": 24,
+            "urgent_miss": 4,
+            "wasted_cpu_ns": 801245850,
+            "windows": 16,
+            "first_ms": 42.6
+          }
+        },
+        "manual": {
+          "demand": {
+            "windows": 4,
+            "updates": 0,
+            "billed": 8,
+            "screen_cpu_ns": 0,
+            "idle_ns": 0
+          },
+          "screen": {
+            "windows": 4,
+            "updates": 0,
+            "billed": 8,
+            "screen_cpu_ns": 801245850,
+            "idle_ns": 0
+          },
+          "reserve": {
+            "windows": 4,
+            "updates": 0,
+            "billed": 8,
+            "screen_cpu_ns": 813005532,
+            "idle_ns": 2477809550
+          }
+        },
+        "decisions": {
+          "screen": {
+            "decision": "reject",
+            "vetoes": [
+              {
+                "group": "b/manual",
+                "metric": "miss",
+                "demand": 0,
+                "proposed": 163
+              },
+              {
+                "group": "b/manual",
+                "metric": "urgent_miss",
+                "demand": 0,
+                "proposed": 4
+              }
+            ]
+          },
+          "reserve": {
+            "decision": "reject",
+            "vetoes": [
+              {
+                "group": "b/peak",
+                "metric": "miss",
+                "demand": 489,
+                "proposed": 1010
+              },
+              {
+                "group": "b/surge",
+                "metric": "urgent_miss",
+                "demand": 0,
+                "proposed": 1
+              }
+            ]
+          }
+        },
+        "priority_timing": {
+          "during_control": 6,
+          "late_by_release": 5,
+          "late_at_admission": 6,
+          "manual_late_at_admission": 4
+        },
+        "priority_misses": [
+          {
+            "key": "51420613486-1/b/0/demand",
+            "group": "b/quiet",
+            "batch": 112,
+            "arm": "demand",
+            "paired_latency_ns": {
+              "demand": 116408440,
+              "reserve": 1627884,
+              "screen": 21687606
+            },
+            "to_admission_ns": 108845384,
+            "admission_to_start_ns": 6301683,
+            "execution_ns": 1261373,
+            "control_interval_ns": 178044882,
+            "due_to_release_ns": 106231976,
+            "late_at_admission": true
+          },
+          {
+            "key": "51420613486-1/b/2/reserve",
+            "group": "b/surge",
+            "batch": 400,
+            "arm": "reserve",
+            "paired_latency_ns": {
+              "reserve": 115590002,
+              "screen": 2974747,
+              "demand": 2473391
+            },
+            "to_admission_ns": 111423172,
+            "admission_to_start_ns": 2876896,
+            "execution_ns": 1289934,
+            "control_interval_ns": 113853904,
+            "due_to_release_ns": 110813984,
+            "late_at_admission": true
+          },
+          {
+            "key": "51420613486-1/b/7/screen",
+            "group": "b/manual",
+            "batch": 416,
+            "arm": "screen",
+            "paired_latency_ns": {
+              "reserve": 1710036,
+              "demand": 1678539,
+              "screen": 171984955
+            },
+            "to_admission_ns": 165971035,
+            "admission_to_start_ns": 4484573,
+            "execution_ns": 1529347,
+            "control_interval_ns": 185737706,
+            "due_to_release_ns": 162363671,
+            "late_at_admission": true
+          },
+          {
+            "key": "51420613486-1/b/7/screen",
+            "group": "b/manual",
+            "batch": 432,
+            "arm": "screen",
+            "paired_latency_ns": {
+              "reserve": 1534318,
+              "demand": 2008763,
+              "screen": 153530378
+            },
+            "to_admission_ns": 145903326,
+            "admission_to_start_ns": 6235043,
+            "execution_ns": 1392009,
+            "control_interval_ns": 185737706,
+            "due_to_release_ns": 137441671,
+            "late_at_admission": true
+          },
+          {
+            "key": "51420613486-1/b/7/screen",
+            "group": "b/manual",
+            "batch": 448,
+            "arm": "screen",
+            "paired_latency_ns": {
+              "reserve": 1667061,
+              "demand": 1680051,
+              "screen": 132650580
+            },
+            "to_admission_ns": 125026292,
+            "admission_to_start_ns": 5981651,
+            "execution_ns": 1642637,
+            "control_interval_ns": 185737706,
+            "due_to_release_ns": 112939671,
+            "late_at_admission": true
+          },
+          {
+            "key": "51420613486-1/b/7/screen",
+            "group": "b/manual",
+            "batch": 464,
+            "arm": "screen",
+            "paired_latency_ns": {
+              "reserve": 1750314,
+              "demand": 1679553,
+              "screen": 110638404
+            },
+            "to_admission_ns": 103699981,
+            "admission_to_start_ns": 5554527,
+            "execution_ns": 1383896,
+            "control_interval_ns": 185737706,
+            "due_to_release_ns": 87794671,
+            "late_at_admission": true
+          }
+        ]
+      },
+      "next_action": "review_takeover_dispatch"
     }
   },
   "engine_trial": "hold",
