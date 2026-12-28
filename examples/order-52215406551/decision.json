@@ -32,6 +32,7 @@
     "remote_post": "defer",
     "returned_slot": "defer",
     "slot_reentry": "defer",
+    "slot_reclaim": "defer",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -74,6 +75,7 @@
     "remote_post": "hold",
     "returned_slot": "hold",
     "slot_reentry": "hold",
+    "slot_reclaim": "hold",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -81,7 +83,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_slot_reclaim"
+    "next_action": "review_checkpoint_publication"
   },
   "matched_conditions": {
     "model": true,
@@ -205,35 +207,55 @@
           "returning": 0,
           "spare": 0,
           "action": "hold",
-          "reviewable_slots": 0
+          "reviewable_slots": 0,
+          "training": {
+            "action": "wait_for_return"
+          }
         },
         "takeover": {
           "free": 1,
           "returning": 0,
           "spare": 0,
           "action": "hold",
-          "reviewable_slots": 0
+          "reviewable_slots": 0,
+          "training": {
+            "action": "wait_for_return"
+          }
         },
         "telemetry_restored": {
           "free": 2,
           "returning": 1,
           "spare": 0,
           "action": "hold",
-          "reviewable_slots": 0
+          "reviewable_slots": 0,
+          "training": {
+            "action": "reserve"
+          }
         },
         "reviewed": {
           "free": 2,
           "returning": 1,
           "spare": 0,
           "action": "hold",
-          "reviewable_slots": 0
+          "reviewable_slots": 0,
+          "training": {
+            "action": "reserve"
+          }
         },
         "rollback": {
           "free": 2,
           "returning": 1,
           "spare": 0,
           "action": "capacity",
-          "reviewable_slots": 0
+          "reviewable_slots": 0,
+          "training": {
+            "action": "resume",
+            "epoch": 5,
+            "from_step": 2,
+            "source_sha256": "dba05f54fc9a6d87b991a9be516e7543ab8bdcad936209d82a565fd743007fe6",
+            "next_step": 3,
+            "prepared_committed": false
+          }
         },
         "resumed": {
           "free": 1,
@@ -862,7 +884,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_slot_reclaim",
+    "next_action": "review_checkpoint_publication",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -5147,7 +5169,172 @@
           }
         }
       },
-      "next_action": "review_slot_reclaim"
+      "handoff": "review_slot_reclaim"
+    },
+    "slot_reclaim": {
+      "order": {
+        "run": "52215406551-1",
+        "decision": "hold",
+        "issue_lease": false,
+        "completed_step": 4,
+        "customer_units": 4,
+        "peer_exit_free": [
+          1.0,
+          0,
+          0
+        ],
+        "training_exit_free": [
+          2.0,
+          1.0,
+          0
+        ],
+        "observation_gap_ns": 1854830124,
+        "early_lease": "held",
+        "stale_read": "denied",
+        "resume_frame": "rollback",
+        "first_resumed_step": 3,
+        "owner": "302",
+        "epoch": 5,
+        "reversed_event": "step-3",
+        "correction_event": "cancel",
+        "credited_event": "replacement",
+        "same_step_digest": true
+      },
+      "reference": {
+        "source": {
+          "run": "51050542272",
+          "revision": "dde3d879cc09c21ad5f731710797ef3e0a8dcb5e",
+          "archive_sha256": "4b509936c3a90289447cf68046d09b14e2ba1280aea9fca2a572b2e0ab8b9e3f"
+        },
+        "release": false,
+        "status": "verified_isolated_cpu_replay",
+        "cluster_cpu": 1.0,
+        "cases": {
+          "stop": {
+            "terminal": "denied",
+            "old_lease": [
+              "159",
+              1,
+              "released"
+            ],
+            "new_lease": [
+              "196",
+              3,
+              "released"
+            ],
+            "prepared_step": 3,
+            "cpu_free_ns": 112525753,
+            "process_gone_ns": 468507755,
+            "joint_observation_ns": 468507755,
+            "premature_by_ns": 355982002,
+            "early_lease_blocked": true,
+            "stale_read": "denied",
+            "recovery": {
+              "from_step": 2,
+              "source_sha256": "dba05f54fc9a6d87b991a9be516e7543ab8bdcad936209d82a565fd743007fe6",
+              "next_step": 3,
+              "prepared_committed": false
+            },
+            "resumed": [
+              3,
+              4
+            ],
+            "effective_steps": 4,
+            "simulated_meter": {
+              "scope": "51050542272/stop",
+              "initial": "matched",
+              "after_late": "pending",
+              "reverse": "old-meter",
+              "retained_event": "item-3",
+              "retained_owner": "196",
+              "after_replay": "matched",
+              "net_units": 4
+            }
+          },
+          "crash": {
+            "terminal": "actor_lost",
+            "old_lease": [
+              "232",
+              1,
+              "released"
+            ],
+            "new_lease": [
+              "258",
+              3,
+              "released"
+            ],
+            "prepared_step": 3,
+            "cpu_free_ns": 78554176,
+            "process_gone_ns": 28148809,
+            "joint_observation_ns": 78554176,
+            "premature_by_ns": 50405367,
+            "early_lease_blocked": true,
+            "stale_read": "denied",
+            "recovery": {
+              "from_step": 2,
+              "source_sha256": "dba05f54fc9a6d87b991a9be516e7543ab8bdcad936209d82a565fd743007fe6",
+              "next_step": 3,
+              "prepared_committed": false
+            },
+            "resumed": [
+              3,
+              4
+            ],
+            "effective_steps": 4,
+            "simulated_meter": {
+              "scope": "51050542272/crash",
+              "initial": "matched",
+              "after_late": "pending",
+              "reverse": "old-meter",
+              "retained_event": "item-3",
+              "retained_owner": "258",
+              "after_replay": "matched",
+              "net_units": 4
+            }
+          },
+          "lost": {
+            "terminal": "actor_lost",
+            "old_lease": [
+              "285",
+              1,
+              "released"
+            ],
+            "new_lease": [
+              "312",
+              3,
+              "released"
+            ],
+            "prepared_step": 3,
+            "cpu_free_ns": 117444416,
+            "process_gone_ns": 473534356,
+            "joint_observation_ns": 473534356,
+            "premature_by_ns": 356089940,
+            "early_lease_blocked": true,
+            "stale_read": "denied",
+            "recovery": {
+              "from_step": 3,
+              "source_sha256": "f086a9362335d9f2ff357f7d001a925845a6cb2f5d7e63b2431531ed8c238679",
+              "next_step": 4,
+              "prepared_committed": true
+            },
+            "resumed": [
+              4
+            ],
+            "effective_steps": 4,
+            "simulated_meter": {
+              "scope": "51050542272/lost",
+              "initial": "pending",
+              "after_late": "pending",
+              "reverse": "item-3",
+              "retained_event": "old-meter",
+              "retained_owner": "285",
+              "after_replay": "matched",
+              "net_units": 4
+            }
+          }
+        }
+      },
+      "next_action": "review_checkpoint_publication"
     }
   },
   "engine_trial": "hold",

@@ -167,6 +167,7 @@ def decision():
         remote = item["resources"].get("remote_post")
         returned = item["resources"].get("returned_slot")
         reentry = item["resources"].get("slot_reentry")
+        reclaim = item["resources"].get("slot_reclaim")
         matched = (training["status"] == "matched" and training["net_units"] == report["billed_steps"]
                    and not usage["duplicate_charge"])
         passed = (report["lab_accepted"] and report["late"] == 0 and matched
@@ -198,6 +199,7 @@ def decision():
                     remote_post=remote["order"]["decision"] if remote else "defer",
                     returned_slot=returned["order"]["decision"] if returned else "defer",
                     slot_reentry=reentry["order"]["decision"] if reentry else "defer",
+                    slot_reclaim=reclaim["order"]["decision"] if reclaim else "defer",
                     all_tool_requests_confirmed=item["resources"]["tool_review"]["all_confirmed"],
                     deployment=plan["dependencies"]["deployment"], plan_sha256=plan["plan_sha256"],
                     engine_recommendation=item["resources"].get("engine_comparison", {}).get("recommendation", "defer"),

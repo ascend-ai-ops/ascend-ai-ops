@@ -5,7 +5,7 @@ from alarm_review import require
 from campaign import Pool, Trial, admit, ceiling
 from fallback_dispatch import review as review_fallback
 from order_planning import confirmed_after_return
-from placement_handoff import review as review_candidate, training_return
+from placement_handoff import replacement_plan, review as review_candidate, training_return
 from pool_review import LIMIT, RESOURCES
 from tenant_drill import CLOSEOUT_RECEIPTS, JOB, reconcile
 from tool_receipts import review as review_tools
@@ -50,8 +50,15 @@ def placement(site, order, report, admission):
         require(action == recorded and confirmed == row["steady"], "placement replay mismatch")
         decisions[row["name"]] = dict(free=free, returning=returning, spare=spare, action=action,
                                       reviewable_slots=reviewable)
+        if order["inflight"]["intake"]["durable"] <= row["start"] < admission["trainer_active_ns"]:
+            decisions[row["name"]]["training"] = replacement_plan(order, row, admission, allowed, PROTECTED_CPU_SLOTS)
         if action == "candidate":
             candidates.append(review_candidate(site, order, report, row["name"]))
+    starts = [d["training"] for d in decisions.values() if d.get("training", {}).get("action") == "resume"]
+    first = order["canary"][0]
+    require(len(starts) == 1 and starts[0]["epoch"] == admission["epoch"]
+            and starts[0]["next_step"] == first["step"] and starts[0]["source_sha256"] == first["source"]
+            and first["owner"] == admission["owner"], "unconfirmed replacement or wrong checkpoint")
     require(len(candidates) == report["placement_candidates"], "candidate count")
     return dict(logical_capacity=dict(zip(RESOURCES, order["capacity"])),
                 protected_cpu_slots=PROTECTED_CPU_SLOTS, decisions=decisions, training_return=returned,
@@ -388,4 +395,11 @@ def assess(site, order, report, hashes, evidence):
         returned["handoff"] = returned.pop("next_action")
         resources["slot_reentry"] = reentry
         resources["next_action"] = reentry["next_action"]
+    if resources["next_action"] == "review_slot_reclaim":
+        from order_slot_reclaim import review as review_reclaim
+        reclaim = review_reclaim(order, resources)
+        reentry = resources["slot_reentry"]
+        reentry["handoff"] = reentry.pop("next_action")
+        resources["slot_reclaim"] = reclaim
+        resources["next_action"] = reclaim["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)

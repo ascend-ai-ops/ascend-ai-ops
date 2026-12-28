@@ -5,6 +5,38 @@ from planning_review import DEPLOY, identity
 from pool_review import RESOURCES, ready
 
 
+def resume_point(lease, committed, prepared, *, returned):
+    """Use only the outgoing writer's durable prefix, never its last RPC result."""
+    owner, epoch, state = lease
+    if not returned or state != "released" or not committed:
+        return None
+    require(all(row[:3] == [i, owner, epoch] for i, row in enumerate(committed, 1))
+            and len(committed) in (prepared-1, prepared), "ambiguous interrupted progress")
+    step, _, _, digest = committed[-1]
+    return dict(from_step=step, source_sha256=digest, next_step=step+1, prepared_committed=step == prepared)
+
+
+def replacement_plan(order, row, admission, allowed, protected):
+    """Replay the shared-pool decision using observations visible at this planning frame."""
+    now = row["start"]
+    old = order["leases"][0]
+    observations = [s for s in order["states"] if s["owner"] == old[0] and s["at"] <= now]
+    # pool_live closes the old lease after joint observation and before the moving dispatch.
+    moving, = [c["due"] for c in order["primary_checks"] if c["phase"] == "moving"]
+    if (not observations or not ready(observations[-1], old[0]) or not observations[-1]["service_alive"]
+            or not observations[-1]["at"] < moving <= now or old[2] != "released"):
+        return dict(action="wait_for_return")
+    if not row["returning"] or row["free"][0] <= protected or row["free"][1:] != [1, 0]:
+        return dict(action="hold")
+    if not allowed or now < admission["auto_restored_ns"] or row["policy"][3] <= old[1]:
+        return dict(action="reserve")
+    prefix = [s for s in order["steps"] if s[1:3] == old[:2]]
+    point = resume_point(old, prefix, order["inflight"]["attempt"]["step"], returned=True)
+    if point is None:
+        return dict(action="hold")
+    return dict(action="resume", epoch=row["policy"][3], **point)
+
+
 def training_return(order):
     """Locate the last trainer's return, not the identical free vector before reentry."""
     step, owner, epoch, digest = order["steps"][-1]
