@@ -9,16 +9,12 @@
 +
  static PyObject *i32_str = nullptr;
  static PyObject *i64_str = nullptr;
-@@ -137,6 +138,7 @@
--
-+
+@@ -138,4 +139,5 @@
    try {
      torch_tensor_cls = import_from("torch", "Tensor");
 +    torch_parameter_cls = import_from("torch.nn", "Parameter");
    } catch (py::error_already_set &e) {
    }
--
-+
 @@ -570,7 +572,52 @@
    return PyTuple_Pack(2, type.ptr(), key.ptr());
  }
