@@ -1,0 +1,157 @@
+{
+  "arch": "x86_64",
+  "backend": "3.6.0.post3",
+  "live_sha256": "cb23e9649bac0e73c363dc02f98973f8e9d1f6851050b92b8a6c22d41a3fd3fc",
+  "device": false,
+  "simulated_streams": true,
+  "stock": {
+    "profile": {
+      "native_match_tensor_prefix": 0,
+      "compute_cache_key": 4
+    },
+    "launches": [
+      {
+        "rows": 64,
+        "stream": 17,
+        "triton_programs": 8,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          50
+        ]
+      },
+      {
+        "rows": 1,
+        "stream": 23,
+        "triton_programs": 1,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          30
+        ]
+      },
+      {
+        "rows": 17,
+        "stream": 23,
+        "triton_programs": 3,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          62
+        ]
+      },
+      {
+        "rows": 1,
+        "stream": 17,
+        "triton_programs": 1,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          30
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "input_sha256": "57ef3cebf7adf86eeb5ba781870555f74b3e2b9522eca17f3fd8b2f9ca6dfcd1",
+        "result_sha256": "521ff2893cc5e49a29a47913dce0a6c5e45f40d01bc8d9f480dafff744504de4"
+      },
+      {
+        "input_sha256": "5663e1d441cc50472c5b0da5bb993830449a9cea478ac7475d541a577268c017",
+        "result_sha256": "6f1592c002bb210f3525b53dba5c14f62f911ebca24ae409d2b7d3ced55bbacd"
+      },
+      {
+        "input_sha256": "2c49cccf9c8c0239e8a528cf458f1eac3a4d74d327e4eeb39173a2458a0dd515",
+        "result_sha256": "9a7fa6bce4b636a0d233382ca3e752f063edf16aa1ecafae58a72a382b82933e"
+      },
+      {
+        "input_sha256": "5663e1d441cc50472c5b0da5bb993830449a9cea478ac7475d541a577268c017",
+        "result_sha256": "f2a17bc359ed5f1a40f10ec521dd1c9f371d67c13d6b30fce874151b3ef856ba"
+      }
+    ],
+    "cache_entries": 1
+  },
+  "prefix": {
+    "profile": {
+      "native_match_tensor_prefix": 4,
+      "compute_cache_key": 0
+    },
+    "launches": [
+      {
+        "rows": 64,
+        "stream": 17,
+        "triton_programs": 8,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          50
+        ]
+      },
+      {
+        "rows": 1,
+        "stream": 23,
+        "triton_programs": 1,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          30
+        ]
+      },
+      {
+        "rows": 17,
+        "stream": 23,
+        "triton_programs": 3,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          62
+        ]
+      },
+      {
+        "rows": 1,
+        "stream": 17,
+        "triton_programs": 1,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          30
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "input_sha256": "57ef3cebf7adf86eeb5ba781870555f74b3e2b9522eca17f3fd8b2f9ca6dfcd1",
+        "result_sha256": "521ff2893cc5e49a29a47913dce0a6c5e45f40d01bc8d9f480dafff744504de4"
+      },
+      {
+        "input_sha256": "5663e1d441cc50472c5b0da5bb993830449a9cea478ac7475d541a577268c017",
+        "result_sha256": "6f1592c002bb210f3525b53dba5c14f62f911ebca24ae409d2b7d3ced55bbacd"
+      },
+      {
+        "input_sha256": "2c49cccf9c8c0239e8a528cf458f1eac3a4d74d327e4eeb39173a2458a0dd515",
+        "result_sha256": "9a7fa6bce4b636a0d233382ca3e752f063edf16aa1ecafae58a72a382b82933e"
+      },
+      {
+        "input_sha256": "5663e1d441cc50472c5b0da5bb993830449a9cea478ac7475d541a577268c017",
+        "result_sha256": "f2a17bc359ed5f1a40f10ec521dd1c9f371d67c13d6b30fce874151b3ef856ba"
+      }
+    ],
+    "cache_entries": 1
+  }
+}

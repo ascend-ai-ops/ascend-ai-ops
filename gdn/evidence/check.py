@@ -36,9 +36,19 @@ def check():
         assert generated["live_patch_sha256"] == sha(BASE.parent / "ascendc/tilelang-live-grid.patch")
         replay = load(arch, "replay")
         assert {k: generated[k]["sha256"] for k in replay["variants"]} == replay["variants"]
-        for case in replay["cases"]:
-            for stage in case.values():
+        join = load(arch, "join")
+        assert join["live_sha256"] == replay["variants"]["live"] == sha(BASE.parent / "bridge" / arch / "live.cc")
+        for field in ("launches", "checks"):
+            assert join["prefix"][field] == join["stock"][field]
+        assert [item["stream"] for item in join["prefix"]["launches"]] == [17, 23, 23, 17]
+        assert join["prefix"]["profile"] == dict(native_match_tensor_prefix=4, compute_cache_key=0)
+        assert join["stock"]["profile"] == dict(native_match_tensor_prefix=0, compute_cache_key=4)
+        for i, case in enumerate(replay["cases"]):
+            for j, name in enumerate(("prefill", "decode")):
+                stage = case[name]
                 assert stage["bitwise_equal"] and max(stage["max_abs"].values()) < 3e-6
+                for key in ("input_sha256", "result_sha256"):
+                    assert join["prefix"]["checks"][2 * i + j][key] == stage[key]
         assert all(c["bitwise_equal"] for c in replay["boundary"])
 
         host = load(arch, "host")["parameter"]

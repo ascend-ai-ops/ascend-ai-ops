@@ -9,6 +9,7 @@
 1. [双架构工作流](../.github/workflows/gdn-cpu.yml) 让 vLLM-Ascend 真入口在 Triton CPU 解释器上执行。在独立环境中，用发行版 Triton-Ascend 的原生编译器把同一内核降到面向 910B2 的 Linalg，检查掩码、地址和写入。
 2. 同一工作流用真实 CPU 张量进入 Triton-Ascend JIT、C++ 特化和启动器参数封送，再交给 TileLang 生成的 CPU 门控。交换两组张量地址，核对门控、64 步读出和末态，再计时热调用。
 3. [AscendC 工作流](../.github/workflows/gdn-ascendc.yml) 通过 TileLang 的 TVM 和 C++ 生成器输出 A2 内核。保留生成的设备函数体，用同步 CPU 接口模型执行。64 行完整块或 17 行尾块的状态继续交给下一行解码，不能重置。
+4. [跨组件验收](bridge/join.py)把实际 vLLM BF16 调用、发行版 Ascend JIT、[启动参数包](bridge/packet.cc)和第三步生成的 [ARM](bridge/aarch64/live.cc) 或 [x86](bridge/x86_64/live.cc) 源码接在一起。每次按当次参数包将输出在前的 Triton 参数转成输入在前的 TileLang 顺序。复用原生后端及缓存策略，在编译边界把目标替换成同步 CPU 模型，设备号、流和向量核数由测试驱动提供。
 
 最低验收要求两端都完成对应链路，每个有效输出恰写一次，回退形状保留原调度。主机 FP32 与混合精度回放分别核对数值参考。两端各自比较改动前后，跨架构核对输入、计数与误差。浮点数学库和归约顺序不同，跨架构末态不要求同一摘要。
 
@@ -32,6 +33,8 @@
 | AMD EPYC 7763 | 45.742 | 40.232 | 12.00% | 10/10 |
 
 每窗 1,536 次，交替顺序。表中时间为各方案线程 CPU 时间中位数，降幅为逐对相对节省的中位数。墙钟降幅分别为 8.67% 和 12.01%。[主机驱动](ascend_host.py)使用预热缓存、模拟设备与流，关闭动态复用。[C++ 桥](launcher.cc)用上游 ArgLayout、convertArgument、pointerValue 对接相同的 64×32 FP32 CPU 门控。计时含同步门控，排除编译和递归消费。实际设备队列、流切换和图捕获没有计时。
+
+[独立的 BF16 联通验证](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52327496719)在 Neoverse-V3 和 EPYC 9V45 上使用真实发行版的空 HookChain 对象。两次预热后按 64、1、17、1 行交替输入，四组输入使用 16 个不同地址，模拟流号依次为 17、23、23、17。两版各用一个缓存项，原版重算 4 次键，补丁重算 0 次。每个参数槽的地址与当次张量一致。两组 prefill 和后继解码的结果摘要均与本架构独立回放相同。这一步只作正确性验收，原计时驱动将空 hook 简化为 None。跨后端适配仅存在于测试中。
 
 ## 2　鲲鹏方向的 CPU 内核
 
