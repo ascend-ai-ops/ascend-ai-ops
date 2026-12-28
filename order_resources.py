@@ -365,4 +365,12 @@ def assess(site, order, report, hashes, evidence):
         closed["handoff"] = closed.pop("next_action")
         resources["receipt_restart"] = restart
         resources["next_action"] = restart["next_action"]
+    if resources["next_action"] == "review_remote_post":
+        from order_remote_post import review as review_remote_post
+        restart = resources["receipt_restart"]
+        remote, billing = review_remote_post(order, resources)
+        restart["handoff"] = restart.pop("next_action")
+        closeout["billing_review"] = billing
+        resources["remote_post"] = remote
+        resources["next_action"] = remote["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)

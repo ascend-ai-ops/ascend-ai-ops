@@ -29,6 +29,7 @@
     "meter_rewind": "defer",
     "closed_order": "defer",
     "receipt_restart": "defer",
+    "remote_post": "defer",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -68,6 +69,7 @@
     "meter_rewind": "hold",
     "closed_order": "hold",
     "receipt_restart": "hold",
+    "remote_post": "hold",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -75,7 +77,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_remote_post"
+    "next_action": "review_returned_slot"
   },
   "matched_conditions": {
     "model": true,
@@ -629,7 +631,21 @@
         "device",
         "storage"
       ],
-      "handoff": "review_checkpoint_retention"
+      "handoff": "review_checkpoint_retention",
+      "billing_review": {
+        "run": "52215406551-1",
+        "pending_events": [
+          "replacement",
+          "cancel"
+        ],
+        "action": "request_recipient_and_ack_history",
+        "recipient_net": null,
+        "replacement_returned": null,
+        "local_commands": 896,
+        "external_billable_units": null,
+        "provider_costs": null,
+        "decision": "hold"
+      }
     },
     "fallback_dispatch": {
       "batches": {
@@ -840,7 +856,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_remote_post",
+    "next_action": "review_returned_slot",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -4680,7 +4696,144 @@
           }
         }
       },
-      "next_action": "review_remote_post"
+      "handoff": "review_remote_post"
+    },
+    "remote_post": {
+      "order": {
+        "run": "52215406551-1",
+        "tenant": "blue",
+        "project": "train-1",
+        "local_net_units": 4,
+        "decision": "hold",
+        "resend_allowed": false,
+        "promote_allowed": false,
+        "reserve_standby": false,
+        "missing_receipts": [
+          "billing",
+          "device",
+          "storage"
+        ]
+      },
+      "reference": {
+        "source": {
+          "run": "51444706161-1",
+          "revision": "6c57b4b6ebd57939c425ed6b274e5ecc0ed9c11b",
+          "archive_sha256": "7c94bce5b96b8399de0c2c4c8811d9f98adf40692677cf1f4e72069d593dc589"
+        },
+        "release": false,
+        "status": "verified_isolated_cpu_replay",
+        "run": "51444706161-1-A-bounded-warm-sliced",
+        "hosts": 4,
+        "messages": 9,
+        "same_contract": true,
+        "simulated_approvals": [
+          "operations",
+          "billing"
+        ],
+        "cases": {
+          "before": {
+            "sender_before": 4,
+            "sender_restored": 4,
+            "recipient_at_freeze": 4,
+            "replacement_action": "review_missing_charge",
+            "first_reply_delta": null,
+            "retry_delta": 1,
+            "replacement_posted": 1,
+            "replacement_returned": 1,
+            "replacement_position": 5,
+            "reversal_position": 6,
+            "reversal_delta": -1,
+            "duplicate_delta": 0,
+            "reply_only_net": 4,
+            "recipient_net": 4,
+            "sender_final": 6,
+            "live_writer_refusal": "incomplete approval",
+            "sender_exit": 42,
+            "offline_refusal": "inactive or stale grant",
+            "writer_epochs": [
+              1,
+              2
+            ],
+            "duplicate_grant_refusal": "not held at reviewed position",
+            "late_request_refusal": "inactive or stale grant",
+            "former_writer_reversal_refusal": "inactive or stale grant"
+          },
+          "lost": {
+            "sender_before": 4,
+            "sender_restored": 4,
+            "recipient_at_freeze": 5,
+            "replacement_action": "lookup_original_receipt",
+            "first_reply_delta": null,
+            "retry_delta": 0,
+            "replacement_posted": 1,
+            "replacement_returned": 0,
+            "replacement_position": 5,
+            "reversal_position": 6,
+            "reversal_delta": -1,
+            "duplicate_delta": 0,
+            "reply_only_net": 3,
+            "recipient_net": 4,
+            "sender_final": 6,
+            "live_writer_refusal": "incomplete approval",
+            "sender_exit": 42,
+            "offline_refusal": "inactive or stale grant",
+            "writer_epochs": [
+              1,
+              2
+            ],
+            "duplicate_grant_refusal": "not held at reviewed position",
+            "late_request_refusal": "inactive or stale grant",
+            "former_writer_reversal_refusal": "inactive or stale grant"
+          },
+          "acked": {
+            "sender_before": 5,
+            "sender_restored": 4,
+            "recipient_at_freeze": 5,
+            "replacement_action": "lookup_original_receipt",
+            "first_reply_delta": 1,
+            "retry_delta": 0,
+            "replacement_posted": 1,
+            "replacement_returned": 1,
+            "replacement_position": 5,
+            "reversal_position": 6,
+            "reversal_delta": -1,
+            "duplicate_delta": 0,
+            "reply_only_net": 4,
+            "recipient_net": 4,
+            "sender_final": 6,
+            "live_writer_refusal": "incomplete approval",
+            "sender_exit": 42,
+            "offline_refusal": "inactive or stale grant",
+            "writer_epochs": [
+              1,
+              2
+            ],
+            "duplicate_grant_refusal": "not held at reviewed position",
+            "late_request_refusal": "inactive or stale grant",
+            "former_writer_reversal_refusal": "inactive or stale grant"
+          }
+        },
+        "reply_only_mismatch": [
+          "lost"
+        ],
+        "sender_lost_progress": [
+          "acked"
+        ],
+        "current_order_lookups": 6,
+        "current_order_matches": [],
+        "alarm_late": 0,
+        "red_confirmation_ns": 409235636,
+        "ordinary_budget_ns": 50000000,
+        "ordinary_batches": 20,
+        "ordinary_late": [
+          44
+        ],
+        "expired_before_execution": [
+          44
+        ],
+        "ordinary_max_ns": 93596203
+      },
+      "next_action": "review_returned_slot"
     }
   },
   "engine_trial": "hold",
