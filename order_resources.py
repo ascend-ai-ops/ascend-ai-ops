@@ -10,6 +10,7 @@ from pool_review import LIMIT, RESOURCES
 from tenant_drill import CLOSEOUT_RECEIPTS, JOB, reconcile
 from tool_receipts import review as review_tools
 from training_receipts import review as review_training
+from training_service import review as review_training_service
 
 # The pinned ascend-serving lab policy retains one logical CPU for failover.
 # Online occupancy is already excluded from Ray's free vector.
@@ -152,6 +153,7 @@ def assess(site, order, report, hashes, evidence):
     schedule = placement(site, order, report, fallback["training"])
     candidate, = schedule["candidates"]
     training = review_training(order, report)
+    service = review_training_service(order, report, training, fallback["training"])
     closeout = resource_closeout(order, training, schedule)
     load = workload(order, report, training, fallback)
     point = pool_snapshot(site, order, load, schedule)
@@ -166,11 +168,10 @@ def assess(site, order, report, hashes, evidence):
         action = "review_command_metering"
     elif load["command_late"] or load["alarm_late"]:
         action = "review_dispatch_delays"
-    elif candidate["retained_service"] != "on_time":
+    elif candidate["retained_service"] != "on_time" or service["status"] != "on_time":
         action = "review_service_continuity"
-    elif any(step["begin"] <= batch[2] < step["committed_at"]
-             for step in order["canary"] for batch in order["api"]):
-        action = "review_training_service_overlap"
+    elif "model_profile" in missing:
+        action = "review_engine_comparability"
     elif closeout["status"] != "matched" or candidate["dependencies"]["deployment"] == "hold":
         action = "await_site_receipts"
     else:
@@ -182,6 +183,6 @@ def assess(site, order, report, hashes, evidence):
     resources = dict(source=source, contract=contract, host=host, workload=load, placement=schedule,
                      trial=trial, tool_review=tools, pending_tool_intents=pending,
                      training_review=training, reversed_training_events=adjustments, resource_closeout=closeout,
-                     fallback_dispatch=fallback,
+                     fallback_dispatch=fallback, training_service=service,
                      next_action=action, read_only=True)
     return dict(resources=resources, engine_trial=mode, missing=missing)

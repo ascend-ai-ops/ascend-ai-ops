@@ -147,6 +147,7 @@ def decision():
         usage = report["inference"]
         plan, = item["resources"]["placement"]["candidates"]
         training = item["resources"]["training_review"]
+        service = item["resources"]["training_service"]
         matched = (training["status"] == "matched" and training["net_units"] == report["billed_steps"]
                    and not usage["duplicate_charge"])
         passed = (report["lab_accepted"] and report["late"] == 0 and matched
@@ -154,6 +155,8 @@ def decision():
         return dict(run=report["run"], receipt_sha256=item["receipt_sha256"], cpu=item["cpu"],
                     protected_in_budget=report["late"] == 0, alarm_max_ms=report["max_alarm_ms"],
                     fallback_requests=item["resources"]["fallback_dispatch"]["delivered_requests"],
+                    training_window_delivery=service["status"],
+                    commands_completed_in_training=service["complete_commands"],
                     ordinary_on_time=usage["on_time_commands"], commands=usage["commands"],
                     metering_matched=matched, all_lab_deadlines_met=passed,
                     resource_closeout=item["resources"]["resource_closeout"]["status"],

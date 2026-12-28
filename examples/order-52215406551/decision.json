@@ -6,6 +6,8 @@
     "protected_in_budget": true,
     "alarm_max_ms": 246.945191,
     "fallback_requests": 4,
+    "training_window_delivery": "on_time",
+    "commands_completed_in_training": 92,
     "ordinary_on_time": 872,
     "commands": 896,
     "metering_matched": true,
@@ -23,6 +25,8 @@
     "protected_in_budget": true,
     "alarm_max_ms": 83.817184,
     "fallback_requests": 4,
+    "training_window_delivery": "on_time",
+    "commands_completed_in_training": 84,
     "ordinary_on_time": 896,
     "commands": 896,
     "metering_matched": true,
@@ -31,7 +35,7 @@
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
-    "next_action": "review_training_service_overlap"
+    "next_action": "review_engine_comparability"
   },
   "matched_conditions": {
     "model": true,
@@ -688,7 +692,97 @@
         "epoch": 5
       }
     },
-    "next_action": "review_training_service_overlap",
+    "training_service": {
+      "trainer": "302",
+      "epoch": 5,
+      "actor": "174",
+      "windows": [
+        {
+          "step": 3,
+          "method": "direct",
+          "training_event": "replacement",
+          "begin_ns": 100947893728,
+          "baseline_ready_ns": 101839450143,
+          "commit_ack_ns": 101863522123,
+          "arrival_count": 18,
+          "carried_in": [],
+          "carried_out": [],
+          "complete_batches": [
+            164,
+            165,
+            166,
+            167,
+            168,
+            169,
+            170,
+            171,
+            172,
+            173,
+            174,
+            175,
+            176,
+            177,
+            178,
+            179,
+            180,
+            181
+          ],
+          "complete_commands": 72,
+          "baseline_complete_count": 18,
+          "late_batches": [],
+          "arrival_usage": {
+            "commands": 72,
+            "on_time": 72,
+            "input_tokens": 288,
+            "output_tokens": 144,
+            "max_latency_ns": 4828137
+          },
+          "candidate_check": {
+            "begin_ns": 101839450143,
+            "end_ns": 101859733890,
+            "overlapping_batches": [],
+            "complete_batches": []
+          }
+        },
+        {
+          "step": 4,
+          "method": "full",
+          "training_event": "step-4",
+          "begin_ns": 101864079437,
+          "baseline_ready_ns": 102000912474,
+          "commit_ack_ns": 102006049820,
+          "arrival_count": 3,
+          "carried_in": [],
+          "carried_out": [],
+          "complete_batches": [
+            182,
+            183,
+            184
+          ],
+          "complete_commands": 12,
+          "baseline_complete_count": 3,
+          "late_batches": [],
+          "arrival_usage": {
+            "commands": 12,
+            "on_time": 12,
+            "input_tokens": 48,
+            "output_tokens": 24,
+            "max_latency_ns": 3836721
+          }
+        }
+      ],
+      "status": "on_time",
+      "complete_commands": 84,
+      "outside_arrivals": {
+        "batches": 203,
+        "commands": 812,
+        "on_time": 812,
+        "input_tokens": 3248,
+        "output_tokens": 1624,
+        "max_latency_ns": 13437627
+      }
+    },
+    "next_action": "review_engine_comparability",
     "read_only": true
   },
   "engine_trial": "hold",

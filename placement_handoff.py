@@ -1,7 +1,8 @@
 """Trace the audited, plan-only CPU candidate to the service that actually replied."""
 from alarm_review import require
+from inference_receipt import batch_usage
 from planning_review import DEPLOY, identity
-from pool_review import PERIOD, RESOURCES, ready
+from pool_review import RESOURCES, ready
 
 
 def training_return(order):
@@ -89,18 +90,11 @@ def retained_delivery(order, report, cutoff):
     """Attribute only new arrivals after compilation. Reuse the audited per-batch bills."""
     if "inference" not in report:
         return None
-    usage = order["inference"]
     actor = order["owners"][0]
     rows = [r for r in order["api"] if cutoff <= r[2] < order["stop_ns"]]
-    require(usage["scope"] == order["dispatch"]["scope"] and order["states"][-1]["service_alive"] is True
-            and all(r[1] == actor and usage["bills"][r[0]][0] == r[0] for r in rows),
-            "unbound post-plan usage")
-    bills = [usage["bills"][r[0]] for r in rows]
+    require(order["states"][-1]["service_alive"] is True, "post-plan service unavailable")
     return dict(path=report["inference"]["scope"], actor=actor, batches=[r[0] for r in rows],
-                commands=sum(r[7] for r in rows),
-                on_time=sum(r[7] for r in rows if r[6]-r[2] <= PERIOD),
-                input_tokens=sum(b[2] for b in bills), output_tokens=sum(b[3] for b in bills),
-                max_latency_ns=max((r[6]-r[2] for r in rows), default=None),
+                **batch_usage(order, rows),
                 last_receipt_ns=max((r[6] for r in rows), default=None))
 
 

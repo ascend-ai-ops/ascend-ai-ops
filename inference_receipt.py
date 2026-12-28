@@ -143,13 +143,31 @@ def review_lanes(data, report):
                 release=False)
 
 
+def batch_usage(data, rows):
+    """Aggregate a subset of the independently checked bills, using original arrival times."""
+    usage = data["inference"]
+    actor = data["owners"][0]
+    require(usage["scope"] == data["dispatch"]["scope"]
+            and all(r[1] == actor and usage["bills"][r[0]][0] == r[0] for r in rows),
+            "unbound inference usage")
+    bills = [usage["bills"][r[0]] for r in rows]
+    return dict(commands=sum(r[7] for r in rows),
+                on_time=sum(r[7] for r in rows if r[6]-r[2] <= PERIOD),
+                input_tokens=sum(b[2] for b in bills), output_tokens=sum(b[3] for b in bills),
+                max_latency_ns=max((r[6]-r[2] for r in rows), default=None))
+
+
+def complete_batches(rows, start, end):
+    return [r[0] for r in rows if start <= r[2] < end and r[6] <= end]
+
+
 def recovery_window(data, report):
     """After journal/usage audits, distinguish full client deliveries from partial overlaps."""
     events = data["dispatch"]["events"]
     start, = [e["at"] for e in events if e["phase"] == "other_free" and e["outcome"] == "completed"]
     end, = [e["at"] for e in events if e["phase"] == "other_free" and e["outcome"] == "resolved"]
     # 'at' records the operation clock, not a disk flush or process exit timestamp.
-    full = [row[0] for row in data["api"] if start <= row[2] and row[6] <= end]
+    full = complete_batches(data["api"], start, end)
     require(set(full) <= set(report["lanes"]["completed_while_confirming"]["other_free"]),
             "wrong confirmation interval")
     meets_lab = report["lab_accepted"] and report["lanes"]["ordinary_late"] == 0
