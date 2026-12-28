@@ -1,18 +1,85 @@
-# GDN 短序列门控的原生调度
+# GDN 短序列门控的 CPU 验证与昇腾调度
 
-## 入口与最低验收
+**先验证 Triton-Ascend 热绑定和 32 头短网格。** 两者都能接入现有的图外门控。TileLang 的任务裁剪和行广播已通过生成代码回放，适合已有 TileLang 路径的场景。仅为这个算子更换后端或租卡，现有证据还不够。
 
-入口为 GitHub Actions 的 `gdn-cpu.yml`，只在 GitHub 托管的 Linux x86-64 与 AArch64 上做实验。一次输入是投影得到的 a、b 与每头的 A_log、dt_bias。以 64 行、32 头的图外 prefill 为主，另查尾行和单行。两条链路交叉核对。
+本轮只用 GitHub 托管 Linux CPU。所有速度数字均来自 CPU，输入为确定性投影和权重。未运行 NPU、鲲鹏 920 实机、完整 Qwen 服务或真实客户流量。补丁保存在实验分支，服务默认路径不变。
 
-1. 用锁定的 vLLM-Ascend 实际入口运行 Triton CPU 解释器，对比原网格和按行重排的补丁。核对每个位置的 g 与 beta，包括调用者索要原始 b 的分支。
-2. 真实 CPU 张量进入 Triton-Ascend 热绑定和 C++ 特化，测试驱动把当次参数交给 TileLang 生成的 CPU 门控。下游用 g、beta 更新递归状态并读取输出。两套不同地址交错，防止误用上一批。先核对门控、读取值及末态，再比较同一机器相同计算下的热路径，分别保留 CPU 和墙钟。
+## 入口与验收
 
-两种架构都要报告实际处理器、版本、输入、输出误差、工作划分和回退情况。任一错误或缺一台机器，均不把候选列为已验证。计时不能证明真实鲲鹏 920 或昇腾加速。当前不连接 NPU，不改服务默认路径，不调用暂停中的推理仓。
+1. [双架构工作流](../.github/workflows/gdn-cpu.yml) 让 vLLM-Ascend 真入口在 Triton CPU 解释器上执行。在独立环境中，用发行版 Triton-Ascend 的原生编译器把同一内核降到面向 910B2 的 Linalg，检查掩码、地址和写入。
+2. 同一工作流用真实 CPU 张量进入 Triton-Ascend JIT、C++ 特化和启动器参数封送，再交给 TileLang 生成的 CPU 门控。交换两组张量地址，核对门控、64 步读出和末态，再计时热调用。
+3. [AscendC 工作流](../.github/workflows/gdn-ascendc.yml) 通过 TileLang 的 TVM 和 C++ 生成器输出 A2 内核。保留生成的设备函数体，用同步 CPU 接口模型执行。64 行完整块或 17 行尾块的状态继续交给下一行解码，不能重置。
 
-## 理论判断
+最低验收要求两端都完成对应链路，每个有效输出恰写一次，回退形状保留原调度。主机 FP32 与混合精度回放分别核对数值参考。两端各自比较改动前后，跨架构核对输入、计数与误差。浮点数学库和归约顺序不同，跨架构末态不要求同一摘要。
 
-上一轮 910B2 的 64 行样本每次 prefill 有 24 个门控，设备时长合计约 0.382 ms。联合 Q/K 的另一轮 profile 中 24 次门控调用约 5.04 ms，含主机和探针成本，两个数字不能相加。优先检查图外绑定和短批分块。图内 replay 没有相同的逐层 Python 下发。
+## 为什么先做这三处
 
-锁定的 [vLLM-Ascend 源码](https://github.com/vllm-project/vllm-ascend/blob/5275f4bf77327d27259ec55a613039cce1b95772/vllm_ascend/ops/triton/fused_gdn_gating.py) 新增了原始 beta 输出。原调度每个 program 负责至少 64 行，内部每次处理 8 头。以 48 个可用向量核为例，64 行只有一个 program 有有效行，另外 47 个没有有效输出。它们仍可能读取按头索引的权重。统计逻辑 tile 和掩码，不把它们换算成物理核利用率、总线字节或加速比。
+历史 910B2 记录中，64 行 prefill 的 24 次门控设备时长合计约 0.382 ms。另一轮联合 Q/K 采样中门控包装共 5.04 ms，含主机和探针成本。两次采样不能相减或加总。门控即使在设备上变快，对整条前向的收益也有限。
 
-[Triton-Ascend 热绑定](https://github.com/triton-lang/triton-ascend/blob/89e4bfea95e050244baa9240811e497c7df1461b/third_party/ascend/backend/block_batching.py) 已经复用缓存键，仍逐张量回到 [C++ 特化](https://github.com/triton-lang/triton-ascend/blob/89e4bfea95e050244baa9240811e497c7df1461b/python/src/specialize.cc)。对前六个连续张量参数，在不需要地址对齐特化且使用原生策略时，可将相同类型与 dtype 的检查合并。标量、编译模式、绑定器、内核缓存、hook 和流仍由原路径处理。不得复用历史数据地址。
+- [Qwen 权重](https://github.com/vllm-project/vllm/blob/627fb034d86f5bea46c7b7302e07b820ea9a6e6b/vllm/model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py#L1048-L1059)是 Parameter。[Ascend 调用者](https://github.com/vllm-project/vllm-ascend/blob/5275f4bf77327d27259ec55a613039cce1b95772/vllm_ascend/attention/gdn.py#L1233-L1252)把两个权重直接传给门控，Chunk32 还会要求原始 b。只测普通 Tensor 会漏掉重复绑定。
+- [原网格](https://github.com/vllm-project/vllm-ascend/blob/5275f4bf77327d27259ec55a613039cce1b95772/vllm_ascend/ops/triton/fused_gdn_gating.py)在 64 行时只有一个 program 写有效行。只改 tile 大小仍留下动态循环和行跨度，必须检查后端实际输出。
+- [TileLang GDN](https://github.com/tile-ai/tilelang-ascend/blob/d1c87a487f6075b1299dcbc7c4864b23ef76630e/examples/xllm_kernels/fused_gdn_gating.py#L152-L199)在判定有效块之前读入并复制权重。先消除无效任务的准备工作，再压缩有效任务的逐行复制和同步。
+
+## 1　Triton-Ascend 主机侧
+
+[补丁](triton-prefix.patch)同时修改 [specialize.cc](https://github.com/triton-lang/triton-ascend/blob/89e4bfea95e050244baa9240811e497c7df1461b/python/src/specialize.cc#L272-L337) 和 [block_batching.py](https://github.com/triton-lang/triton-ascend/blob/89e4bfea95e050244baa9240811e497c7df1461b/third_party/ascend/backend/block_batching.py#L294-L371)。把连续的 6 个位置张量一次送入 C++，每个仍调用原生 handle_tensor，核对完整类型键、const 属性和特化值，保留 data_ptr 异常。缓存只留元数据。启动器仍从当次参数取地址。派生类、对齐敏感模式、类型变化、缓存未命中和缺少新符号等情况退回上游逻辑。
+
+在 24 次带 Parameter 的调用中，原路径跨 Python 边界进入 native_specialize_impl 共 288 次，计算缓存键 24 次。候选进入批量入口 24 次，未重算缓存键。内部逐张量特化仍执行。普通 Tensor 已能使用上游热绑定，降幅较小，ARM 和 x86 分别为 3.68% 和 4.88%。
+
+| [主机实验](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52320538484) | 原版 µs | 批量特化 µs | 配对降幅 | 胜出 |
+|---|---:|---:|---:|---:|
+| Neoverse-N2 | 45.915 | 41.972 | 8.66% | 10/10 |
+| AMD EPYC 7763 | 45.742 | 40.232 | 12.00% | 10/10 |
+
+每窗 1,536 次，交替顺序。表中时间为各方案线程 CPU 时间中位数，降幅为逐对相对节省的中位数。墙钟降幅分别为 8.67% 和 12.01%。[主机驱动](ascend_host.py)使用预热缓存、模拟设备与流，关闭动态复用。[C++ 桥](launcher.cc)用上游 ArgLayout、convertArgument、pointerValue 对接相同的 64×32 FP32 CPU 门控。计时含同步门控，排除编译和递归消费。实际设备队列、流切换和图捕获没有计时。
+
+## 2　鲲鹏方向的 CPU 内核
+
+[生成的 C 循环](host.py)每行重算各头的负指数。[C++ 实现](gate_math.cc)将每次调用的这部分指数计算从 2,048 次减到 32 次，不跨请求缓存权重。ARM 依照[鲲鹏编译指南](https://www.hikunpeng.com/doc_center/source/en/kunpenghpcs/hpcindapp/tngg/topic_0221266042.html)使用 `-march=armv8.2-a -mtune=tsv110`，用 NEON 四路向量和 [glibc 向量函数](https://codebrowser.dev/glibc/glibc/sysdeps/aarch64/fpu/bits/math-vector.h.html)，不启用 fast-math。先屏蔽超过 softplus 阈值的指数输入。x86 使用四路 SSE 作为可移植性对照。
+
+| [同一热绑定下的计算](vector.py) | 原始 µs | 外提 µs | 外提并向量化 µs | 原始到向量化配对降幅 |
+|---|---:|---:|---:|---:|
+| Neoverse-N2 | 41.960 | 34.599 | 18.232 | 56.55% |
+| AMD EPYC 7763 | 40.467 | 33.818 | 23.056 | 43.10% |
+
+每窗 1,152 次，三种执行顺序取全排列两轮，各自 12/12 胜出。[ARM 反汇编](evidence/aarch64/simd.calls)和 [x86 反汇编](evidence/x86_64/simd.calls)均出现对应的 expf、logf 向量调用。实测 glibc 2.39，目标系统缺少这些符号时保留标量实现。所有变体与 FP64 参考相比，门控、读出、末态最大绝对误差分别为 9.03e-7、4.43e-8、1.04e-8 以内。这里所有方案都使用上一节的批量绑定，两个百分比不能相加。数据常驻 NPU 时也没有把门控搬回 CPU 的依据。
+
+## 3　Ascend 短网格与编译结果
+
+[短网格补丁](ascend-grid.patch)只在序列维为 1、32 头、1 至 64 行且一轮向量核容纳得下时开启。每个 program 覆盖 8 行完整头，保留行尾掩码。新增 SHORT_32 编译期参数默认关闭，直接调用者可继续用原语义。可用向量核按 48 建模。
+
+| 64 行、32 头 | 上游 | 仅改网格 | 网格与编译期条件 |
+|---|---:|---:|---:|
+| program 数 / 空 program 数 | 48 / 47 | 8 / 0 | 8 / 0 |
+| 解释器每个输出的逻辑槽位 | 98,304 | 2,048 | 2,048 |
+| Linalg 中的循环 / 动态行跨度 | 2 / 4 | 2 / 4 | 0 / 0 |
+| [条件分支 / 有符号整除](evidence/linalg-sites.json) | 4 / 1 | 4 / 1 | 2 / 0 |
+
+[仅改网格](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52319100434)后仍有两重循环。[最终编译与解释器](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52319557301)通过两种 beta 分支，65 行回退的 raw 版本与上游 Linalg 摘要一致。两种主机生成的各版 Linalg 摘要也一致。[lower.py](lower.py)运行 triton-ascend 3.6.0.post3 的原生 TTIR 与 ttadapter，给版本查询指定 9.2.1 以选择[编译策略](https://github.com/triton-lang/triton-ascend/blob/89e4bfea95e050244baa9240811e497c7df1461b/third_party/ascend/backend/compiler.py#L594-L608)。未安装 CANN，未生成 npubin。静态槽位和操作数不等于物理指令数。
+
+[8 组解释器输入](evidence/aarch64/grid.json)覆盖 FP32、混合 BF16、原始 b、17 行、单行、65 行和 31 头。各架构内新旧输出均逐字节相同。Triton 3.6.0 的 CPU 解释器将 FP32 截断成 BF16，64×32 的 sigmoid 与 PyTorch 就近舍入有 1,044 个值不同，最多相差一个 BF16 表示间隔。原始 b 完全一致。该现象不能判定 NPU 的舍入方式。
+
+## 4　TileLang-Ascend 任务与广播
+
+[任务补丁](tilelang-tasks.patch)先保留原有分块，按编译容量而非当前请求行数计算最多需要多少块，按每个 block 两个子任务向上取整。[七组调度回放](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52316013424)核对逐行覆盖和跨块事件。容量 262,144、实际 4,097 行时保持原排布。默认大容量不会自动获得固定 64 行特化的收益。
+
+[行广播补丁](ascendc/tilelang-broadcast.patch)只改 32×32 完整 UB 的权重展开。通过[官方发行版](https://github.com/tile-ai/tilelang-ascend/releases/tag/TileLang-ascend-v0.1.2.000-release)的 C++ 生成器，确认 1∶2 映射、GetBlockIdx 除二、GetSubBlockIdx、4,096 字节临时区和两个带工作区的 Broadcast 调用点。发行版与锁定提交的门控及 utils 源文件相同，底层头文件存在版本差异。[生成入口](ascendc/emit.py)只选择 A2 存储规划，未调用设备编译器。
+
+| [64 行预填充的生成代码回放](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52322881703) | 上游 | 裁剪任务 | 裁剪并广播 |
+|---|---:|---:|---:|
+| block / 有效向量任务 | 48 / 2 | 1 / 2 | 1 / 2 |
+| UB 逐行复制 / 广播调用 | 6,144 / 0 | 128 / 0 | 0 / 4 |
+| 显式 SetFlag / PipeBarrier | 3,168 / 3,212 | 66 / 110 | 4 / 50 |
+
+[同步接口模型](ascendc/replay.h)按生成偏移检查 UB 和全局内存边界、事件配对和输出唯一性。原样执行设备函数体，用 CPU 数学库代替 AscendC API，按最近偶数模拟 CAST_RINT。未展开 Broadcast 内部的同步和搬运，未模拟并发、流水线和指令周期。回放的 a、b 和输出 beta 是 BF16，偏置与 A_log 是 FP32，与 vLLM 混合精度用例的 BF16 偏置有区别。
+
+[状态交接](ascendc/replay.py)用 32 个头各自的 128×128 递归状态。三种排布在本架构内对两条序列逐字节一致。相对 FP64 数学参考与舍入后的 beta，读出和状态最大绝对误差分别不超过 2.78e-8 和 7.53e-9。下一步解码复用编译容量 64 的内核，以核对交接和边界。线上融合解码可能跳过独立门控。
+
+[GM→UB 模板补丁](tilelang-copy.patch)单独作用于 d1c87a48 的 [common.h](https://github.com/tile-ai/tilelang-ascend/blob/d1c87a487f6075b1299dcbc7c4864b23ef76630e/src/tl_templates/ascend/common.h#L481-L546)。[描述符回放](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52313971547)将每个连续输入块由 32×64 B 合成 1×2,048 B。a 和 b 合计仍为两次调用、4,096 B。跨距、尾块、空块、超限和 int4 均保留原路。该补丁没有与旧版发行包头文件混编，只有描述符级证据，优先级最低。
+
+## 复用与下一阶段
+
+- [源码清单](sources.json)锁定上游提交及摘要。Triton-Ascend 对应 triton-prefix.patch，vLLM-Ascend 对应 ascend-grid.patch，TileLang-Ascend 依次应用 tilelang-tasks.patch 和 ascendc/tilelang-broadcast.patch。先在匹配提交执行 `git apply --check <补丁路径>`，再执行 `git apply <补丁路径>`。DMA 模板保持独立。各仓许可随附。
+- 两个工作流仅在实验分支匹配相关改动时触发，也支持手动入口。[证据索引](evidence/index.json)记录任务、提交、CPU、软件版本、下载时校验的压缩包 SHA-256 和保留文件摘要。运行 `python3 gdn/evidence/check.py` 只读取归档，复核配对统计和跨架构一致性，不运行内核。
+- 等用户提供设备后，先确认实际请求命中独立门控，区分动态图外 prefill 和整图 replay，记录版本、形状、偏置类型、融合选择和调用次数。如果被融合绕过，停止这条设备实验。
+- 先对同一批 64 行和 17 行输入核对原版及候选的 g、beta、读出、末态和下一 token。分别测主机改动与网格改动，记录线程 CPU、设备 kernel 时长、TTFT 和吞吐。关闭探针复核业务指标。TileLang 只在业务已走该后端时比较任务补丁与叠加广播，核对真实工作区、同步和尾块。发现数值或状态异常即回退。

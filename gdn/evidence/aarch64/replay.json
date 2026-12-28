@@ -1,0 +1,142 @@
+{
+  "arch": "aarch64",
+  "mode": "synchronous CPU model",
+  "capacity": 64,
+  "tilelang": "0.1.4+ubuntu.24.3.cann910",
+  "torch": "2.10.0+cpu",
+  "variants": {
+    "original": "d075f7c06f47d241c86ecd0dd9e822f6a91028c7da21c16399483dbc7f23b1a2",
+    "candidate": "0b57d353aa6a791e9905f45af213683f8e1ab56a7ca179cb906193749bb80001",
+    "broadcast": "87b619afa1ac8428a5f00287155df60a37b283b7ed11b2fd4dd54a210bf0917b"
+  },
+  "cases": [
+    {
+      "prefill": {
+        "rows": 64,
+        "input_sha256": "57ef3cebf7adf86eeb5ba781870555f74b3e2b9522eca17f3fd8b2f9ca6dfcd1",
+        "counters": {
+          "original": {
+            "ub_row_calls": 6144,
+            "broadcast_calls": 0,
+            "set_flags": 3168,
+            "barriers": 3212
+          },
+          "candidate": {
+            "ub_row_calls": 128,
+            "broadcast_calls": 0,
+            "set_flags": 66,
+            "barriers": 110
+          },
+          "broadcast": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 4,
+            "set_flags": 4,
+            "barriers": 50
+          }
+        },
+        "result_sha256": "603e1ed29a4e25490d29ad784e6d54c69d8ef56ec6f95d1b9ff59b22b1d59883",
+        "max_abs": {
+          "g": 5.632608477412759e-07,
+          "readout": 2.778613855669576e-08,
+          "state": 3.308854287786822e-09
+        },
+        "bitwise_equal": true
+      },
+      "decode": {
+        "rows": 1,
+        "input_sha256": "5663e1d441cc50472c5b0da5bb993830449a9cea478ac7475d541a577268c017",
+        "counters": {
+          "original": {
+            "ub_row_calls": 6144,
+            "broadcast_calls": 0,
+            "set_flags": 3168,
+            "barriers": 3192
+          },
+          "candidate": {
+            "ub_row_calls": 128,
+            "broadcast_calls": 0,
+            "set_flags": 66,
+            "barriers": 90
+          },
+          "broadcast": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 4,
+            "set_flags": 4,
+            "barriers": 30
+          }
+        },
+        "result_sha256": "b93bdd4fe09111857e11b3c9fe668b22e8af2685afbf9136b04af54f44c7e330",
+        "max_abs": {
+          "g": 3.272989523850356e-07,
+          "readout": 1.135996399725947e-08,
+          "state": 4.151096300031298e-09
+        },
+        "bitwise_equal": true
+      }
+    },
+    {
+      "prefill": {
+        "rows": 17,
+        "input_sha256": "2c49cccf9c8c0239e8a528cf458f1eac3a4d74d327e4eeb39173a2458a0dd515",
+        "counters": {
+          "original": {
+            "ub_row_calls": 6144,
+            "broadcast_calls": 0,
+            "set_flags": 3168,
+            "barriers": 3224
+          },
+          "candidate": {
+            "ub_row_calls": 128,
+            "broadcast_calls": 0,
+            "set_flags": 66,
+            "barriers": 122
+          },
+          "broadcast": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 4,
+            "set_flags": 4,
+            "barriers": 62
+          }
+        },
+        "result_sha256": "083d7ea52e677c5ef185113ad336bba21a88a2c5bc3ae4630ee765487bb99991",
+        "max_abs": {
+          "g": 5.632608477412759e-07,
+          "readout": 2.4649725149927804e-08,
+          "state": 6.529000395882889e-09
+        },
+        "bitwise_equal": true
+      },
+      "decode": {
+        "rows": 1,
+        "input_sha256": "5663e1d441cc50472c5b0da5bb993830449a9cea478ac7475d541a577268c017",
+        "counters": {
+          "original": {
+            "ub_row_calls": 6144,
+            "broadcast_calls": 0,
+            "set_flags": 3168,
+            "barriers": 3192
+          },
+          "candidate": {
+            "ub_row_calls": 128,
+            "broadcast_calls": 0,
+            "set_flags": 66,
+            "barriers": 90
+          },
+          "broadcast": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 4,
+            "set_flags": 4,
+            "barriers": 30
+          }
+        },
+        "result_sha256": "5b72c26d5c06ae9b3d4ef7fd8435cf517301e1578eb8a865be5ae4cc47d14c28",
+        "max_abs": {
+          "g": 3.272989523850356e-07,
+          "readout": 2.0272193229642355e-08,
+          "state": 7.528975977388885e-09
+        },
+        "bitwise_equal": true
+      }
+    }
+  ]
+}

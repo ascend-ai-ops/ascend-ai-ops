@@ -1,0 +1,4 @@
+738:	97ffffa2 	bl	5c0 <expf@plt>
+74c:	97ffff9d 	bl	5c0 <expf@plt>
+7a8:	97ffff86 	bl	5c0 <expf@plt>
+7b0:	97ffff88 	bl	5d0 <logf@plt>

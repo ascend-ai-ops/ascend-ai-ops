@@ -1,0 +1,4 @@
+11ac:	e8 cf fe ff ff       	call   1080 <expf@plt>
+11d6:	e8 a5 fe ff ff       	call   1080 <expf@plt>
+1228:	e8 53 fe ff ff       	call   1080 <expf@plt>
+1235:	e8 56 fe ff ff       	call   1090 <logf@plt>

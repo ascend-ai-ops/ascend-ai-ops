@@ -1,0 +1,4 @@
+1296:	e8 15 fe ff ff       	call   10b0 <expf@plt>
+12ff:	e8 dc fd ff ff       	call   10e0 <_ZGVbN4v_expf@plt>
+130b:	e8 90 fd ff ff       	call   10a0 <_ZGVbN4v_logf@plt>
+133e:	e8 9d fd ff ff       	call   10e0 <_ZGVbN4v_expf@plt>

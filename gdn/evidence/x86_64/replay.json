@@ -1,0 +1,142 @@
+{
+  "arch": "x86_64",
+  "mode": "synchronous CPU model",
+  "capacity": 64,
+  "tilelang": "0.1.4+linux.cann910",
+  "torch": "2.10.0+cpu",
+  "variants": {
+    "original": "1f3b813c7e5efafa37cc227639d30b57faf99b1d2f490deffa41eabe21b78b38",
+    "candidate": "1a71503e2d2ee0da861234cec422315ce9290afd5cc064def0191de6dc51e2f3",
+    "broadcast": "b18efa5f1898d6718abd9828afa7691a6854b1dc89aedda912e0e5574e46dfe2"
+  },
+  "cases": [
+    {
+      "prefill": {
+        "rows": 64,
+        "input_sha256": "57ef3cebf7adf86eeb5ba781870555f74b3e2b9522eca17f3fd8b2f9ca6dfcd1",
+        "counters": {
+          "original": {
+            "ub_row_calls": 6144,
+            "broadcast_calls": 0,
+            "set_flags": 3168,
+            "barriers": 3212
+          },
+          "candidate": {
+            "ub_row_calls": 128,
+            "broadcast_calls": 0,
+            "set_flags": 66,
+            "barriers": 110
+          },
+          "broadcast": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 4,
+            "set_flags": 4,
+            "barriers": 50
+          }
+        },
+        "result_sha256": "cd9bd3cb14634b77899594f1dbb4eec234ef541392b016e9e016af4e4f5439b6",
+        "max_abs": {
+          "g": 5.632608477412759e-07,
+          "readout": 2.778613869547364e-08,
+          "state": 3.308854287786822e-09
+        },
+        "bitwise_equal": true
+      },
+      "decode": {
+        "rows": 1,
+        "input_sha256": "5663e1d441cc50472c5b0da5bb993830449a9cea478ac7475d541a577268c017",
+        "counters": {
+          "original": {
+            "ub_row_calls": 6144,
+            "broadcast_calls": 0,
+            "set_flags": 3168,
+            "barriers": 3192
+          },
+          "candidate": {
+            "ub_row_calls": 128,
+            "broadcast_calls": 0,
+            "set_flags": 66,
+            "barriers": 90
+          },
+          "broadcast": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 4,
+            "set_flags": 4,
+            "barriers": 30
+          }
+        },
+        "result_sha256": "a2409513aa2f85c37f0ba72d75ebc10649f803af1446c83cf61c6784b7a40eae",
+        "max_abs": {
+          "g": 3.272989523850356e-07,
+          "readout": 1.1359963913992743e-08,
+          "state": 4.151096300031298e-09
+        },
+        "bitwise_equal": true
+      }
+    },
+    {
+      "prefill": {
+        "rows": 17,
+        "input_sha256": "2c49cccf9c8c0239e8a528cf458f1eac3a4d74d327e4eeb39173a2458a0dd515",
+        "counters": {
+          "original": {
+            "ub_row_calls": 6144,
+            "broadcast_calls": 0,
+            "set_flags": 3168,
+            "barriers": 3224
+          },
+          "candidate": {
+            "ub_row_calls": 128,
+            "broadcast_calls": 0,
+            "set_flags": 66,
+            "barriers": 122
+          },
+          "broadcast": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 4,
+            "set_flags": 4,
+            "barriers": 62
+          }
+        },
+        "result_sha256": "074eff1ad8588ea5d4157d78a3e7a5b0d2117748005998a8b27888c4d0b0bf2e",
+        "max_abs": {
+          "g": 5.632608477412759e-07,
+          "readout": 2.464972537197241e-08,
+          "state": 6.529000395882889e-09
+        },
+        "bitwise_equal": true
+      },
+      "decode": {
+        "rows": 1,
+        "input_sha256": "5663e1d441cc50472c5b0da5bb993830449a9cea478ac7475d541a577268c017",
+        "counters": {
+          "original": {
+            "ub_row_calls": 6144,
+            "broadcast_calls": 0,
+            "set_flags": 3168,
+            "barriers": 3192
+          },
+          "candidate": {
+            "ub_row_calls": 128,
+            "broadcast_calls": 0,
+            "set_flags": 66,
+            "barriers": 90
+          },
+          "broadcast": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 4,
+            "set_flags": 4,
+            "barriers": 30
+          }
+        },
+        "result_sha256": "17152de954775a95a862a2167f8e9772773d1038d8f128206d6e646c73bfd716",
+        "max_abs": {
+          "g": 3.272989523850356e-07,
+          "readout": 2.02721930631089e-08,
+          "state": 7.528975977388885e-09
+        },
+        "bitwise_equal": true
+      }
+    }
+  ]
+}

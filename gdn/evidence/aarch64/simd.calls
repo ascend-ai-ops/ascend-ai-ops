@@ -1,0 +1,4 @@
+994:	97ffff6f 	bl	750 <expf@plt>
+a04:	97ffff5b 	bl	770 <_ZGVnN4v_expf@plt>
+a0c:	97ffff4d 	bl	740 <_ZGVnN4v_logf@plt>
+a28:	97ffff52 	bl	770 <_ZGVnN4v_expf@plt>

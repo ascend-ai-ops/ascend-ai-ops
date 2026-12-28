@@ -1,0 +1,217 @@
+{
+  "revision": "d1c87a487f6075b1299dcbc7c4864b23ef76630e",
+  "source_sha256": "0bb85334d59b6ab80217c5d5628b7344425448ae38a2404d1dd853be6d4068f2",
+  "architecture": "aarch64",
+  "cases": [
+    {
+      "name": "gdn_bf16_a_b",
+      "before": {
+        "calls": 2,
+        "descriptors": [
+          {
+            "blockCount": 32,
+            "blockLen": 64,
+            "srcStride": 0,
+            "dstStride": 0
+          },
+          {
+            "blockCount": 32,
+            "blockLen": 64,
+            "srcStride": 0,
+            "dstStride": 0
+          }
+        ]
+      },
+      "after": {
+        "calls": 2,
+        "descriptors": [
+          {
+            "blockCount": 1,
+            "blockLen": 2048,
+            "srcStride": 0,
+            "dstStride": 0
+          },
+          {
+            "blockCount": 1,
+            "blockLen": 2048,
+            "srcStride": 0,
+            "dstStride": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "strided",
+      "before": {
+        "calls": 1,
+        "descriptors": [
+          {
+            "blockCount": 32,
+            "blockLen": 64,
+            "srcStride": 16,
+            "dstStride": 0
+          }
+        ]
+      },
+      "after": {
+        "calls": 1,
+        "descriptors": [
+          {
+            "blockCount": 32,
+            "blockLen": 64,
+            "srcStride": 16,
+            "dstStride": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "row_tail",
+      "before": {
+        "calls": 1,
+        "descriptors": [
+          {
+            "blockCount": 31,
+            "blockLen": 64,
+            "srcStride": 0,
+            "dstStride": 0
+          }
+        ]
+      },
+      "after": {
+        "calls": 1,
+        "descriptors": [
+          {
+            "blockCount": 31,
+            "blockLen": 64,
+            "srcStride": 0,
+            "dstStride": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "column_tail",
+      "before": {
+        "calls": 1,
+        "descriptors": [
+          {
+            "blockCount": 32,
+            "blockLen": 32,
+            "srcStride": 32,
+            "dstStride": 1
+          }
+        ]
+      },
+      "after": {
+        "calls": 1,
+        "descriptors": [
+          {
+            "blockCount": 32,
+            "blockLen": 32,
+            "srcStride": 32,
+            "dstStride": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty",
+      "before": {
+        "calls": 0,
+        "descriptors": []
+      },
+      "after": {
+        "calls": 0,
+        "descriptors": []
+      }
+    },
+    {
+      "name": "65536_bytes",
+      "before": {
+        "calls": 1,
+        "descriptors": [
+          {
+            "blockCount": 1024,
+            "blockLen": 64,
+            "srcStride": 0,
+            "dstStride": 0
+          }
+        ]
+      },
+      "after": {
+        "calls": 1,
+        "descriptors": [
+          {
+            "blockCount": 1024,
+            "blockLen": 64,
+            "srcStride": 0,
+            "dstStride": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "split_4096",
+      "before": {
+        "calls": 2,
+        "descriptors": [
+          {
+            "blockCount": 4095,
+            "blockLen": 32,
+            "srcStride": 0,
+            "dstStride": 0
+          },
+          {
+            "blockCount": 1,
+            "blockLen": 32,
+            "srcStride": 0,
+            "dstStride": 0
+          }
+        ]
+      },
+      "after": {
+        "calls": 2,
+        "descriptors": [
+          {
+            "blockCount": 4095,
+            "blockLen": 32,
+            "srcStride": 0,
+            "dstStride": 0
+          },
+          {
+            "blockCount": 1,
+            "blockLen": 32,
+            "srcStride": 0,
+            "dstStride": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "packed_int4",
+      "before": {
+        "calls": 1,
+        "descriptors": [
+          {
+            "blockCount": 32,
+            "blockLen": 32,
+            "srcStride": 0,
+            "dstStride": 0
+          }
+        ]
+      },
+      "after": {
+        "calls": 1,
+        "descriptors": [
+          {
+            "blockCount": 32,
+            "blockLen": 32,
+            "srcStride": 0,
+            "dstStride": 0
+          }
+        ]
+      }
+    }
+  ]
+}

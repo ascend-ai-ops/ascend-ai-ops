@@ -1,0 +1,175 @@
+{
+  "arch": "x86_64",
+  "target": "Ascend910B2",
+  "repo": "5275f4bf77327d27259ec55a613039cce1b95772",
+  "backend": "3.6.0.post3",
+  "variants": {
+    "original-sigmoid": {
+      "grid": [
+        48,
+        1
+      ],
+      "tile": [
+        64,
+        8
+      ],
+      "raw": false,
+      "mode": "simd_simt_template",
+      "signature": {
+        "g": "*fp32",
+        "beta_output": "*bf16",
+        "A_log": "*fp32",
+        "a": "*bf16",
+        "b": "*bf16",
+        "dt_bias": "*bf16",
+        "seq_len": "i32",
+        "NUM_HEADS": "i32",
+        "NUM_BATCHES": "i32",
+        "beta": "fp32",
+        "threshold": "fp32",
+        "OUTPUT_RAW_BETA": "constexpr",
+        "BLK_HEADS": "constexpr",
+        "BLK_BATCHES": "constexpr",
+        "ROW_ITER": "i32"
+      },
+      "ttir_sha256": "5ffce5297878243e2ff78444e53f97e185e1fd778e4f38aae70205faa9e88304",
+      "adapter_sha256": "24d7f9e8c67c9f5a55c38ef8e9be7b97defbfad8edbe6177d1613bbdc734dda0",
+      "static_sites": {
+        "memref.copy": 4,
+        "linalg.transpose": 0,
+        "linalg.generic": 0,
+        "scf.for": 2,
+        "tensor.empty": 2,
+        "math.exp": 3,
+        "math.log": 1,
+        "arith.truncf": 1
+      }
+    },
+    "candidate-sigmoid": {
+      "grid": [
+        8,
+        1
+      ],
+      "tile": [
+        8,
+        32
+      ],
+      "raw": false,
+      "mode": "simd_simt_template",
+      "signature": {
+        "g": "*fp32",
+        "beta_output": "*bf16",
+        "A_log": "*fp32",
+        "a": "*bf16",
+        "b": "*bf16",
+        "dt_bias": "*bf16",
+        "seq_len": "i32",
+        "NUM_HEADS": "i32",
+        "NUM_BATCHES": "i32",
+        "beta": "fp32",
+        "threshold": "fp32",
+        "OUTPUT_RAW_BETA": "constexpr",
+        "BLK_HEADS": "constexpr",
+        "BLK_BATCHES": "constexpr",
+        "ROW_ITER": "i32"
+      },
+      "ttir_sha256": "80622e056be37ea33c8683a65c324ff922d73339d5d92996b47824750f0482ef",
+      "adapter_sha256": "245302a758384bd790380c5a54fbd1763a097bb85997b8c69ef52616def131c3",
+      "static_sites": {
+        "memref.copy": 4,
+        "linalg.transpose": 0,
+        "linalg.generic": 0,
+        "scf.for": 2,
+        "tensor.empty": 2,
+        "math.exp": 3,
+        "math.log": 1,
+        "arith.truncf": 1
+      }
+    },
+    "original-raw": {
+      "grid": [
+        48,
+        1
+      ],
+      "tile": [
+        64,
+        8
+      ],
+      "raw": true,
+      "mode": "simd_simt_template",
+      "signature": {
+        "g": "*fp32",
+        "beta_output": "*bf16",
+        "A_log": "*fp32",
+        "a": "*bf16",
+        "b": "*bf16",
+        "dt_bias": "*bf16",
+        "seq_len": "i32",
+        "NUM_HEADS": "i32",
+        "NUM_BATCHES": "i32",
+        "beta": "fp32",
+        "threshold": "fp32",
+        "OUTPUT_RAW_BETA": "constexpr",
+        "BLK_HEADS": "constexpr",
+        "BLK_BATCHES": "constexpr",
+        "ROW_ITER": "i32"
+      },
+      "ttir_sha256": "b1187ea97bf93461b3ebb0cd07fa9731effe6f701951ede77fe15265c4150074",
+      "adapter_sha256": "b63c5a3bb2ace71bb5d6cb0f42c56a04bc92e6c2db710757eed4e2239f3fed23",
+      "static_sites": {
+        "memref.copy": 4,
+        "linalg.transpose": 0,
+        "linalg.generic": 0,
+        "scf.for": 2,
+        "tensor.empty": 2,
+        "math.exp": 2,
+        "math.log": 1,
+        "arith.truncf": 0
+      }
+    },
+    "candidate-raw": {
+      "grid": [
+        8,
+        1
+      ],
+      "tile": [
+        8,
+        32
+      ],
+      "raw": true,
+      "mode": "simd_simt_template",
+      "signature": {
+        "g": "*fp32",
+        "beta_output": "*bf16",
+        "A_log": "*fp32",
+        "a": "*bf16",
+        "b": "*bf16",
+        "dt_bias": "*bf16",
+        "seq_len": "i32",
+        "NUM_HEADS": "i32",
+        "NUM_BATCHES": "i32",
+        "beta": "fp32",
+        "threshold": "fp32",
+        "OUTPUT_RAW_BETA": "constexpr",
+        "BLK_HEADS": "constexpr",
+        "BLK_BATCHES": "constexpr",
+        "ROW_ITER": "i32"
+      },
+      "ttir_sha256": "3e164b559c08e3af9dc8156a3fb70b03cbaf80636c4b331fb76c2e4ca9244173",
+      "adapter_sha256": "0c3761b2b5e97f9aff1d697c41b3eea771654d7dd469479a77778ed05e0ed13a",
+      "static_sites": {
+        "memref.copy": 4,
+        "linalg.transpose": 0,
+        "linalg.generic": 0,
+        "scf.for": 2,
+        "tensor.empty": 2,
+        "math.exp": 2,
+        "math.log": 1,
+        "arith.truncf": 0
+      }
+    }
+  },
+  "assumed_cann_version": "9.2.1",
+  "cann_installed": false,
+  "last_stage": "ttadapter"
+}

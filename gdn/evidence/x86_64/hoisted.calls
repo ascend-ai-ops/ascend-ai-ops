@@ -1,0 +1,4 @@
+126e:	e8 1d fe ff ff       	call   1090 <expf@plt>
+12ca:	e8 c1 fd ff ff       	call   1090 <expf@plt>
+1314:	e8 77 fd ff ff       	call   1090 <expf@plt>
+1321:	e8 8a fd ff ff       	call   10b0 <logf@plt>

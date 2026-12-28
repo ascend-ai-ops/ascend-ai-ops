@@ -1,0 +1,4 @@
+90c:	97ffff6d 	bl	6c0 <expf@plt>
+984:	97ffff4f 	bl	6c0 <expf@plt>
+9f8:	97ffff32 	bl	6c0 <expf@plt>
+a00:	97ffff38 	bl	6e0 <logf@plt>

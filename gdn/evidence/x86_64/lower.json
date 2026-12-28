@@ -1,0 +1,254 @@
+{
+  "arch": "x86_64",
+  "target": "Ascend910B2",
+  "repo": "5275f4bf77327d27259ec55a613039cce1b95772",
+  "backend": "3.6.0.post3",
+  "variants": {
+    "original-sigmoid": {
+      "grid": [
+        48,
+        1
+      ],
+      "tile": [
+        64,
+        8
+      ],
+      "raw": false,
+      "batch": 64,
+      "mode": "simd_simt_template",
+      "short_32": false,
+      "signature": {
+        "g": "*fp32",
+        "beta_output": "*bf16",
+        "A_log": "*fp32",
+        "a": "*bf16",
+        "b": "*bf16",
+        "dt_bias": "*bf16",
+        "seq_len": "i32",
+        "NUM_HEADS": "i32",
+        "NUM_BATCHES": "i32",
+        "beta": "fp32",
+        "threshold": "fp32",
+        "OUTPUT_RAW_BETA": "constexpr",
+        "BLK_HEADS": "constexpr",
+        "BLK_BATCHES": "constexpr",
+        "ROW_ITER": "i32"
+      },
+      "ttir_sha256": "5ffce5297878243e2ff78444e53f97e185e1fd778e4f38aae70205faa9e88304",
+      "adapter_sha256": "24d7f9e8c67c9f5a55c38ef8e9be7b97defbfad8edbe6177d1613bbdc734dda0",
+      "static_sites": {
+        "memref.copy": 4,
+        "memref.subview": 10,
+        "linalg.transpose": 0,
+        "linalg.generic": 0,
+        "scf.for": 2,
+        "scf.if": 4,
+        "arith.divsi": 1,
+        "tensor.empty": 2,
+        "math.exp": 3,
+        "math.log": 1,
+        "arith.truncf": 1,
+        "bufferization.materialize_in_destination": 2,
+        "dynamic_row_strides": 4
+      }
+    },
+    "candidate-sigmoid": {
+      "grid": [
+        8,
+        1
+      ],
+      "tile": [
+        8,
+        32
+      ],
+      "raw": false,
+      "batch": 64,
+      "mode": "simd_simt_template",
+      "short_32": true,
+      "signature": {
+        "g": "*fp32",
+        "beta_output": "*bf16",
+        "A_log": "*fp32",
+        "a": "*bf16",
+        "b": "*bf16",
+        "dt_bias": "*bf16",
+        "seq_len": "i32",
+        "NUM_HEADS": "i32",
+        "NUM_BATCHES": "i32",
+        "beta": "fp32",
+        "threshold": "fp32",
+        "OUTPUT_RAW_BETA": "constexpr",
+        "BLK_HEADS": "constexpr",
+        "BLK_BATCHES": "constexpr",
+        "ROW_ITER": "i32",
+        "SHORT_32": "constexpr"
+      },
+      "ttir_sha256": "fe4a77135bbfeae21c634ba51ba1cbf3d45061178b74e88c9f9f539ad29c1869",
+      "adapter_sha256": "4cf322ed43b86c891c4fcbea5c99a85ef06cd1e4b9b94d82535266aef561e4cf",
+      "static_sites": {
+        "memref.copy": 4,
+        "memref.subview": 6,
+        "linalg.transpose": 0,
+        "linalg.generic": 0,
+        "scf.for": 0,
+        "scf.if": 2,
+        "arith.divsi": 0,
+        "tensor.empty": 2,
+        "math.exp": 3,
+        "math.log": 1,
+        "arith.truncf": 1,
+        "bufferization.materialize_in_destination": 2,
+        "dynamic_row_strides": 0
+      }
+    },
+    "original-raw": {
+      "grid": [
+        48,
+        1
+      ],
+      "tile": [
+        64,
+        8
+      ],
+      "raw": true,
+      "batch": 64,
+      "mode": "simd_simt_template",
+      "short_32": false,
+      "signature": {
+        "g": "*fp32",
+        "beta_output": "*bf16",
+        "A_log": "*fp32",
+        "a": "*bf16",
+        "b": "*bf16",
+        "dt_bias": "*bf16",
+        "seq_len": "i32",
+        "NUM_HEADS": "i32",
+        "NUM_BATCHES": "i32",
+        "beta": "fp32",
+        "threshold": "fp32",
+        "OUTPUT_RAW_BETA": "constexpr",
+        "BLK_HEADS": "constexpr",
+        "BLK_BATCHES": "constexpr",
+        "ROW_ITER": "i32"
+      },
+      "ttir_sha256": "b1187ea97bf93461b3ebb0cd07fa9731effe6f701951ede77fe15265c4150074",
+      "adapter_sha256": "b63c5a3bb2ace71bb5d6cb0f42c56a04bc92e6c2db710757eed4e2239f3fed23",
+      "static_sites": {
+        "memref.copy": 4,
+        "memref.subview": 10,
+        "linalg.transpose": 0,
+        "linalg.generic": 0,
+        "scf.for": 2,
+        "scf.if": 4,
+        "arith.divsi": 1,
+        "tensor.empty": 2,
+        "math.exp": 2,
+        "math.log": 1,
+        "arith.truncf": 0,
+        "bufferization.materialize_in_destination": 2,
+        "dynamic_row_strides": 4
+      }
+    },
+    "candidate-raw": {
+      "grid": [
+        8,
+        1
+      ],
+      "tile": [
+        8,
+        32
+      ],
+      "raw": true,
+      "batch": 64,
+      "mode": "simd_simt_template",
+      "short_32": true,
+      "signature": {
+        "g": "*fp32",
+        "beta_output": "*bf16",
+        "A_log": "*fp32",
+        "a": "*bf16",
+        "b": "*bf16",
+        "dt_bias": "*bf16",
+        "seq_len": "i32",
+        "NUM_HEADS": "i32",
+        "NUM_BATCHES": "i32",
+        "beta": "fp32",
+        "threshold": "fp32",
+        "OUTPUT_RAW_BETA": "constexpr",
+        "BLK_HEADS": "constexpr",
+        "BLK_BATCHES": "constexpr",
+        "ROW_ITER": "i32",
+        "SHORT_32": "constexpr"
+      },
+      "ttir_sha256": "a60e88a90bb3d68d02278b5c6c34b72757ce6fdf07ca32b981c20a2f39ea8abf",
+      "adapter_sha256": "34a36acd8158921093b0f1dd6a7de35cc4291285e1755a49ebe1e0a3e5cbe158",
+      "static_sites": {
+        "memref.copy": 4,
+        "memref.subview": 6,
+        "linalg.transpose": 0,
+        "linalg.generic": 0,
+        "scf.for": 0,
+        "scf.if": 2,
+        "arith.divsi": 0,
+        "tensor.empty": 2,
+        "math.exp": 2,
+        "math.log": 1,
+        "arith.truncf": 0,
+        "bufferization.materialize_in_destination": 2,
+        "dynamic_row_strides": 0
+      }
+    },
+    "fallback-raw": {
+      "grid": [
+        48,
+        1
+      ],
+      "tile": [
+        64,
+        8
+      ],
+      "raw": true,
+      "batch": 65,
+      "mode": "simd_simt_template",
+      "short_32": false,
+      "signature": {
+        "g": "*fp32",
+        "beta_output": "*bf16",
+        "A_log": "*fp32",
+        "a": "*bf16",
+        "b": "*bf16",
+        "dt_bias": "*bf16",
+        "seq_len": "i32",
+        "NUM_HEADS": "i32",
+        "NUM_BATCHES": "i32",
+        "beta": "fp32",
+        "threshold": "fp32",
+        "OUTPUT_RAW_BETA": "constexpr",
+        "BLK_HEADS": "constexpr",
+        "BLK_BATCHES": "constexpr",
+        "ROW_ITER": "i32",
+        "SHORT_32": "constexpr"
+      },
+      "ttir_sha256": "c9ae5580bb137c25e7504263e984a3c2ab7c69c49eed5f0619b05cb24cf7d956",
+      "adapter_sha256": "b63c5a3bb2ace71bb5d6cb0f42c56a04bc92e6c2db710757eed4e2239f3fed23",
+      "static_sites": {
+        "memref.copy": 4,
+        "memref.subview": 10,
+        "linalg.transpose": 0,
+        "linalg.generic": 0,
+        "scf.for": 2,
+        "scf.if": 4,
+        "arith.divsi": 1,
+        "tensor.empty": 2,
+        "math.exp": 2,
+        "math.log": 1,
+        "arith.truncf": 0,
+        "bufferization.materialize_in_destination": 2,
+        "dynamic_row_strides": 4
+      }
+    }
+  },
+  "assumed_cann_version": "9.2.1",
+  "cann_installed": false,
+  "last_stage": "ttadapter"
+}

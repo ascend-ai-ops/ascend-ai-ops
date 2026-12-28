@@ -1,0 +1,191 @@
+{
+  "arch": "x86_64",
+  "revision": "d1c87a487f6075b1299dcbc7c4864b23ef76630e",
+  "source_sha256": "c05b81a205eaa3aed29205c93851afd0402b03558b43861a07fd7e0e5d8bfadf",
+  "patch_sha256": "a217ab79edac56fa52fd6961aa843b16ac21d0dbfb3787d4fd501fe6b84e31ac",
+  "simulated_vector_cores": 48,
+  "cases": [
+    {
+      "batch_size": 64,
+      "compile_max_batch": 64,
+      "num_batches": 64,
+      "heads": 32,
+      "baseline": {
+        "blocks": 48,
+        "tasks": 96,
+        "idle_tasks": 94,
+        "rows_per_iter": 32,
+        "bulk": true,
+        "weight_row_reads": 192,
+        "ub_row_copies": 6144,
+        "event_pairs": 0
+      },
+      "candidate": {
+        "blocks": 1,
+        "tasks": 2,
+        "idle_tasks": 0,
+        "rows_per_iter": 32,
+        "bulk": true,
+        "weight_row_reads": 4,
+        "ub_row_copies": 128,
+        "event_pairs": 0
+      }
+    },
+    {
+      "batch_size": 65,
+      "compile_max_batch": 65,
+      "num_batches": 65,
+      "heads": 32,
+      "baseline": {
+        "blocks": 48,
+        "tasks": 96,
+        "idle_tasks": 93,
+        "rows_per_iter": 32,
+        "bulk": true,
+        "weight_row_reads": 192,
+        "ub_row_copies": 6144,
+        "event_pairs": 0
+      },
+      "candidate": {
+        "blocks": 2,
+        "tasks": 4,
+        "idle_tasks": 1,
+        "rows_per_iter": 32,
+        "bulk": true,
+        "weight_row_reads": 8,
+        "ub_row_copies": 256,
+        "event_pairs": 0
+      }
+    },
+    {
+      "batch_size": 1,
+      "compile_max_batch": 1,
+      "num_batches": 1,
+      "heads": 32,
+      "baseline": {
+        "blocks": 1,
+        "tasks": 2,
+        "idle_tasks": 1,
+        "rows_per_iter": 1,
+        "bulk": false,
+        "weight_row_reads": 4,
+        "ub_row_copies": 4,
+        "event_pairs": 0
+      },
+      "candidate": {
+        "blocks": 1,
+        "tasks": 2,
+        "idle_tasks": 1,
+        "rows_per_iter": 1,
+        "bulk": false,
+        "weight_row_reads": 4,
+        "ub_row_copies": 4,
+        "event_pairs": 0
+      }
+    },
+    {
+      "batch_size": 16,
+      "compile_max_batch": 16,
+      "num_batches": 16,
+      "heads": 24,
+      "baseline": {
+        "blocks": 16,
+        "tasks": 32,
+        "idle_tasks": 16,
+        "rows_per_iter": 1,
+        "bulk": false,
+        "weight_row_reads": 64,
+        "ub_row_copies": 64,
+        "event_pairs": 0
+      },
+      "candidate": {
+        "blocks": 8,
+        "tasks": 16,
+        "idle_tasks": 0,
+        "rows_per_iter": 1,
+        "bulk": false,
+        "weight_row_reads": 32,
+        "ub_row_copies": 32,
+        "event_pairs": 0
+      }
+    },
+    {
+      "batch_size": 64,
+      "compile_max_batch": 129,
+      "num_batches": 17,
+      "heads": 32,
+      "baseline": {
+        "blocks": 48,
+        "tasks": 96,
+        "idle_tasks": 95,
+        "rows_per_iter": 32,
+        "bulk": true,
+        "weight_row_reads": 192,
+        "ub_row_copies": 6144,
+        "event_pairs": 0
+      },
+      "candidate": {
+        "blocks": 3,
+        "tasks": 6,
+        "idle_tasks": 5,
+        "rows_per_iter": 32,
+        "bulk": true,
+        "weight_row_reads": 12,
+        "ub_row_copies": 384,
+        "event_pairs": 0
+      }
+    },
+    {
+      "batch_size": 64,
+      "compile_max_batch": 129,
+      "num_batches": 129,
+      "heads": 32,
+      "baseline": {
+        "blocks": 48,
+        "tasks": 96,
+        "idle_tasks": 91,
+        "rows_per_iter": 32,
+        "bulk": true,
+        "weight_row_reads": 192,
+        "ub_row_copies": 6144,
+        "event_pairs": 0
+      },
+      "candidate": {
+        "blocks": 3,
+        "tasks": 6,
+        "idle_tasks": 1,
+        "rows_per_iter": 32,
+        "bulk": true,
+        "weight_row_reads": 12,
+        "ub_row_copies": 384,
+        "event_pairs": 0
+      }
+    },
+    {
+      "batch_size": 64,
+      "compile_max_batch": 262144,
+      "num_batches": 4097,
+      "heads": 32,
+      "baseline": {
+        "blocks": 48,
+        "tasks": 96,
+        "idle_tasks": 31,
+        "rows_per_iter": 32,
+        "bulk": true,
+        "weight_row_reads": 192,
+        "ub_row_copies": 6144,
+        "event_pairs": 64
+      },
+      "candidate": {
+        "blocks": 48,
+        "tasks": 96,
+        "idle_tasks": 31,
+        "rows_per_iter": 32,
+        "bulk": true,
+        "weight_row_reads": 192,
+        "ub_row_copies": 6144,
+        "event_pairs": 64
+      }
+    }
+  ]
+}

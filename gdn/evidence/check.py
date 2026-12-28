@@ -1,0 +1,69 @@
+"""Read only the retained GitHub artifacts. No model, compiler or timing run."""
+import hashlib
+import json
+from pathlib import Path
+from statistics import median
+
+BASE = Path(__file__).resolve().parent
+ARCHES = ("aarch64", "x86_64")
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load(arch, name):
+    return json.loads((BASE / arch / (name + ".json")).read_text())
+
+
+def check():
+    if not __debug__:
+        raise RuntimeError("validation requires assertions")
+    for run in json.loads((BASE / "index.json").read_text()).values():
+        assert set(run["jobs"]) == set(ARCHES)
+        for arch, job in run["jobs"].items():
+            for filename, digest in job["files"].items():
+                assert sha(BASE / arch / filename) == digest, filename
+
+    for arch in ARCHES:
+        grids = load(arch, "grid")
+        assert sha(BASE.parent / "ascend-grid.patch") == grids["patch_sha256"]
+        assert all(c["bitwise_equal"] for c in grids["cases"])
+        assert sha(BASE.parent / "tilelang-tasks.patch") == load(arch, "tasks")["patch_sha256"]
+        generated = load(arch, "ascendc")
+        assert generated["patch_sha256"] == load(arch, "tasks")["patch_sha256"]
+        assert generated["broadcast_patch_sha256"] == sha(BASE.parent / "ascendc/tilelang-broadcast.patch")
+        replay = load(arch, "replay")
+        assert {k: generated[k]["sha256"] for k in replay["variants"]} == replay["variants"]
+        for case in replay["cases"]:
+            for stage in case.values():
+                assert stage["bitwise_equal"] and max(stage["max_abs"].values()) < 3e-6
+
+        host = load(arch, "host")["parameter"]
+        simd = load(arch, "vector")
+        assert sha(BASE.parent / "gate_math.cc") == simd["source_sha256"]
+        assert host["checks"] == simd["checks"]["original"]
+        assert [c["input_sha256"] for c in grids["cases"][:2]] == [c["input_sha256"] for c in host["checks"]]
+        for results, before, after, stat in ((host, "stock", "prefix", "cpu_ns"),
+                                             (simd, "original", "simd", "original_to_simd_cpu_ns")):
+            pairs = [(w[before]["cpu_ns"], w[after]["cpu_ns"]) for w in results["runs"]]
+            gain = median(1 - b / a for a, b in pairs)
+            assert abs(gain - results["paired"][stat]["fraction"]) < 1e-12
+            assert sum(a > b for a, b in pairs) == results["paired"][stat]["wins"]
+            print(f"{arch:8s} {before} -> {after}: {gain:.2%} ({len(pairs)} pairs)")
+
+    for name in ("copy", "tasks"):
+        assert load(ARCHES[0], name)["cases"] == load(ARCHES[1], name)["cases"]
+    for name in ("grid-only-lower", "lower"):
+        a, b = (load(arch, name)["variants"] for arch in ARCHES)
+        assert {k: v["adapter_sha256"] for k, v in a.items()} == {k: v["adapter_sha256"] for k, v in b.items()}
+    left, right = (load(arch, "replay")["cases"] for arch in ARCHES)
+    assert len(left) == len(right) == 2
+    for a, b in zip(left, right):
+        for stage in ("prefill", "decode"):
+            for key in ("rows", "input_sha256", "counters"):
+                assert a[stage][key] == b[stage][key]
+
+
+if __name__ == "__main__":
+    check()
