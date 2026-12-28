@@ -13,6 +13,7 @@
     "metering_matched": true,
     "all_lab_deadlines_met": false,
     "resource_closeout": "pending",
+    "checkpoint_retention": "hold",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -36,6 +37,7 @@
     "metering_matched": true,
     "all_lab_deadlines_met": true,
     "resource_closeout": "pending",
+    "checkpoint_retention": "hold",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -43,7 +45,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_checkpoint_retention"
+    "next_action": "review_checkpoint_routes"
   },
   "matched_conditions": {
     "model": true,
@@ -596,7 +598,8 @@
         "billing",
         "device",
         "storage"
-      ]
+      ],
+      "handoff": "review_checkpoint_retention"
     },
     "fallback_dispatch": {
       "batches": {
@@ -807,7 +810,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_checkpoint_retention",
+    "next_action": "review_checkpoint_routes",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -1434,6 +1437,99 @@
           }
         },
         "selected_case": null
+      }
+    },
+    "checkpoint_retention": {
+      "subject": {
+        "tenant": "blue",
+        "project": "train-1",
+        "run": "52215406551-1",
+        "boot": "36fd50079d7d0fa45ffbedf6baf495ff7d06e6bbbfede74fa7ffac5f3fadf854",
+        "volume": "disk-B",
+        "step": 4,
+        "event": "step-4",
+        "owner": "302",
+        "epoch": 5,
+        "checkpoint_sha256": "735acb9fc38c81f7a0b46bf42463bddaa0568c480e6f43f371e10fe1ae977352"
+      },
+      "local_readback": {
+        "scope": "temporary_control_db",
+        "verified_steps": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "prior_step": 3,
+        "restore_method": "full",
+        "commit_ack_ns": 102006049820,
+        "final_state": {
+          "reference": {
+            "version": 5,
+            "digest": "3dfa6fbc87acef2d5cec2f110e8c721ffe066b7f8fe354a202b38d1743937bfd",
+            "exact_matches": 32,
+            "expected_reward": 0.7107683420181274
+          },
+          "adam": "6d487e106a728baf843fd284c5aa068340b7f698a6b61e1fb2dd9bf9b764ea3b",
+          "rng": "8dc9aba08bd2011449272f700b8ca158b212be91f5bf39905ee0b129f3aac1ec"
+        },
+        "next_step_verified": null
+      },
+      "contract_storage": {
+        "root_type": "ext4",
+        "root_block_link": true,
+        "missing": [
+          "volume_binding",
+          "mount_binding",
+          "retention_receipt"
+        ],
+        "retained_bytes": null,
+        "storage_due": null
+      },
+      "tenant_recovery": "unverified",
+      "decision": "hold",
+      "delivery_reference": {
+        "source": {
+          "run": "51312676969",
+          "revision": "1acf3f8fad78e2dfee89facb85892a1064a04d4e",
+          "sha256": "348ab6b34a5c263d0e6474d0bb61095d04bcef5a3b1276bada615d9dfa547a79"
+        },
+        "status": "verified_behavior_only",
+        "published": 3,
+        "received_bytes": 408288,
+        "source_retention_byte_ns": 13396986308235264,
+        "verified_at_receipt": 0,
+        "verified_by_round": [
+          2,
+          3
+        ],
+        "first_round_held": [
+          {
+            "step": 3,
+            "failed_fields": [
+              "rng"
+            ]
+          }
+        ],
+        "replay_added": 0,
+        "release": false
+      },
+      "serial_comparison": {
+        "other_run": "52092437509-1",
+        "other_owner": "299",
+        "matching_digest_steps": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "same_contract": true,
+        "different_fields": [
+          "run",
+          "boot",
+          "owner"
+        ],
+        "reuse": "reject_foreign_run"
       }
     }
   },

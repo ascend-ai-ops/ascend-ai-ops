@@ -9,6 +9,10 @@ from fork_review import audit as training
 from restart_review import require, same
 from window_review import check_frame
 
+ARCHIVE_RUN = "51312676969"
+ARCHIVE_REVISION = "1acf3f8fad78e2dfee89facb85892a1064a04d4e"
+ARCHIVE_SHA256 = "348ab6b34a5c263d0e6474d0bb61095d04bcef5a3b1276bada615d9dfa547a79"
+
 CASES = (
     (1,"normal","east","east",200),
     (2,"disconnect","east","west",None),
@@ -151,14 +155,23 @@ def audit(d,commit,run):
         fields = dict(clean["fields"],rng=p["step"]!=3)
         require(same(p,dict(clean,fields=fields,random_probe=probe,binding=p["binding"])),"state vs next update")
     check_bills(flow,lines)
-    if (commit,run)!=("1acf3f8fad78e2dfee89facb85892a1064a04d4e","51312676969"):
+    if (commit,run)!=(ARCHIVE_REVISION,ARCHIVE_RUN):
         check_budget(flow,lines)
-    if (commit,run) not in {("1acf3f8fad78e2dfee89facb85892a1064a04d4e","51312676969"),
+    if (commit,run) not in {(ARCHIVE_REVISION,ARCHIVE_RUN),
                             ("107120ab0d6d994e49b1f7c6fcb81325e0821da8","51314060582")}:
         from durable_review import inspect
         result.update(inspect(flow))
     return dict(**result,samples=16,short_bytes=4096,verified_before_retry=2,
                 verified_after_retry=3,retention_byte_ns=flow["retention_byte_ns"])
+
+
+def independent():
+    """Read the pinned order with per-review challenges, without running a trial."""
+    raw = Path(__file__).with_name("examples").joinpath(f"journey-{ARCHIVE_RUN}.json").read_bytes()
+    require(sha256(raw).hexdigest() == ARCHIVE_SHA256, "changed second order")
+    data = json.loads(raw)
+    audit(data, ARCHIVE_REVISION, ARCHIVE_RUN)
+    return data
 
 
 if __name__=="__main__":

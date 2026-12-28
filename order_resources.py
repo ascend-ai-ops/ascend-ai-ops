@@ -248,4 +248,19 @@ def assess(site, order, report, hashes, evidence):
         resources["existing_endpoint"] = endpoint
     if settlement is not None:
         resources["endpoint_settlement"] = settlement
+    # Local readback belongs to closeout even when the gateway or an SLA needs attention first.
+    if "storage" in closeout["missing_receipts"]:
+        from checkpoint_retention import review as review_retention
+        closeout["handoff"] = "review_checkpoint_retention"
+        resources["checkpoint_retention"] = review_retention(order, resources)
+    if action == "review_checkpoint_retention":
+        from checkpoint_retention import review_delivery
+        retention = resources["checkpoint_retention"]
+        retention["delivery_reference"] = review_delivery(retention)
+        if retention["delivery_reference"]["status"] != "verified_behavior_only":
+            resources["next_action"] = "verify_checkpoint_archive"
+        elif "mount_binding" in retention["contract_storage"]["missing"]:
+            resources["next_action"] = "review_checkpoint_routes"
+        else:
+            resources["next_action"] = "await_site_receipts"
     return dict(resources=resources, engine_trial=mode, missing=missing)

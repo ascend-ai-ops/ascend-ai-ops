@@ -6,7 +6,7 @@ from pathlib import Path
 
 from checkpoint_lab import evaluate, investigate
 from fork_review import audit as training
-from journey_review import audit
+from journey_review import independent
 
 ROOT = Path(__file__).with_name("examples")
 BASE = ("score","next_model","next_version","next_adam","next_rng")
@@ -51,15 +51,6 @@ def study():
     return dict(calibration_pairs=gap["ambiguous_pairs"],candidate=list(candidate),
                 baseline=evaluate(held,BASE),changed=evaluate(held,candidate),
                 cases=len(held),release=False)
-
-
-def independent():
-    raw = (ROOT/"journey-51312676969.json").read_bytes()
-    if sha256(raw).hexdigest()!="348ab6b34a5c263d0e6474d0bb61095d04bcef5a3b1276bada615d9dfa547a79":
-        raise ValueError("changed second order")
-    second = json.loads(raw)
-    audit(second,"1acf3f8fad78e2dfee89facb85892a1064a04d4e","51312676969")
-    return second
 
 
 if __name__=="__main__":

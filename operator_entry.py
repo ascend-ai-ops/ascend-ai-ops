@@ -161,6 +161,7 @@ def decision():
                     ordinary_on_time=usage["on_time_commands"], commands=usage["commands"],
                     metering_matched=matched, all_lab_deadlines_met=passed,
                     resource_closeout=item["resources"]["resource_closeout"]["status"],
+                    checkpoint_retention=item["resources"].get("checkpoint_retention", {}).get("decision", "defer"),
                     all_tool_requests_confirmed=item["resources"]["tool_review"]["all_confirmed"],
                     deployment=plan["dependencies"]["deployment"], plan_sha256=plan["plan_sha256"],
                     engine_recommendation=item["resources"].get("engine_comparison", {}).get("recommendation", "defer"),
@@ -175,6 +176,10 @@ def decision():
                   boot=baseline["boot"] == candidate["boot"])
     gaps = [key+"_differs" for key, ok in checks.items() if not ok]
     old, new = map(outcome, (baseline,candidate))
+    if all("checkpoint_retention" in item["resources"] for item in (baseline, candidate)):
+        from checkpoint_retention import compare_runs
+        candidate["resources"]["checkpoint_retention"]["serial_comparison"] = compare_runs(
+            baseline["resources"], candidate["resources"])
     recovery = candidate["analysis"]["recovery"]
     print(json.dumps(dict(baseline=old, candidate=new, matched_conditions=checks,
                           full_batches_during_recovery=recovery["complete_batches"],
