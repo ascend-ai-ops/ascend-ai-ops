@@ -1,0 +1,22 @@
+"""Select the affected CPU paths on push. Manual dispatch covers all paths."""
+import os
+import subprocess
+
+paths = {
+    "copy": {"copy.cpp", "replay_copy.py", "tilelang-copy.patch"},
+    "tasks": {"tasks.py", "tilelang-tasks.patch"},
+    "grid": {"ascend-grid.patch", "grid.py", "inputs.py"},
+    "host": {"triton-prefix.patch", "host.py", "inputs.py", "ascend_host.py", "launcher.cc"},
+    "vector": {"vector.py", "gate_math.cc", "host.py", "inputs.py", "ascend_host.py", "launcher.cc", "triton-prefix.patch"},
+}
+before = os.environ.get("PREVIOUS", "")
+all_paths = not before or subprocess.run(["git", "cat-file", "-e", before + "^{commit}"],
+                                         stderr=subprocess.DEVNULL).returncode != 0
+if not all_paths:
+    changed = set(subprocess.check_output(["git", "diff", "--name-only", before, "HEAD", "--", "gdn/"],
+                                          text=True).splitlines())
+    files = {p[4:] for p in changed}
+    all_paths = not files or bool(files - set.union(*paths.values()) - {"affected.py", "README.md"})
+for name, sources in paths.items():
+    if all_paths or sources & files:
+        print(name + "=yes")

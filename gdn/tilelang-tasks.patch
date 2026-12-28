@@ -1,0 +1,21 @@
+--- a/examples/xllm_kernels/fused_gdn_gating.py
++++ b/examples/xllm_kernels/fused_gdn_gating.py
+@@ -114,6 +114,4 @@
+     vec_core_num = MAX_VEC_CORE_NUM
+     block_num = select_launch_block_num(num_batches=batch_size, vec_core_num=vec_core_num)
+-    cubecore_block_num = block_num
+-    task_num = block_num * VEC_NUM
+     acc_dtype = "float32"
+     input_dtype = "bfloat16"
+@@ -135,4 +133,11 @@
+         else:
+             ub_tensor_dim = _align_count_to_vector_bytes(num_heads, acc_dtype)
++
++    # A block launches VEC_NUM tasks, each with an unconditional weight
++    # preamble. Keep the original row tiling and enough tasks for the
++    # largest runtime batch allowed by this specialization.
++    max_chunks = (compile_max_batch + rows_per_iter - 1) // rows_per_iter
++    cubecore_block_num = min(block_num, (max_chunks + VEC_NUM - 1) // VEC_NUM)
++    task_num = cubecore_block_num * VEC_NUM
+     compare_select_mask_bytes = (ub_tensor_dim + 7) // 8
+     multi_count = rows_per_iter * ub_tensor_dim
