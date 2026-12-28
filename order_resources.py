@@ -323,4 +323,11 @@ def assess(site, order, report, hashes, evidence):
         standby["handoff"] = standby.pop("next_action")
         resources["takeover_dispatch"] = dispatch
         resources["next_action"] = dispatch["next_action"]
+    if resources["next_action"] == "review_receipt_contention":
+        from receipt_contention import review as review_contention
+        dispatch = resources["takeover_dispatch"]
+        contention = review_contention(order, resources, report)
+        dispatch["handoff"] = dispatch.pop("next_action")
+        resources["receipt_contention"] = contention
+        resources["next_action"] = contention["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)

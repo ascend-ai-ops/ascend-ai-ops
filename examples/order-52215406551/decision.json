@@ -23,6 +23,7 @@
     "training_relay": "defer",
     "shared_pool_standby": "defer",
     "takeover_dispatch": "defer",
+    "receipt_contention": "defer",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -56,6 +57,7 @@
     "training_relay": "hold",
     "shared_pool_standby": "retain_online",
     "takeover_dispatch": "retain_parallel",
+    "receipt_contention": "hold",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -63,7 +65,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_receipt_contention"
+    "next_action": "review_same_file_metering"
   },
   "matched_conditions": {
     "model": true,
@@ -828,7 +830,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_receipt_contention",
+    "next_action": "review_same_file_metering",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -3617,7 +3619,199 @@
         },
         "review_candidate": "offload"
       },
-      "next_action": "review_receipt_contention"
+      "handoff": "review_receipt_contention"
+    },
+    "receipt_contention": {
+      "order": {
+        "run": "52215406551-1",
+        "phase": "other_free",
+        "request_ids": [
+          19,
+          20
+        ],
+        "actor": "174",
+        "writer": 265,
+        "recovered_by": 285,
+        "rejected_duplicates": [
+          "claim",
+          "reserve"
+        ],
+        "confirmation_ns": 36192356,
+        "model_end_to_finish_record_ns": 319692,
+        "finish_to_lookup_ns": 31252355,
+        "lookup_to_platform_ns": 4620309,
+        "arrival_to_platform_ns": 83817184,
+        "margin_ns": 166182816,
+        "during_lookup_gap": {
+          "batches": [
+            41
+          ],
+          "commands": 4,
+          "on_time": 4,
+          "input_tokens": 16,
+          "output_tokens": 8,
+          "max_latency_ns": 3809592
+        },
+        "write_wait_ns": null,
+        "other_tenant_usage": null,
+        "training_units": 4,
+        "decision": "hold",
+        "missing": [
+          "file_layout_authorization",
+          "other_tenant_meter_deadline"
+        ],
+        "change_authorized": false
+      },
+      "reference": {
+        "source": {
+          "run": "51431592346",
+          "revision": "84c33fad38b7ab71d8def8149767dc85ba52eebd",
+          "sha256": {
+            "A-shared": "9ce18ee1f6d4a67b0ecaa093c5ac3de08dba2912f72383e5a34ab40f38898854",
+            "A-separate": "d6542b8b62b3bd902d029328dfb9dee81546aa4e25fc77f08a5514c1599777e0",
+            "B-shared": "073968c4f87203cb4fec5b3c38443431510ccad7a226ccdff9dbb8667757dba5",
+            "B-separate": "08755a2edeb4e2590f36c11dbcf16c22dd0f4ba1b43af10d4af4aa6011187d28"
+          }
+        },
+        "release": false,
+        "status": "verified_isolated_cpu_replay",
+        "hosts": {
+          "A": {
+            "shared": {
+              "run": "51431592346-1-A-shared",
+              "model_ns": 1483633,
+              "remaining_at_attempt_ns": 186344719,
+              "write_wait_ns": 329157674,
+              "deadline_during_contention": true,
+              "late_at_lock_ns": 142812955,
+              "alarm_ns": 438539720,
+              "finish_to_lookup_ns": 39591895,
+              "late_requests": 2,
+              "ordinary_batches": 20,
+              "ordinary_late": [
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55
+              ],
+              "expired_by_lock": [
+                49,
+                50,
+                51,
+                52,
+                53,
+                54
+              ],
+              "ordinary_max_ns": 361655924,
+              "blue_training_units": 4,
+              "red_rows": 32,
+              "red_units": 528,
+              "red_replay_inserted_rows": 0,
+              "red_commit_ns": 302486034
+            },
+            "separate": {
+              "run": "51431592346-1-A-separate",
+              "model_ns": 1205675,
+              "remaining_at_attempt_ns": 187181029,
+              "write_wait_ns": 22379,
+              "deadline_during_contention": false,
+              "late_at_lock_ns": 0,
+              "alarm_ns": 106743999,
+              "finish_to_lookup_ns": 38180251,
+              "late_requests": 0,
+              "ordinary_batches": 20,
+              "ordinary_late": [],
+              "expired_by_lock": [],
+              "ordinary_max_ns": 20679925,
+              "blue_training_units": 4,
+              "red_rows": 32,
+              "red_units": 528,
+              "red_replay_inserted_rows": 0,
+              "red_commit_ns": 302698235
+            }
+          },
+          "B": {
+            "separate": {
+              "run": "51431592346-1-B-separate",
+              "model_ns": 1177818,
+              "remaining_at_attempt_ns": 193796197,
+              "write_wait_ns": 18388,
+              "deadline_during_contention": false,
+              "late_at_lock_ns": 0,
+              "alarm_ns": 89127739,
+              "finish_to_lookup_ns": 29018949,
+              "late_requests": 0,
+              "ordinary_batches": 20,
+              "ordinary_late": [],
+              "expired_by_lock": [],
+              "ordinary_max_ns": 45792314,
+              "blue_training_units": 4,
+              "red_rows": 32,
+              "red_units": 528,
+              "red_replay_inserted_rows": 0,
+              "red_commit_ns": 301620576
+            },
+            "shared": {
+              "run": "51431592346-1-B-shared",
+              "model_ns": 1108674,
+              "remaining_at_attempt_ns": 194494738,
+              "write_wait_ns": 328960515,
+              "deadline_during_contention": true,
+              "late_at_lock_ns": 134465777,
+              "alarm_ns": 414990613,
+              "finish_to_lookup_ns": 26737933,
+              "late_requests": 2,
+              "ordinary_batches": 20,
+              "ordinary_late": [
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42
+              ],
+              "expired_by_lock": [
+                36,
+                37,
+                38,
+                39,
+                40,
+                41
+              ],
+              "ordinary_max_ns": 368420950,
+              "blue_training_units": 4,
+              "red_rows": 32,
+              "red_units": 528,
+              "red_replay_inserted_rows": 0,
+              "red_commit_ns": 301660558
+            }
+          }
+        },
+        "paired_gate": true,
+        "alarm_budget_ns": 250000000,
+        "ordinary_budget_ns": 50000000,
+        "separate_worst_commit_ns": 302698235,
+        "synthetic_350ms": {
+          "extra_file": {
+            "review": true,
+            "veto": [],
+            "release": false
+          },
+          "single_file": {
+            "review": false,
+            "veto": [
+              "file_not_authorized"
+            ],
+            "release": false
+          }
+        },
+        "review_candidate_if_authorized": "separate"
+      },
+      "next_action": "review_same_file_metering"
     }
   },
   "engine_trial": "hold",

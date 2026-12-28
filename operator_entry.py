@@ -158,6 +158,7 @@ def decision():
         relay = item["resources"].get("training_relay")
         standby = item["resources"].get("shared_pool_standby")
         dispatch = item["resources"].get("takeover_dispatch")
+        contention = item["resources"].get("receipt_contention")
         matched = (training["status"] == "matched" and training["net_units"] == report["billed_steps"]
                    and not usage["duplicate_charge"])
         passed = (report["lab_accepted"] and report["late"] == 0 and matched
@@ -180,6 +181,7 @@ def decision():
                     training_relay=relay["order"]["decision"] if relay else "defer",
                     shared_pool_standby=standby["order"]["decision"] if standby else "defer",
                     takeover_dispatch=dispatch["order"]["decision"] if dispatch else "defer",
+                    receipt_contention=contention["order"]["decision"] if contention else "defer",
                     all_tool_requests_confirmed=item["resources"]["tool_review"]["all_confirmed"],
                     deployment=plan["dependencies"]["deployment"], plan_sha256=plan["plan_sha256"],
                     engine_recommendation=item["resources"].get("engine_comparison", {}).get("recommendation", "defer"),
