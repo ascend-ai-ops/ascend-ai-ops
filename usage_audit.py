@@ -54,4 +54,4 @@ def audit_usage(data,restart,sha):
             expected[route,f"loss/{rid}"]+=1
     if Counter(map(tuple,data["backend"]))!=expected:
         raise ValueError("re-delivery")
-    return dict(recorded=billed.total(),disputed=[late[0]],invoice="hold",release=False)
+    return dict(recorded=sum(billed.values()),disputed=[late[0]],invoice="hold",release=False)

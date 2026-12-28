@@ -148,6 +148,7 @@ def decision():
         plan, = item["resources"]["placement"]["candidates"]
         training = item["resources"]["training_review"]
         service = item["resources"]["training_service"]
+        settlement = item["resources"].get("endpoint_settlement")
         matched = (training["status"] == "matched" and training["net_units"] == report["billed_steps"]
                    and not usage["duplicate_charge"])
         passed = (report["lab_accepted"] and report["late"] == 0 and matched
@@ -165,6 +166,7 @@ def decision():
                     engine_recommendation=item["resources"].get("engine_comparison", {}).get("recommendation", "defer"),
                     cutover=item["resources"].get("cutover", {}).get("decision", "defer"),
                     existing_endpoint=item["resources"].get("existing_endpoint", {}).get("decision", "defer"),
+                    external_invoice=settlement["order"]["external_invoice"] if settlement else "defer",
                     next_action=item["resources"]["next_action"])
     a, b = (item["original_delivery"]["inference"] for item in (baseline, candidate))
     checks = dict(model=a["model"] == b["model"],

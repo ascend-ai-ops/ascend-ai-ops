@@ -216,6 +216,19 @@ def assess(site, order, report, hashes, evidence):
         endpoint = review_endpoint(order, report, evidence, candidate, cutover)
         cutover["handoff"] = cutover.pop("next_action")
         action = endpoint["next_action"]
+    settlement = None
+    if action == "review_endpoint_settlement":
+        from endpoint_settlement import review as review_settlement
+        settlement = review_settlement(site, report, endpoint, cutover, training)
+        endpoint["handoff"] = endpoint.pop("next_action")
+        if settlement["gateway"]["status"] != "verified_behavior_only":
+            action = "verify_settlement_archive"
+        elif settlement["reversal"]["status"] != "verified_simulation_only":
+            action = "verify_reversal_archive"
+        elif "storage" in closeout["missing_receipts"]:
+            action = "review_checkpoint_retention"
+        else:
+            action = "await_site_receipts"
     source = dict(evidence=report["evidence"], run=report["run"], revision=report["revision"],
                   boot=site["boot"], sources=site["sources"], sha256=hashes)
     host = {key: site[key] for key in ("cpus", "available_ram", "root_type", "available_bytes",
@@ -233,4 +246,6 @@ def assess(site, order, report, hashes, evidence):
         resources["cutover"] = cutover
     if endpoint is not None:
         resources["existing_endpoint"] = endpoint
+    if settlement is not None:
+        resources["endpoint_settlement"] = settlement
     return dict(resources=resources, engine_trial=mode, missing=missing)

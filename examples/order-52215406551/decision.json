@@ -19,6 +19,7 @@
     "engine_recommendation": "defer",
     "cutover": "defer",
     "existing_endpoint": "defer",
+    "external_invoice": "defer",
     "next_action": "review_dispatch_delays"
   },
   "candidate": {
@@ -41,7 +42,8 @@
     "engine_recommendation": "keep_current",
     "cutover": "retain_original",
     "existing_endpoint": "hold",
-    "next_action": "review_endpoint_settlement"
+    "external_invoice": "hold",
+    "next_action": "review_checkpoint_retention"
   },
   "matched_conditions": {
     "model": true,
@@ -805,7 +807,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_endpoint_settlement",
+    "next_action": "review_checkpoint_retention",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -1332,7 +1334,107 @@
       "external_billable_units": null,
       "decision": "hold",
       "settlement_reference": "51185610691",
-      "next_action": "review_endpoint_settlement"
+      "handoff": "review_endpoint_settlement"
+    },
+    "endpoint_settlement": {
+      "order": {
+        "run": "52215406551-1",
+        "tenant": "blue",
+        "project": "train-1",
+        "local_commands": 896,
+        "training_steps": 4,
+        "external_billable_units": null,
+        "external_invoice": "hold"
+      },
+      "gateway": {
+        "source": {
+          "run": "51185610691",
+          "revision": "fa951f87b014aa2045694051c9488ce3c5fba8e6",
+          "sha256": {
+            "proxy": "27802f1d1aa4a5ac6b14831e6277afdd5aa6cdde2902cb45de68bdb3b109c6c9",
+            "recovery": "c75dd785620f175526e21ec4d5ea5e83a54470b5135d4ee778d8a8130d2a0118",
+            "settlement": "3fa3d75ac4e8e80e2b4a14d6bed91585024fcef1b924bcd26724b3d4b261d1a6"
+          }
+        },
+        "status": "verified_behavior_only",
+        "invoice": "hold",
+        "release": false,
+        "trace": "loss/10",
+        "route": "next",
+        "interruption": {
+          "http": 503,
+          "original_end": null,
+          "original_label": null,
+          "backend_deliveries": 1,
+          "post_restart_candidates": 0,
+          "resend": false
+        },
+        "metering": {
+          "initial_postings": 29,
+          "renewal_without_proof": "pending",
+          "late_label": "repair",
+          "posting": "posted",
+          "late_units": 1,
+          "replay": "duplicate",
+          "recorded_synthetic_units": 30
+        },
+        "renewal": {
+          "before": [
+            5,
+            "hold"
+          ],
+          "stale": "denied",
+          "approval": "renewed",
+          "reuse": "denied",
+          "after": [
+            6,
+            "active"
+          ],
+          "candidate_traces": [
+            "loss/40"
+          ]
+        },
+        "dispute": {
+          "conflicting_label": "bill",
+          "result": "conflict",
+          "posting": "frozen",
+          "renewal": "denied",
+          "epoch": 6,
+          "state": "disputed",
+          "stable_after_freeze": 10
+        }
+      },
+      "reversal": {
+        "source": {
+          "run": "51193326642",
+          "sha256": "c54975d63a187d83e982ce51e8c3b57d5220c50f029385a2a0754009f798cde4"
+        },
+        "status": "verified_simulation_only",
+        "cases": {
+          "revoked": {
+            "net": 30,
+            "first": "revoke",
+            "invoice": "hold",
+            "release": false,
+            "adjustment": 0
+          },
+          "applied": {
+            "net": 29,
+            "first": "apply",
+            "invoice": "hold",
+            "release": false,
+            "adjustment": -1
+          },
+          "race": {
+            "net": 30,
+            "first": "revoke",
+            "invoice": "hold",
+            "release": false,
+            "adjustment": 0
+          }
+        },
+        "selected_case": null
+      }
     }
   },
   "engine_trial": "hold",
