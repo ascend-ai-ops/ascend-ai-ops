@@ -30,6 +30,7 @@
     "closed_order": "defer",
     "receipt_restart": "defer",
     "remote_post": "defer",
+    "returned_slot": "defer",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -70,6 +71,7 @@
     "closed_order": "hold",
     "receipt_restart": "hold",
     "remote_post": "hold",
+    "returned_slot": "hold",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -77,7 +79,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_returned_slot"
+    "next_action": "review_slot_reentry"
   },
   "matched_conditions": {
     "model": true,
@@ -257,7 +259,9 @@
           "returning": 0,
           "spare": 1,
           "action": "candidate",
-          "reviewable_slots": 1
+          "reviewable_slots": 1,
+          "trial_slots": 0,
+          "unassigned_slots": 1
         }
       },
       "training_return": {
@@ -856,7 +860,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_returned_slot",
+    "next_action": "review_slot_reentry",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -4833,7 +4837,142 @@
         ],
         "ordinary_max_ns": 93596203
       },
-      "next_action": "review_returned_slot"
+      "handoff": "review_returned_slot"
+    },
+    "returned_slot": {
+      "order": {
+        "run": "52215406551-1",
+        "device": "cpu-B",
+        "unverified_bindings": [
+          "node_binding",
+          "device_binding"
+        ],
+        "customer_units": 4,
+        "lease": "released",
+        "local_ready": true,
+        "recovery_span_ns": 522017978,
+        "protected_cpu_slots": 1,
+        "reviewable_slots": 1,
+        "pool_coverage_s": 0,
+        "required_history_s": 1800,
+        "required_slots": 2,
+        "missing": [
+          "site_binding",
+          "pool_history",
+          "pool_health",
+          "usable_link_gbps",
+          "experiment_authorization",
+          "isolated_lease",
+          "model_profile",
+          "spare_slots"
+        ],
+        "decision": "hold",
+        "trial_slots": 0,
+        "missing_receipts": [
+          "billing",
+          "device",
+          "storage"
+        ]
+      },
+      "reference": {
+        "source": {
+          "run": "51477833133-1",
+          "revision": "6888c6199f5eaae2bdc6eaf8604ec5a9181561aa",
+          "archive_sha256": "7d27503d9411c7f5e501cbdb418f4d3a5d4fe89a92620608b356a8bafb11d8b4"
+        },
+        "release": false,
+        "status": "verified_isolated_cpu_replay",
+        "ordinary_budget_ns": 50000000,
+        "sites": {
+          "A": {
+            "boot": "99912273d0b52c8b8ee7ce93b23e7eceae2a0021999dcc9905458b2be7312945",
+            "customer_units": 4,
+            "customer_steps": 4,
+            "trial_steps": 80,
+            "trial_cpu_ns": 1039826302,
+            "unused_steps": 16,
+            "cross_run_replay": "denied",
+            "duplicate": "denied",
+            "after_withdrawal": "denied",
+            "remaining_ns_after_denial": 12773329121,
+            "held_free": [
+              1.0,
+              0,
+              0
+            ],
+            "returned_free": [
+              2.0,
+              1.0,
+              0
+            ],
+            "setup_ns": 1971950413,
+            "update_span_ns": 1055563763,
+            "withdrawal_to_stop_ns": 1002509031,
+            "stop_to_confirmation_ns": 424641113,
+            "withdrawal_to_confirmation_ns": 1427150144,
+            "total_window_ns": 5457307971,
+            "all_arrivals": {
+              "calls": 110,
+              "p95_ns": 2687628,
+              "max_ns": 4044445,
+              "late": 0
+            },
+            "update_arrivals": {
+              "calls": 21,
+              "p95_ns": 2263718,
+              "max_ns": 2530971,
+              "late": 0
+            },
+            "batches_overlapping_steps": 21,
+            "alarm_late": 0,
+            "alarms_during_window": 0
+          },
+          "B": {
+            "boot": "b0323bc6d6f36c932a1f32bc6c5305289b5449ecdc92b16c2200473dc33d0919",
+            "customer_units": 4,
+            "customer_steps": 4,
+            "trial_steps": 80,
+            "trial_cpu_ns": 1112663902,
+            "unused_steps": 16,
+            "cross_run_replay": "denied",
+            "duplicate": "denied",
+            "after_withdrawal": "denied",
+            "remaining_ns_after_denial": 12473342101,
+            "held_free": [
+              1.0,
+              0,
+              0
+            ],
+            "returned_free": [
+              2.0,
+              1.0,
+              0
+            ],
+            "setup_ns": 2502343956,
+            "update_span_ns": 1127579346,
+            "withdrawal_to_stop_ns": 1002537290,
+            "stop_to_confirmation_ns": 365679458,
+            "withdrawal_to_confirmation_ns": 1368216748,
+            "total_window_ns": 6000808467,
+            "all_arrivals": {
+              "calls": 120,
+              "p95_ns": 2844113,
+              "max_ns": 3000927,
+              "late": 0
+            },
+            "update_arrivals": {
+              "calls": 23,
+              "p95_ns": 2870294,
+              "max_ns": 2925374,
+              "late": 0
+            },
+            "batches_overlapping_steps": 23,
+            "alarm_late": 0,
+            "alarms_during_window": 0
+          }
+        }
+      },
+      "next_action": "review_slot_reentry"
     }
   },
   "engine_trial": "hold",

@@ -373,4 +373,14 @@ def assess(site, order, report, hashes, evidence):
         closeout["billing_review"] = billing
         resources["remote_post"] = remote
         resources["next_action"] = remote["next_action"]
+    if resources["next_action"] == "review_returned_slot":
+        from order_returned_slot import review as review_returned_slot
+        remote = resources["remote_post"]
+        returned = review_returned_slot(order, resources)
+        remote["handoff"] = remote.pop("next_action")
+        frame = schedule["decisions"][order["planning"]["track"][-1]["name"]]
+        frame["trial_slots"] = returned["order"]["trial_slots"]
+        frame["unassigned_slots"] = frame["reviewable_slots"] - frame["trial_slots"]
+        resources["returned_slot"] = returned
+        resources["next_action"] = returned["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)

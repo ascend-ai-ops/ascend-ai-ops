@@ -10,12 +10,12 @@ from inflight_review import audit as check_order
 from lease_ledger import SCOPE
 
 
-def measure(d,start,end):
+def measure(d,start,end,*,budget_ns=20_000_000):
     # Use arrivals, even when a reply was delayed beyond the end of the slice.
     delays = sorted(r[6]-r[2] for r in d["api"] if start<=r[2]<end)
     require(delays,"no ordinary traffic")
     return dict(calls=len(delays),p95_ns=delays[ceil(len(delays)*.95)-1],max_ns=delays[-1],
-                late=sum(v>20_000_000 for v in delays))
+                late=sum(v>budget_ns for v in delays))
 
 
 def check_point(p,epoch,n):

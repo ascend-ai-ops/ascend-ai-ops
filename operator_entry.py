@@ -165,6 +165,7 @@ def decision():
         closed = item["resources"].get("closed_order")
         restart = item["resources"].get("receipt_restart")
         remote = item["resources"].get("remote_post")
+        returned = item["resources"].get("returned_slot")
         matched = (training["status"] == "matched" and training["net_units"] == report["billed_steps"]
                    and not usage["duplicate_charge"])
         passed = (report["lab_accepted"] and report["late"] == 0 and matched
@@ -194,6 +195,7 @@ def decision():
                     closed_order=closed["order"]["decision"] if closed else "defer",
                     receipt_restart=restart["order"]["decision"] if restart else "defer",
                     remote_post=remote["order"]["decision"] if remote else "defer",
+                    returned_slot=returned["order"]["decision"] if returned else "defer",
                     all_tool_requests_confirmed=item["resources"]["tool_review"]["all_confirmed"],
                     deployment=plan["dependencies"]["deployment"], plan_sha256=plan["plan_sha256"],
                     engine_recommendation=item["resources"].get("engine_comparison", {}).get("recommendation", "defer"),
