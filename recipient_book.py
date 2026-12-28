@@ -41,6 +41,30 @@ class Book:
     def close(self):
         self.db.close()
 
+    def _intact(self,epoch):
+        """Recheck the complete pinned batch inside the caller's write transaction."""
+        batch = self.db.execute("SELECT store,seal FROM state WHERE run=? AND epoch=?",
+                                (self.run,epoch)).fetchone()
+        if not batch or not batch[1]:
+            return False
+        store,seal = batch
+        try:
+            rows = [[key,digest(json.loads(body)),ticket] for key,body,ticket in self.db.execute(
+                "SELECT id,body,ticket FROM orders WHERE epoch=? ORDER BY id",(epoch,))]
+            return digest([store,["blue","desk",epoch],rows]) == seal
+        except (TypeError,ValueError):
+            return False
+
+    def _approved_retries(self):
+        """Only the epoch may change between the original and its authorized retry."""
+        approved = self.db.execute("""SELECT o.body FROM orders o JOIN review USING(id)
+            WHERE epoch=1 AND phase='approved' AND ticket IS NULL AND verdict='retry'
+              AND decision IS NOT NULL AND decision!='' ORDER BY id""")
+        expected = [json.loads(row[0]) for row in approved]
+        for order in expected:
+            order[3] = 2
+        return expected
+
     def begin(self,store,orders,origin):
         require(type(origin) is str and len(origin)==64,"missing externally observed owner")
         require(orders and isinstance(store,str) and len(store)==32,"missing recipient")
@@ -50,12 +74,8 @@ class Book:
             if epoch==1:
                 require(not db.execute("SELECT * FROM state").fetchone(),"already provisioned")
             elif epoch==2:
-                approved = db.execute("""SELECT o.body FROM orders o JOIN review USING(id)
-                    WHERE epoch=1 AND phase='approved' AND verdict='retry' ORDER BY id""").fetchall()
-                expected = [json.loads(row[0]) for row in approved]
-                for order in expected:
-                    order[3] = 2
-                require(sorted(orders)==expected,"outside reviewed retry list")
+                require(self._intact(1),"incomplete original inventory")
+                require(sorted(orders)==self._approved_retries(),"outside reviewed retry list")
             else:
                 raise ValueError("invalid epoch")
             db.execute("INSERT INTO state VALUES(?,?,?,NULL,?)",(self.run,epoch,store,origin))
@@ -68,12 +88,21 @@ class Book:
     def claim(self,epoch,key):
         with self.db as db:
             db.execute("BEGIN IMMEDIATE")
+            if type(epoch) is not int or epoch not in (1,2):
+                return None
             row = db.execute("""SELECT store,body FROM orders JOIN state USING(epoch)
                 WHERE epoch=? AND id=? AND phase='ready' AND seal IS NULL""",(epoch,key)).fetchone()
             if not row or db.execute("SELECT 1 FROM orders WHERE id=? AND phase='dispute'",(key,)).fetchone():
                 return None
+            order = json.loads(row[1])
+            if epoch==2:
+                if not self._intact(1):
+                    return None
+                expected = {o[2]:digest(o) for o in self._approved_retries()}
+                if expected.get(key)!=digest(order):
+                    return None
             db.execute("UPDATE orders SET phase='unknown' WHERE id=? AND epoch=?",(key,epoch))
-            return [row[0],json.loads(row[1])]
+            return [row[0],order]
 
     def seal(self,epoch,manifest,origin):
         """Trusted controller path only. An ordinary reply cannot close a grant."""
@@ -82,6 +111,8 @@ class Book:
             store,previous,owner = db.execute("SELECT store,seal,origin FROM state WHERE epoch=?",(epoch,)).fetchone()
             # Another instance can corroborate an already pinned cut but cannot originate it.
             if previous is None and origin!=owner:
+                return False
+            if previous is not None and not self._intact(epoch):
                 return False
             scope = ["blue","desk",epoch]
             rows = manifest["rows"]
@@ -104,11 +135,13 @@ class Book:
     def observe(self,epoch,key,reply):
         with self.db as db:
             db.execute("BEGIN IMMEDIATE")
-            store,seal,body,phase,ticket = db.execute("""SELECT store,seal,body,phase,ticket
-                FROM orders JOIN state USING(epoch) WHERE id=? AND epoch=?""",(key,epoch)).fetchone()
             if db.execute("SELECT 1 FROM orders WHERE id=? AND phase='dispute'",(key,)).fetchone():
                 return "dispute"
-            if not seal or reply.get("status") in ("no_reply","unavailable","unknown"):
+            if not self._intact(epoch):
+                return "hold"
+            store,seal,body,phase,ticket = db.execute("""SELECT store,seal,body,phase,ticket
+                FROM orders JOIN state USING(epoch) WHERE id=? AND epoch=?""",(key,epoch)).fetchone()
+            if reply.get("status") in ("no_reply","unavailable","unknown"):
                 return "hold"
             expected = dict(store=store,order=json.loads(body),ticket=ticket,
                             status="present" if ticket is not None else "absent",seal=seal)
@@ -131,9 +164,10 @@ class Book:
         """Simulated two-role decision scoped to the old work order, never a new dispatch."""
         with self.db as db:
             db.execute("BEGIN IMMEDIATE")
-            row = db.execute("""SELECT phase,seal FROM orders JOIN state USING(epoch)
+            row = db.execute("""SELECT phase,seal,ticket FROM orders JOIN state USING(epoch)
                        WHERE id=? AND epoch=?""",(key,epoch)).fetchone()
-            if (epoch!=1 or not seal or row!=("absent",seal) or action not in ("retry","cancel")
+            if (epoch!=1 or not seal or row!=("absent",seal,None) or not self._intact(epoch)
+                    or action not in ("retry","cancel")
                     or (actor,reviewer)!=("ops","owner") or not ref):
                 return "denied"
             db.execute("INSERT INTO review VALUES(?,?,?)",(key,ref,action))
