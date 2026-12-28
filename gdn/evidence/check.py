@@ -33,11 +33,13 @@ def check():
         generated = load(arch, "ascendc")
         assert generated["patch_sha256"] == load(arch, "tasks")["patch_sha256"]
         assert generated["broadcast_patch_sha256"] == sha(BASE.parent / "ascendc/tilelang-broadcast.patch")
+        assert generated["live_patch_sha256"] == sha(BASE.parent / "ascendc/tilelang-live-grid.patch")
         replay = load(arch, "replay")
         assert {k: generated[k]["sha256"] for k in replay["variants"]} == replay["variants"]
         for case in replay["cases"]:
             for stage in case.values():
                 assert stage["bitwise_equal"] and max(stage["max_abs"].values()) < 3e-6
+        assert all(c["bitwise_equal"] for c in replay["boundary"])
 
         host = load(arch, "host")["parameter"]
         simd = load(arch, "vector")
@@ -57,7 +59,10 @@ def check():
     for name in ("grid-only-lower", "lower"):
         a, b = (load(arch, name)["variants"] for arch in ARCHES)
         assert {k: v["adapter_sha256"] for k, v in a.items()} == {k: v["adapter_sha256"] for k, v in b.items()}
-    left, right = (load(arch, "replay")["cases"] for arch in ARCHES)
+    x, y = (load(arch, "replay") for arch in ARCHES)
+    assert x["reserved_vs_live_blocks"] == y["reserved_vs_live_blocks"]
+    assert x["boundary"] == y["boundary"]
+    left, right = x["cases"], y["cases"]
     assert len(left) == len(right) == 2
     for a, b in zip(left, right):
         for stage in ("prefill", "decode"):

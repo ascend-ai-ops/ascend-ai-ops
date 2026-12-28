@@ -1,0 +1,14 @@
+{
+  "aarch64": {
+    "reserved": "fused_gdn_gating_kernel_kernel<<<48, nullptr, stream>>>(A_log_handle, a_handle, b_handle, dt_bias_handle, g_out_handle, beta_out_handle, num_batches, softplus_beta, softplus_threshold, fftsAddr);",
+    "device_section_sha256": "68192b46d4cc2a8ac9845bfd1594ea168372241ae41f8e318c315847c40b4403",
+    "without_launch_line_sha256": "42bc034cfe2486809e26decdec91fe102f7dfef804ff6539993b5e40c2ef7466",
+    "live": "fused_gdn_gating_kernel_kernel<<<(1 > (48 < ((num_batches + 63) / 64) ? 48 : ((num_batches + 63) / 64)) ? 1 : (48 < ((num_batches + 63) / 64) ? 48 : ((num_batches + 63) / 64))), nullptr, stream>>>(A_log_handle, a_handle, b_handle, dt_bias_handle, g_out_handle, beta_out_handle, num_batches, softplus_beta, softplus_threshold, fftsAddr);"
+  },
+  "x86_64": {
+    "reserved": "fused_gdn_gating_kernel_kernel<<<48, nullptr, stream>>>(A_log_handle, a_handle, b_handle, dt_bias_handle, g_out_handle, beta_out_handle, num_batches, softplus_beta, softplus_threshold, fftsAddr);",
+    "device_section_sha256": "79182acb8ce12f8ca72e4caa715249e89dbd15e507f69281c538fbc8938d5856",
+    "without_launch_line_sha256": "b8c005b6a4e130b8c857ec8b6feecf4ab98298dfa58d8c9034d12adcf802c6c8",
+    "live": "fused_gdn_gating_kernel_kernel<<<(1 > (48 < ((num_batches + 63) / 64) ? 48 : ((num_batches + 63) / 64)) ? 1 : (48 < ((num_batches + 63) / 64) ? 48 : ((num_batches + 63) / 64))), nullptr, stream>>>(A_log_handle, a_handle, b_handle, dt_bias_handle, g_out_handle, beta_out_handle, num_batches, softplus_beta, softplus_threshold, fftsAddr);"
+  }
+}

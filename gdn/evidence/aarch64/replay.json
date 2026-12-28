@@ -1,13 +1,87 @@
 {
   "arch": "aarch64",
   "mode": "synchronous CPU model",
-  "capacity": 64,
+  "capacity": {
+    "original": 64,
+    "candidate": 64,
+    "broadcast": 64,
+    "reserved": 262144,
+    "live": 262144
+  },
+  "reserved_vs_live_blocks": {
+    "1": [
+      48,
+      1
+    ],
+    "17": [
+      48,
+      1
+    ],
+    "64": [
+      48,
+      1
+    ],
+    "65": [
+      48,
+      2
+    ],
+    "3073": [
+      48,
+      48
+    ],
+    "262144": [
+      48,
+      48
+    ]
+  },
+  "boundary": [
+    {
+      "rows": 65,
+      "counters": {
+        "reserved": {
+          "ub_row_calls": 0,
+          "broadcast_calls": 192,
+          "set_flags": 192,
+          "barriers": 356
+        },
+        "live": {
+          "ub_row_calls": 0,
+          "broadcast_calls": 8,
+          "set_flags": 8,
+          "barriers": 80
+        }
+      },
+      "bitwise_equal": true,
+      "result_sha256": "4e785b7fd95e9b4016e33ffbc436e663398a063279b633785aec4fc0287bb05e"
+    },
+    {
+      "rows": 3073,
+      "counters": {
+        "reserved": {
+          "ub_row_calls": 0,
+          "broadcast_calls": 192,
+          "set_flags": 240,
+          "barriers": 2424
+        },
+        "live": {
+          "ub_row_calls": 0,
+          "broadcast_calls": 192,
+          "set_flags": 240,
+          "barriers": 2424
+        }
+      },
+      "bitwise_equal": true,
+      "result_sha256": "49ab8ae46aaddc3a34c4d86c353d47bdac619b0e8c99365c9bd1d3b223901ba9"
+    }
+  ],
   "tilelang": "0.1.4+ubuntu.24.3.cann910",
   "torch": "2.10.0+cpu",
   "variants": {
     "original": "d075f7c06f47d241c86ecd0dd9e822f6a91028c7da21c16399483dbc7f23b1a2",
     "candidate": "0b57d353aa6a791e9905f45af213683f8e1ab56a7ca179cb906193749bb80001",
-    "broadcast": "87b619afa1ac8428a5f00287155df60a37b283b7ed11b2fd4dd54a210bf0917b"
+    "broadcast": "87b619afa1ac8428a5f00287155df60a37b283b7ed11b2fd4dd54a210bf0917b",
+    "reserved": "3c5d5b4a369ee37374988b9ff31420107e81cbf9293b1015faff992530c4df6b",
+    "live": "07f584a183cbea6b8892a0d955cef9fd1bc4a372a5e5f77c4e5561d92c2a5e06"
   },
   "cases": [
     {
@@ -28,6 +102,18 @@
             "barriers": 110
           },
           "broadcast": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 4,
+            "set_flags": 4,
+            "barriers": 50
+          },
+          "reserved": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 192,
+            "set_flags": 192,
+            "barriers": 332
+          },
+          "live": {
             "ub_row_calls": 0,
             "broadcast_calls": 4,
             "set_flags": 4,
@@ -59,6 +145,18 @@
             "barriers": 90
           },
           "broadcast": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 4,
+            "set_flags": 4,
+            "barriers": 30
+          },
+          "reserved": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 192,
+            "set_flags": 192,
+            "barriers": 312
+          },
+          "live": {
             "ub_row_calls": 0,
             "broadcast_calls": 4,
             "set_flags": 4,
@@ -96,6 +194,18 @@
             "broadcast_calls": 4,
             "set_flags": 4,
             "barriers": 62
+          },
+          "reserved": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 192,
+            "set_flags": 192,
+            "barriers": 344
+          },
+          "live": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 4,
+            "set_flags": 4,
+            "barriers": 62
           }
         },
         "result_sha256": "083d7ea52e677c5ef185113ad336bba21a88a2c5bc3ae4630ee765487bb99991",
@@ -123,6 +233,18 @@
             "barriers": 90
           },
           "broadcast": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 4,
+            "set_flags": 4,
+            "barriers": 30
+          },
+          "reserved": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 192,
+            "set_flags": 192,
+            "barriers": 312
+          },
+          "live": {
             "ub_row_calls": 0,
             "broadcast_calls": 4,
             "set_flags": 4,

@@ -1,13 +1,87 @@
 {
   "arch": "x86_64",
   "mode": "synchronous CPU model",
-  "capacity": 64,
+  "capacity": {
+    "original": 64,
+    "candidate": 64,
+    "broadcast": 64,
+    "reserved": 262144,
+    "live": 262144
+  },
+  "reserved_vs_live_blocks": {
+    "1": [
+      48,
+      1
+    ],
+    "17": [
+      48,
+      1
+    ],
+    "64": [
+      48,
+      1
+    ],
+    "65": [
+      48,
+      2
+    ],
+    "3073": [
+      48,
+      48
+    ],
+    "262144": [
+      48,
+      48
+    ]
+  },
+  "boundary": [
+    {
+      "rows": 65,
+      "counters": {
+        "reserved": {
+          "ub_row_calls": 0,
+          "broadcast_calls": 192,
+          "set_flags": 192,
+          "barriers": 356
+        },
+        "live": {
+          "ub_row_calls": 0,
+          "broadcast_calls": 8,
+          "set_flags": 8,
+          "barriers": 80
+        }
+      },
+      "bitwise_equal": true,
+      "result_sha256": "4e785b7fd95e9b4016e33ffbc436e663398a063279b633785aec4fc0287bb05e"
+    },
+    {
+      "rows": 3073,
+      "counters": {
+        "reserved": {
+          "ub_row_calls": 0,
+          "broadcast_calls": 192,
+          "set_flags": 240,
+          "barriers": 2424
+        },
+        "live": {
+          "ub_row_calls": 0,
+          "broadcast_calls": 192,
+          "set_flags": 240,
+          "barriers": 2424
+        }
+      },
+      "bitwise_equal": true,
+      "result_sha256": "49ab8ae46aaddc3a34c4d86c353d47bdac619b0e8c99365c9bd1d3b223901ba9"
+    }
+  ],
   "tilelang": "0.1.4+linux.cann910",
   "torch": "2.10.0+cpu",
   "variants": {
     "original": "1f3b813c7e5efafa37cc227639d30b57faf99b1d2f490deffa41eabe21b78b38",
     "candidate": "1a71503e2d2ee0da861234cec422315ce9290afd5cc064def0191de6dc51e2f3",
-    "broadcast": "b18efa5f1898d6718abd9828afa7691a6854b1dc89aedda912e0e5574e46dfe2"
+    "broadcast": "b18efa5f1898d6718abd9828afa7691a6854b1dc89aedda912e0e5574e46dfe2",
+    "reserved": "7dffe1e80fe530c47d9c94e093244805945a609dc7e1db481d069ecd3282bb44",
+    "live": "22b8a1d03f034dba2cde3e5ac3ffd93d5d33d6a8b0a23b63b75c4104a5254062"
   },
   "cases": [
     {
@@ -28,6 +102,18 @@
             "barriers": 110
           },
           "broadcast": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 4,
+            "set_flags": 4,
+            "barriers": 50
+          },
+          "reserved": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 192,
+            "set_flags": 192,
+            "barriers": 332
+          },
+          "live": {
             "ub_row_calls": 0,
             "broadcast_calls": 4,
             "set_flags": 4,
@@ -59,6 +145,18 @@
             "barriers": 90
           },
           "broadcast": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 4,
+            "set_flags": 4,
+            "barriers": 30
+          },
+          "reserved": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 192,
+            "set_flags": 192,
+            "barriers": 312
+          },
+          "live": {
             "ub_row_calls": 0,
             "broadcast_calls": 4,
             "set_flags": 4,
@@ -96,6 +194,18 @@
             "broadcast_calls": 4,
             "set_flags": 4,
             "barriers": 62
+          },
+          "reserved": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 192,
+            "set_flags": 192,
+            "barriers": 344
+          },
+          "live": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 4,
+            "set_flags": 4,
+            "barriers": 62
           }
         },
         "result_sha256": "074eff1ad8588ea5d4157d78a3e7a5b0d2117748005998a8b27888c4d0b0bf2e",
@@ -123,6 +233,18 @@
             "barriers": 90
           },
           "broadcast": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 4,
+            "set_flags": 4,
+            "barriers": 30
+          },
+          "reserved": {
+            "ub_row_calls": 0,
+            "broadcast_calls": 192,
+            "set_flags": 192,
+            "barriers": 312
+          },
+          "live": {
             "ub_row_calls": 0,
             "broadcast_calls": 4,
             "set_flags": 4,
