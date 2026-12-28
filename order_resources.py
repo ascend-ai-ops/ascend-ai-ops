@@ -316,4 +316,11 @@ def assess(site, order, report, hashes, evidence):
         relay["handoff"] = relay.pop("next_action")
         resources["shared_pool_standby"] = standby
         resources["next_action"] = standby["next_action"]
+    if resources["next_action"] == "review_takeover_dispatch":
+        from takeover_dispatch import review as review_dispatch
+        standby = resources["shared_pool_standby"]
+        dispatch = review_dispatch(order, resources, evidence)
+        standby["handoff"] = standby.pop("next_action")
+        resources["takeover_dispatch"] = dispatch
+        resources["next_action"] = dispatch["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)

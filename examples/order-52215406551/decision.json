@@ -22,6 +22,7 @@
     "checkpoint_object_version": "defer",
     "training_relay": "defer",
     "shared_pool_standby": "defer",
+    "takeover_dispatch": "defer",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -54,6 +55,7 @@
     "checkpoint_object_version": "hold",
     "training_relay": "hold",
     "shared_pool_standby": "retain_online",
+    "takeover_dispatch": "retain_parallel",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -61,7 +63,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_takeover_dispatch"
+    "next_action": "review_receipt_contention"
   },
   "matched_conditions": {
     "model": true,
@@ -826,7 +828,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_takeover_dispatch",
+    "next_action": "review_receipt_contention",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -3477,7 +3479,145 @@
           }
         ]
       },
-      "next_action": "review_takeover_dispatch"
+      "handoff": "review_takeover_dispatch"
+    },
+    "takeover_dispatch": {
+      "order": {
+        "run": "52215406551-1",
+        "actor": "174",
+        "decision": "retain_parallel",
+        "arrival_ns": 94767213454,
+        "hold_durable_ns": 95135996042,
+        "project_frozen_ns": 95864153760,
+        "intake_ns": 368782588,
+        "alarm_receipt_ns": 83817184,
+        "alarm_confirmation_ns": 36192356,
+        "protected_requests": 2,
+        "pending_commands": 32,
+        "completed_before_hold": 32,
+        "if_dispatch_waited_for_hold": {
+          "expired_batches": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "commands": 28,
+          "protected_requests": 2,
+          "minimum_alarm_overrun_ns": 118782588
+        },
+        "projection_gap_ns": 728157718,
+        "gap_commands": 56,
+        "completed_during_old_write_wait": 36,
+        "old_step": 3,
+        "old_write": "denied",
+        "old_attempt_net_units": 0,
+        "old_tool_submission": "denied",
+        "resend_allowed": false,
+        "change_authorized": false
+      },
+      "reference": {
+        "source": {
+          "run": "51425196972",
+          "revision": "817508d9fd7ac4361885580462b508cf3f58bfa3",
+          "sha256": "5ac7ad0fd7480881b7d5224d39d7f8be6f34f03120a1f97d0ea88e29ebac00b4"
+        },
+        "release": false,
+        "status": "verified_isolated_cpu_replay",
+        "totals": {
+          "inline": {
+            "windows": 16,
+            "batches": 9880,
+            "priority": 625,
+            "miss": 1423,
+            "urgent_miss": 19,
+            "updates": 0,
+            "billed": 32,
+            "denied": 16,
+            "sent": 0,
+            "secondary": 0,
+            "after_close_before_notice": 0,
+            "sent_before_close": 0,
+            "due_before_signal": 0,
+            "completed_before_close": 0,
+            "new_and_completed": 0,
+            "windows_with_new_completions": 0
+          },
+          "offload": {
+            "windows": 16,
+            "batches": 9880,
+            "priority": 625,
+            "miss": 0,
+            "urgent_miss": 0,
+            "updates": 0,
+            "billed": 32,
+            "denied": 16,
+            "sent": 892,
+            "secondary": 0,
+            "after_close_before_notice": 0,
+            "sent_before_close": 892,
+            "due_before_signal": 1,
+            "completed_before_close": 874,
+            "new_and_completed": 873,
+            "windows_with_new_completions": 12
+          },
+          "serve": {
+            "windows": 16,
+            "batches": 9880,
+            "priority": 625,
+            "miss": 0,
+            "urgent_miss": 0,
+            "updates": 0,
+            "billed": 32,
+            "denied": 16,
+            "sent": 890,
+            "secondary": 447,
+            "after_close_before_notice": 0,
+            "sent_before_close": 890,
+            "due_before_signal": 1,
+            "completed_before_close": 872,
+            "new_and_completed": 871,
+            "windows_with_new_completions": 12
+          }
+        },
+        "priority_misses_by_delay_ms": {
+          "0": {
+            "inline": 0,
+            "offload": 0,
+            "serve": 0
+          },
+          "40": {
+            "inline": 0,
+            "offload": 0,
+            "serve": 0
+          },
+          "97": {
+            "inline": 3,
+            "offload": 0,
+            "serve": 0
+          },
+          "153": {
+            "inline": 16,
+            "offload": 0,
+            "serve": 0
+          }
+        },
+        "matched_priority": {
+          "inline_late": 19,
+          "expired_by_close": 13,
+          "late_at_admission": 16,
+          "on_time_in_both_background_modes": 19
+        },
+        "regressions": {
+          "offload": [],
+          "serve": []
+        },
+        "review_candidate": "offload"
+      },
+      "next_action": "review_receipt_contention"
     }
   },
   "engine_trial": "hold",
