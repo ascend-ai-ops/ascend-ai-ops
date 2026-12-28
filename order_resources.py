@@ -4,7 +4,7 @@ from dataclasses import asdict
 from alarm_review import require
 from campaign import Pool, Trial, admit, ceiling
 from fallback_dispatch import review as review_fallback
-from order_planning import stable
+from order_planning import confirmed_after_return
 from placement_handoff import review as review_candidate, training_return
 from pool_review import LIMIT, RESOURCES
 from tenant_drill import CLOSEOUT_RECEIPTS, JOB, reconcile
@@ -34,10 +34,8 @@ def placement(site, order, report, admission):
         spare = max(0, free - PROTECTED_CPU_SLOTS - returning)
         _, enabled, mode, epoch, frozen = row["policy"]
         # Only post-return readings available to this decision can confirm reuse.
-        visible = [p for p in points if returned["released_plan_end_ns"] < p["at"] <= row["start"]]
-        confirmed = (stable(visible, row["start"]) and epoch == returned["epoch"]
-                     and row["free"] == returned["free_after"]
-                     and all(p["free"] == row["free"] for p in visible))
+        confirmed = (epoch == returned["epoch"] and row["free"] == returned["free_after"]
+                     and confirmed_after_return(points, row["start"], returned["released_plan_end_ns"], row["free"]))
         allowed = enabled and mode == "auto" and not frozen
         reviewable = spare if allowed and confirmed else 0
         if not allowed:
@@ -383,4 +381,11 @@ def assess(site, order, report, hashes, evidence):
         frame["unassigned_slots"] = frame["reviewable_slots"] - frame["trial_slots"]
         resources["returned_slot"] = returned
         resources["next_action"] = returned["next_action"]
+    if resources["next_action"] == "review_slot_reentry":
+        from order_slot_reentry import review as review_reentry
+        reentry = review_reentry(order, resources)
+        returned = resources["returned_slot"]
+        returned["handoff"] = returned.pop("next_action")
+        resources["slot_reentry"] = reentry
+        resources["next_action"] = reentry["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)

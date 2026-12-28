@@ -31,6 +31,7 @@
     "receipt_restart": "defer",
     "remote_post": "defer",
     "returned_slot": "defer",
+    "slot_reentry": "defer",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -72,6 +73,7 @@
     "receipt_restart": "hold",
     "remote_post": "hold",
     "returned_slot": "hold",
+    "slot_reentry": "hold",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -79,7 +81,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_slot_reentry"
+    "next_action": "review_slot_reclaim"
   },
   "matched_conditions": {
     "model": true,
@@ -860,7 +862,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_slot_reentry",
+    "next_action": "review_slot_reclaim",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -4972,7 +4974,180 @@
           }
         }
       },
-      "next_action": "review_slot_reentry"
+      "handoff": "review_slot_reentry"
+    },
+    "slot_reentry": {
+      "order": {
+        "run": "52215406551-1",
+        "event": "step-4",
+        "customer_units": 4,
+        "commit_to_exit_and_free_observed_ns": 1118304656,
+        "commit_to_review_ns": 1772252489,
+        "reviewable_slots": {
+          "released": 0,
+          "frame-5": 0,
+          "frame-6": 1
+        },
+        "trial_slots": 0,
+        "decision": "hold"
+      },
+      "reference": {
+        "source": {
+          "run": "51479158613-1",
+          "revision": "14b2dbf54b0b4dcb76c8fa2749121289516687d0",
+          "archive_sha256": "7801811dbd690356786104f7ab0df385119740f96d2fc74bacc1875bb8ab812b"
+        },
+        "release": false,
+        "status": "verified_isolated_cpu_replay",
+        "ordinary_budget_ns": 50000000,
+        "sites": {
+          "A": {
+            "boot": "225bdbddff00f1e1e5b317cc3213f4f2c8290f29e8181b404e1751df9d5bdda6",
+            "customer_units": 4,
+            "methods": {
+              "slice": {
+                "active_step": 5,
+                "new_steps_after_stop_request": 11,
+                "next_slice": "denied",
+                "stop_wait_ns": 146525979,
+                "arrival_to_receipt_ns": 1864588367,
+                "receipt_to_confirmation_ns": 554638654,
+                "arrival_to_confirmation_ns": 2419227021,
+                "all_arrivals": {
+                  "calls": 48,
+                  "p95_ns": 2628574,
+                  "max_ns": 2943425,
+                  "late": 0
+                },
+                "after_receipt": {
+                  "calls": 11,
+                  "p95_ns": 2443087,
+                  "max_ns": 2443087,
+                  "late": 0
+                },
+                "protected_requests": 0,
+                "reviewable_at_receipt": false,
+                "reviewable_at_confirmation": false,
+                "next_review_epochs": [
+                  9,
+                  10
+                ],
+                "next_slot_review": "candidate",
+                "confirmation_to_next_start_ns": 1052439982
+              },
+              "update": {
+                "active_step": 5,
+                "new_steps_after_stop_request": 0,
+                "next_slice": "denied",
+                "stop_wait_ns": 11916928,
+                "arrival_to_receipt_ns": 1813603350,
+                "receipt_to_confirmation_ns": 630102243,
+                "arrival_to_confirmation_ns": 2443705593,
+                "all_arrivals": {
+                  "calls": 49,
+                  "p95_ns": 2711649,
+                  "max_ns": 4199958,
+                  "late": 0
+                },
+                "after_receipt": {
+                  "calls": 13,
+                  "p95_ns": 2871022,
+                  "max_ns": 2871022,
+                  "late": 0
+                },
+                "protected_requests": 0,
+                "reviewable_at_receipt": false,
+                "reviewable_at_confirmation": false,
+                "next_review_epochs": [],
+                "next_slot_review": "hold",
+                "confirmation_to_next_start_ns": null
+              }
+            },
+            "alarm_late": 0,
+            "update_vs_slice": {
+              "fewer_new_steps": 11,
+              "stop_saved_ns": 134609051,
+              "receipt_saved_ns": 50985017,
+              "confirmation_delay_ns": 24478572,
+              "receipt_window_p95_change_ns": -421400,
+              "full_window_p95_change_ns": 83075
+            }
+          },
+          "B": {
+            "boot": "49327587a8553f6ec7b6682dc61ed9de2cc2e40e32acf1f816dc19e6b3acaaf7",
+            "customer_units": 4,
+            "methods": {
+              "update": {
+                "active_step": 5,
+                "new_steps_after_stop_request": 0,
+                "next_slice": "denied",
+                "stop_wait_ns": 14033215,
+                "arrival_to_receipt_ns": 1974787715,
+                "receipt_to_confirmation_ns": 520240845,
+                "arrival_to_confirmation_ns": 2495028560,
+                "all_arrivals": {
+                  "calls": 50,
+                  "p95_ns": 3821323,
+                  "max_ns": 3967721,
+                  "late": 0
+                },
+                "after_receipt": {
+                  "calls": 10,
+                  "p95_ns": 3365980,
+                  "max_ns": 3365980,
+                  "late": 0
+                },
+                "protected_requests": 0,
+                "reviewable_at_receipt": false,
+                "reviewable_at_confirmation": false,
+                "next_review_epochs": [
+                  9,
+                  10
+                ],
+                "next_slot_review": "candidate",
+                "confirmation_to_next_start_ns": 957013149
+              },
+              "slice": {
+                "active_step": 5,
+                "new_steps_after_stop_request": 11,
+                "next_slice": "denied",
+                "stop_wait_ns": 151277887,
+                "arrival_to_receipt_ns": 1980435608,
+                "receipt_to_confirmation_ns": 424633363,
+                "arrival_to_confirmation_ns": 2405068971,
+                "all_arrivals": {
+                  "calls": 48,
+                  "p95_ns": 3651490,
+                  "max_ns": 3821282,
+                  "late": 0
+                },
+                "after_receipt": {
+                  "calls": 8,
+                  "p95_ns": 3216010,
+                  "max_ns": 3216010,
+                  "late": 0
+                },
+                "protected_requests": 0,
+                "reviewable_at_receipt": false,
+                "reviewable_at_confirmation": false,
+                "next_review_epochs": [],
+                "next_slot_review": "hold",
+                "confirmation_to_next_start_ns": null
+              }
+            },
+            "alarm_late": 0,
+            "update_vs_slice": {
+              "fewer_new_steps": 11,
+              "stop_saved_ns": 137244672,
+              "receipt_saved_ns": 5647893,
+              "confirmation_delay_ns": 89959589,
+              "receipt_window_p95_change_ns": 169833,
+              "full_window_p95_change_ns": 169833
+            }
+          }
+        }
+      },
+      "next_action": "review_slot_reclaim"
     }
   },
   "engine_trial": "hold",

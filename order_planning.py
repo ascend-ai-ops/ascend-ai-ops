@@ -19,6 +19,14 @@ def stable(points,now,*,start_epoch=5):
                     for s in points))
 
 
+def confirmed_after_return(points, now, confirmed_at, free, *, start_epoch=5):
+    """A new occupation invalidates even recent samples of the same free vector."""
+    if confirmed_at is None or now <= confirmed_at:
+        return False
+    visible = [p for p in points if confirmed_at < p["at"] <= now]
+    return stable(visible, now, start_epoch=start_epoch) and all(p["free"] == free for p in visible)
+
+
 def plans(compiler,site,requests,snapshot,free,returning,steady):
     _,enabled,mode,epoch,frozen = snapshot
     available = free[0]
