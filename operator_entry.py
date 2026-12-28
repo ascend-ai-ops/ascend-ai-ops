@@ -164,6 +164,7 @@ def decision():
                     deployment=plan["dependencies"]["deployment"], plan_sha256=plan["plan_sha256"],
                     engine_recommendation=item["resources"].get("engine_comparison", {}).get("recommendation", "defer"),
                     cutover=item["resources"].get("cutover", {}).get("decision", "defer"),
+                    existing_endpoint=item["resources"].get("existing_endpoint", {}).get("decision", "defer"),
                     next_action=item["resources"]["next_action"])
     a, b = (item["original_delivery"]["inference"] for item in (baseline, candidate))
     checks = dict(model=a["model"] == b["model"],

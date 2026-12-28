@@ -210,6 +210,12 @@ def assess(site, order, report, hashes, evidence):
         action = "await_site_receipts"
     else:
         action = "review_trial_admission"
+    endpoint = None
+    if action == "review_existing_endpoint":
+        from endpoint_handoff import review as review_endpoint
+        endpoint = review_endpoint(order, report, evidence, candidate, cutover)
+        cutover["handoff"] = cutover.pop("next_action")
+        action = endpoint["next_action"]
     source = dict(evidence=report["evidence"], run=report["run"], revision=report["revision"],
                   boot=site["boot"], sources=site["sources"], sha256=hashes)
     host = {key: site[key] for key in ("cpus", "available_ram", "root_type", "available_bytes",
@@ -225,4 +231,6 @@ def assess(site, order, report, hashes, evidence):
         resources["work_bounds"] = bounds
     if cutover is not None:
         resources["cutover"] = cutover
+    if endpoint is not None:
+        resources["existing_endpoint"] = endpoint
     return dict(resources=resources, engine_trial=mode, missing=missing)

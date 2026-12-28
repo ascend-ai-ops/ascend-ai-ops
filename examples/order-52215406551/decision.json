@@ -18,6 +18,7 @@
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
     "engine_recommendation": "defer",
     "cutover": "defer",
+    "existing_endpoint": "defer",
     "next_action": "review_dispatch_delays"
   },
   "candidate": {
@@ -39,7 +40,8 @@
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
     "engine_recommendation": "keep_current",
     "cutover": "retain_original",
-    "next_action": "review_existing_endpoint"
+    "existing_endpoint": "hold",
+    "next_action": "review_endpoint_settlement"
   },
   "matched_conditions": {
     "model": true,
@@ -803,7 +805,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_existing_endpoint",
+    "next_action": "review_endpoint_settlement",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -1180,7 +1182,157 @@
         "independent_restore"
       ],
       "decision": "retain_original",
-      "next_action": "review_existing_endpoint"
+      "handoff": "review_existing_endpoint"
+    },
+    "existing_endpoint": {
+      "tenant": "blue",
+      "project": "train-1",
+      "run": "52215406551-1",
+      "service": "assistant",
+      "model_alias": "dispatch",
+      "route_kind": "fixture_only",
+      "credential_reference_only": true,
+      "objects": 0,
+      "auto_apply": false,
+      "proposals": 6,
+      "plans": [
+        {
+          "plan_sha256": "89a222d5665e9db402b7150c7973b10d2df7eacbdcc9c6089cbdaf598042b247",
+          "version": "v1",
+          "epoch": 1,
+          "first_plan_ns": 92792307240,
+          "observations": [
+            "open"
+          ],
+          "matches_current_policy": false,
+          "stop_confirmed_ns": 95135996042
+        },
+        {
+          "plan_sha256": "bcd518c76fc86d015860f391d583411996f5677eabca498c4a828970e6caa702",
+          "version": "v1",
+          "epoch": 5,
+          "first_plan_ns": 99761807758,
+          "observations": [
+            "rollback",
+            "resumed",
+            "released",
+            "frame-5",
+            "frame-6"
+          ],
+          "matches_current_policy": true
+        }
+      ],
+      "held": {
+        "frozen": [
+          "independent_stop",
+          "project_blocked"
+        ],
+        "takeover": [
+          "independent_stop",
+          "project_blocked",
+          "manual"
+        ],
+        "telemetry_restored": [
+          "independent_stop",
+          "project_blocked",
+          "manual"
+        ],
+        "reviewed": [
+          "manual"
+        ]
+      },
+      "local_delivery": {
+        "scope": "local-ray-client",
+        "actor": "174",
+        "windows": {
+          "before_plan": {
+            "start_ns": 92780745895,
+            "batches": 1,
+            "commands": 4,
+            "on_time": 4,
+            "input_tokens": 16,
+            "output_tokens": 8,
+            "max_latency_ns": 3574102
+          },
+          "initial_plan": {
+            "start_ns": 92792307240,
+            "batches": 39,
+            "commands": 156,
+            "on_time": 156,
+            "input_tokens": 624,
+            "output_tokens": 312,
+            "max_latency_ns": 4880528
+          },
+          "stop_pending": {
+            "start_ns": 94767213454,
+            "batches": 8,
+            "commands": 32,
+            "on_time": 32,
+            "input_tokens": 128,
+            "output_tokens": 64,
+            "max_latency_ns": 3862371
+          },
+          "independent_hold": {
+            "start_ns": 95135996042,
+            "batches": 14,
+            "commands": 56,
+            "on_time": 56,
+            "input_tokens": 224,
+            "output_tokens": 112,
+            "max_latency_ns": 3754817
+          },
+          "project_hold": {
+            "start_ns": 95864153760,
+            "batches": 78,
+            "commands": 312,
+            "on_time": 312,
+            "input_tokens": 1248,
+            "output_tokens": 624,
+            "max_latency_ns": 5899995
+          },
+          "await_fresh_plan": {
+            "start_ns": 99758643920,
+            "batches": 0,
+            "commands": 0,
+            "on_time": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "max_latency_ns": null
+          },
+          "restored_plan": {
+            "start_ns": 99761807758,
+            "batches": 80,
+            "commands": 320,
+            "on_time": 320,
+            "input_tokens": 1280,
+            "output_tokens": 640,
+            "max_latency_ns": 13437627
+          },
+          "after_deploy_plan": {
+            "start_ns": 103778630668,
+            "batches": 4,
+            "commands": 16,
+            "on_time": 16,
+            "input_tokens": 64,
+            "output_tokens": 32,
+            "max_latency_ns": 3601673
+          }
+        },
+        "batches": 224,
+        "commands": 896,
+        "input_tokens": 3584,
+        "output_tokens": 1792
+      },
+      "missing_receipts": [
+        "customer_endpoint_approval",
+        "identity_and_data_scope",
+        "quota_and_price",
+        "provider_completion_and_usage"
+      ],
+      "external_billable_units": null,
+      "decision": "hold",
+      "settlement_reference": "51185610691",
+      "next_action": "review_endpoint_settlement"
     }
   },
   "engine_trial": "hold",
