@@ -8,13 +8,16 @@ import sys
 from alarm_review import require,same
 from fork_review import anchor,audit as verify_original
 
+ORIGINAL = ("51300143809","a43364312cb30f98f633d51664ac8fc8de04fc19",
+            "2ef6b5ba9e0c5d4f4d547e0de526683cbf2fba917d68114f6a15c8aca89b6dc0")
+
 
 def review(record):
-    raw = Path(__file__).with_name("examples").joinpath("fork-51300143809.json").read_bytes()
-    require(sha256(raw).hexdigest()=="2ef6b5ba9e0c5d4f4d547e0de526683cbf2fba917d68114f6a15c8aca89b6dc0",
-            "source changed")
+    number,revision,digest = ORIGINAL
+    raw = Path(__file__).with_name("examples").joinpath("fork-"+number+".json").read_bytes()
+    require(sha256(raw).hexdigest()==digest,"source changed")
     src = json.loads(raw)
-    original = verify_original(src,"a43364312cb30f98f633d51664ac8fc8de04fc19","51300143809")
+    original = verify_original(src,revision,number)
     book = src["fork"]["book"]
     a,b = src["fork"]["writers"]
     messages = {msg["event"]:msg for msg,_ in src["outbox"]}

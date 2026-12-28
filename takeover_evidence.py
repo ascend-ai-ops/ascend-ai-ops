@@ -9,6 +9,8 @@ from rewind_review import check
 from takeover_review import compare,SEQUENCES
 
 ROOT = Path(__file__).with_name("examples")
+REWIND = ("51436870704","56b03a49a531de17ca62cc1b3cb982c7e7ee8c03",
+          "a8bdcbfa02ae747321cb3e8222b6ffa022b2d7da1a3cf46890de337b7a87e50a")
 TRIALS = {'51435203201': ('fa81ad7295fccafcc4bd4d039ad736a17ac24a1a', False, {'A-cold': 'fdc5a30167ae5c2c19414a2abd48eef4774f4e8ac8f0287e8c43d7f9f4ffe143',
         'A-warm': 'b40fa85174e92305834905d85d105e247d5feda623986f60cc81a3f2f0b5c599',
         'B-warm': '14011d039f977da30135ef6a22e983713ab7577e9b7eb7117c622936dd1835e3',
@@ -36,9 +38,14 @@ def load(number):
     return orders,revision,number+"-1",bounded
 
 
+def verified_rewind():
+    number,revision,digest = REWIND
+    data = read("rewind-"+number+".json",digest)
+    return data["results"],check(data,revision,number+"-1")
+
+
 def rewind():
-    return check(read("rewind-51436870704.json","a8bdcbfa02ae747321cb3e8222b6ffa022b2d7da1a3cf46890de337b7a87e50a"),
-                 "56b03a49a531de17ca62cc1b3cb982c7e7ee8c03","51436870704-1")
+    return verified_rewind()[1]
 
 
 def questions(number,orders,report):

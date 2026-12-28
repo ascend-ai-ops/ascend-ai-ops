@@ -344,4 +344,11 @@ def assess(site, order, report, hashes, evidence):
         metering["handoff"] = metering.pop("next_action")
         resources["meter_takeover"] = takeover
         resources["next_action"] = takeover["next_action"]
+    if resources["next_action"] == "review_meter_rewind":
+        from order_meter_rewind import review as review_rewind
+        takeover = resources["meter_takeover"]
+        rewind = review_rewind(order, resources)
+        takeover["handoff"] = takeover.pop("next_action")
+        resources["meter_rewind"] = rewind
+        resources["next_action"] = rewind["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)

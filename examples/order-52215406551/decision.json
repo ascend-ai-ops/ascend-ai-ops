@@ -26,6 +26,7 @@
     "receipt_contention": "defer",
     "same_file_metering": "defer",
     "meter_takeover": "defer",
+    "meter_rewind": "defer",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -62,6 +63,7 @@
     "receipt_contention": "hold",
     "same_file_metering": "hold",
     "meter_takeover": "hold",
+    "meter_rewind": "hold",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -69,7 +71,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_meter_rewind"
+    "next_action": "review_closed_order"
   },
   "matched_conditions": {
     "model": true,
@@ -834,7 +836,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_meter_rewind",
+    "next_action": "review_closed_order",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -4295,7 +4297,142 @@
           }
         }
       },
-      "next_action": "review_meter_rewind"
+      "handoff": "review_meter_rewind"
+    },
+    "meter_rewind": {
+      "order": {
+        "run": "52215406551-1",
+        "tenant": "blue",
+        "project": "train-1",
+        "volume": "disk-B",
+        "local_delivery_sha256": "d68cc6f36ee573f3c4a3732586281b85ebb5d68240abbf900c45b44efba9bb7e",
+        "prefixes": [
+          {
+            "deliveries": 4,
+            "event": "step-4",
+            "first_delivery": 4,
+            "delta": 1,
+            "net_units": 4,
+            "same_net": true,
+            "stale_charges": [
+              "step-3"
+            ],
+            "missing_charges": [
+              "replacement"
+            ],
+            "status": "pending",
+            "missing_deliveries": 3
+          },
+          {
+            "deliveries": 5,
+            "event": "replacement",
+            "first_delivery": 5,
+            "delta": 1,
+            "net_units": 5,
+            "same_net": false,
+            "stale_charges": [
+              "step-3"
+            ],
+            "missing_charges": [],
+            "status": "pending",
+            "missing_deliveries": 2
+          },
+          {
+            "deliveries": 6,
+            "event": "cancel",
+            "first_delivery": 6,
+            "delta": -1,
+            "net_units": 4,
+            "same_net": true,
+            "stale_charges": [],
+            "missing_charges": [],
+            "status": "matched",
+            "missing_deliveries": 1
+          },
+          {
+            "deliveries": 7,
+            "event": "cancel",
+            "first_delivery": 6,
+            "delta": 0,
+            "net_units": 4,
+            "same_net": true,
+            "stale_charges": [],
+            "missing_charges": [],
+            "status": "matched",
+            "missing_deliveries": 0
+          }
+        ],
+        "net_units": 4,
+        "decision": "hold",
+        "reserve_standby": false,
+        "promote_allowed": false,
+        "resend_allowed": false,
+        "missing_receipts": [
+          "billing",
+          "device",
+          "storage"
+        ],
+        "independent_confirmation": null
+      },
+      "reference": {
+        "sources": {
+          "51300143809": {
+            "revision": "a43364312cb30f98f633d51664ac8fc8de04fc19",
+            "sha256": "2ef6b5ba9e0c5d4f4d547e0de526683cbf2fba917d68114f6a15c8aca89b6dc0"
+          },
+          "51436870704": {
+            "revision": "56b03a49a531de17ca62cc1b3cb982c7e7ee8c03",
+            "sha256": "a8bdcbfa02ae747321cb3e8222b6ffa022b2d7da1a3cf46890de337b7a87e50a"
+          }
+        },
+        "release": false,
+        "status": "verified_isolated_cpu_replay",
+        "confirmed_deliveries": 14,
+        "rollback_cases": [
+          {
+            "journal": 12,
+            "progress": 14,
+            "sender_floor": 14,
+            "detected_by": "progress",
+            "refusal": "receipt history or authority diverged",
+            "binding_refusal": "witness binding mismatch",
+            "refused": 5,
+            "unchanged": true
+          },
+          {
+            "journal": 12,
+            "progress": 12,
+            "sender_floor": 14,
+            "detected_by": "sender",
+            "refusal": "divergent history",
+            "binding_refusal": "witness binding mismatch",
+            "refused": 5,
+            "unchanged": true
+          }
+        ],
+        "omitted_steps": [
+          2,
+          3
+        ],
+        "foreign_checkpoint_matches": [
+          2,
+          3
+        ],
+        "early_net_units": 1,
+        "retried_delivery": 13,
+        "retried_event": "charge-83068371259a4e16af14a677fd868b5f",
+        "legacy_result": "inserted",
+        "legacy_delta": 1,
+        "stale_writer": "inactive writer",
+        "restored_epoch": 2,
+        "restored_result": "duplicate",
+        "restored_delta": 0,
+        "deliveries": 15,
+        "unique_events": 11,
+        "net_units": 3,
+        "sender_floor_retained": true
+      },
+      "next_action": "review_closed_order"
     }
   },
   "engine_trial": "hold",
