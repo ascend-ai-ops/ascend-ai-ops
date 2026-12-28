@@ -13,6 +13,7 @@
     "metering_matched": true,
     "all_lab_deadlines_met": false,
     "resource_closeout": "pending",
+    "device_release": "hold",
     "checkpoint_retention": "hold",
     "checkpoint_route": "defer",
     "checkpoint_retry": "defer",
@@ -64,6 +65,7 @@
     "metering_matched": true,
     "all_lab_deadlines_met": true,
     "resource_closeout": "pending",
+    "device_release": "hold",
     "checkpoint_retention": "hold",
     "checkpoint_route": "hold",
     "checkpoint_retry": "hold",
@@ -99,7 +101,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_device_release"
+    "next_action": "review_network_charges"
   },
   "matched_conditions": {
     "model": true,
@@ -698,7 +700,6 @@
       "step-3"
     ],
     "resource_closeout": {
-      "status": "pending",
       "job": "finished",
       "final_event": "step-4",
       "unverified_bindings": {
@@ -710,6 +711,60 @@
           "volume_binding",
           "mount_binding"
         ]
+      },
+      "status": "pending",
+      "device_review": {
+        "target": {
+          "order": {
+            "tenant": "blue",
+            "number": "train-1",
+            "product": "managed",
+            "volume": "disk-B",
+            "device": "cpu-B"
+          },
+          "run": "52215406551-1",
+          "boot": "36fd50079d7d0fa45ffbedf6baf495ff7d06e6bbbfede74fa7ffac5f3fadf854",
+          "order_sha256": "207643434e6972036ad518b1740e3e5cbcb7fe56630eb56cb71fa415828227e7",
+          "event": "step-4",
+          "step": 4,
+          "owner": "302",
+          "epoch": 5,
+          "checkpoint_sha256": "735acb9fc38c81f7a0b46bf42463bddaa0568c480e6f43f371e10fe1ae977352",
+          "lease": "released",
+          "commit_ack_ns": 102006049820,
+          "exit_and_free_observed_ns": 103124354476,
+          "released_plan_start_ns": 103125618588
+        },
+        "return_sha256": "fe7746fe86a7617d7bee06014ae6b40023331bff1a2e1b8fb0488fe65603f489",
+        "missing": [
+          "node_binding",
+          "device_binding",
+          "allocation_id",
+          "provider_release_receipt"
+        ],
+        "conflicts": [],
+        "receipt_id": null,
+        "physical_release": null,
+        "decision": "hold",
+        "serial_comparison": {
+          "other_run": "52092437509-1",
+          "other_owner": "299",
+          "other_return_sha256": "207468965d58c3ef56dad891af8a922865985c54e5a6911216dc97c3d1030494",
+          "same_contract": true,
+          "same_event_label": true,
+          "same_epoch": true,
+          "same_checkpoint": true,
+          "different_fields": [
+            "run",
+            "boot",
+            "order_sha256",
+            "owner",
+            "commit_ack_ns",
+            "exit_and_free_observed_ns",
+            "released_plan_start_ns"
+          ],
+          "reuse": "reject_foreign_return"
+        }
       },
       "missing_receipts": [
         "billing",
@@ -1112,7 +1167,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_device_release",
+    "next_action": "review_network_charges",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -6725,7 +6780,7 @@
           }
         }
       },
-      "next_action": "review_device_release"
+      "handoff": "review_device_release"
     }
   },
   "engine_trial": "hold",

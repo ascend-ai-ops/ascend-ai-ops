@@ -175,6 +175,6 @@ def review(order, resources):
         reference.update(status="unverified", reason="missing" if isinstance(error, FileNotFoundError) else str(error))
         action = "verify_recipient_archive"
     else:
-        closeout = resources["resource_closeout"]
-        action = "review_device_release" if "device" in closeout["missing_receipts"] else "await_site_receipts"
+        # A received but conflicting release must reach the same review as an absent one.
+        action = "review_device_release"
     return dict(order=current, reference=reference, next_action=action), lookup, duty_handoff(order, current, lookup)

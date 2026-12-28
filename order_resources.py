@@ -3,11 +3,12 @@ from dataclasses import asdict
 
 from alarm_review import require
 from campaign import Pool, Trial, admit, ceiling
+from cut_review import fingerprint
 from fallback_dispatch import review as review_fallback
 from order_planning import confirmed_after_return
 from placement_handoff import replacement_plan, review as review_candidate, training_return
 from pool_review import LIMIT, RESOURCES
-from tenant_drill import CLOSEOUT_RECEIPTS, JOB, reconcile
+from tenant_drill import JOB, reconcile_run
 from tool_receipts import review as review_tools
 from training_receipts import review as review_training
 from training_service import review as review_training_service
@@ -68,7 +69,7 @@ def placement(site, order, report, admission):
                 candidates=candidates, applied=report["applied"])
 
 
-def resource_closeout(order, training, schedule):
+def resource_closeout(order, training, schedule, site, order_sha256):
     """Reconcile the managed job separately from its synthetic per-step bill."""
     returned = schedule["training_return"]
     charge = training["charges"][-1]
@@ -82,13 +83,20 @@ def resource_closeout(order, training, schedule):
     candidate, = schedule["candidates"]
     compute = candidate["dependencies"]["compute"]
     storage = candidate["dependencies"]["storage"]
-    require(compute["training_device"] == JOB.device and storage["training_volume"] == JOB.volume
+    require(candidate["run"] == training["run"] == site["run"]
+            and site["boot"] == order["state_audit"]["machine"]["boot"]
+            and compute["training_device"] == JOB.device and storage["training_volume"] == JOB.volume
             and compute["training_leases_released"] and returned["lease"] == "released",
             "unrelated device, volume or outstanding lease")
-    records = {"job": dict(order=contract, state="finished")}
-    return dict(status=reconcile(JOB, records), job=records["job"]["state"], final_event=charge["event"],
+    target = dict(order=contract, run=training["run"], boot=site["boot"], order_sha256=order_sha256,
+                  event=charge["event"], **{k: returned[k] for k in (
+                      "step", "owner", "epoch", "checkpoint_sha256", "lease", "commit_ack_ns",
+                      "exit_and_free_observed_ns", "released_plan_start_ns")})
+    job = dict(order=contract, run=target["run"], state="finished", return_sha256=fingerprint(target))
+    result = reconcile_run(JOB, {"job": job}, target=target)
+    return dict(job=job["state"], final_event=charge["event"],
                 unverified_bindings={JOB.device: compute["unverified"], JOB.volume: storage["unverified"]},
-                missing_receipts=sorted(CLOSEOUT_RECEIPTS - records.keys()))
+                **result)
 
 
 def workload(order, report, training, fallback):
@@ -178,7 +186,7 @@ def assess(site, order, report, hashes, evidence):
     candidate, = schedule["candidates"]
     training = review_training(order, report)
     service = review_training_service(order, report, training, fallback["training"])
-    closeout = resource_closeout(order, training, schedule)
+    closeout = resource_closeout(order, training, schedule, site, hashes["order"])
     load = workload(order, report, training, fallback)
     point = pool_snapshot(site, order, load, schedule)
     trial = trial_review(point, load, order["state_audit"]["machine"].get("model_profile"))
@@ -467,4 +475,14 @@ def assess(site, order, report, hashes, evidence):
         resources["tool_review"]["duty_handoff"] = duty
         resources["recipient_authority"] = recipient
         resources["next_action"] = recipient["next_action"]
+    if resources["next_action"] == "review_device_release":
+        recipient = resources["recipient_authority"]
+        recipient["handoff"] = recipient.pop("next_action")
+        device = closeout["device_review"]
+        if device["conflicts"]:
+            resources["next_action"] = "resolve_device_dispute"
+        elif "billing" in closeout["missing_receipts"]:
+            resources["next_action"] = "review_network_charges"
+        else:
+            resources["next_action"] = "await_site_receipts"
     return dict(resources=resources, engine_trial=mode, missing=missing)

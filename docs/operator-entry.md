@@ -43,6 +43,7 @@
 | 接收库回读 → 应用消费 | 同一交付编号、客户指定的文件合同、消费时的长度和摘要、原对象凭据及应用结果 | 预检后换件须重新判断。合同或消费回执缺失时暂停业务确认，不改变原账 |
 | 助手待核工单 → 接收端查证 | 原请求、签发代次、派发前登记的接收实例、整批封账摘要与逐单查询 | 旧副本不能首次封账。清单不完整或未查到原凭据时暂停补发、取消和计量 |
 | 未接收裁定 → 补发对账与值班交接 | 运营与业务裁定、获批请求、新接收端回执、原账和监控恢复后的争议告警 | 审批依据丢失或工单号冲突时保留原记录，停止新增计量和再次领取，交值班员核对 |
+| Ray 租约归还 → 合同设备核销 | 末步事件、执行器退出和槽位回流观测、独立的节点与设备分配记录、提供方释放回执 | 跨运行、设备不符或分配记录缺失时挂起设备核销，不释放客户额度 |
 
 ## 一笔订单怎样交给调度员
 
@@ -900,7 +901,19 @@
 
 运行 `python3 -B -m unittest test_recipient_book.ReceiptBook.test_approval_lost_after_claim_retains_ticket_without_posting test_recipient_book.ReceiptBook.test_conflict_after_approval`。独立归档缺失或复算不符时转 `verify_recipient_archive`，本单继续挂起。
 
-**下一项独立工作**　`review_device_release` 续接本单 `resource_closeout` 的设备缺口。将合同 `cpu-B`、最后训练步、执行器和租约归还与提供方设备释放凭据逐项绑定，排除其他运行或设备的回执。缺现场映射时不认定物理设备已释放。
+## 训练结束后合同设备是否已经释放
+
+入口为 `python3 -B operator_entry.py decision`。调度侧把末步计量和 Ray 归还交给[关单核对](../tenant_drill.py)，在 `resources.resource_closeout.device_review` 输出提供方核查所需的订单标识、归还依据和缺件。最小验收要求同一合同的串行运行不能代签本次归还，错设备、错租约或缺独立分配记录时都要挂起。设备核对通过也不能代替卷保留和费用对账。
+
+**本单实测。** GitHub CPU 合成订单 `52215406551-1` 的执行器 302 在第 5 代租约提交 `step-4`。约 1.118 秒后，同时观测到执行器退出、一个 CPU 和一个训练槽回流，在线槽位没有增加。随后调度器采到了归还后的计划帧。三个时刻使用同一启动实例的单调时钟，无法据此确定提供方停费时刻。
+
+**交接凭据。** [订单决策](../examples/order-52215406551/decision.json)的 `target` 绑定合同、运行号、启动摘要、原订单文件摘要、末步检查点、执行器、租约和上述时刻。`return_sha256` 是对该对象计算的[规范化摘要](../cut_review.py)。串行运行 `52092437509-1` 具有相同的合同、事件名、代次和检查点摘要，但执行器为 299，启动实例和归还摘要也不同。`serial_comparison` 只比较两份归还记录，两者都没有提供方释放回执。
+
+`reconcile_run` 接收已独立核验来源的记录。分配方用合同、运行、启动实例、执行器和代次指明节点、设备及分配编号。提供方的释放回执必须逐项对应这三个编号，同时指明合同、运行、归还摘要、回执编号及 `released` 状态。摘要用于关联记录，不能证明签发人身份。入口只读固定归档，当前缺节点和设备映射、分配编号及释放回执。`candidate.device_release` 为 `hold`，物理释放状态未知，设备、存储、费用三项仍待核对。
+
+**离线反例。** 原核账程序会把混入另一运行设备回执的同合同模拟账判为匹配。现在未绑定运行的核账仅接受隔离演练格式，带运行的记录须通过上述核对。运行 `python3 -B -m unittest test_tenant_drill.TenantDrill.test_bound_device_release test_tenant_drill.TenantDrill.test_independent_bill` 可复核模拟匹配和拒绝路径。
+
+**下一项独立工作**　`review_network_charges` 从关单账本中的 `network_due` 追到同一运行的网元路径、计量窗口和费用凭据。核对错路径或跨窗口的费用能否被拒绝。不得用网口在线、逻辑槽归还或命令条数估算客户应付金额。
 
 用 `python3 -B operator_entry.py decision | diff -u examples/order-52215406551/decision.json -` 比对归档，完全一致时没有差异输出。
 

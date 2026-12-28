@@ -188,6 +188,7 @@ def decision():
                     ordinary_on_time=usage["on_time_commands"], commands=usage["commands"],
                     metering_matched=matched, all_lab_deadlines_met=passed,
                     resource_closeout=item["resources"]["resource_closeout"]["status"],
+                    device_release=item["resources"]["resource_closeout"]["device_review"]["decision"],
                     checkpoint_retention=item["resources"].get("checkpoint_retention", {}).get("decision", "defer"),
                     checkpoint_route=routes["order"]["decision"] if routes else "defer",
                     checkpoint_retry=retry["order"]["decision"] if retry else "defer",
@@ -234,6 +235,16 @@ def decision():
         from checkpoint_retention import compare_runs
         candidate["resources"]["checkpoint_retention"]["serial_comparison"] = compare_runs(
             baseline["resources"], candidate["resources"])
+    prior, current = (item["resources"]["resource_closeout"]["device_review"] for item in (baseline, candidate))
+    other, target = prior["target"], current["target"]
+    require(other["run"] != target["run"] and prior["return_sha256"] != current["return_sha256"],
+            "independent returns share an identity")
+    current["serial_comparison"] = dict(
+        other_run=other["run"], other_owner=other["owner"], other_return_sha256=prior["return_sha256"],
+        same_contract=other["order"] == target["order"],
+        same_event_label=other["event"] == target["event"], same_epoch=other["epoch"] == target["epoch"],
+        same_checkpoint=other["checkpoint_sha256"] == target["checkpoint_sha256"],
+        different_fields=[k for k in target if target[k] != other[k]], reuse="reject_foreign_return")
     recovery = candidate["analysis"]["recovery"]
     print(json.dumps(dict(baseline=old, candidate=new, matched_conditions=checks,
                           full_batches_during_recovery=recovery["complete_batches"],

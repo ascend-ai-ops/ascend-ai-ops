@@ -55,17 +55,82 @@ def recover(order, payload, known, authorized):
     return advance(data["weight"], data["step"], 12)
 
 
-def reconcile(order, records):
-    if set(records) != CLOSEOUT_RECEIPTS or any(r.get("order") != asdict(order) for r in records.values()):
+def _balance(order, records):
+    if set(records) != CLOSEOUT_RECEIPTS or any(type(r) is not dict or r.get("order") != asdict(order)
+                                                for r in records.values()):
         return "pending"
     job, device, disk, bill = [records[k] for k in ("job", "device", "storage", "billing")]
     if (job.get("state") != {"managed": "finished", "self-managed": "stopped"}[order.product]
             or device.get("state") != "released" or disk.get("state") != "retained"
             or not all(type(bill.get(k)) is int for k in ("compute", "storage", "network"))
+            or type(device.get("network_due")) is not int or type(disk.get("due")) is not int
             or bill["compute"] != 0 or bill["storage"] != disk.get("due")
             or bill["network"] != device.get("network_due") or min(bill["storage"], bill["network"]) < 0):
         return "pending"
     return "matched"
+
+
+def reconcile(order, records):
+    """Only the isolated drill uses unbound rows. Never strip a run to balance them."""
+    template = evidence(order)
+    if set(records) != CLOSEOUT_RECEIPTS or any(
+            type(row) is not dict or set(row) != set(template[key]) or row.get("scope") != "isolated_drill"
+            for key, row in records.items()):
+        return "pending"
+    return _balance(order, records)
+
+
+def reconcile_run(order, records, *, target, assignment=None):
+    """Compare pre-verified allocation and provider evidence against an audited Ray return."""
+    from alarm_review import require, same
+    from cut_review import fingerprint
+
+    require(order.product == "managed" and target["order"] == asdict(order) and target["lease"] == "released"
+            and all(type(target[k]) is int and target[k] > 0 for k in (
+                "step", "epoch", "commit_ack_ns", "exit_and_free_observed_ns", "released_plan_start_ns"))
+            and target["commit_ack_ns"] < target["exit_and_free_observed_ns"] < target["released_plan_start_ns"]
+            and all(type(target[k]) is str and target[k].strip() for k in (
+                "run", "boot", "event", "owner", "checkpoint_sha256", "order_sha256")), "incomplete return target")
+    digest = fingerprint(target)
+    scope = {k: target[k] for k in ("order", "run", "boot", "owner", "epoch")}
+    identifiers = ("node_id", "device_id", "allocation_id")
+    missing, conflicts = [], []
+    job = dict(order=target["order"], run=target["run"], return_sha256=digest, state="finished")
+    if "job" not in records:
+        missing.append("job")
+    elif records["job"] != job:
+        conflicts.append("job")
+    if assignment is None:
+        missing.extend(["node_binding", "device_binding", "allocation_id"])
+    elif (type(assignment) is not dict or set(assignment) != set(scope).union(identifiers)
+          or not same(scope, {k: assignment[k] for k in scope})
+          or not all(type(assignment[k]) is str and assignment[k].strip() for k in identifiers)):
+        conflicts.append("assignment")
+
+    receipt = records.get("device")
+    if "device" not in records:
+        missing.append("provider_release_receipt")
+    elif type(receipt) is not dict:
+        conflicts.append("provider_release_receipt")
+    else:
+        expected = dict(order=target["order"], run=target["run"], return_sha256=digest, state="released")
+        if assignment is not None and "assignment" not in conflicts:
+            expected.update({k: assignment[k] for k in identifiers})
+        conflicts.extend(k for k, value in expected.items() if receipt.get(k) != value)
+        if type(receipt.get("receipt_id")) is not str or not receipt["receipt_id"].strip():
+            conflicts.append("receipt_id")
+        if set(receipt) - set(expected).union(identifiers, ("receipt_id", "network_due")):
+            conflicts.append("unexpected_fields")
+
+    matched = not missing and not conflicts
+    review = dict(target=target, return_sha256=digest, missing=missing, conflicts=conflicts,
+                  receipt_id=receipt["receipt_id"] if matched else None,
+                  physical_release=True if matched else None, decision="matched" if matched else "hold")
+    # A device match alone cannot close the job, storage or billing books.
+    bound = matched and all(type(r) is dict and r.get("run") == target["run"] and "scope" not in r
+                            for r in records.values())
+    return dict(status=_balance(order, records) if bound else "pending", device_review=review,
+                missing_receipts=sorted(CLOSEOUT_RECEIPTS - records.keys()))
 
 
 def evidence(order):
@@ -73,7 +138,7 @@ def evidence(order):
                 device=dict(state="released", network_due=2),
                 storage=dict(state="retained", due=5),
                 billing=dict(compute=0, storage=5, network=2))
-    return {key: dict(row, order=asdict(order)) for key, row in rows.items()}
+    return {key: dict(row, order=asdict(order), scope="isolated_drill") for key, row in rows.items()}
 
 
 def drill():
