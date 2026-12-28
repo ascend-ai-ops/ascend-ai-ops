@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/gdn-ascendc.yml'
       - 'gdn/ascendc/**'
+      - 'gdn/inputs.py'
       - 'gdn/tilelang-tasks.patch'
       - 'gdn/sources.json'
   workflow_dispatch:
@@ -57,6 +58,8 @@ jobs:
           python -m pip freeze | grep -v 'file://' > results/packages.txt
       - name: Generate AscendC for a 64-row prefill through TVM and TileLang
         run: python gdn/ascendc/emit.py results
+      - name: Replay the emitted control flow through BF16 prefill and the next token
+        run: python gdn/ascendc/replay.py results
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: '!cancelled()'
         with:

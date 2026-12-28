@@ -40,13 +40,17 @@ def emit(source, output, label):
     (output / (label + ".cc")).write_text(code)
     compact = re.sub(r"\s+", "", code)
     sites = [s.strip() for s in code.splitlines() if any(x in s for x in (
-        "KERNEL_TASK_TYPE_DEFAULT", "GetBlockIdx", "GetSubBlockIdx", "<<<", "copy_gm_to_ub<"))]
+        "KERNEL_TASK_TYPE_DEFAULT", "GetBlockIdx", "GetSubBlockIdx", "<<<", "copy_gm_to_ub<",
+        "copy_ub_to_ub<", "Broadcast<", "auto tmp_ub", "cid = cid /"))]
     print(label, *sites, sep="\n", flush=True)
     return dict(sha256=hashlib.sha256(code.encode()).hexdigest(), source_sites=sites,
                 launch=re.findall(r"<<<(\d+),", compact),
                 ratio_1_2="KERNEL_TYPE_MIX_AIC_1_2" in code,
                 sub_block="GetSubBlockIdx()" in code,
                 divides_block=bool(re.search(r"(\w+)=\1/2;", compact)),
+                row_copy_sites=compact.count("copy_ub_to_ub<"),
+                broadcast_sites=compact.count("Broadcast<float,2,0,false>"),
+                broadcast_tmp=sum("tmp_ub[" in line and "Broadcast<" in line for line in sites),
                 bf16_tiles=len(re.findall(r"copy_gm_to_ub<bfloat16_t,32,32(?:,|>)", compact)))
 
 
@@ -68,12 +72,20 @@ def main(output):
         report["original"] = emit(root / KERNEL, output, "original")
         subprocess.run(["git", "apply", HERE / "tilelang-tasks.patch"], cwd=root, check=True)
         report["candidate"] = emit(root / KERNEL, output, "candidate")
+        broadcast = HERE / "ascendc/tilelang-broadcast.patch"
+        report["broadcast_patch_sha256"] = hashlib.sha256(broadcast.read_bytes()).hexdigest()
+        subprocess.run(["git", "apply", broadcast], cwd=root, check=True)
+        report["broadcast"] = emit(root / KERNEL, output, "broadcast")
     (output / "ascendc.json").write_text(json.dumps(report, indent=2) + "\n")
-    for name, blocks in (("original", "48"), ("candidate", "1")):
+    for name, blocks in (("original", "48"), ("candidate", "1"), ("broadcast", "1")):
         item = report[name]
         assert item["launch"] == [blocks] and item["ratio_1_2"] and item["sub_block"], item
         assert item["bf16_tiles"] == 2, item
-    assert report["original"]["divides_block"]
+        assert item["divides_block"]
+        if name == "broadcast":
+            assert item["broadcast_sites"] == item["broadcast_tmp"] == 2 and item["row_copy_sites"] == 0
+        else:
+            assert item["row_copy_sites"] == 2 and item["broadcast_sites"] == 0
 
 
 if __name__ == "__main__":
