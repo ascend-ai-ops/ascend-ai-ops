@@ -2,7 +2,7 @@
 from dataclasses import asdict
 
 from alarm_review import require
-from campaign import Pool, Trial, admit
+from campaign import Pool, Trial, admit, ceiling
 from fallback_dispatch import review as review_fallback
 from order_planning import stable
 from placement_handoff import review as review_candidate, training_return
@@ -119,11 +119,34 @@ def pool_snapshot(site, order, load, schedule):
                 lease_until=None, healthy=None, authorized=None, isolated=None)
 
 
+def throughput(point, usage, profile):
+    """Only a measured, consistently scoped profile may supply the hardware roof."""
+    # The pool workload string alone omits batch shape and the receiving endpoint.
+    demand = ("model", "scope", "batches", "commands", "input_tokens", "output_tokens", "synthetic_deadline_ms")
+    bound = bool(usage and point.deployment and isinstance(profile, dict)
+                 and all(profile.get(k) == usage[k] for k in demand)
+                 and profile.get("deployment") == point.deployment
+                 and profile.get("workload") == point.workload and profile.get("unit") == "output_token")
+    fields = ("flops_s", "memory_Bps", "flops", "memory_bytes", "link_bytes", "measured")
+    inputs = {k: profile.get(k) if bound else None for k in fields}
+    inputs["link_gbps"] = point.link_gbps
+    missing = [k for k, v in inputs.items() if v is None]
+    result = dict(profile_bound=bound, unit="output_token", missing_inputs=missing, ceiling=None)
+    if missing:
+        return dict(result, status="incomplete")
+    try:
+        result["ceiling"] = ceiling(**inputs)
+    except ValueError:
+        return dict(result, status="inconsistent")
+    return dict(result, status="computed", inputs=inputs)
+
+
 def trial_review(point, load, profile, *, history=()):
     limits = Trial()
     observations = (*history, point)
     gate = admit(observations, point.at, limits)
     usage = load["inference"]
+    hardware = throughput(point, usage, profile)
     # Coverage is independent of permission and of the length of the order.
     # admit() separately checks stability, reservations and eligibility.
     covered = (point.pool and all(p.pool == point.pool for p in history)
@@ -137,14 +160,10 @@ def trial_review(point, load, profile, *, history=()):
         experiment_authorization=point.authorized is True,
         isolated_lease=point.isolated is True and point.lease_until is not None,
         command_metering=usage is not None,
-        model_profile=bool(usage and point.deployment and isinstance(profile, dict)
-                           and profile.get("model") == usage["model"]
-                           and profile.get("deployment") == point.deployment
-                           and {"flops_s", "memory_Bps", "flops", "memory_bytes", "link_bytes", "measured"}
-                           <= profile.keys()),
+        model_profile=hardware["ceiling"] is not None,
     )
     return dict(limits=asdict(limits), snapshot=asdict(point), pool_coverage_s=span,
-                slot_deficit=limits.slot_deficit(point), admission=gate, evidence=checks)
+                slot_deficit=limits.slot_deficit(point), admission=gate, evidence=checks, hardware=hardware)
 
 
 def assess(site, order, report, hashes, evidence):
@@ -165,6 +184,7 @@ def assess(site, order, report, hashes, evidence):
     # A reconciled reversal remains evidence, not an outstanding action.
     adjustments = [training["adjustment"]["original_event"]]
     comparison = None
+    bounds = None
     if load["command_late"] is None:
         action = "review_command_metering"
     elif load["command_late"] or load["alarm_late"]:
@@ -175,6 +195,12 @@ def assess(site, order, report, hashes, evidence):
         from order_engine import review as review_engines
         comparison = review_engines(order, report, point.deployment)
         action = comparison["next_action"]
+        if action == "review_order_work_bounds":
+            from order_work import review as review_work
+            bounds = review_work(order, report, comparison["order"])
+            comparison["handoff"] = comparison.pop("next_action")
+            action = ("review_cutover_budget" if bounds["min_delivery_margin_ns"] > 0
+                      else "review_dispatch_delays")
     elif closeout["status"] != "matched" or candidate["dependencies"]["deployment"] == "hold":
         action = "await_site_receipts"
     else:
@@ -190,4 +216,6 @@ def assess(site, order, report, hashes, evidence):
                      next_action=action, read_only=True)
     if comparison is not None:
         resources["engine_comparison"] = comparison
+    if bounds is not None:
+        resources["work_bounds"] = bounds
     return dict(resources=resources, engine_trial=mode, missing=missing)

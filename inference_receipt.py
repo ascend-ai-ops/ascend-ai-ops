@@ -86,19 +86,27 @@ def review(data, run):
                 on_time_commands=on_time, duplicate_charge=0, scope="local-ray-client")
 
 
+def clock_spans(api, frames):
+    """Split one audited client latency. Compute spans include actor-side waits."""
+    _, _, due, sent, begin, end, done, _ = api
+    a, b = frames
+    spans = dict(before_send=sent-due, first_dispatch=begin-sent, first_compute=a[3]-begin,
+                 first_return=a[4]-a[3], next_dispatch=b[2]-a[4], next_compute=end-b[2],
+                 last_return=done-end)
+    require(sum(spans.values()) == done-due and min(spans.values()) >= 0, "missing clock segment")
+    return spans
+
+
 def proposal(data, receipt):
     """Identify the dominant observed span per late batch, without assigning causal blame."""
     from collections import Counter
     dominant = Counter()
     slowest = None
-    for api, (a,b) in zip(data["api"], data["inference"]["events"]):
-        seq, _, due, sent, begin, end, done, _ = api
+    for api, frames in zip(data["api"], data["inference"]["events"]):
+        seq, _, due, _, _, _, done, _ = api
         if done-due <= PERIOD:
             continue
-        spans = dict(before_send=sent-due, first_dispatch=begin-sent, first_compute=a[3]-begin,
-                     first_return=a[4]-a[3], next_dispatch=b[2]-a[4], next_compute=end-b[2],
-                     last_return=done-end)
-        require(sum(spans.values()) == done-due and min(spans.values()) >= 0, "missing clock segment")
+        spans = clock_spans(api, frames)
         key = max(spans, key=spans.get)
         dominant[key] += 1
         if slowest is None or slowest["elapsed_ns"] < done-due:

@@ -37,7 +37,7 @@
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
     "engine_recommendation": "keep_current",
-    "next_action": "review_order_work_bounds"
+    "next_action": "review_cutover_budget"
   },
   "matched_conditions": {
     "model": true,
@@ -403,6 +403,21 @@
         "isolated_lease": false,
         "command_metering": true,
         "model_profile": false
+      },
+      "hardware": {
+        "profile_bound": false,
+        "unit": "output_token",
+        "missing_inputs": [
+          "flops_s",
+          "memory_Bps",
+          "flops",
+          "memory_bytes",
+          "link_bytes",
+          "measured",
+          "link_gbps"
+        ],
+        "ceiling": null,
+        "status": "incomplete"
       }
     },
     "tool_review": {
@@ -784,7 +799,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_order_work_bounds",
+    "next_action": "review_cutover_budget",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -986,8 +1001,73 @@
         "deployment": null
       },
       "comparable_paths": [],
-      "next_action": "review_order_work_bounds",
-      "recommendation": "keep_current"
+      "recommendation": "keep_current",
+      "handoff": "review_order_work_bounds"
+    },
+    "work_bounds": {
+      "run": "52215406551-1",
+      "model": "1e380cc32cc5f49298698675345bb1e3c2299921748d3e3583d67bde419367d0",
+      "decoder_sha256": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+      "path": "torch_full_prefix",
+      "batches": 224,
+      "commands_per_batch": 4,
+      "deadline_ns": 50000000,
+      "offered": {
+        "period_ns": 50000000,
+        "commands_per_s": 80.0,
+        "output_tokens_per_s": 160.0
+      },
+      "dense_estimate": {
+        "steps": [
+          {
+            "prefix": 4,
+            "mac": {
+              "query": 16384,
+              "kv": 32768,
+              "attention": 4096,
+              "out": 16384,
+              "feed_forward": 65536,
+              "logits": 2048
+            },
+            "total_mac": 137216
+          },
+          {
+            "prefix": 5,
+            "mac": {
+              "query": 20480,
+              "kv": 40960,
+              "attention": 6400,
+              "out": 20480,
+              "feed_forward": 81920,
+              "logits": 2560
+            },
+            "total_mac": 172800
+          }
+        ],
+        "flop_per_batch": 620032,
+        "order_flop": 138887168,
+        "flop_per_command": 155008,
+        "flop_per_output_token": 77504,
+        "required_flop_per_s": 12400640
+      },
+      "tightest_observed": {
+        "batch": 209,
+        "due_ns": 103230745895,
+        "received_ns": 103244183522,
+        "elapsed_ns": 13437627,
+        "actor_ns": 2418400,
+        "outside_ns": 11019227,
+        "outside_spans_ns": {
+          "before_send": 2301093,
+          "first_dispatch": 4852362,
+          "first_return": 2454943,
+          "next_dispatch": 841983,
+          "last_return": 568846
+        },
+        "actor_budget_ns": 38980773
+      },
+      "required_flop_per_s_if_outside_unchanged": 15906099,
+      "min_delivery_margin_ns": 36562373
     }
   },
   "engine_trial": "hold",

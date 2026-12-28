@@ -2,17 +2,24 @@
 from collections import Counter
 
 
-def operations(incremental):
+def decoder_steps(incremental, batch):
+    """Yield dense MAC by prefix. The second call consumes the first output."""
     # Shapes are fixed by the pinned Ray-Ascend ci/cpu_sequence.py model.
-    batch,width,hidden,vocab = 16,32,64,4
-    counts = Counter()
+    width,hidden,vocab = 32,64,4
     for index,length in enumerate((4,5)):
         query = 1 if incremental else length
         kv = 1 if incremental and index else length
-        counts.update(query=query*width*width,kv=2*kv*width*width,
-                      attention=2*query*length*width,out=query*width*width,
-                      feed_forward=2*query*width*hidden,logits=query*width*vocab)
-    return {k:n*batch for k,n in counts.items()}
+        terms = dict(query=query*width*width,kv=2*kv*width*width,
+                     attention=2*query*length*width,out=query*width*width,
+                     feed_forward=2*query*width*hidden,logits=query*width*vocab)
+        yield length, {k:n*batch for k,n in terms.items()}
+
+
+def operations(incremental):
+    counts = Counter()
+    for _, terms in decoder_steps(incremental, batch=16):
+        counts.update(terms)
+    return dict(counts)
 
 
 def report():
