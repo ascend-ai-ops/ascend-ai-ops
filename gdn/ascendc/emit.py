@@ -82,6 +82,12 @@ def main(output):
         report["live_patch_sha256"] = hashlib.sha256(live.read_bytes()).hexdigest()
         subprocess.run(["git", "apply", live], cwd=root, check=True)
         report["live"] = emit(root / KERNEL, output, "live", 262144)
+        # A host-side change must preserve every generated device statement.
+        reserved, current = [(output / (label + ".cc")).read_text() for label in ("reserved", "live")]
+        def without_launch(text):
+            return re.sub(r"<<<[^\n]+?,\s*nullptr,\s*stream>>>", "<<<...>>>", text)
+        assert without_launch(reserved) == without_launch(current)
+        report["common_source_sha256"] = hashlib.sha256(without_launch(current).encode()).hexdigest()
     (output / "ascendc.json").write_text(json.dumps(report, indent=2) + "\n")
     assert report["reserved"]["launch"] == ["48"]
     live_extent, = report["live"]["launch"]

@@ -152,8 +152,12 @@ def boundary(calls, n):
         hashes.add(digest(g, beta))
         counts[name] = dict(zip(COUNTERS, metrics))
     assert len(hashes) == 1
-    if n == 3073:
-        assert counts["reserved"] == counts["live"]
+    # Subtract one SetFlag per weight broadcast. Multi-chunk handoffs
+    # (including the final partial row) must survive grid pruning.
+    for name in counts:
+        c = counts[name]
+        assert c["broadcast_calls"] == calls[name].blocks(n) * 4
+        assert c["set_flags"] - c["broadcast_calls"] == (48 if n == 3073 else 0)
     return dict(rows=n, counters=counts, bitwise_equal=True, result_sha256=hashes.pop())
 
 
@@ -164,9 +168,13 @@ def main(folder):
         labels = ["original", "candidate", "broadcast", "reserved", "live"]
         calls = {k: build(folder, Path(tmp), k, manifest[k]) for k in labels}
         launches = {n: [calls["reserved"].blocks(n), calls["live"].blocks(n)]
-                    for n in (1, 17, 64, 65, 3073, 262144)}
+                    for n in (1, 17, 64, 65, 3072, 3073, 262144)}
         for n, pair in launches.items():
-            assert pair == [48, min(48, (n + 63) // 64)], (n, pair)
+            # Independent oracle from the original task ownership.
+            chunks = (n + 31) // 32
+            per_task = (chunks + 95) // 96
+            active = [i for i in range(96) if i * per_task < chunks]
+            assert pair == [48, active[-1] // 2 + 1], (n, pair)
         results = dict(arch=platform.machine(), mode="synchronous CPU model",
                        capacity={k: manifest[k]["capacity"] for k in labels},
                        reserved_vs_live_blocks=launches,
