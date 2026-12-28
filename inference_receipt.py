@@ -110,3 +110,34 @@ def proposal(data, receipt):
                 alarm_headroom_ms=round(250-receipt["max_alarm_ms"],6),
                 investigate=dominant.most_common(1)[0][0] if dominant else None,
                 automatic_action=False)
+
+
+def review_lanes(data, report):
+    """Join the actor clock to independent dispatch records and the client, on one host."""
+    lanes = data["lanes"]
+    calls = lanes["tokens"]
+    guarded = lanes["protected"]
+    require(lanes["owner"] == data["owners"][0] and len(calls) == 2*len(data["api"])
+            and len(guarded) == len(data["alarms"]), "incomplete lane records")
+    token_tid = calls[0][2]
+    guard_tid = guarded[0][1]
+    require(token_tid != guard_tid and all(type(x) is int and x > 0 for x in (token_tid,guard_tid)),
+            "missing independent worker threads")
+    for i, row in enumerate(calls):
+        seq, part = divmod(i, 2)
+        frame = data["inference"]["events"][seq][part]
+        require(same(row, [seq, part, token_tid, frame[2], frame[3]]), "token lane does not match client")
+    overlap = {}
+    for protected, alarm in zip(guarded, data["alarms"]):
+        phase, tid, claimed, returned = protected
+        events = [e for e in data["dispatch"]["events"] if e["phase"] == phase]
+        claim, = [e["at"] for e in events if e["outcome"] == "claimed"]
+        require(phase == alarm[0] and tid == guard_tid and claimed == claim and
+                claimed <= alarm[4] <= events[-1]["at"] <= returned <= alarm[5],
+                "alarm lane does not match journal")
+        overlap[phase] = [r[0] for r in data["api"] if alarm[4] <= r[4] <= r[6] <= returned]
+    usage = report["inference"]
+    return dict(shared_actor=True, completed_while_confirming=overlap,
+                overlap_observed=any(overlap.values()),
+                ordinary_late=usage["commands"]-usage["on_time_commands"],
+                release=False)

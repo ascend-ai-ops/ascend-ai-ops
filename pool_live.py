@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from threading import Event
+from threading import Event, Lock, get_native_id
 import time
 
 import ray
@@ -29,7 +29,12 @@ class Peer:
         ray.actor.exit_actor()
 
 
-@ray.remote(num_cpus=1,resources={"online":1},max_restarts=0,max_task_retries=0)
+# Only the operator order opts in. All guarded calls stay on the serial default group.
+SPLIT = os.environ.get("OPS_STREAM") == "1" and os.environ.get("OPS_TOKEN_LANE") == "split"
+GROUPS = {"concurrency_groups": {"tokens": 1}} if SPLIT else {}
+
+
+@ray.remote(num_cpus=1,resources={"online":1},max_restarts=0,max_task_retries=0, **GROUPS)
 class Service:
     def __init__(self, guarded=False, journal=None):
         self.identity = str(os.getpid())
@@ -48,6 +53,10 @@ class Service:
             self.dispatch = Dispatch(*journal)
         self.guarded = guarded
         self.count = 0
+        self.model_lock = Lock()
+        self.completion_lock = Lock()
+        self.token_calls = []
+        self.guarded_calls = []
         self.pending = None
         self.model.generate(self.examples,greedy=True)
 
@@ -77,18 +86,30 @@ class Service:
             prefix = rows
         else:
             prefix = self.prefix
-        with torch.no_grad():
+        with self.model_lock, torch.no_grad():
             token = self.model(prefix)[:, -1].argmax(-1, keepdim=True)
             output = torch.cat((prefix, token), dim=1)
             self.prefix = None if part else output
             matches = int(score(rows, output[:, -2:]).sum()) if part else None
-        if part:
-            self.count += 1
-        return self.identity, self.model_id, start, clock(), token.flatten().tolist(), matches
+        with self.completion_lock:
+            if part:
+                self.count += 1
+            ready = clock()
+            if SPLIT:
+                self.token_calls.append([seq, part, get_native_id(), start, ready])
+        return self.identity, self.model_id, start, ready, token.flatten().tolist(), matches
+
+    if SPLIT:
+        next_token = ray.method(concurrency_group="tokens")(next_token)
+
+    def lane_trace(self):
+        # The caller has drained both queues before collecting these records.
+        return dict(owner=self.identity, tokens=self.token_calls, protected=self.guarded_calls)
 
     def probe(self, phase, nonce):
-        self.pending = (phase, nonce, clock())
-        return self.identity,self.pending[2],self.count
+        with self.completion_lock:
+            self.pending = (phase, nonce, clock())
+            return self.identity,self.pending[2],self.count
 
     def reserve(self, phase, nonce):
         if not self.guarded or not self.pending or self.pending[:2] != (phase, nonce):
@@ -135,7 +156,10 @@ class Service:
             result = self.dispatch.ask(key,"claim")
             if result["outcome"]!="claimed":
                 return result["at"],result["outcome"],None
-            return result["at"],"executed",self._execute(phase,key)
+            outcome = self._execute(phase,key)
+            if SPLIT:
+                self.guarded_calls.append([phase, get_native_id(), result["at"], clock()])
+            return result["at"],"executed",outcome
         checked = clock()
         if checked-seen >= 250_000_000:
             self.permit.revoke()
@@ -159,8 +183,9 @@ class Service:
             from meter_overlap import model_sample
             before = model_sample()
         rows = self.examples[:2]
-        if int(score(rows,self.model.generate(rows,greedy=True)).sum()) != 2:
-            raise ValueError("wrong alarm output")
+        with self.model_lock:
+            if int(score(rows,self.model.generate(rows,greedy=True)).sum()) != 2:
+                raise ValueError("wrong alarm output")
         if self.dispatch:
             after = model_sample() if trace else None
             result_at = clock()
@@ -343,6 +368,8 @@ def exercise(root, desk, monitor=None, order=None):
     if order:
         if os.environ.get("METER_LAYOUT"):
             d["meter_overlap"] = get(service.meter_report.remote())
+        if SPLIT:
+            d["lanes"] = get(service.lane_trace.remote())
         exits = get(service.close_dispatch.remote())
         d["dispatch"] = dict(read(path),exits=exits)
         order.finish(desk,d)

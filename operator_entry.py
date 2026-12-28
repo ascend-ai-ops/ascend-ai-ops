@@ -45,7 +45,7 @@ def collect():
     admission(site)
     require(not Path("order.json").exists(), "stale receipt")
     subprocess.run(["bash", "order.sh"], check=True,
-                   env=dict(os.environ, OPS_STREAM="1", ORDER_OUTAGE="2", INFLIGHT="1", STOP_PATH="parallel",
+                   env=dict(os.environ, OPS_STREAM="1", OPS_TOKEN_LANE="split", ORDER_OUTAGE="2", INFLIGHT="1", STOP_PATH="parallel",
                             METER_LAYOUT="", SLOT_TRIAL="0", SLOT_SITE=""))
 
 
@@ -70,9 +70,11 @@ def delivery(order, revision, run, site=None):
 def review():
     revision, run = identity()
     inputs = {k: Path(k + ".json").read_bytes() for k in ("order", "admission")}
-    report = delivery(json.loads(inputs["order"]), revision, run, json.loads(inputs["admission"]))
-    from inference_receipt import review as review_inference
-    report["inference"] = review_inference(json.loads(inputs["order"]), run)
+    order = json.loads(inputs["order"])
+    report = delivery(order, revision, run, json.loads(inputs["admission"]))
+    from inference_receipt import review as review_inference, review_lanes
+    report["inference"] = review_inference(order, run)
+    report["lanes"] = review_lanes(order, report)
     report["sha256"] = {k: sha256(v).hexdigest() for k, v in inputs.items()}
     Path("delivery.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report))
@@ -85,6 +87,8 @@ def review():
         print(f"在线命令 {usage['commands']} 条，按时 {usage['on_time_commands']} 条，"
               f"输入 {usage['input_tokens']}，输出 {usage['output_tokens']} token。"
               f"接收端 P99 毫秒 {usage['p99_ms']}。", file=f)
+        print("告警计算后等待确认期间完整返回的普通批次", report["lanes"]["completed_while_confirming"],
+              "普通命令迟到", report["lanes"]["ordinary_late"], "不自动发布。", file=f)
     require(report["lab_accepted"], "protection deadline missed")
 
 
@@ -109,6 +113,9 @@ def retained(run="52092437509"):
         from inference_receipt import review as review_inference, proposal
         order = json.loads(inputs["order"])
         report["inference"] = review_inference(order, report["run"])
+        if "lanes" in expected:
+            from inference_receipt import review_lanes
+            report["lanes"] = review_lanes(order, report)
         analysis = proposal(order, report)
     require(report == expected and report["lab_accepted"], "receipt differs from independent review")
     print(json.dumps(dict(replayed=True, original_delivery=report, live_authority=False, analysis=analysis,
