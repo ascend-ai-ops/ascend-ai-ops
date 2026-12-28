@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 FILE = "vllm_ascend/ops/triton/fused_gdn_gating.py"
 
 
-def capture(path, raw):
+def capture(path, raw, batch):
     imports = {
         "vllm.triton_utils": SimpleNamespace(tl=tl, triton=triton),
         "vllm_ascend.ops.triton.triton_utils": SimpleNamespace(get_vectorcore_num=lambda: 48),
@@ -37,7 +37,7 @@ def capture(path, raw):
     with patch.dict(sys.modules, imports):
         spec.loader.exec_module(mod)
     fn = mod.fused_gdn_gating_kernel
-    w, a, b, d = inputs(64, 32, phase=int(raw))
+    w, a, b, d = inputs(batch, 32, phase=int(raw))
     with patch.object(mod, "fused_gdn_gating_kernel") as stub:
         mod.fused_gdn_gating_patch(torch.nn.Parameter(w, False), a.bfloat16(), b.bfloat16(),
                                    torch.nn.Parameter(d.bfloat16(), False), output_raw_beta=raw)
@@ -46,8 +46,8 @@ def capture(path, raw):
         return fn, grid, call.args, call.kwargs
 
 
-def lower(path, raw, folder, name):
-    fn, grid, args, kwargs = capture(path, raw)
+def lower(path, raw, folder, name, batch=64):
+    fn, grid, args, kwargs = capture(path, raw, batch)
     target = GPUTarget("npu", "Ascend910B2", 0)
     backend = AscendBackend(target)
     binder = create_function_from_signature(fn.signature, fn.params, backend)
@@ -75,11 +75,16 @@ def lower(path, raw, folder, name):
     with patch("triton.backends.ascend.utils.get_cann_version", return_value=(9, 2, 1)):
         adapter = stages["ttadapter"](mod, meta)
     (folder / (name + ".mlir")).write_text(adapter)
+    assert 'parallel_mode = "simd"' in adapter and 'mix_mode = "aiv"' in adapter
     assert "func.func" in adapter and "tt.store" not in adapter
     counts = {op: len(re.findall(r"(?<![\w.])" + re.escape(op) + r"\b", adapter))
-              for op in ("memref.copy", "linalg.transpose", "linalg.generic", "scf.for", "tensor.empty",
-                         "math.exp", "math.log", "arith.truncf")}
-    return dict(grid=grid, tile=[rows, heads], raw=raw, mode=options.compile_mode,
+              for op in ("memref.copy", "memref.subview", "linalg.transpose", "linalg.generic",
+                         "scf.for", "scf.if", "arith.divsi", "tensor.empty", "math.exp",
+                         "math.log", "arith.truncf", "bufferization.materialize_in_destination")}
+    counts["dynamic_row_strides"] = sum("memref.reinterpret_cast" in line and "strided<[?, 1]" in line
+                                         for line in adapter.splitlines())
+    return dict(grid=grid, tile=[rows, heads], raw=raw, batch=batch, mode=options.compile_mode,
+                short_32=kwargs.get("SHORT_32", False),
                 signature=signature, ttir_sha256=hashlib.sha256(ttir.encode()).hexdigest(),
                 adapter_sha256=hashlib.sha256(adapter.encode()).hexdigest(), static_sites=counts)
 
@@ -102,9 +107,17 @@ def main(root, output):
                 report["variants"][name] = lower(path, raw, output.parent, name)
                 print(name, report["variants"][name], flush=True)
             left, right = list(report["variants"].values())[-2:]
-            assert left["signature"] == right["signature"]
+            assert dict(left["signature"], SHORT_32="constexpr") == right["signature"]
             assert left["tile"] == [64, 8] and right["tile"] == [8, 32]
             assert left["grid"] == (48, 1) and right["grid"] == (8, 1)
+            a, b = left["static_sites"], right["static_sites"]
+            assert right["short_32"] and a["scf.for"] == 2 and b["scf.for"] == 0
+            assert a["dynamic_row_strides"] == 4 and b["dynamic_row_strides"] == 0
+            for op in ("math.exp", "math.log", "arith.truncf", "bufferization.materialize_in_destination"):
+                assert a[op] == b[op], op
+        fallback = lower(candidate, True, output.parent, "fallback-raw", batch=65)
+        assert not fallback["short_32"] and fallback["static_sites"] == left["static_sites"]
+        report["variants"]["fallback-raw"] = fallback
     output.write_text(json.dumps(report, indent=2) + "\n")
 
 

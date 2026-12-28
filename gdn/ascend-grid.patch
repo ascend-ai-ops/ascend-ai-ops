@@ -1,20 +1,62 @@
 --- a/vllm_ascend/ops/triton/fused_gdn_gating.py
 +++ b/vllm_ascend/ops/triton/fused_gdn_gating.py
-@@ -74,10 +74,18 @@
+@@ -27,19 +27,29 @@
+     BLK_HEADS: tl.constexpr,
+     BLK_BATCHES: tl.constexpr,
+     ROW_ITER,
++    SHORT_32: tl.constexpr = False,
+ ):
+     i_b, i_s = tl.program_id(0), tl.program_id(1)
+-    COL_ITER = tl.cdiv(NUM_HEADS, BLK_HEADS)
++    # The wrapper fixes length, head count and both trip counts together.
++    # Keep direct callers on the general path regardless of their tile size.
++    ROW_TILES = 1 if SHORT_32 else ROW_ITER
++    COL_ITER = 1 if SHORT_32 else tl.cdiv(NUM_HEADS, BLK_HEADS)
+-
++
+-    for row_idx in range(0, ROW_ITER):
+-        batch_off = i_b * ROW_ITER * BLK_BATCHES + row_idx * BLK_BATCHES + tl.arange(0, BLK_BATCHES)
++    for row_idx in range(0, ROW_TILES):
++        batch_off = i_b * ROW_TILES * BLK_BATCHES + row_idx * BLK_BATCHES + tl.arange(0, BLK_BATCHES)
+-
++
+         for col_idx in range(0, COL_ITER):
+             head_off = col_idx * BLK_HEADS + tl.arange(0, BLK_HEADS)
+-
++
+-            input_off = batch_off[:, None] * seq_len * NUM_HEADS + i_s * NUM_HEADS + head_off[None, :]
+-            head_mask = head_off < NUM_HEADS
+-            mask = head_mask[None, :] & (batch_off[:, None] < NUM_BATCHES)
++            if SHORT_32:
++                tl.static_assert(BLK_HEADS == 32 and BLK_BATCHES == 8)
++                input_off = batch_off[:, None] * 32 + head_off[None, :]
++                head_mask = None
++                mask = batch_off[:, None] < NUM_BATCHES
++            else:
++                input_off = batch_off[:, None] * seq_len * NUM_HEADS + i_s * NUM_HEADS + head_off[None, :]
++                head_mask = head_off < NUM_HEADS
++                mask = head_mask[None, :] & (batch_off[:, None] < NUM_BATCHES)
+-
++
+             blk_A_log = tl.load(A_log + head_off, mask=head_mask)
+             blk_a = tl.load(a + input_off, mask=mask)
+@@ -73,12 +83,21 @@
+-
++
      num_cores = get_vectorcore_num()
 -
++
 -    BLK_HEADS = 8
 -
 -    progs = num_cores
 -    row_per_core = triton.cdiv(batch, progs)
 -    BLK_BATCHES = 64
 -    ROW_ITER = triton.cdiv(row_per_core, BLK_BATCHES)
--
-+
 +    # A short 32-head prefill otherwise gives only program 0 valid rows.
 +    # Keep a full contiguous row in each tile and let the existing mask
 +    # handle a partial last tile. Stay within one wave of vector cores.
-+    if seq_len == 1 and num_heads == 32 and 0 < batch <= min(64, 8 * num_cores):
++    short_32 = seq_len == 1 and num_heads == 32 and 0 < batch <= min(64, 8 * num_cores)
++    if short_32:
 +        BLK_HEADS = 32
 +        BLK_BATCHES = 8
 +        progs = triton.cdiv(batch, BLK_BATCHES)
@@ -25,5 +67,14 @@
 +        progs = num_cores
 +        row_per_core = triton.cdiv(batch, progs)
 +        ROW_ITER = triton.cdiv(row_per_core, BLK_BATCHES)
+-
 +
      output_shape = (1, batch, num_heads)
+     g = torch.empty(output_shape, dtype=torch.float32, device=a.device)
+@@ -101,5 +120,6 @@
+         BLK_HEADS=BLK_HEADS,
+         BLK_BATCHES=BLK_BATCHES,
+         ROW_ITER=ROW_ITER,
++        SHORT_32=short_32,
+     )
+     return g, beta_output
