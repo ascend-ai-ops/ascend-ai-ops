@@ -358,4 +358,11 @@ def assess(site, order, report, hashes, evidence):
         rewind["handoff"] = rewind.pop("next_action")
         resources["closed_order"] = closed
         resources["next_action"] = closed["next_action"]
+    if resources["next_action"] == "review_receipt_restart":
+        from order_receipt_restart import review as review_restart
+        closed = resources["closed_order"]
+        restart = review_restart(order, resources)
+        closed["handoff"] = closed.pop("next_action")
+        resources["receipt_restart"] = restart
+        resources["next_action"] = restart["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)

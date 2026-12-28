@@ -28,6 +28,7 @@
     "meter_takeover": "defer",
     "meter_rewind": "defer",
     "closed_order": "defer",
+    "receipt_restart": "defer",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -66,6 +67,7 @@
     "meter_takeover": "hold",
     "meter_rewind": "hold",
     "closed_order": "hold",
+    "receipt_restart": "hold",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -73,7 +75,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_receipt_restart"
+    "next_action": "review_remote_post"
   },
   "matched_conditions": {
     "model": true,
@@ -838,7 +840,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_receipt_restart",
+    "next_action": "review_remote_post",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -4549,7 +4551,136 @@
         ],
         "ordinary_max_ns": 61021488
       },
-      "next_action": "review_receipt_restart"
+      "handoff": "review_receipt_restart"
+    },
+    "receipt_restart": {
+      "order": {
+        "run": "52215406551-1",
+        "tenant": "blue",
+        "project": "train-1",
+        "step": 3,
+        "local_net_units": 4,
+        "local_delivery_sha256": "d68cc6f36ee573f3c4a3732586281b85ebb5d68240abbf900c45b44efba9bb7e",
+        "receipt_queries": [
+          {
+            "event": "replacement",
+            "deliveries": [
+              5
+            ],
+            "local_event_sha256": "bd43ef834cb6b080a7475c5a4803c06e0b63772dab6a2c5b668e2b1cd8043462",
+            "requires_receipt": null
+          },
+          {
+            "event": "cancel",
+            "deliveries": [
+              6,
+              7
+            ],
+            "local_event_sha256": "b30940944832e046087815bfb1b15cbe973baf6ff8522f1c56ce40ec4479a094",
+            "requires_receipt": "replacement"
+          }
+        ],
+        "recipient": {
+          "confirmed": null,
+          "replacement": "request_independent_progress",
+          "replacement_delta": null,
+          "reversal": "blocked"
+        },
+        "missing_for_write": [
+          "independent_recipient_progress",
+          "old_writer_exit",
+          "frozen_grant",
+          "operations_approval",
+          "billing_approval",
+          "scoped_writer_grant"
+        ],
+        "decision": "hold",
+        "promote_allowed": false,
+        "resend_allowed": false,
+        "reserve_standby": false,
+        "missing_receipts": [
+          "billing",
+          "device",
+          "storage"
+        ]
+      },
+      "reference": {
+        "source": {
+          "run": "51442966131-1",
+          "revision": "f198ce616d48844c25a24d2bca93996439cea95d",
+          "archive_sha256": "9a44990c5e9afaf1da1435320d577c0cdf43164b1418b6056b72a65964ae815f"
+        },
+        "seed_run": "51440248384-1-A-bounded-warm-sliced",
+        "release": false,
+        "status": "verified_isolated_cpu_replay",
+        "local_head": [
+          4,
+          "c281a7fe761c6634735a38260a02622617234d180cd32740e7f8887c8f56020d"
+        ],
+        "simulated_approvals": [
+          "operations",
+          "billing"
+        ],
+        "cases": {
+          "before": {
+            "exit_code": 41,
+            "recipient": {
+              "confirmed": 4,
+              "replacement": "review_missing_charge",
+              "replacement_delta": 1,
+              "reversal": "reconcile_replacement_first"
+            },
+            "confirmed_net_units": 4,
+            "writer_epochs": [
+              1,
+              2
+            ],
+            "approval_scope_sha256": "c0028ae64ca8303934c17a5a078d14472ac5646d2dfc1872bb7be176561918d0",
+            "replacement_position": 5,
+            "replacement_origin_epoch": 2,
+            "former_writer_refusal": "inactive or stale grant",
+            "premature_reversal": "outside approved sequence",
+            "reversal_position": 6,
+            "reversal_delta": -1,
+            "concurrent_refusal": "inactive or stale grant",
+            "retry_deltas": [
+              0,
+              0
+            ],
+            "net_units": 4,
+            "other_refusals": 14
+          },
+          "after": {
+            "exit_code": 43,
+            "recipient": {
+              "confirmed": 5,
+              "replacement": "lookup_original_receipt",
+              "replacement_delta": 0,
+              "reversal": "reconcile_replacement_first"
+            },
+            "confirmed_net_units": 5,
+            "writer_epochs": [
+              1,
+              2
+            ],
+            "approval_scope_sha256": "20c23c91eeea013bbfb99b94e6775e47305f314495fb57f0eadf59aa3570d12f",
+            "replacement_position": 5,
+            "replacement_origin_epoch": 1,
+            "former_writer_refusal": "inactive or stale grant",
+            "premature_reversal": "reconcile first",
+            "reversal_position": 6,
+            "reversal_delta": -1,
+            "concurrent_refusal": "inactive or stale grant",
+            "retry_deltas": [
+              0,
+              0
+            ],
+            "net_units": 4,
+            "other_refusals": 14
+          }
+        }
+      },
+      "next_action": "review_remote_post"
     }
   },
   "engine_trial": "hold",
