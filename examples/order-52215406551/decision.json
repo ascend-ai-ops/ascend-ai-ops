@@ -16,6 +16,7 @@
     "device_release": "hold",
     "network_charges": "hold",
     "volume_charges": "hold",
+    "compute_charges": "hold",
     "checkpoint_retention": "hold",
     "checkpoint_route": "defer",
     "checkpoint_retry": "defer",
@@ -70,6 +71,7 @@
     "device_release": "hold",
     "network_charges": "hold",
     "volume_charges": "hold",
+    "compute_charges": "hold",
     "checkpoint_retention": "hold",
     "checkpoint_route": "hold",
     "checkpoint_retry": "hold",
@@ -105,7 +107,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_compute_charges"
+    "next_action": "review_closeout_consistency"
   },
   "matched_conditions": {
     "model": true,
@@ -874,6 +876,105 @@
           "excluded_same_content": 4,
           "storage_due": null,
           "release": false
+        },
+        "handoff": "review_compute_charges"
+      },
+      "compute_review": {
+        "basis": {
+          "return_sha256": "fe7746fe86a7617d7bee06014ae6b40023331bff1a2e1b8fb0488fe65603f489",
+          "meter_sha256": "d68cc6f36ee573f3c4a3732586281b85ebb5d68240abbf900c45b44efba9bb7e",
+          "leases": [
+            {
+              "owner": "175",
+              "epoch": 1,
+              "events": [
+                "step-1",
+                "step-2"
+              ],
+              "net_units": 2,
+              "issue_bounds_ns": [
+                92785740258,
+                92791720076
+              ],
+              "close_bounds_ns": [
+                96584400137,
+                96585633466
+              ],
+              "lease_duration_bounds_ns": [
+                3792680061,
+                3799893208
+              ]
+            },
+            {
+              "owner": "302",
+              "epoch": 5,
+              "events": [
+                "replacement",
+                "step-4"
+              ],
+              "net_units": 2,
+              "issue_bounds_ns": [
+                100938286352,
+                100942424112
+              ],
+              "close_bounds_ns": [
+                103124354476,
+                103125618588
+              ],
+              "lease_duration_bounds_ns": [
+                2181930364,
+                2187332236
+              ]
+            }
+          ],
+          "stop_durable_ns": 95135996042,
+          "denied_attempt_ns": [
+            95173751430,
+            95704401179
+          ],
+          "reversed_event": "step-3",
+          "reversal": "cancel",
+          "reversal_deliveries": [
+            6,
+            7
+          ],
+          "reversed_net_units": 0,
+          "replacement_event": "replacement",
+          "replacement_committed_at_ns": 101863522123
+        },
+        "basis_sha256": "b818349bf1b7f9fa8a43f54c8d0bf46d0335bd4898bfd4a699b60bed42c66d77",
+        "missing": [
+          "bound_device_release",
+          "provider_stop_statement",
+          "compute_invoice_receipt"
+        ],
+        "conflicts": [],
+        "provider_duration_ns": null,
+        "compute_due": null,
+        "decision": "hold",
+        "online_delivery": {
+          "actor": "174",
+          "protected_cpu_slots": 1,
+          "between_leases": {
+            "start_ns": 96585633466,
+            "end_ns": 100938286352,
+            "batches": 87,
+            "commands": 348,
+            "on_time": 348,
+            "input_tokens": 1392,
+            "output_tokens": 696,
+            "max_latency_ns": 5899995
+          },
+          "after_return": {
+            "start_ns": 103125618588,
+            "end_ns": 103978706139,
+            "batches": 17,
+            "commands": 68,
+            "on_time": 68,
+            "input_tokens": 272,
+            "output_tokens": 136,
+            "max_latency_ns": 13437627
+          }
         }
       },
       "missing_receipts": [
@@ -1277,7 +1378,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_compute_charges",
+    "next_action": "review_closeout_consistency",
     "read_only": true,
     "engine_comparison": {
       "order": {

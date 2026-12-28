@@ -108,7 +108,7 @@ class TenantDrill(unittest.TestCase):
             self.assertIsNone(bad["network_review"]["network_due"])
             self.assertTrue(bad["device_review"]["physical_release"])
 
-    def test_volume_retention_charge(self):
+    def volume_records(self):
         target, allocation, rows, network = self.network_records()
         item = dict(object_id="indexed", storage_epoch=7, bytes=4096,
                     **{k: target[k] for k in ("step", "owner", "epoch", "checkpoint_sha256")})
@@ -117,6 +117,14 @@ class TenantDrill(unittest.TestCase):
                          catalog_generation=3, objects=[item], clock_id="store", start_ns=10, end_ns=30,
                          tariff_id="storage-1", due=5)
         receipt = dict(statement, receipt_id="retention-2", retained_bytes=4096, state="retained")
+        rows["storage"] = receipt
+        rows["billing"]["storage_receipt_sha256"] = fingerprint(receipt)
+        return target, allocation, rows, network, statement
+
+    def test_volume_retention_charge(self):
+        target, allocation, rows, network, statement = self.volume_records()
+        item, = statement["objects"]
+        receipt = rows["storage"]
 
         def check(volume=statement, **changes):
             disk = dict(receipt, **changes)
@@ -125,7 +133,9 @@ class TenantDrill(unittest.TestCase):
                                  assignment=allocation, network=network, volume=volume)
 
         valid = check()
-        self.assertEqual(valid["status"], "matched")
+        self.assertEqual(valid["status"], "pending")
+        self.assertEqual(valid["volume_review"]["decision"], "matched")
+        self.assertIsNone(valid["compute_review"]["compute_due"])
         self.assertEqual(valid["volume_review"]["logical_byte_ns"], 81920)
         self.assertEqual(valid["volume_review"]["storage_due"], 5)
         for bad in (check(None), check(volume_id="vol-1"), check(mount_id="old"),
@@ -140,3 +150,39 @@ class TenantDrill(unittest.TestCase):
             self.assertEqual(disputed["status"], "pending")
             self.assertEqual(disputed["volume_review"]["retained_bytes"], 4096)
             self.assertIsNone(disputed["volume_review"]["storage_due"])
+
+    def test_compute_stop_and_outstanding_balance(self):
+        target, allocation, rows, network, volume = self.volume_records()
+        basis = dict(return_sha256=fingerprint(target), meter_sha256="c"*64, reversed_net_units=0,
+                     reversed_event="step-3", reversal="cancel", replacement_event="replacement",
+                     reversal_deliveries=[6, 7],
+                     leases=[dict(owner="41", epoch=1, events=["step-1", "step-2"], net_units=2),
+                             dict(owner="42", epoch=5, events=["replacement", "step-4"], net_units=2)])
+        first = dict(allocation_id="lease-1", node_id="n1", device_id="core-2", leases=[["41", 1]],
+                     start_ns=50, stop_ns=75, stop_receipt_id="stop-1", accrued=3, settled=3, settlement_id="pay-1")
+        last = dict(allocation_id="lease-2", node_id="n2", device_id="core-3", leases=[["42", 5]],
+                    start_ns=90, stop_ns=110, stop_receipt_id="stop-2", accrued=4, settled=4, settlement_id="pay-2")
+        statement = dict(order=target["order"], run=target["run"], scope="managed_training",
+                         return_sha256=fingerprint(target), basis_sha256=fingerprint(basis),
+                         release_receipt_id=rows["device"]["receipt_id"], meter_id="trainer",
+                         clock_id="provider", tariff_id="plan", allocations=[first, last])
+
+        def check(due=0, **changes):
+            verified = dict(statement, **changes)
+            bill = dict(rows["billing"], compute=due, compute_receipt=dict(verified, receipt_id="invoice-1"))
+            return reconcile_run(JOB, dict(rows, billing=bill), target=target, assignment=allocation,
+                                 network=network, volume=volume, lease_basis=basis, compute=verified)
+
+        paid = check()
+        self.assertEqual(paid["status"], "matched")
+        self.assertEqual(paid["compute_review"]["provider_duration_ns"], 45)
+        self.assertEqual(paid["compute_review"]["compute_due"], 0)
+        unpaid = [first, dict(last, settled=3)]
+        for bad in (check(allocations=[last]), check(scope="online"), check(basis_sha256="stale"),
+                    check(allocations=[first, dict(last, stop_receipt_id="")]),
+                    check(allocations=[first, dict(last, settlement_id="pay-1")]), check(allocations=unpaid)):
+            self.assertEqual(bad["status"], "pending")
+            self.assertTrue(bad["compute_review"]["conflicts"])
+        outstanding = check(1, allocations=unpaid)
+        self.assertEqual(outstanding["status"], "pending")
+        self.assertEqual(outstanding["compute_review"]["compute_due"], 1)

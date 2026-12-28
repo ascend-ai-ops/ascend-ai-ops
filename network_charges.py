@@ -55,7 +55,7 @@ def review(device_review, device, bill, network):
         missing.append("network_charge_receipt")
     if bill is not None and (type(bill) is not dict or bill.get("order") != scope["order"]
                              or bill.get("run") != scope["run"]
-                             or set(bill) - {"order", "run", "compute", "storage", "storage_receipt_sha256",
+                             or set(bill) - {"order", "run", "compute", "compute_receipt", "storage", "storage_receipt_sha256",
                                               "network", "network_receipt"}):
         conflicts.append("billing_scope")
 

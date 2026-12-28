@@ -80,9 +80,11 @@ def reconcile(order, records):
     return _balance(order, records)
 
 
-def reconcile_run(order, records, *, target, assignment=None, network=None, volume=None):
+def reconcile_run(order, records, *, target, assignment=None, network=None, volume=None,
+                  lease_basis=None, compute=None):
     """Compare pre-verified allocation and provider evidence against an audited Ray return."""
     from alarm_review import require, same
+    from compute_charges import review as review_compute
     from cut_review import fingerprint
     from network_charges import review as review_network
     from volume_charges import review as review_volume
@@ -130,11 +132,12 @@ def reconcile_run(order, records, *, target, assignment=None, network=None, volu
                   physical_release=True if matched else None, decision="matched" if matched else "hold")
     charges = review_network(review, receipt, records.get("billing"), network)
     storage = review_volume(target, volume, records.get("storage"), records.get("billing"))
-    bound = (matched and charges["decision"] == storage["decision"] == "matched"
+    cost = review_compute(review, receipt, lease_basis, compute, records.get("billing"))
+    bound = (matched and charges["decision"] == storage["decision"] == cost["decision"] == "matched"
              and all(type(r) is dict and r.get("run") == target["run"] and "scope" not in r
                      for r in records.values()))
     return dict(status=_balance(order, records) if bound else "pending", device_review=review,
-                network_review=charges, volume_review=storage,
+                network_review=charges, volume_review=storage, compute_review=cost,
                 missing_receipts=sorted(CLOSEOUT_RECEIPTS - records.keys()))
 
 

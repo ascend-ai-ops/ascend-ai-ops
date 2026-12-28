@@ -191,6 +191,7 @@ def decision():
                     device_release=item["resources"]["resource_closeout"]["device_review"]["decision"],
                     network_charges=item["resources"]["resource_closeout"]["network_review"]["decision"],
                     volume_charges=item["resources"]["resource_closeout"]["volume_review"]["decision"],
+                    compute_charges=item["resources"]["resource_closeout"]["compute_review"]["decision"],
                     checkpoint_retention=item["resources"].get("checkpoint_retention", {}).get("decision", "defer"),
                     checkpoint_route=routes["order"]["decision"] if routes else "defer",
                     checkpoint_retry=retry["order"]["decision"] if retry else "defer",

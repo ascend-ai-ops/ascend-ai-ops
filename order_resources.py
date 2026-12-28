@@ -3,6 +3,7 @@ from dataclasses import asdict
 
 from alarm_review import require
 from campaign import Pool, Trial, admit, ceiling
+from compute_charges import lease_basis, online_delivery
 from cut_review import fingerprint
 from fallback_dispatch import review as review_fallback
 from order_planning import confirmed_after_return
@@ -93,7 +94,7 @@ def resource_closeout(order, training, schedule, site, order_sha256):
                       "step", "owner", "epoch", "checkpoint_sha256", "lease", "commit_ack_ns",
                       "exit_and_free_observed_ns", "released_plan_start_ns")})
     job = dict(order=contract, run=target["run"], state="finished", return_sha256=fingerprint(target))
-    result = reconcile_run(JOB, {"job": job}, target=target)
+    result = reconcile_run(JOB, {"job": job}, target=target, lease_basis=lease_basis(order, training, target))
     return dict(job=job["state"], final_event=charge["event"],
                 unverified_bindings={JOB.device: compute["unverified"], JOB.volume: storage["unverified"]},
                 **result)
@@ -499,8 +500,18 @@ def assess(site, order, report, hashes, evidence):
         volume.update(volume_handoff(resources))
         if volume["conflicts"]:
             resources["next_action"] = "resolve_volume_dispute"
-        elif "billing" in closeout["missing_receipts"]:
-            resources["next_action"] = "review_compute_charges"
+        else:
+            volume["handoff"] = "review_compute_charges"
+            resources["next_action"] = volume["handoff"]
+    if resources["next_action"] == "review_compute_charges":
+        compute = closeout["compute_review"]
+        compute["online_delivery"] = online_delivery(order, resources)
+        if compute["conflicts"]:
+            resources["next_action"] = "resolve_compute_dispute"
+        elif compute["compute_due"]:
+            resources["next_action"] = "review_compute_balance"
+        elif closeout["billing_review"]["pending_events"]:
+            resources["next_action"] = "review_closeout_consistency"
         else:
             resources["next_action"] = "await_site_receipts"
     return dict(resources=resources, engine_trial=mode, missing=missing)
