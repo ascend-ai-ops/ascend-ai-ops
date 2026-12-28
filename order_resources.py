@@ -302,4 +302,11 @@ def assess(site, order, report, hashes, evidence):
         exhaustion["handoff"] = exhaustion.pop("next_action")
         resources["checkpoint_object_version"] = version
         resources["next_action"] = version["next_action"]
+    if resources["next_action"] == "review_training_relay":
+        from training_relay import review as review_relay
+        version = resources["checkpoint_object_version"]
+        relay = review_relay(order, resources)
+        version["handoff"] = version.pop("next_action")
+        resources["training_relay"] = relay
+        resources["next_action"] = relay["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)

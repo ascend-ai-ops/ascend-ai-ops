@@ -20,6 +20,7 @@
     "checkpoint_replacement": "defer",
     "checkpoint_manual_review": "defer",
     "checkpoint_object_version": "defer",
+    "training_relay": "defer",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -50,6 +51,7 @@
     "checkpoint_replacement": "hold",
     "checkpoint_manual_review": "hold",
     "checkpoint_object_version": "hold",
+    "training_relay": "hold",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -57,7 +59,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_training_relay"
+    "next_action": "review_shared_pool_standby"
   },
   "matched_conditions": {
     "model": true,
@@ -822,7 +824,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_training_relay",
+    "next_action": "review_shared_pool_standby",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -2885,7 +2887,293 @@
         },
         "release": false
       },
-      "next_action": "review_training_relay"
+      "handoff": "review_training_relay"
+    },
+    "training_relay": {
+      "order": {
+        "run": "52215406551-1",
+        "step": 4,
+        "decision": "hold",
+        "migrate": false,
+        "issue_lease": false,
+        "resume": false,
+        "missing": [
+          "node_binding",
+          "device_binding",
+          "network_element_path",
+          "usable_link_gbps",
+          "volume_binding",
+          "mount_binding",
+          "checkpoint_read_grant",
+          "transfer_allowance",
+          "retry_limits",
+          "restore_allowance",
+          "retention_receipt",
+          "replacement_lease",
+          "target_calibration",
+          "migration_authority",
+          "object_version_contract",
+          "catalog_generation",
+          "object_generation",
+          "submission_readback",
+          "target_project_policy",
+          "standby_authority"
+        ]
+      },
+      "local": {
+        "source_lease": [
+          "175",
+          1,
+          "released"
+        ],
+        "target_lease": [
+          "302",
+          5,
+          "released"
+        ],
+        "close_bounds_ns": [
+          96584400137,
+          96585633466
+        ],
+        "stop_durable_ns": 95135996042,
+        "auto_restored_ns": 99761439779,
+        "first_commit_ns": 101863522123,
+        "stop_to_commit_ns": 6727526081,
+        "auto_to_commit_ns": 2102082344,
+        "first_progress": {
+          "from_step": 2,
+          "step": 3,
+          "owner": "302",
+          "epoch": 5,
+          "checkpoint_sha256": "f086a9362335d9f2ff357f7d001a925845a6cb2f5d7e63b2431531ed8c238679",
+          "reversed_event": "step-3",
+          "credited_event": "replacement",
+          "old_step_units": 0,
+          "new_step_units": 1,
+          "net_by_epoch": {
+            "1": 2,
+            "5": 2
+          }
+        },
+        "arrivals": {
+          "commands": 536,
+          "on_time": 536,
+          "input_tokens": 2144,
+          "output_tokens": 1072,
+          "max_latency_ns": 5899995,
+          "completed_in_window": 536,
+          "protected_phase": "moving",
+          "protected_requests": 2,
+          "protected_margin_ns": 241747124
+        }
+      },
+      "standby": {
+        "frames": {
+          "frozen": {
+            "policy": [
+              "v1",
+              1,
+              "auto",
+              2,
+              1
+            ],
+            "free": [
+              1.0,
+              0,
+              0
+            ],
+            "returning": 0,
+            "extra_slots": 0
+          },
+          "takeover": {
+            "policy": [
+              "v2",
+              1,
+              "manual",
+              3,
+              1
+            ],
+            "free": [
+              1.0,
+              0,
+              0
+            ],
+            "returning": 0,
+            "extra_slots": 0
+          },
+          "telemetry_restored": {
+            "policy": [
+              "v2",
+              1,
+              "manual",
+              3,
+              1
+            ],
+            "free": [
+              2.0,
+              1.0,
+              0
+            ],
+            "returning": 1,
+            "extra_slots": 0
+          },
+          "reviewed": {
+            "policy": [
+              "v2",
+              1,
+              "manual",
+              4,
+              0
+            ],
+            "free": [
+              2.0,
+              1.0,
+              0
+            ],
+            "returning": 1,
+            "extra_slots": 0
+          },
+          "rollback": {
+            "policy": [
+              "v1",
+              1,
+              "auto",
+              5,
+              0
+            ],
+            "free": [
+              2.0,
+              1.0,
+              0
+            ],
+            "returning": 1,
+            "extra_slots": 0
+          },
+          "resumed": {
+            "policy": [
+              "v1",
+              1,
+              "auto",
+              5,
+              0
+            ],
+            "free": [
+              1.0,
+              0,
+              0
+            ],
+            "returning": 0,
+            "extra_slots": 0
+          }
+        },
+        "max_extra_slots": 0,
+        "additional_actor": false,
+        "reason": "no_spare_slot"
+      },
+      "reference": {
+        "source": {
+          "run": "51418010358",
+          "revision": "c60ec2933570da3c2825be99e33d25d8f4308347",
+          "sha256": "3b31deb73d5ae0c3a58328b3c207ae6b0a9c652c6f7716d23afac359b8439925"
+        },
+        "release": false,
+        "status": "verified_two_host_cpu_replay",
+        "source_cpu": "Intel(R) Xeon(R) 6975P-C",
+        "target_cpu": "Intel(R) Xeon(R) 6973P-C",
+        "source_policy": [
+          "v1",
+          1,
+          "retired",
+          2,
+          0
+        ],
+        "target_policies": [
+          [
+            "v1",
+            1,
+            "awaiting_transfer",
+            2,
+            0
+          ],
+          [
+            "v1",
+            1,
+            "auto",
+            3,
+            0
+          ]
+        ],
+        "source_exited": true,
+        "released": [
+          [
+            "93c4ec68b5295bb55aaa7404afae37b691dd92126842410bd0402a8448b27da2/159",
+            1,
+            "released"
+          ],
+          [
+            "e61dba552e1a6663d4cd310bf6946093582b361280862ed60678b8e6bfb93ae7/159",
+            3,
+            "released"
+          ]
+        ],
+        "stale_write": "denied",
+        "local_retry": "denied",
+        "active_leases_at_screen": 0,
+        "cut_to_exit_observed_ns": 103047905,
+        "lease_to_commit_ns": 1142607778,
+        "first_progress": {
+          "from_step": 2,
+          "step": 3,
+          "owner": "e61dba552e1a6663d4cd310bf6946093582b361280862ed60678b8e6bfb93ae7/159",
+          "epoch": 3,
+          "checkpoint_sha256": "56c76863cf3dd81076dd7a58daa258a45f027dd6cfdd3efdf33e11ad679007f9",
+          "reversed_event": "dropped",
+          "credited_event": "step-3",
+          "old_step_units": 0,
+          "new_step_units": 1,
+          "net_by_epoch": {
+            "1": 2,
+            "3": 2
+          }
+        },
+        "receipts": [
+          "committed",
+          "duplicate",
+          "committed",
+          "duplicate"
+        ],
+        "readback_steps": [
+          3,
+          4
+        ],
+        "balance": [
+          "pending",
+          "matched",
+          "matched"
+        ],
+        "bytes": 272192,
+        "parts_ns": {
+          "release": 104352343,
+          "between_hosts": 6707437349,
+          "metadata": 850457398,
+          "transfer": 798860541,
+          "launch": 77423575,
+          "restore": 218619633,
+          "update": 923988145
+        },
+        "estimated_ns": 9681138984,
+        "units": 4,
+        "net_old": 2,
+        "net_new": 2,
+        "lost_updates": 1,
+        "duplicate_units": 0,
+        "preparation_ns": 68331648262,
+        "wait_ns": 20234881279,
+        "finished_before_cut": true,
+        "reserved_ns": 46262122905,
+        "first_readback_ns": 136909317
+      },
+      "next_action": "review_shared_pool_standby"
     }
   },
   "engine_trial": "hold",
