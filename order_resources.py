@@ -337,4 +337,11 @@ def assess(site, order, report, hashes, evidence):
         contention["handoff"] = contention.pop("next_action")
         resources["same_file_metering"] = metering
         resources["next_action"] = metering["next_action"]
+    if resources["next_action"] == "review_meter_takeover":
+        from order_meter_takeover import review as review_meter_takeover
+        metering = resources["same_file_metering"]
+        takeover = review_meter_takeover(order, resources)
+        metering["handoff"] = metering.pop("next_action")
+        resources["meter_takeover"] = takeover
+        resources["next_action"] = takeover["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)

@@ -25,6 +25,7 @@
     "takeover_dispatch": "defer",
     "receipt_contention": "defer",
     "same_file_metering": "defer",
+    "meter_takeover": "defer",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -60,6 +61,7 @@
     "takeover_dispatch": "retain_parallel",
     "receipt_contention": "hold",
     "same_file_metering": "hold",
+    "meter_takeover": "hold",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -67,7 +69,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_meter_takeover"
+    "next_action": "review_meter_rewind"
   },
   "matched_conditions": {
     "model": true,
@@ -832,7 +834,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_meter_takeover",
+    "next_action": "review_meter_rewind",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -3987,7 +3989,313 @@
           }
         }
       },
-      "next_action": "review_meter_takeover"
+      "handoff": "review_meter_takeover"
+    },
+    "meter_takeover": {
+      "order": {
+        "run": "52215406551-1",
+        "volume": "disk-B",
+        "decision": "hold",
+        "missing_receipts": [
+          "billing",
+          "device",
+          "storage"
+        ],
+        "ordinary_budget_ns": 50000000,
+        "alarm_budget_ns": 250000000,
+        "reserve_standby": false,
+        "change_authorized": false,
+        "missing": [
+          "staging_authorization",
+          "other_tenant_meter_deadline",
+          "standby_reservation_authorization"
+        ],
+        "reviewable_limits_ms": []
+      },
+      "reference": {
+        "sources": {
+          "51436333113": {
+            "revision": "bb8fb3e50de367fb151c07e9cf409872beb2818a",
+            "sha256": {
+              "A-cold": "685246be3941595b3d950ffa4dd9725143e5298caff0925a96476919045e9516",
+              "A-warm": "444630580174143b1336c5f7b3108a823d74c8d74a524aae8f3cdfbdd5e9ffee",
+              "B-warm": "f09f309f17d34bbc54e8b71d3676870ba198ce1be8171d96f04f4ba5152ccd09",
+              "B-cold": "c32f352bc5d9ea286af0658e8f55b8f243692d85afc475161b77fdf95a11d586"
+            }
+          },
+          "51436994742": {
+            "revision": "56b03a49a531de17ca62cc1b3cb982c7e7ee8c03",
+            "sha256": {
+              "A-cold": "283c45322e3e359e99f538104718669d75cb452964682c98c38de63ca85d43d3",
+              "A-warm": "c507c70cccad8d5f03e161dd16a9ceee779f381482b66a14b38e495dad2f0564",
+              "B-warm": "80507f8aceae75faece235439df42d389130e75351b6f81424e292ca41a6cfb8",
+              "B-cold": "7b0f9dfff0ba58d1e4d4eca6557cf279ce34bf9ea88b2a955c5c4adff60dce4a"
+            }
+          }
+        },
+        "release": false,
+        "status": "verified_isolated_cpu_replay",
+        "orders": 8,
+        "per_order": {
+          "first_exit": 41,
+          "staged_rows": 16,
+          "billable_at_transfer": 0,
+          "writer_epochs": [
+            1,
+            2
+          ],
+          "old_write_rejected_before_resume": true,
+          "second_exit": 42,
+          "replay_new_slices": 0,
+          "read_only_remount": true,
+          "confirmed_rows": 32,
+          "red_units": 528,
+          "blue_training_steps": 4,
+          "total_nanocpus": 2000000000,
+          "total_bytes": 6442450944
+        },
+        "allocations": {
+          "cold": {
+            "primary": {
+              "nanocpus": 2000000000,
+              "memory_bytes": 6442450944
+            }
+          },
+          "warm": {
+            "primary": {
+              "nanocpus": 1750000000,
+              "memory_bytes": 6408896512
+            },
+            "standby": {
+              "nanocpus": 250000000,
+              "memory_bytes": 33554432
+            }
+          }
+        },
+        "original_ordinary_budget_ns": 250000000,
+        "trials": {
+          "51436333113": {
+            "paired_gate": true,
+            "original_veto": [],
+            "hosts": {
+              "A": {
+                "cold": {
+                  "run": "51436333113-1-A-bounded-cold-sliced",
+                  "alarm_ns": 293870323,
+                  "late_requests": 2,
+                  "priority_timeout": true,
+                  "ordinary_batches": 20,
+                  "ordinary_max_ns": 276126324,
+                  "ordinary_late": [
+                    41,
+                    42,
+                    43,
+                    44,
+                    45,
+                    46,
+                    47
+                  ],
+                  "late_commands": 28,
+                  "expired_before_dispatch": 6,
+                  "expired_before_execution": 7,
+                  "expired_before_interruption": 7,
+                  "standby_ns": 0,
+                  "takeover_ns": 52060665,
+                  "last_transaction_end_to_exit_notice_ns": 125591598,
+                  "exit_notice_to_readback_ns": 9760690,
+                  "red_confirmation_ns": 767354712
+                },
+                "warm": {
+                  "run": "51436333113-1-A-bounded-warm-sliced",
+                  "alarm_ns": 160382689,
+                  "late_requests": 0,
+                  "priority_timeout": false,
+                  "ordinary_batches": 20,
+                  "ordinary_max_ns": 131003601,
+                  "ordinary_late": [
+                    49,
+                    51,
+                    52
+                  ],
+                  "late_commands": 12,
+                  "expired_before_dispatch": 1,
+                  "expired_before_execution": 3,
+                  "expired_before_interruption": 3,
+                  "standby_ns": 11936650273,
+                  "takeover_ns": 2136104,
+                  "last_transaction_end_to_exit_notice_ns": 2349951,
+                  "exit_notice_to_readback_ns": 1532158,
+                  "red_confirmation_ns": 426017432
+                }
+              },
+              "B": {
+                "warm": {
+                  "run": "51436333113-1-B-bounded-warm-sliced",
+                  "alarm_ns": 144048968,
+                  "late_requests": 0,
+                  "priority_timeout": false,
+                  "ordinary_batches": 20,
+                  "ordinary_max_ns": 95885596,
+                  "ordinary_late": [
+                    45,
+                    47
+                  ],
+                  "late_commands": 8,
+                  "expired_before_dispatch": 0,
+                  "expired_before_execution": 2,
+                  "expired_before_interruption": 2,
+                  "standby_ns": 24356198357,
+                  "takeover_ns": 1890724,
+                  "last_transaction_end_to_exit_notice_ns": 2734257,
+                  "exit_notice_to_readback_ns": 784023,
+                  "red_confirmation_ns": 411963524
+                },
+                "cold": {
+                  "run": "51436333113-1-B-bounded-cold-sliced",
+                  "alarm_ns": 140394234,
+                  "late_requests": 0,
+                  "priority_timeout": false,
+                  "ordinary_batches": 20,
+                  "ordinary_max_ns": 89917536,
+                  "ordinary_late": [
+                    50,
+                    52
+                  ],
+                  "late_commands": 8,
+                  "expired_before_dispatch": 0,
+                  "expired_before_execution": 2,
+                  "expired_before_interruption": 2,
+                  "standby_ns": 0,
+                  "takeover_ns": 60101983,
+                  "last_transaction_end_to_exit_notice_ns": 25629183,
+                  "exit_notice_to_readback_ns": 1127740,
+                  "red_confirmation_ns": 491599319
+                }
+              }
+            }
+          },
+          "51436994742": {
+            "paired_gate": true,
+            "original_veto": [],
+            "hosts": {
+              "A": {
+                "cold": {
+                  "run": "51436994742-1-A-bounded-cold-sliced",
+                  "alarm_ns": 142579473,
+                  "late_requests": 0,
+                  "priority_timeout": false,
+                  "ordinary_batches": 20,
+                  "ordinary_max_ns": 147738589,
+                  "ordinary_late": [
+                    44,
+                    46,
+                    47,
+                    48
+                  ],
+                  "late_commands": 16,
+                  "expired_before_dispatch": 2,
+                  "expired_before_execution": 4,
+                  "expired_before_interruption": 2,
+                  "standby_ns": 0,
+                  "takeover_ns": 57765489,
+                  "last_transaction_end_to_exit_notice_ns": 24851270,
+                  "exit_notice_to_readback_ns": 597913,
+                  "red_confirmation_ns": 492398210
+                },
+                "warm": {
+                  "run": "51436994742-1-A-bounded-warm-sliced",
+                  "alarm_ns": 145186014,
+                  "late_requests": 0,
+                  "priority_timeout": false,
+                  "ordinary_batches": 20,
+                  "ordinary_max_ns": 110757923,
+                  "ordinary_late": [
+                    47,
+                    49,
+                    50
+                  ],
+                  "late_commands": 12,
+                  "expired_before_dispatch": 1,
+                  "expired_before_execution": 3,
+                  "expired_before_interruption": 3,
+                  "standby_ns": 13481231991,
+                  "takeover_ns": 2616342,
+                  "last_transaction_end_to_exit_notice_ns": 2600591,
+                  "exit_notice_to_readback_ns": 710895,
+                  "red_confirmation_ns": 414134447
+                }
+              },
+              "B": {
+                "warm": {
+                  "run": "51436994742-1-B-bounded-warm-sliced",
+                  "alarm_ns": 124857686,
+                  "late_requests": 0,
+                  "priority_timeout": false,
+                  "ordinary_batches": 20,
+                  "ordinary_max_ns": 74512832,
+                  "ordinary_late": [
+                    37
+                  ],
+                  "late_commands": 4,
+                  "expired_before_dispatch": 0,
+                  "expired_before_execution": 1,
+                  "expired_before_interruption": 1,
+                  "standby_ns": 20469353941,
+                  "takeover_ns": 1235620,
+                  "last_transaction_end_to_exit_notice_ns": 1825855,
+                  "exit_notice_to_readback_ns": 539407,
+                  "red_confirmation_ns": 386094094
+                },
+                "cold": {
+                  "run": "51436994742-1-B-bounded-cold-sliced",
+                  "alarm_ns": 121677842,
+                  "late_requests": 0,
+                  "priority_timeout": false,
+                  "ordinary_batches": 20,
+                  "ordinary_max_ns": 95671091,
+                  "ordinary_late": [
+                    35,
+                    37
+                  ],
+                  "late_commands": 8,
+                  "expired_before_dispatch": 0,
+                  "expired_before_execution": 2,
+                  "expired_before_interruption": 2,
+                  "standby_ns": 0,
+                  "takeover_ns": 41230887,
+                  "last_transaction_end_to_exit_notice_ns": 25531715,
+                  "exit_notice_to_readback_ns": 437256,
+                  "red_confirmation_ns": 446993111
+                }
+              }
+            }
+          }
+        },
+        "standby_ordinary_late": [
+          "51436333113-1-A-bounded-warm-sliced",
+          "51436333113-1-B-bounded-warm-sliced",
+          "51436994742-1-A-bounded-warm-sliced",
+          "51436994742-1-B-bounded-warm-sliced"
+        ],
+        "standby_late_batches": 9,
+        "standby_expired_before_interruption": 9,
+        "standby_by_limit_ms": {
+          "350": {
+            "review": false,
+            "usage_late": [
+              "51436333113-1-A-bounded-warm-sliced",
+              "51436333113-1-B-bounded-warm-sliced",
+              "51436994742-1-A-bounded-warm-sliced",
+              "51436994742-1-B-bounded-warm-sliced"
+            ]
+          },
+          "500": {
+            "review": false,
+            "usage_late": []
+          }
+        }
+      },
+      "next_action": "review_meter_rewind"
     }
   },
   "engine_trial": "hold",

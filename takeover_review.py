@@ -9,6 +9,7 @@ from alarm_review import require,same
 from meter_review import inspect_order,ordered,positive
 
 SEQUENCES = {"A":("cold","warm"),"B":("warm","cold")}
+ORDINARY_LIMIT_NS = 250_000_000
 
 
 def containers(data,isolated):
@@ -128,7 +129,7 @@ def compare(orders,rev,key,*,bounded=False):
         warm,cold = pair["warm"],pair["cold"]
         for check,ok in (
                 ("protected",warm["late"]==0 and not warm["priority_timeout"]),
-                ("ordinary",warm["ordinary_max_ns"]<=250_000_000),
+                ("ordinary",warm["ordinary_max_ns"]<=ORDINARY_LIMIT_NS),
                 ("billing",warm["meter_ns"]<=500_000_000 and warm["meter_ns"]<cold["meter_ns"]),
                 ("recovery",warm["takeover_ns"]<cold["takeover_ns"]),
                 ("memory",warm["startup_peak_kib"]<=32768 and (not bounded or
