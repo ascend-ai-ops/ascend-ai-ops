@@ -38,6 +38,7 @@
     "meter_volume": "defer",
     "meter_fork": "defer",
     "meter_path": "defer",
+    "meter_delivery": "defer",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -86,6 +87,7 @@
     "meter_volume": "hold",
     "meter_fork": "hold",
     "meter_path": "hold",
+    "meter_delivery": "hold",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -93,7 +95,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_meter_delivery"
+    "next_action": "review_meter_file_identity"
   },
   "matched_conditions": {
     "model": true,
@@ -785,6 +787,26 @@
             "meter_read_grant"
           ],
           "decision": "hold"
+        },
+        "delivery_lookup": {
+          "run": "52215406551-1",
+          "read_request_sha256": "29634df1bea072c7077d812566da3015e3a8dcf6719db501474d9d5c5c2e3606",
+          "event": "replacement",
+          "local_deliveries": [
+            5
+          ],
+          "deferred_event": "cancel",
+          "deferred_local_deliveries": [
+            6,
+            7
+          ],
+          "missing": [
+            "issued_tracking",
+            "endpoint_consumption",
+            "client_readback",
+            "invoice_history"
+          ],
+          "decision": "hold"
         }
       },
       "storage_review": {
@@ -1032,7 +1054,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_meter_delivery",
+    "next_action": "review_meter_file_identity",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -6255,7 +6277,118 @@
         "received_bytes": 222910,
         "durable_copies": null
       },
-      "next_action": "review_meter_delivery"
+      "handoff": "review_meter_delivery"
+    },
+    "meter_delivery": {
+      "order": {
+        "run": "52215406551-1",
+        "decision": "hold",
+        "local_net_units": 4,
+        "recipient_net": null,
+        "promote_allowed": false,
+        "resend_allowed": false,
+        "host_interfaces_up": 2,
+        "missing_path": [
+          "network_element_path",
+          "usable_link_gbps"
+        ],
+        "route": null,
+        "read_allowed": false,
+        "durable_copies": null,
+        "external_billable_units": null
+      },
+      "reference": {
+        "source": {
+          "run": "51308475342",
+          "revision": "08d90794f810675035d99660ac76ca1fe3c25719",
+          "archive_sha256": "ac35885ecca7e261dee77645460e2df85c7b6768d7900f457c56eb4a4fad128f"
+        },
+        "release": false,
+        "status": "verified_isolated_cpu_replay",
+        "archive_run": "51300143809",
+        "archive_sha256": "2ef6b5ba9e0c5d4f4d547e0de526683cbf2fba917d68114f6a15c8aca89b6dc0",
+        "archive_bytes": 44582,
+        "receipts": [
+          {
+            "seq": 1,
+            "tracking": "1ac85ce3bb06431091001684e458f2bf",
+            "fault": "normal",
+            "grant": "used",
+            "reply": [
+              200,
+              44582
+            ],
+            "client_exit": 0,
+            "retry": [
+              409,
+              0
+            ],
+            "readback_bytes": 44582,
+            "first": "posted",
+            "replay": "unchanged"
+          },
+          {
+            "seq": 2,
+            "tracking": "877bdcac298a47098ccd412fa9fd6f06",
+            "fault": "after_commit",
+            "grant": "used",
+            "reply": [
+              0,
+              0
+            ],
+            "client_exit": 0,
+            "retry": [
+              409,
+              0
+            ],
+            "readback_bytes": null,
+            "first": "hold",
+            "replay": "hold"
+          },
+          {
+            "seq": 3,
+            "tracking": "59b2f71f4a2f47d08c8bb16f5cb8f572",
+            "fault": "mid_body",
+            "grant": "used",
+            "reply": [
+              0,
+              4096
+            ],
+            "client_exit": 0,
+            "retry": [
+              409,
+              0
+            ],
+            "readback_bytes": null,
+            "first": "hold",
+            "replay": "hold"
+          },
+          {
+            "seq": 4,
+            "tracking": "808f66682d2f4693a8c601369fc385b5",
+            "fault": "client_saved",
+            "grant": "used",
+            "reply": null,
+            "client_exit": -9,
+            "retry": [
+              409,
+              0
+            ],
+            "readback_bytes": 44582,
+            "first": "posted",
+            "replay": "unchanged"
+          }
+        ],
+        "first_posts": 2,
+        "overcount_if_charged_on_use": 2,
+        "application_receipts": null,
+        "consumed": 4,
+        "complete": 2,
+        "held": 2,
+        "duplicate_denials": 4,
+        "new_on_replay": 0
+      },
+      "next_action": "review_meter_file_identity"
     }
   },
   "engine_trial": "hold",

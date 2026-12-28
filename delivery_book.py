@@ -1,4 +1,5 @@
 """CPU lab only. A consumed read permit is not evidence of a complete customer delivery."""
+from collections import Counter, defaultdict
 from contextlib import closing
 from hashlib import sha256
 from pathlib import Path
@@ -16,6 +17,10 @@ def initialize(client,invoice):
             expected TEXT NOT NULL, size INTEGER NOT NULL);
         CREATE TABLE copies(seq INTEGER PRIMARY KEY, tracking TEXT UNIQUE NOT NULL, body BLOB NOT NULL);
         """)
+    initialize_invoice(invoice)
+
+
+def initialize_invoice(invoice):
     with closing(sqlite3.connect(invoice)) as db, db:
         db.execute("CREATE TABLE posted(seq INTEGER PRIMARY KEY,tracking TEXT UNIQUE NOT NULL,object TEXT)")
 
@@ -48,6 +53,17 @@ def recover(client):
 
 def reconcile(invoice,orders,grants,endpoint):
     """Require independent request, server and client evidence. Never silently undo a posting."""
+    # Check all claims before inserting anything. A UNIQUE index alone lets the first claimant win.
+    orders = list(orders)
+    counts = Counter(order["seq"] for order in orders)
+    owners = defaultdict(set)
+    for key,tag in grants.items():
+        owners[tag].add(key)
+    for order in orders:
+        key = str(order["seq"])
+        owners[order["tracking"]].add(key)
+        if isinstance(order["stored"],dict):
+            owners[order["stored"].get("tracking")].add(key)
     result = []
     with closing(existing(invoice)) as db, db:
         db.execute("BEGIN IMMEDIATE")
@@ -55,7 +71,8 @@ def reconcile(invoice,orders,grants,endpoint):
             seq,track,obj = order["seq"],order["tracking"],order["expected"]
             uses = [row for row in endpoint["grants"] if row[0]==seq]
             served = [tick for n,mark,tick in endpoint["trace"] if n==seq and mark=="served"]
-            evidence = (len(uses)==1 and uses[0][1]==obj and uses[0][3]=="used"
+            evidence = (counts[seq]==1 and isinstance(track,str) and track and owners[track]=={str(seq)}
+                        and len(uses)==1 and uses[0][1]==obj and uses[0][3]=="used"
                         and len(served)==1 and 0<served[0]<uses[0][2]
                         and grants.get(str(seq))==track
                         and order["stored"]==dict(tracking=track,size=order["size"],object=obj))

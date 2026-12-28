@@ -442,4 +442,12 @@ def assess(site, order, report, hashes, evidence):
         closeout["billing_review"]["read_request"] = request
         resources["meter_path"] = path
         resources["next_action"] = path["next_action"]
+    if resources["next_action"] == "review_meter_delivery":
+        from order_meter_delivery import review as review_meter_delivery
+        delivery, lookup = review_meter_delivery(order, resources)
+        path = resources["meter_path"]
+        path["handoff"] = path.pop("next_action")
+        closeout["billing_review"]["delivery_lookup"] = lookup
+        resources["meter_delivery"] = delivery
+        resources["next_action"] = delivery["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)
