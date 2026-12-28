@@ -20,6 +20,7 @@ class Order:
 
 HOST = Order("red", "vm-1", "self-managed", "disk-A", "cpu-A")
 JOB = Order("blue", "train-1", "managed", "disk-B", "cpu-B")
+CLOSEOUT_RECEIPTS = frozenset({"job", "device", "storage", "billing"})
 
 
 def advance(weight, start, end):
@@ -55,8 +56,7 @@ def recover(order, payload, known, authorized):
 
 
 def reconcile(order, records):
-    required = {"job", "device", "storage", "billing"}
-    if set(records) != required or any(r.get("order") != asdict(order) for r in records.values()):
+    if set(records) != CLOSEOUT_RECEIPTS or any(r.get("order") != asdict(order) for r in records.values()):
         return "pending"
     job, device, disk, bill = [records[k] for k in ("job", "device", "storage", "billing")]
     if (job.get("state") != {"managed": "finished", "self-managed": "stopped"}[order.product]

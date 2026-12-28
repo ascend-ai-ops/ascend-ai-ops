@@ -1,7 +1,37 @@
 """Trace the audited, plan-only CPU candidate to the service that actually replied."""
 from alarm_review import require
 from planning_review import DEPLOY, identity
-from pool_review import PERIOD
+from pool_review import PERIOD, RESOURCES, ready
+
+
+def training_return(order):
+    """Locate the last trainer's return, not the identical free vector before reentry."""
+    step, owner, epoch, digest = order["steps"][-1]
+    commit = order["canary"][-1]
+    active, exited = order["states"][-2:]
+    track = {row["name"]: row for row in order["planning"]["track"]}
+    resumed, released = track["resumed"], track["released"]
+    lease, = [state for who, generation, state in order["leases"] if (who, generation) == (owner, epoch)]
+    require((commit["step"], commit["owner"], commit["chosen"]) == (step, owner, digest)
+            and lease == "released" and resumed["policy"][3] == released["policy"][3] == epoch,
+            "unbound final training lease")
+    require(active["owner"] == owner and active["alive"] is True and ready(exited, owner)
+            and active["service_alive"] is exited["service_alive"] is True
+            and active["peer_alive"] is exited["peer_alive"] is False
+            and active["free"] == resumed["free"] and exited["free"] == released["free"],
+            "unconfirmed trainer exit or changed service reservation")
+    # pool_live.snapshot records a joint observation, not the exact exit time.
+    # Ledger.close follows it and precedes LiveOrder.drained's 'released' sample.
+    require(active["at"] < resumed["start"] < resumed["end"] < commit["begin"] < commit["committed_at"]
+            < exited["at"] < released["start"] < released["end"], "training return out of order")
+    delta = {key: after-before for key, before, after in zip(RESOURCES, active["free"], exited["free"])}
+    require(delta == {"CPU": 1, "training": 1, "online": 0}, "wrong logical slot returned")
+    return dict(step=step, owner=owner, epoch=epoch, checkpoint_sha256=digest, lease=lease,
+                active_observed_ns=active["at"], commit_ack_ns=commit["committed_at"],
+                exit_and_free_observed_ns=exited["at"], released_plan_start_ns=released["start"],
+                commit_to_observation_ns=exited["at"]-commit["committed_at"],
+                released_plan_end_ns=released["end"], free_before=active["free"],
+                free_after=exited["free"], free_delta=delta)
 
 
 def manifest(plan):

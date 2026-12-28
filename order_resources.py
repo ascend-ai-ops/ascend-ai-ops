@@ -4,8 +4,9 @@ from dataclasses import asdict
 from alarm_review import require
 from campaign import Pool, Trial, admit
 from order_planning import stable
-from placement_handoff import review as review_candidate
+from placement_handoff import review as review_candidate, training_return
 from pool_review import LIMIT, RESOURCES
+from tenant_drill import CLOSEOUT_RECEIPTS, JOB, reconcile
 from tool_receipts import review as review_tools
 from training_receipts import review as review_training
 
@@ -15,33 +16,65 @@ PROTECTED_CPU_SLOTS = 1
 
 
 def placement(site, order, report):
+    returned = training_return(order)
     points = order["planning"]["readings"]
     rows = order["planning"]["track"]
     decisions, candidates = {}, []
     for row in rows:
         free = int(row["free"][0])
         spare = max(0, free - PROTECTED_CPU_SLOTS - row["returning"])
-        _, enabled, mode, _, frozen = row["policy"]
-        confirmed = stable([p for p in points if p["at"] <= row["start"]], row["start"])
-        if not enabled or mode != "auto" or frozen:
+        _, enabled, mode, epoch, frozen = row["policy"]
+        # Only post-return readings available to this decision can confirm reuse.
+        visible = [p for p in points if returned["released_plan_end_ns"] < p["at"] <= row["start"]]
+        confirmed = (stable(visible, row["start"]) and epoch == returned["epoch"]
+                     and row["free"] == returned["free_after"]
+                     and all(p["free"] == row["free"] for p in visible))
+        allowed = enabled and mode == "auto" and not frozen
+        reviewable = spare if allowed and confirmed else 0
+        if not allowed:
             action = "hold"
         elif not spare:
             action = "capacity"
         else:
-            action = "candidate" if confirmed else "hold"
+            action = "candidate" if reviewable else "hold"
         # planning_review has independently checked the exact compiler output.
         plan = row["plans"]["deploy"]
         recorded = "candidate" if isinstance(plan, dict) else plan
         require(action == recorded and confirmed == row["steady"], "placement replay mismatch")
-        decisions[row["name"]] = dict(free=free, returning=row["returning"], spare=spare, action=action)
+        decisions[row["name"]] = dict(free=free, returning=row["returning"], spare=spare, action=action,
+                                      reviewable_slots=reviewable)
         if action == "candidate":
             candidates.append(review_candidate(site, order, report, row["name"]))
     require(len(candidates) == report["placement_candidates"], "candidate count")
     return dict(logical_capacity=dict(zip(RESOURCES, order["capacity"])),
-                protected_cpu_slots=PROTECTED_CPU_SLOTS, decisions=decisions,
+                protected_cpu_slots=PROTECTED_CPU_SLOTS, decisions=decisions, training_return=returned,
                 recovery_epochs=[p["epoch"][0] for p in points],
+                recovery_observed_ns=[p["at"] for p in points],
                 recovery_span_ns=points[-1]["at"]-points[0]["at"],
                 candidates=candidates, applied=report["applied"])
+
+
+def resource_closeout(order, training, schedule):
+    """Reconcile the managed job separately from its synthetic per-step bill."""
+    returned = schedule["training_return"]
+    charge = training["charges"][-1]
+    contract = order["order"]["contract"]
+    require(contract == asdict(JOB) and training["run"] == order["order"]["run"]
+            and (training["tenant"], training["project"]) == (JOB.tenant, JOB.number)
+            and all(charge[k] == returned[k] for k in ("step", "owner", "epoch", "checkpoint_sha256")),
+            "final charge and returned training slot differ")
+    # Only job completion is evidenced here. Neither the Ray lease nor the
+    # host root filesystem supplies a provider device, storage or cost receipt.
+    candidate, = schedule["candidates"]
+    compute = candidate["dependencies"]["compute"]
+    storage = candidate["dependencies"]["storage"]
+    require(compute["training_device"] == JOB.device and storage["training_volume"] == JOB.volume
+            and compute["training_leases_released"] and returned["lease"] == "released",
+            "unrelated device, volume or outstanding lease")
+    records = {"job": dict(order=contract, state="finished")}
+    return dict(status=reconcile(JOB, records), job=records["job"]["state"], final_event=charge["event"],
+                unverified_bindings={JOB.device: compute["unverified"], JOB.volume: storage["unverified"]},
+                missing_receipts=sorted(CLOSEOUT_RECEIPTS - records.keys()))
 
 
 def workload(order, report, training):
@@ -51,6 +84,8 @@ def workload(order, report, training):
                 protected_requests=sum(len(a[6]) for a in order["alarms"]),
                 alarm_budget_ms=LIMIT/1e6, alarm_max_ms=report["max_alarm_ms"],
                 alarm_late=report["late"], inference=usage,
+                primary_exceptions={r["phase"]: r["decision"] for r in order["primary_checks"]
+                                    if r["decision"] != "responding"},
                 command_late=usage["commands"]-usage["on_time_commands"] if usage else None,
                 training_steps=training["net_units"], bill=training["status"],
                 released_epochs=[epoch for _, epoch, status in order["leases"] if status == "released"],
@@ -60,7 +95,7 @@ def workload(order, report, training):
 def pool_snapshot(site, order, load, schedule):
     last = order["planning"]["track"][-1]
     machine = order["state_audit"]["machine"]
-    spare = schedule["decisions"][last["name"]]["spare"]
+    spare = schedule["decisions"][last["name"]]["reviewable_slots"]
     slots = int(schedule["logical_capacity"]["CPU"])
     # One partial snapshot. Neither the two recovery frames nor the released
     # training leases certify pool health, isolation or an experiment grant.
@@ -109,6 +144,7 @@ def assess(site, order, report, hashes):
     schedule = placement(site, order, report)
     candidate, = schedule["candidates"]
     training = review_training(order, report)
+    closeout = resource_closeout(order, training, schedule)
     load = workload(order, report, training)
     point = pool_snapshot(site, order, load, schedule)
     trial = trial_review(point, load, order["state_audit"]["machine"].get("model_profile"))
@@ -124,16 +160,18 @@ def assess(site, order, report, hashes):
         action = "review_dispatch_delays"
     elif candidate["retained_service"] != "on_time":
         action = "review_service_continuity"
-    elif candidate["dependencies"]["deployment"] == "hold":
-        action = "review_site_bindings"
+    elif load["primary_exceptions"]:
+        action = "review_fallback_dispatch"
+    elif closeout["status"] != "matched" or candidate["dependencies"]["deployment"] == "hold":
+        action = "await_site_receipts"
     else:
         action = "review_trial_admission"
     source = dict(evidence=report["evidence"], run=report["run"], revision=report["revision"],
                   boot=site["boot"], sources=site["sources"], sha256=hashes)
     host = {key: site[key] for key in ("cpus", "available_ram", "root_type", "available_bytes",
-                                      "available_inodes", "interfaces", "mapping", "write_allowed")}
+                                      "available_inodes", "block_inventory", "interfaces", "mapping", "write_allowed")}
     resources = dict(source=source, contract=contract, host=host, workload=load, placement=schedule,
                      trial=trial, tool_review=tools, pending_tool_intents=pending,
-                     training_review=training, reversed_training_events=adjustments,
+                     training_review=training, reversed_training_events=adjustments, resource_closeout=closeout,
                      next_action=action, read_only=True)
     return dict(resources=resources, engine_trial=mode, missing=missing)

@@ -149,6 +149,7 @@ def decision():
                     protected_in_budget=report["late"] == 0, alarm_max_ms=report["max_alarm_ms"],
                     ordinary_on_time=usage["on_time_commands"], commands=usage["commands"],
                     metering_matched=matched, all_lab_deadlines_met=passed,
+                    resource_closeout=item["resources"]["resource_closeout"]["status"],
                     all_tool_requests_confirmed=item["resources"]["tool_review"]["all_confirmed"],
                     deployment=plan["dependencies"]["deployment"], plan_sha256=plan["plan_sha256"],
                     next_action=item["resources"]["next_action"])

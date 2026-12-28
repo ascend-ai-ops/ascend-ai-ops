@@ -9,6 +9,7 @@
     "commands": 896,
     "metering_matched": true,
     "all_lab_deadlines_met": false,
+    "resource_closeout": "pending",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -24,10 +25,11 @@
     "commands": 896,
     "metering_matched": true,
     "all_lab_deadlines_met": true,
+    "resource_closeout": "pending",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
-    "next_action": "review_site_bindings"
+    "next_action": "review_fallback_dispatch"
   },
   "matched_conditions": {
     "model": true,
@@ -75,6 +77,10 @@
       "root_type": "ext4",
       "available_bytes": 90908897280,
       "available_inodes": 18407589,
+      "block_inventory": {
+        "other": 1,
+        "virtual": 8
+      },
       "interfaces": {
         "down": 1,
         "unknown": 1,
@@ -108,6 +114,10 @@
         "duplicate_charge": 0,
         "scope": "local-ray-client"
       },
+      "primary_exceptions": {
+        "other_free": "timeout",
+        "moving": "busy"
+      },
       "command_late": 0,
       "training_steps": 4,
       "bill": "matched",
@@ -135,66 +145,108 @@
           "free": 0,
           "returning": 0,
           "spare": 0,
-          "action": "capacity"
+          "action": "capacity",
+          "reviewable_slots": 0
         },
         "frozen": {
           "free": 1,
           "returning": 0,
           "spare": 0,
-          "action": "hold"
+          "action": "hold",
+          "reviewable_slots": 0
         },
         "takeover": {
           "free": 1,
           "returning": 0,
           "spare": 0,
-          "action": "hold"
+          "action": "hold",
+          "reviewable_slots": 0
         },
         "telemetry_restored": {
           "free": 2,
           "returning": 1,
           "spare": 0,
-          "action": "hold"
+          "action": "hold",
+          "reviewable_slots": 0
         },
         "reviewed": {
           "free": 2,
           "returning": 1,
           "spare": 0,
-          "action": "hold"
+          "action": "hold",
+          "reviewable_slots": 0
         },
         "rollback": {
           "free": 2,
           "returning": 1,
           "spare": 0,
-          "action": "capacity"
+          "action": "capacity",
+          "reviewable_slots": 0
         },
         "resumed": {
           "free": 1,
           "returning": 0,
           "spare": 0,
-          "action": "capacity"
+          "action": "capacity",
+          "reviewable_slots": 0
         },
         "released": {
           "free": 2,
           "returning": 0,
           "spare": 1,
-          "action": "hold"
+          "action": "hold",
+          "reviewable_slots": 0
         },
         "frame-5": {
           "free": 2,
           "returning": 0,
           "spare": 1,
-          "action": "hold"
+          "action": "hold",
+          "reviewable_slots": 0
         },
         "frame-6": {
           "free": 2,
           "returning": 0,
           "spare": 1,
-          "action": "candidate"
+          "action": "candidate",
+          "reviewable_slots": 1
+        }
+      },
+      "training_return": {
+        "step": 4,
+        "owner": "302",
+        "epoch": 5,
+        "checkpoint_sha256": "735acb9fc38c81f7a0b46bf42463bddaa0568c480e6f43f371e10fe1ae977352",
+        "lease": "released",
+        "active_observed_ns": 100938286352,
+        "commit_ack_ns": 102006049820,
+        "exit_and_free_observed_ns": 103124354476,
+        "released_plan_start_ns": 103125618588,
+        "commit_to_observation_ns": 1118304656,
+        "released_plan_end_ns": 103126142087,
+        "free_before": [
+          1.0,
+          0,
+          0
+        ],
+        "free_after": [
+          2.0,
+          1.0,
+          0
+        ],
+        "free_delta": {
+          "CPU": 1.0,
+          "training": 1.0,
+          "online": 0
         }
       },
       "recovery_epochs": [
         5.0,
         6.0
+      ],
+      "recovery_observed_ns": [
+        103255549718,
+        103777567696
       ],
       "recovery_span_ns": 522017978,
       "candidates": [
@@ -495,7 +547,27 @@
     "reversed_training_events": [
       "step-3"
     ],
-    "next_action": "review_site_bindings",
+    "resource_closeout": {
+      "status": "pending",
+      "job": "finished",
+      "final_event": "step-4",
+      "unverified_bindings": {
+        "cpu-B": [
+          "node_binding",
+          "device_binding"
+        ],
+        "disk-B": [
+          "volume_binding",
+          "mount_binding"
+        ]
+      },
+      "missing_receipts": [
+        "billing",
+        "device",
+        "storage"
+      ]
+    },
+    "next_action": "review_fallback_dispatch",
     "read_only": true
   },
   "engine_trial": "hold",
