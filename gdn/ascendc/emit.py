@@ -23,13 +23,13 @@ SHA = {KERNEL: PINNED["sha256"][KERNEL],
        UTILS: "01afb20dd8ad6b440f76b9b20b3943adc7875917fa7061a2a2aa41712a26582f"}
 
 
-def emit(source, output, label):
+def emit(source, output, label, capacity=64):
     spec = importlib.util.spec_from_file_location(label, source)
     module = importlib.util.module_from_spec(spec)
     sys.modules[label] = module
     spec.loader.exec_module(module)
     assert module.MAX_VEC_CORE_NUM == 48 and module.VEC_NUM == 2
-    f = module.build_fused_gdn_gating_kernel(batch_size=64, compile_max_batch=64, num_heads=32)
+    f = module.build_fused_gdn_gating_kernel(batch_size=64, compile_max_batch=capacity, num_heads=32)
     # phase.OptimizeForTarget selects AscendStorageRewrite(is_npu=...) via
     # this query. Set its policy for the target without installing torch-npu.
     with (patch("tilelang.utils.target.check_npu_availability", return_value=True) as select,
@@ -44,7 +44,7 @@ def emit(source, output, label):
         "copy_ub_to_ub<", "Broadcast<", "auto tmp_ub", "cid = cid /"))]
     print(label, *sites, sep="\n", flush=True)
     return dict(sha256=hashlib.sha256(code.encode()).hexdigest(), source_sites=sites,
-                launch=re.findall(r"<<<(\d+),", compact),
+                launch=re.findall(r"<<<(.+?),nullptr,stream>>>", compact), capacity=capacity,
                 ratio_1_2="KERNEL_TYPE_MIX_AIC_1_2" in code,
                 sub_block="GetSubBlockIdx()" in code,
                 divides_block=bool(re.search(r"(\w+)=\1/2;", compact)),
@@ -76,7 +76,18 @@ def main(output):
         report["broadcast_patch_sha256"] = hashlib.sha256(broadcast.read_bytes()).hexdigest()
         subprocess.run(["git", "apply", broadcast], cwd=root, check=True)
         report["broadcast"] = emit(root / KERNEL, output, "broadcast")
+        # Same 32-row tiles, but the large capacity keeps all 48 launch blocks.
+        report["reserved"] = emit(root / KERNEL, output, "reserved", 262144)
+        live = HERE / "ascendc/tilelang-live-grid.patch"
+        report["live_patch_sha256"] = hashlib.sha256(live.read_bytes()).hexdigest()
+        subprocess.run(["git", "apply", live], cwd=root, check=True)
+        report["live"] = emit(root / KERNEL, output, "live", 262144)
     (output / "ascendc.json").write_text(json.dumps(report, indent=2) + "\n")
+    assert report["reserved"]["launch"] == ["48"]
+    live_extent, = report["live"]["launch"]
+    assert "num_batches" in live_extent
+    for item in (report["reserved"], report["live"]):
+        assert item["broadcast_tmp"] == item["bf16_tiles"] == 2
     for name, blocks in (("original", "48"), ("candidate", "1"), ("broadcast", "1")):
         item = report[name]
         assert item["launch"] == [blocks] and item["ratio_1_2"] and item["sub_block"], item

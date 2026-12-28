@@ -1,4 +1,4 @@
-// CPU semantics for the generated 64 x 32 GDN AIV bodies only. Instructions
+// CPU semantics for the generated 32-head GDN AIV bodies only. Instructions
 // run synchronously. Counters describe calls, not bandwidth or device cycles.
 #pragma once
 #include <algorithm>
@@ -43,7 +43,7 @@ inline void require(bool valid, const char* message) {
 
 struct State {
     int elements = 0, block = -1, bindings = 0;
-    std::bitset<64 * 32> written[2];
+    std::bitset<3073 * 32> written[2];
     std::set<std::pair<int, int>> events;
 };
 static thread_local State state;
@@ -81,7 +81,7 @@ template<class T> struct View {
 } // namespace aiv_model
 
 inline void reset_replay(int rows) {
-    aiv_model::require(rows > 0 && rows <= 64, "invalid live row count");
+    aiv_model::require(rows > 0 && rows <= 3073, "invalid live row count");
     aiv_model::state = {};
     aiv_model::state.elements = rows * 32;
     std::fill_n(metrics, 4, 0);
@@ -209,7 +209,7 @@ template<class T, int W, int H>
 void copy_gm_to_ub(View<T> dst, View<T> src, int stride, int rows, int cols, T /*pad*/) {
     static_assert(W == 32 && (H == 1 || H == 32));
     require(dst.slot < 0 && src.slot >= 0 && src.slot < 4 && rows == H && cols == W &&
-            (stride == W || (H == 1 && stride == 2048)), "unexpected GM to UB copy");
+            (stride == W || (H == 1 && stride == CAPACITY * W)), "unexpected GM to UB copy");
     for (int r = 0; r < H; ++r)
         for (int c = 0; c < W; ++c)
             dst.put(r * W + c, src.get(r * stride + c));
@@ -218,7 +218,7 @@ template<class T, int W, int H>
 void copy_ub_to_gm(View<T> dst, View<T> src, int stride, int rows, int cols) {
     static_assert(W == 32 && (H == 1 || H == 32));
     require(dst.slot >= 4 && src.slot < 0 && rows == H && cols == W &&
-            (stride == W || (H == 1 && stride == 2048)), "unexpected UB to GM copy");
+            (stride == W || (H == 1 && stride == CAPACITY * W)), "unexpected UB to GM copy");
     for (int r = 0; r < H; ++r)
         for (int c = 0; c < W; ++c)
             dst.put(r * stride + c, src.get(r * W + c));

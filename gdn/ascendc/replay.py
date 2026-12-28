@@ -18,11 +18,17 @@ from inputs import inputs
 # Keep the kernel function verbatim. Only replace host launch syntax with a
 # sequential loop over the emitted block count and AIV fanout.
 BRIDGE = r'''
+extern "C" int emitted_blocks(int num_batches) {
+  return BLOCK_COUNT;
+}
 extern "C" int replay(void *w, void *a, void *b, void *d, void *g, void *beta,
                       int rows, uint64_t *out) {
   try {
+    if (rows > CAPACITY) return 2;
     reset_replay(rows);
-    for (int i = 0; i < BLOCK_COUNT * 2; ++i) {
+    int blocks = emitted_blocks(rows);
+    if (blocks < 1 || blocks > 48) return 3;
+    for (int i = 0; i < blocks * 2; ++i) {
       run_block(i);
       fused_gdn_gating_kernel_kernel(w, a, b, d, g, beta, rows, 1.f, 20.f, 0);
     }
@@ -45,12 +51,16 @@ def build(folder, root, label, item):
     body = code[code.index('extern "C" __global__'):code.index('void fused_gdn_gating_kernel_kernel_tiling()')]
     source = root / (label + ".cpp")
     target = source.with_suffix(".so")
-    source.write_text('#include <cstdio>\n#include "replay.h"\n' + body + BRIDGE)
     blocks, = item["launch"]
+    source.write_text('#include <cstdio>\n#include "replay.h"\n' + body + BRIDGE.replace("BLOCK_COUNT", blocks))
     subprocess.run(["g++", "-std=c++20", "-O2", "-ffp-contract=off", "-fno-strict-aliasing",
-                    "-fPIC", "-shared", "-Wl,-Bsymbolic", "-I", HERE, f"-DBLOCK_COUNT={int(blocks)}",
+                    "-fPIC", "-shared", "-Wl,-Bsymbolic", "-I", HERE, f"-DCAPACITY={item['capacity']}",
                     source, "-o", target], check=True)
-    call = ct.CDLL(str(target)).replay
+    lib = ct.CDLL(str(target))
+    call = lib.replay
+    call.blocks = lib.emitted_blocks
+    call.blocks.argtypes = [ct.c_int]
+    call.blocks.restype = ct.c_int
     call.restype = ct.c_int
     call.argtypes = [ct.c_void_p] * 6 + [ct.c_int, ct.POINTER(ct.c_uint64)]
     return call
@@ -119,20 +129,48 @@ def pipeline(calls, rows):
                 errors[key] = (actual - expected).abs().max().item()
         assert len(hashes) == 1
         counts = entry["counters"]
-        assert [counts[k]["ub_row_calls"] for k in calls] == [6144, 128, 0]
-        assert [counts[k]["broadcast_calls"] for k in calls] == [0, 0, 4]
+        assert [counts[k]["ub_row_calls"] for k in calls] == [6144, 128, 0, 0, 0]
+        assert [counts[k]["broadcast_calls"] for k in calls] == [0, 0, 4, 192, 4]
         entry.update(result_sha256=hashes.pop(), max_abs=errors, bitwise_equal=True)
         stages.append(entry)
     return dict(prefill=stages[0], decode=stages[1])
+
+
+def boundary(calls, n):
+    # First additional block and first two-chunk task. Keep the 64-row
+    # specializations out of these cases.
+    args = data(n, False)
+    g_ref, b_ref = gate_reference(args)
+    counts, hashes = {}, set()
+    for name in ("reserved", "live"):
+        call = calls[name]
+        g, beta = torch.empty(n, 32), torch.empty(n, 32, dtype=torch.bfloat16)
+        metrics = (ct.c_uint64 * len(COUNTERS))()
+        assert call(*(t.data_ptr() for t in (*args, g, beta)), n, metrics) == 0
+        torch.testing.assert_close(g.double(), g_ref, rtol=3e-6, atol=3e-6)
+        assert torch.equal(beta, b_ref)
+        hashes.add(digest(g, beta))
+        counts[name] = dict(zip(COUNTERS, metrics))
+    assert len(hashes) == 1
+    if n == 3073:
+        assert counts["reserved"] == counts["live"]
+    return dict(rows=n, counters=counts, bitwise_equal=True, result_sha256=hashes.pop())
 
 
 def main(folder):
     torch.set_num_threads(1)
     manifest = json.loads((folder / "ascendc.json").read_text())
     with tempfile.TemporaryDirectory() as tmp:
-        labels = ["original", "candidate", "broadcast"]
+        labels = ["original", "candidate", "broadcast", "reserved", "live"]
         calls = {k: build(folder, Path(tmp), k, manifest[k]) for k in labels}
-        results = dict(arch=platform.machine(), mode="synchronous CPU model", capacity=64,
+        launches = {n: [calls["reserved"].blocks(n), calls["live"].blocks(n)]
+                    for n in (1, 17, 64, 65, 3073, 262144)}
+        for n, pair in launches.items():
+            assert pair == [48, min(48, (n + 63) // 64)], (n, pair)
+        results = dict(arch=platform.machine(), mode="synchronous CPU model",
+                       capacity={k: manifest[k]["capacity"] for k in labels},
+                       reserved_vs_live_blocks=launches,
+                       boundary=[boundary(calls, n) for n in (65, 3073)],
                        tilelang=manifest["version"], torch=torch.__version__,
                        variants={k: manifest[k]["sha256"] for k in labels},
                        cases=[pipeline(calls, n) for n in (64, 17)])

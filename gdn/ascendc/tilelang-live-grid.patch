@@ -1,0 +1,20 @@
+--- a/examples/xllm_kernels/fused_gdn_gating.py
++++ b/examples/xllm_kernels/fused_gdn_gating.py
+@@ -149,7 +149,16 @@
+         softplus_beta: T.float32,
+         softplus_threshold: T.float32,
+     ):
+-        with T.Kernel(cubecore_block_num, is_npu=True) as (cid, vid):
++        # A launch block owns VEC_NUM consecutive task ids. For fewer
++        # chunks than tasks each active id owns exactly one chunk. For
++        # more chunks leave both the full grid and the partition intact.
++        with T.Kernel(
++            T.max(1, T.min(
++                cubecore_block_num,
++                (num_batches + rows_per_iter * VEC_NUM - 1) // (rows_per_iter * VEC_NUM),
++            )),
++            is_npu=True,
++        ) as (cid, vid):
+             task_id = cid * VEC_NUM + vid
+             total_chunks = (num_batches + rows_per_iter - 1) // rows_per_iter
+             chunks_per_task = (total_chunks + task_num - 1) // task_num
