@@ -3,11 +3,13 @@ import json
 
 from alarm_review import require, same
 from checkpoint_retention import subject
+from cut_review import fingerprint
 from file_review import audit
 from order_slot_reclaim import PIN as RECLAIM_PIN, RUN as RECLAIM_RUN
 from placement_handoff import continuation
 from publication_bill import reconcile
 from recovery_orders import read_pinned
+from volume_charges import inventory
 
 RUN = "51291429807"
 REV = "05feec8c5f254fd8d7df6f86ece6be5133e1b7e7"
@@ -62,6 +64,25 @@ def interrupted(row, following):
     return dict(last_milestone=milestone, visible_object=source, next_writer=following["owner"], **plan)
 
 
+def retained_inventory(data):
+    """Join by object name. A discarded retry can have the same step, digest and size."""
+    sizes = {row["name"]: row["size"] for row in data["rows"]}
+    published = [dict(object_id=name, owner=owner, epoch=epoch, storage_epoch=storage,
+                      step=step, checkpoint_sha256=digest, bytes=sizes[name])
+                 for name, owner, epoch, storage, step, digest, state in data["attempts"] if state == "live"]
+    meter = {r["name"]: r for r in data["meter"] if r["line"]["units"] == 1}
+    reader = []
+    for step, digest, size, name in data["rows"][-1]["visible"]:
+        row = meter[name]
+        reader.append(dict(object_id=name, owner=row["line"]["owner"], epoch=row["epoch"],
+                           storage_epoch=row["storage"], step=step, checkpoint_sha256=digest, bytes=size))
+    objects = inventory(published, reader)
+    content = {(r["step"], r["checkpoint_sha256"], r["bytes"]) for r in objects}
+    excluded = [r["name"] for r in data["rows"] if r["action"] == "removed"
+                and (r["step"], r["digest"], r["size"]) in content]
+    return dict(objects=objects, excluded_same_content=excluded)
+
+
 def replay(data, resources, target):
     summary = audit(data, REV, RUN)
     meter = data["meter"]
@@ -89,10 +110,13 @@ def replay(data, resources, target):
         if row["exit"] != 0:
             recoveries[row["case"]] = interrupted(row, data["rows"][i+1])
     _, mib, inodes, _ = data["rows"][-1]["retained"]
+    retained = retained_inventory(data)
     require(summary["bytes_written"] == summary["bytes_removed"] + summary["bytes_retained"]
+            and sum(r["bytes"] for r in retained["objects"]) == summary["bytes_retained"]
             and summary["published"] == summary["net_units"] == inodes == len(data["proofs"]),
             "unreconciled retained files")
     return dict(status="verified_isolated_cpu_replay", attempts=attempts, interrupted=recoveries,
+                retained_inventory=retained,
                 restore_and_next_step_verified=[p["step"] for p in data["proofs"]],
                 logical_bytes_written=summary["bytes_written"], logical_bytes_removed=summary["bytes_removed"],
                 logical_bytes_retained=summary["bytes_retained"], retained_mib=mib, retained_inodes=inodes,
@@ -100,6 +124,36 @@ def replay(data, resources, target):
                                      net_units=summary["net_units"]),
                 comparison=dict(matching_digest_steps=sorted(set(matching)), matching_attempts=len(matching),
                                 unmatched_steps=sorted(set(local)-set(matching)), reuse="reject_foreign_run"))
+
+
+def volume_handoff(resources):
+    """Pass the actual outstanding checkpoint query and a separate, unpriced control."""
+    closeout = resources["resource_closeout"]
+    storage, volume = closeout["storage_review"], closeout["volume_review"]
+    target = subject(resources)
+    device = closeout["device_review"]
+    local = resources["checkpoint_retention"]["local_readback"]
+    candidate, = resources["placement"]["candidates"]
+    disk = candidate["dependencies"]["storage"]
+    require(same(target, storage["query"]) and volume["volume"] == target["volume"] == disk["training_volume"]
+            and volume["run"] == target["run"] and volume["return_sha256"] == device["return_sha256"]
+            and all(target[k] == device["target"][k] for k in ("boot", "event", "step", "owner", "epoch",
+                                                              "checkpoint_sha256"))
+            and disk["unverified"] == closeout["unverified_bindings"][target["volume"]]
+            and target["step"] == local["verified_steps"][-1] and resources["read_only"] is True,
+            "unbound storage inquiry")
+    proof = resources["checkpoint_publication"]["reference"]
+    retained = proof["retained_inventory"]
+    require(proof["source"] == dict(run=RUN, revision=REV, archive_sha256=PIN)
+            and proof["status"] == "verified_isolated_cpu_replay" and proof["release"] is False
+            and target["run"].split("-")[0] != RUN
+            and [r["step"] for r in retained["objects"]] == proof["restore_and_next_step_verified"],
+            "unrelated retained inventory")
+    reference = dict(source=proof["source"], inventory_sha256=fingerprint(retained["objects"]),
+                     retained_objects=len(retained["objects"]), logical_bytes=proof["logical_bytes_retained"],
+                     excluded_same_content=len(retained["excluded_same_content"]), storage_due=None, release=False)
+    return dict(query_sha256=fingerprint(target), local_readback=local["scope"],
+                missing_publication_events=storage["charges_without_file_or_storage_epoch"], reference=reference)
 
 
 def review(order, resources):

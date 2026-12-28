@@ -72,7 +72,7 @@ class TenantDrill(unittest.TestCase):
             self.assertEqual(bad["status"], "pending")
             self.assertIsNone(bad["device_review"]["physical_release"])
 
-    def test_network_charge_windows(self):
+    def network_records(self):
         target, allocation, rows = self.run_records()
         east = dict(path="east", start_ns=10, end_ns=20, bytes=4096, due=1)
         west = dict(path="west", start_ns=20, end_ns=30, bytes=4096, due=1)
@@ -80,13 +80,21 @@ class TenantDrill(unittest.TestCase):
                          allocation_id=allocation["allocation_id"], meter_id="egress-1", clock_id="clock-1",
                          tariff_id="lab-1", windows=[east, west])
         receipt = dict(statement, receipt_id="network-1", windows=[west, east])
+        rows["billing"]["network_receipt"] = receipt
+        return target, allocation, rows, statement
+
+    def test_network_charge_windows(self):
+        target, allocation, rows, statement = self.network_records()
+        east, west = statement["windows"]
+        receipt = rows["billing"]["network_receipt"]
 
         def check(network=statement, **changes):
             bill = dict(rows["billing"], network_receipt=dict(receipt, **changes))
             return reconcile_run(JOB, dict(rows, billing=bill), target=target, assignment=allocation, network=network)
 
         result = check()
-        self.assertEqual(result["status"], "matched")
+        self.assertEqual(result["status"], "pending")  # Only a bare storage amount was provided.
+        self.assertEqual(result["network_review"]["decision"], "matched")
         self.assertEqual(result["network_review"]["metered_bytes"], 8192)
         self.assertEqual(result["network_review"]["windows"], [east, west])
         self.assertEqual(result["network_review"]["network_due"], 2)
@@ -99,3 +107,36 @@ class TenantDrill(unittest.TestCase):
             self.assertEqual(bad["status"], "pending")
             self.assertIsNone(bad["network_review"]["network_due"])
             self.assertTrue(bad["device_review"]["physical_release"])
+
+    def test_volume_retention_charge(self):
+        target, allocation, rows, network = self.network_records()
+        item = dict(object_id="indexed", storage_epoch=7, bytes=4096,
+                    **{k: target[k] for k in ("step", "owner", "epoch", "checkpoint_sha256")})
+        statement = dict(order=target["order"], run=target["run"], return_sha256=fingerprint(target),
+                         volume=JOB.volume, volume_id="vol-2", mount_id="mount-2", filesystem_id="fs-2",
+                         catalog_generation=3, objects=[item], clock_id="store", start_ns=10, end_ns=30,
+                         tariff_id="storage-1", due=5)
+        receipt = dict(statement, receipt_id="retention-2", retained_bytes=4096, state="retained")
+
+        def check(volume=statement, **changes):
+            disk = dict(receipt, **changes)
+            bill = dict(rows["billing"], storage_receipt_sha256=fingerprint(disk))
+            return reconcile_run(JOB, dict(rows, storage=disk, billing=bill), target=target,
+                                 assignment=allocation, network=network, volume=volume)
+
+        valid = check()
+        self.assertEqual(valid["status"], "matched")
+        self.assertEqual(valid["volume_review"]["logical_byte_ns"], 81920)
+        self.assertEqual(valid["volume_review"]["storage_due"], 5)
+        for bad in (check(None), check(volume_id="vol-1"), check(mount_id="old"),
+                    check(end_ns=29), check(objects=[dict(item, object_id="discarded")]),
+                    check(objects=[item, item], retained_bytes=8192)):
+            self.assertEqual(bad["status"], "pending")
+            self.assertIsNone(bad["volume_review"]["storage_due"])
+            self.assertEqual(bad["network_review"]["decision"], "matched")
+        unpriced = check({k: v for k, v in statement.items() if k != "due"})
+        rows["billing"]["storage"] = 4
+        for disputed in (unpriced, check()):
+            self.assertEqual(disputed["status"], "pending")
+            self.assertEqual(disputed["volume_review"]["retained_bytes"], 4096)
+            self.assertIsNone(disputed["volume_review"]["storage_due"])

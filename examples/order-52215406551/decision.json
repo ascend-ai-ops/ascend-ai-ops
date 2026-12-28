@@ -15,6 +15,7 @@
     "resource_closeout": "pending",
     "device_release": "hold",
     "network_charges": "hold",
+    "volume_charges": "hold",
     "checkpoint_retention": "hold",
     "checkpoint_route": "defer",
     "checkpoint_retry": "defer",
@@ -68,6 +69,7 @@
     "resource_closeout": "pending",
     "device_release": "hold",
     "network_charges": "hold",
+    "volume_charges": "hold",
     "checkpoint_retention": "hold",
     "checkpoint_route": "hold",
     "checkpoint_retry": "hold",
@@ -103,7 +105,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_volume_charges"
+    "next_action": "review_compute_charges"
   },
   "matched_conditions": {
     "model": true,
@@ -831,6 +833,47 @@
           "payload_bytes": 222910,
           "provider_metered_bytes": null,
           "release": false
+        },
+        "handoff": "review_volume_charges"
+      },
+      "volume_review": {
+        "run": "52215406551-1",
+        "volume": "disk-B",
+        "return_sha256": "fe7746fe86a7617d7bee06014ae6b40023331bff1a2e1b8fb0488fe65603f489",
+        "retained_bytes": null,
+        "storage_due": null,
+        "missing": [
+          "volume_binding",
+          "mount_binding",
+          "filesystem_identity",
+          "published_inventory",
+          "retention_interval",
+          "approved_storage_tariff",
+          "retention_receipt",
+          "storage_charge_binding"
+        ],
+        "conflicts": [],
+        "decision": "hold",
+        "query_sha256": "a0a9bc5ca28a155e6ea5123ff78ee222c937460c7a18c612fa13f4f24fb431f7",
+        "local_readback": "temporary_control_db",
+        "missing_publication_events": [
+          "step-1",
+          "step-2",
+          "replacement",
+          "step-4"
+        ],
+        "reference": {
+          "source": {
+            "run": "51291429807",
+            "revision": "05feec8c5f254fd8d7df6f86ece6be5133e1b7e7",
+            "archive_sha256": "38fc4f93eb7c79fd78e8eabd0f2337772e4bd9a306f670f690ebb6c4b17241a0"
+          },
+          "inventory_sha256": "2d9170f5287684df5fbc0c06ec83dbbf969af7158b357808d397a33803aa2f1f",
+          "retained_objects": 3,
+          "logical_bytes": 408288,
+          "excluded_same_content": 4,
+          "storage_due": null,
+          "release": false
         }
       },
       "missing_receipts": [
@@ -1234,7 +1277,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_volume_charges",
+    "next_action": "review_compute_charges",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -5809,6 +5852,43 @@
             "next_step": 3,
             "prepared_committed": true
           }
+        },
+        "retained_inventory": {
+          "objects": [
+            {
+              "object_id": "a387400b2d5b4befab71e3c1a107450b",
+              "owner": "160",
+              "epoch": 1,
+              "storage_epoch": 1,
+              "step": 1,
+              "checkpoint_sha256": "be140c4535cbfbee56bdcc510f5b4599dc783bb3c1dbd748db5551bff3d14e4a",
+              "bytes": 136096
+            },
+            {
+              "object_id": "5cc85e6b524343fb90038cb825f4c76f",
+              "owner": "159",
+              "epoch": 11,
+              "storage_epoch": 13,
+              "step": 2,
+              "checkpoint_sha256": "dba05f54fc9a6d87b991a9be516e7543ab8bdcad936209d82a565fd743007fe6",
+              "bytes": 136096
+            },
+            {
+              "object_id": "376cf21f7d614b9e960d32c58fe41553",
+              "owner": "160",
+              "epoch": 13,
+              "storage_epoch": 15,
+              "step": 3,
+              "checkpoint_sha256": "f086a9362335d9f2ff357f7d001a925845a6cb2f5d7e63b2431531ed8c238679",
+              "bytes": 136096
+            }
+          ],
+          "excluded_same_content": [
+            "b38e74290f374b06abf079fe5648b9ea",
+            "0b5bbbfce0804059b534358216fbd48e",
+            "e59729e5f7e34fd9a2605b6cbf41e926",
+            "f3edb55a010745a8b33a7215ead225b8"
+          ]
         },
         "restore_and_next_step_verified": [
           1,

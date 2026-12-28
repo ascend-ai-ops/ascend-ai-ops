@@ -490,8 +490,17 @@ def assess(site, order, report, hashes, evidence):
         network.update(network_handoff(resources))
         if network["conflicts"]:
             resources["next_action"] = "resolve_network_dispute"
-        elif "storage" in closeout["missing_receipts"]:
-            resources["next_action"] = "review_volume_charges"
+        else:
+            network["handoff"] = "review_volume_charges"
+            resources["next_action"] = network["handoff"]
+    if resources["next_action"] == "review_volume_charges":
+        from checkpoint_publication import volume_handoff
+        volume = closeout["volume_review"]
+        volume.update(volume_handoff(resources))
+        if volume["conflicts"]:
+            resources["next_action"] = "resolve_volume_dispute"
+        elif "billing" in closeout["missing_receipts"]:
+            resources["next_action"] = "review_compute_charges"
         else:
             resources["next_action"] = "await_site_receipts"
     return dict(resources=resources, engine_trial=mode, missing=missing)
