@@ -15,6 +15,10 @@ ROOT = Path(__file__).with_name("examples")
 
 def read(run,root=ROOT):
     pins = json.loads((root/"recovery-orders.json").read_bytes())[run]
+    return read_pinned(run,pins,root)
+
+
+def read_pinned(run,pins,root=ROOT):
     evidence = {}
     for name,digest in pins.items():
         raw = (root/f"{name}-{run}.json").read_bytes()

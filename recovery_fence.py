@@ -95,38 +95,42 @@ def govern(path,version,volume=None):
         return ticket
 
 
+def decide(ticket,instance,mounted,result,*,expected,active,owner,done,now):
+    """Evaluate a claim or submission against the authority visible at this instant."""
+    if done:
+        return "closed"
+    if active is None:
+        return "revoked"
+    if active!=packed(ticket):
+        return "obsolete"
+    if now>=ticket["expires"]:
+        return "expired"
+    if mounted!=ticket["volume"]:
+        return "wrong-volume"
+    if not instance:
+        return "unknown-worker"
+    if result is None:
+        return "occupied" if owner else "claimed"
+    if instance!=owner:
+        return "wrong-worker"
+    if (result.get("challenge")!=ticket["challenge"] or result.get("anchor")!=ticket["anchor"]
+          or fingerprint(result.get("proofs"))!=expected):
+        return "wrong-result"
+    return "verified"
+
+
 def act(path,ticket,instance,mounted,result=None):
     """Trusted host supplies Docker inspection by immutable container ID. Never hold a lock across CPU work."""
     with transaction(path) as db:
         expected,version,active,owner,done = db.execute(
             "SELECT proof,version,permit,owner,final FROM state").fetchone()
         now = tick(db)
-        if done:
-            status = "closed"
-        elif active is None:
-            status = "revoked"
-        elif active!=packed(ticket):
-            status = "obsolete"
-        elif now>=ticket["expires"]:
-            status = "expired"
-        elif mounted!=ticket["volume"]:
-            status = "wrong-volume"
-        elif not instance:
-            status = "unknown-worker"
-        elif result is None:
-            if owner:
-                status = "occupied"
-            else:
-                db.execute("UPDATE state SET owner=?",(instance,))
-                status = "claimed"
-        elif instance!=owner:
-            status = "wrong-worker"
-        elif (result.get("challenge")!=ticket["challenge"] or result.get("anchor")!=ticket["anchor"]
-              or fingerprint(result.get("proofs"))!=expected):
-            status = "wrong-result"
-        else:
+        status = decide(ticket,instance,mounted,result,expected=expected,active=active,
+                        owner=owner,done=done,now=now)
+        if status=="claimed":
+            db.execute("UPDATE state SET owner=?",(instance,))
+        elif status=="verified":
             db.execute("UPDATE state SET final=?",(packed(result),))
-            status = "verified"
         entry = dict(op="claim" if result is None else "submit",at=now,version=version,
                      ticket=ticket,instance=instance,mounted=mounted,status=status,
                      result=fingerprint(result) if result is not None else None)
