@@ -351,4 +351,11 @@ def assess(site, order, report, hashes, evidence):
         takeover["handoff"] = takeover.pop("next_action")
         resources["meter_rewind"] = rewind
         resources["next_action"] = rewind["next_action"]
+    if resources["next_action"] == "review_closed_order":
+        from order_closed import review as review_closed
+        rewind = resources["meter_rewind"]
+        closed = review_closed(order, resources)
+        rewind["handoff"] = rewind.pop("next_action")
+        resources["closed_order"] = closed
+        resources["next_action"] = closed["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)

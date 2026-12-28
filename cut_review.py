@@ -45,20 +45,26 @@ def reconstruct(order,rev,key):
     return dict(book=book,writer=writer,history=history,head=[7,fingerprint(history)]),timing
 
 
-def issue(packet,rev,key,host):
+def _issuance(packet,rev,key,host):
     order = packet["order"]
-    expected,_ = reconstruct(order,rev,key)
+    expected,timing = reconstruct(order,rev,key)
     origin = order["state_audit"]["machine"]["boot"]
     require(host!=origin and same(packet["accepted"],expected),"sender disagrees with journal")
     early = [4,fingerprint(expected["history"][:4])]
     require(same(packet["counterexample"],dict(prior=early,result="inserted",net=5)),
             "missing repeat acceptance")
-    return dict(**expected,rev=rev,run=order["order"]["run"],status="closed",origin=origin,issuer=host,
-                source=fingerprint(packet))
+    doc = dict(**expected,rev=rev,run=order["order"]["run"],status="closed",origin=origin,issuer=host,
+               source=fingerprint(packet))
+    return doc,timing
+
+
+def issue(packet,rev,key,host):
+    return _issuance(packet,rev,key,host)[0]
 
 
 def audit(packet,doc,result,rev,key,reviewer,pin):
-    require(same(issue(packet,rev,key,doc["issuer"]),doc) and fingerprint(doc)==pin,"issuer or pin")
+    expected,timing = _issuance(packet,rev,key,doc["issuer"])
+    require(same(expected,doc) and fingerprint(doc)==pin,"issuer or pin")
     hosts = (doc["origin"],doc["issuer"],result["host"],reviewer)
     require(len(set(hosts))==4 and all(re.fullmatch("[0-9a-f]{64}",h) for h in hosts),"host reuse")
     rows = doc["history"]
@@ -79,7 +85,6 @@ def audit(packet,doc,result,rev,key,reviewer,pin):
             "mutated archive, incorrect hold or recovery")
     total = sum(m["units"] for _,_,m,status in rows if status=="inserted")
     require(total==4,"wrong effective total")
-    _,timing = reconstruct(packet["order"],rev,key)
     return dict(run=key,hosts=len(hosts),deliveries=len(rows),effective=total,
                 stale_replay_total=packet["counterexample"]["net"],denials=len(reasons),
                 lookups=len(answers),extra=sum(r["additional_units"] for r in answers),

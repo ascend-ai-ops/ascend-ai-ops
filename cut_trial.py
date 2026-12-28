@@ -13,6 +13,22 @@ from journal_rewind import raw_state,refuse
 from meter_service import canonical
 
 
+def delivery_message(order,row):
+    """Encode one audited delivery in the closed-order lab's message format."""
+    run = order["order"]["run"]
+    line,epoch = row["line"],row["epoch"]
+    require(line["run"]==run,"unrelated sender line")
+    name = digest([run,line["reverses"] or line["event"]])[:32]
+    credit = line["units"]<0
+    step_digest = order["steps"][line["step"]-1][3]
+    if epoch==1 and line["step"]==3:
+        step_digest = order["inflight"]["attempt"]["digest"]
+    return dict(line,name=name,lease_id=digest([run,line["owner"],epoch])[:32],
+                event=("credit-" if credit else "charge-")+name,
+                reverses="charge-"+name if credit else "",compute=epoch,
+                storage=1,digest=step_digest)
+
+
 def capture(order,root):
     run = order["order"]["run"]
     book,writer = (digest([kind,run])[:32] for kind in ("book","writer"))
@@ -23,16 +39,7 @@ def capture(order,root):
     anchor = head([])
     promote(ref,book,writer,0,anchor,anchor)
     for n,row in enumerate(order["order"]["meter"],1):
-        line,epoch = row["line"],row["epoch"]
-        name = digest([run,line["reverses"] or line["event"]])[:32]
-        credit = line["units"]<0
-        step_digest = order["steps"][line["step"]-1][3]
-        if epoch==1 and line["step"]==3:
-            step_digest = order["inflight"]["attempt"]["digest"]
-        message = dict(line,name=name,lease_id=digest([run,line["owner"],epoch])[:32],
-                       event=("credit-" if credit else "charge-")+name,
-                       reverses="charge-"+name if credit else "",compute=epoch,
-                       storage=1,digest=step_digest)
+        message = delivery_message(order,row)
         anchor = commit(ref,book,writer,1,anchor,message)["head"]
         acknowledge(ref,book,writer,1,anchor)
         if n==4:

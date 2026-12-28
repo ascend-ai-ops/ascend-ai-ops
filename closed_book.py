@@ -76,6 +76,12 @@ def verify_copy(db,doc):
         raise Fenced("outside closed history")
 
 
+def original_position(history,query):
+    """Match the complete payload. A position alone does not authorize a lookup."""
+    return next((i for i,(_,_,msg,status) in enumerate(history,1)
+                 if status=="inserted" and same(msg,query)),None)
+
+
 def lookup(ref,source,pin,rev,key,query):
     """Recheck the authority and all three read-only files on every resolution."""
     doc = trusted(source,pin,rev,key)
@@ -88,11 +94,11 @@ def lookup(ref,source,pin,rev,key,query):
             db.execute("PRAGMA query_only=ON")
             db.execute("BEGIN")
             verify_copy(db,doc)
-            for index,(_,_,msg,status) in enumerate(doc["history"],1):
-                if status=="inserted" and same(msg,query):
-                    return dict(result="already_recorded",position=index,event=msg["event"],
-                                head=doc["head"],additional_units=0)
-            raise Fenced("unknown or conflicting receipt")
+            index = original_position(doc["history"],query)
+            if index is None:
+                raise Fenced("unknown or conflicting receipt")
+            return dict(result="already_recorded",position=index,event=doc["history"][index-1][2]["event"],
+                        head=doc["head"],additional_units=0)
     except sqlite3.Error as exc:
         raise Fenced("unavailable recovery copy") from exc
 

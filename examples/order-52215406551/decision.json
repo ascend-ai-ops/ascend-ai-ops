@@ -27,6 +27,7 @@
     "same_file_metering": "defer",
     "meter_takeover": "defer",
     "meter_rewind": "defer",
+    "closed_order": "defer",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -64,6 +65,7 @@
     "same_file_metering": "hold",
     "meter_takeover": "hold",
     "meter_rewind": "hold",
+    "closed_order": "hold",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -71,7 +73,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_closed_order"
+    "next_action": "review_receipt_restart"
   },
   "matched_conditions": {
     "model": true,
@@ -836,7 +838,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_closed_order",
+    "next_action": "review_receipt_restart",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -4432,7 +4434,122 @@
         "net_units": 3,
         "sender_floor_retained": true
       },
-      "next_action": "review_closed_order"
+      "handoff": "review_closed_order"
+    },
+    "closed_order": {
+      "order": {
+        "run": "52215406551-1",
+        "tenant": "blue",
+        "project": "train-1",
+        "snapshot_deliveries": 4,
+        "local_net_units": 4,
+        "needs_recipient_confirmation": [
+          {
+            "local_first": 5,
+            "event": "replacement",
+            "deliveries": [
+              5
+            ],
+            "owner": "302",
+            "epoch": 5,
+            "reverses": ""
+          },
+          {
+            "local_first": 6,
+            "event": "cancel",
+            "deliveries": [
+              6,
+              7
+            ],
+            "owner": "175",
+            "epoch": 1,
+            "reverses": "step-3"
+          }
+        ],
+        "independent_confirmation": null,
+        "decision": "hold",
+        "promote_allowed": false,
+        "resend_allowed": false,
+        "reserve_standby": false,
+        "missing_receipts": [
+          "billing",
+          "device",
+          "storage"
+        ]
+      },
+      "reference": {
+        "source": {
+          "run": "51440248384-1",
+          "revision": "4a3fbbdbc0c86786a2db2e8b5a78722418c362d2",
+          "archive_sha256": "9338c85e52a200e0ba8d5dc6057a9a28a9e7ca3ede048c6f56e6548bac127256"
+        },
+        "release": false,
+        "status": "verified_isolated_cpu_replay",
+        "run": "51440248384-1-A-bounded-warm-sliced",
+        "hosts": 4,
+        "confirmation_sha256": "197c0dd0125d00721787ff94874fc54a7bb9734d69d790a7ce7fe511307ff228",
+        "same_contract": true,
+        "matching_checkpoint_steps": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "current_order_receipt_matches": [],
+        "rolled_back_to": {
+          "head": 4,
+          "progress": 4,
+          "sender": 4
+        },
+        "stale_replay_units": 5,
+        "stale_unchanged": true,
+        "rebuilt_to": {
+          "head": 7,
+          "progress": 7,
+          "sender": 7
+        },
+        "rebuilt_unchanged": true,
+        "read_only_lookups": [
+          {
+            "delivery": 5,
+            "original_position": 5,
+            "additional_units": 0
+          },
+          {
+            "delivery": 6,
+            "original_position": 6,
+            "additional_units": 0
+          },
+          {
+            "delivery": 7,
+            "original_position": 6,
+            "additional_units": 0
+          }
+        ],
+        "effective_units": 4,
+        "refusals": {
+          "conflict": "unknown or conflicting receipt",
+          "lost_after_read": "missing confirmation",
+          "mismatched": "wrong confirmation",
+          "missing": "missing confirmation",
+          "missing_file": "unavailable recovery copy",
+          "new_commit": "closed copy requires independent receipt",
+          "new_promote": "closed copy requires independent receipt",
+          "old_commit": "closed copy requires independent receipt",
+          "old_promote": "closed copy requires independent receipt",
+          "rollback": "outside closed history",
+          "scope": "wrong scope"
+        },
+        "alarm_late": 0,
+        "red_confirmation_ns": 402596960,
+        "ordinary_budget_ns": 50000000,
+        "ordinary_batches": 20,
+        "ordinary_late": [
+          45
+        ],
+        "ordinary_max_ns": 61021488
+      },
+      "next_action": "review_receipt_restart"
     }
   },
   "engine_trial": "hold",
