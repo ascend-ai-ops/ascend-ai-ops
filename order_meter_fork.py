@@ -3,14 +3,17 @@ import json
 
 from alarm_review import require, same
 from cut_review import fingerprint
+from file_identity import verified_bytes
 from fork_journal import head, prefix, replay_deltas, snapshot
 from meter_outbox import settlement
 from meter_volume import Fenced
 from order_meter_volume import PIN as VOLUME_PIN, RUN as VOLUME
-from recovery_orders import read_pinned
+from recovery_orders import ROOT
 from rewind_review import ORIGINAL
+from site_review import ARCHIVE_BYTES
 
 RUN, REV, PIN = ORIGINAL
+REPLAY_CONTRACT = "bytes"
 
 
 def pending_history(order, resources):
@@ -86,7 +89,7 @@ def catchup(data, confirmed):
                 original_events=sum(item["result"] == "inserted" for item in tail),
                 seed_net=sum(deltas[:start]), recovered_net_change=sum(deltas[start:]),
                 new_journal_units_during_takeover=sum(deltas[before[0]:after[0]]),
-                total_net=sum(deltas), unique_events=len(book["events"]))
+                total_net=sum(deltas), unique_events=len(book["events"]), receiver_sha256=fingerprint(book))
 
 
 def transfer(data, end):
@@ -121,7 +124,8 @@ def review(order, resources):
     try:
         require(audited["status"] == "verified_isolated_cpu_replay" and audited["release"] is False
                 and audited["sources"].get(RUN) == dict(revision=REV, sha256=PIN), "unaudited fork source")
-        raw = read_pinned(RUN, {"fork": PIN})["fork"]
+        # The local replay contract pins content only. No receiver identity is inferred.
+        raw = verified_bytes(ROOT / f"fork-{RUN}.json", REPLAY_CONTRACT, ARCHIVE_BYTES, PIN)
         data = json.loads(raw)
         restored = catchup(data, audited["confirmed_deliveries"])
         transfer_result = transfer(data, restored["caught_up"][0])

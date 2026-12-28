@@ -6,6 +6,31 @@ from identity_review import audit
 
 
 class FileIdentity(unittest.TestCase):
+    def test_meter_consumer_uses_the_checked_copy(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from file_identity import verified_bytes
+        from recovery_orders import read_pinned
+        from rewind_review import ORIGINAL
+
+        run, _, digest = ORIGINAL
+        raw = read_pinned(run, {"fork": digest})["fork"]
+        with TemporaryDirectory() as root:
+            path = Path(root) / "meter"
+            path.write_bytes(raw)
+            with path.open("rb") as original:
+                other = path.with_suffix(".new")
+                other.write_bytes(raw)
+                other.replace(path)
+                with self.assertRaisesRegex(ValueError, "original_unconfirmed"):
+                    verified_bytes(path, "object", len(raw), digest, original=original)
+                accepted = verified_bytes(path, "bytes", len(raw), digest)
+            path.write_bytes(b"!" + raw[1:])
+            with self.assertRaisesRegex(ValueError, "digest_mismatch"):
+                verified_bytes(path, "bytes", len(raw), digest)
+            self.assertEqual(json.loads(accepted)["run"], run)
+
     def test_real_reopen_and_shifted_challenges(self):
         report = dict(experiment(),commit="dev",run="local")
         result = audit(report,"dev","local")

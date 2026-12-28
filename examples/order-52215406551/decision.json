@@ -39,6 +39,7 @@
     "meter_fork": "defer",
     "meter_path": "defer",
     "meter_delivery": "defer",
+    "meter_file_identity": "defer",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -88,6 +89,7 @@
     "meter_fork": "hold",
     "meter_path": "hold",
     "meter_delivery": "hold",
+    "meter_file_identity": "hold",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -95,7 +97,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_meter_file_identity"
+    "next_action": "review_recipient_authority"
   },
   "matched_conditions": {
     "model": true,
@@ -807,6 +809,19 @@
             "invoice_history"
           ],
           "decision": "hold"
+        },
+        "application_lookup": {
+          "run": "52215406551-1",
+          "event": "replacement",
+          "delivery_lookup_sha256": "c49c70532ff046cf3a33321a76f8ec6e1aae5e2ba24cf979556042f3b323b4b9",
+          "contract": null,
+          "missing": [
+            "customer_file_contract",
+            "tracking_bound_readback",
+            "consumed_size_and_digest",
+            "application_receipt"
+          ],
+          "decision": "hold"
         }
       },
       "storage_review": {
@@ -1054,7 +1069,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_meter_file_identity",
+    "next_action": "review_recipient_authority",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -5947,7 +5962,8 @@
           "recovered_net_change": 1,
           "new_journal_units_during_takeover": 0,
           "total_net": 3,
-          "unique_events": 11
+          "unique_events": 11,
+          "receiver_sha256": "e21dac754337eb84d5699c8663e84f8ec54d713b77925b4bfe8507b02f851551"
         },
         "transfer": {
           "writer_epochs": [
@@ -6388,7 +6404,110 @@
         "duplicate_denials": 4,
         "new_on_replay": 0
       },
-      "next_action": "review_meter_file_identity"
+      "handoff": "review_meter_file_identity"
+    },
+    "meter_file_identity": {
+      "order": {
+        "run": "52215406551-1",
+        "decision": "hold",
+        "local_net_units": 4,
+        "recipient_net": null,
+        "promote_allowed": false,
+        "resend_allowed": false,
+        "host_interfaces_up": 2,
+        "missing_path": [
+          "network_element_path",
+          "usable_link_gbps"
+        ],
+        "route": null,
+        "read_allowed": false,
+        "durable_copies": null,
+        "external_billable_units": null,
+        "application_confirmed": null
+      },
+      "local_replay": {
+        "run": "51300143809",
+        "contract": "bytes",
+        "archive_sha256": "2ef6b5ba9e0c5d4f4d547e0de526683cbf2fba917d68114f6a15c8aca89b6dc0",
+        "size": 44582,
+        "receiver_sha256": "e21dac754337eb84d5699c8663e84f8ec54d713b77925b4bfe8507b02f851551",
+        "visits": 14,
+        "events": 11,
+        "net_units": 3
+      },
+      "delivery_followup": {
+        "run": "51308475342",
+        "request_application_receipt": [
+          {
+            "seq": 1,
+            "tracking": "1ac85ce3bb06431091001684e458f2bf"
+          },
+          {
+            "seq": 4,
+            "tracking": "808f66682d2f4693a8c601369fc385b5"
+          }
+        ],
+        "missing_copy": [
+          {
+            "seq": 2,
+            "tracking": "877bdcac298a47098ccd412fa9fd6f06"
+          },
+          {
+            "seq": 3,
+            "tracking": "59b2f71f4a2f47d08c8bb16f5cb8f572"
+          }
+        ]
+      },
+      "reference": {
+        "source": {
+          "run": "51332221242",
+          "revision": "f2ed8d21b8e508ec0f344ea82d2c597f7b336e04",
+          "archive_sha256": "1dd0d72db412ed85edb121c717dfac10d8075d7375389e674618edb92bda3952"
+        },
+        "release": false,
+        "status": "verified_isolated_cpu_replay",
+        "sample_bytes": 4096,
+        "cases": 12,
+        "preflight_proposals": "reject",
+        "contracts": {
+          "bytes": {
+            "preflight_allowed": 5,
+            "false_accepts": [
+              "replace_bad",
+              "truncate",
+              "unlink"
+            ],
+            "after_check": {
+              "none": "accepted",
+              "replace_bad": "digest_mismatch",
+              "replace_equal": "accepted",
+              "truncate": "length_mismatch",
+              "unlink": "missing_copy",
+              "in_place": "digest_mismatch"
+            },
+            "accepted": 4
+          },
+          "object": {
+            "preflight_allowed": 5,
+            "false_accepts": [
+              "replace_bad",
+              "replace_equal",
+              "truncate",
+              "unlink"
+            ],
+            "after_check": {
+              "none": "accepted",
+              "replace_bad": "digest_mismatch",
+              "replace_equal": "original_unconfirmed",
+              "truncate": "length_mismatch",
+              "unlink": "missing_copy",
+              "in_place": "digest_mismatch"
+            },
+            "accepted": 2
+          }
+        }
+      },
+      "next_action": "review_recipient_authority"
     }
   },
   "engine_trial": "hold",

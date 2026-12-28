@@ -38,4 +38,6 @@
 
 两种合同各自的十二个判断均与预期一致。只依赖先前检查的两项提案仍被否决。上述结果限于本机临时文件和特定干预，不含阵列快照、远端对象版本、网络分区、并发写入期间的一致性或生产授权。未将此试验改为训练恢复的默认规则。
 
-运行 `python3 -B -m unittest test_file_identity` 同时复核两次归档和新一轮本地文件交接。[工作流](../.github/workflows/identity.yml)的独立作业不执行提案搜索。[后续版本服务试验](version-recovery.md)已检查对象换代、旧快照与提交时副本异常，分开记录取数、校验与恢复计算时间。
+[订单入口](operator-entry.md#接收库回读后应用用了哪个文件)用 `python3 -B operator_entry.py decision` 复核消费归档。计量程序对 44,582 字节的本地归档复用同一合同判断，按预期长度多读至多 1 字节以拦截多余内容。只有校验通过的那份字节才交给账本解析。这份本地复算没有客户交付编号，不补作客户签收。
+
+运行 `python3 -B -m unittest test_file_identity.FileIdentity.test_meter_consumer_uses_the_checked_copy` 单独验证上述交接。[工作流](../.github/workflows/identity.yml)的独立作业不执行提案搜索。[后续版本服务试验](version-recovery.md)已检查对象换代、旧快照与提交时副本异常，分开记录取数、校验与恢复计算时间。

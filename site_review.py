@@ -7,6 +7,7 @@ import sys
 from restart_review import require, same
 
 ARCHIVE = "2ef6b5ba9e0c5d4f4d547e0de526683cbf2fba917d68114f6a15c8aca89b6dc0"
+ARCHIVE_BYTES = 44_582
 STAGES = (
     ("normal","east"),("cut_after_choice","east"),("rediscover","west"),
     ("wrong_mount",None),("manual_hold",None),("restored","east"))
@@ -55,7 +56,7 @@ def audit(data,commit,run):
             if i==1:
                 require(same(out,dict(status=0,elapsed_ns=out["elapsed_ns"])),"cut was ineffective")
             else:
-                require(same(out,dict(status=200,object=ARCHIVE,bytes=44582,
+                require(same(out,dict(status=200,object=ARCHIVE,bytes=ARCHIVE_BYTES,
                         elapsed_ns=out["elapsed_ns"])),"payload")
     return dict(reads=3,failed_after_choice=1,held=2,volumes=2,
                 filesystem_groups=len(set(groups.values())),release=False)

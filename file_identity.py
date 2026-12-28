@@ -33,23 +33,58 @@ def read(path):
         return None
 
 
+def verdict(contract, size, digest, observation):
+    """Evaluate the externally selected contract at consumption, never at preflight."""
+    if contract not in TARGETS:
+        return "missing_contract"
+    if observation is None:
+        return "missing_copy"
+    if observation["size"] != size:
+        return "length_mismatch"
+    if observation["digest"] != digest:
+        return "digest_mismatch"
+    if contract == "object" and observation.get("original") is not True:
+        return "original_unconfirmed"
+    return "accepted"
+
+
+def read_once(path, limit):
+    """Read one extra byte to reject a matching prefix of a longer file."""
+    with path.open("rb") as handle:
+        meta = os.fstat(handle.fileno())
+        data = handle.read(limit+1)
+    return data, [meta.st_dev,meta.st_ino,len(data),sha256(data).hexdigest(),meta.st_nlink]
+
+
+def verified_bytes(path, contract, size, digest, *, original=None):
+    """Use a live original handle for a local object contract. Return only checked bytes."""
+    if contract not in TARGETS or type(size) is not int or size < 0:
+        raise ValueError("invalid file contract")
+    if contract == "object" and original is None:
+        raise ValueError("original_unconfirmed")
+    data, report = read_once(path, size)
+    observed = dict(size=report[2], digest=report[3])
+    if contract == "object":
+        held = os.fstat(original.fileno())
+        observed["original"] = report[:2] == [held.st_dev, held.st_ino]
+    result = verdict(contract, size, digest, observed)
+    if result != "accepted":
+        raise ValueError(result)
+    return data
+
+
 def consume(path,expected):
     """Apply two alternative lab contracts to one private snapshot at open time."""
     delivered = dict(bytes=None,object=None)
     try:
-        with path.open("rb") as handle:
-            meta = os.fstat(handle.fileno())
-            data = handle.read(4097)
+        data, report = read_once(path, 4096)
     except FileNotFoundError:
         return None,delivered
-    digest = sha256(data).hexdigest()
-    identity = [meta.st_dev,meta.st_ino]
-    report = identity+[len(data),digest,meta.st_nlink]
+    observed = dict(size=report[2], digest=report[3], original=report[:2]==expected[:2])
     # The application processes these exact bytes. Never reopen a verified pathname.
-    if len(data)==expected[2]==4096 and digest==expected[3]:
-        delivered["bytes"] = sha256(b"accepted-bytes/"+data).hexdigest()
-        if identity==expected[:2]:
-            delivered["object"] = sha256(b"accepted-object/"+data).hexdigest()
+    for contract in TARGETS:
+        if expected[2] == 4096 and verdict(contract, expected[2], expected[3], observed) == "accepted":
+            delivered[contract] = sha256(("accepted-"+contract+"/").encode()+data).hexdigest()
     return report,delivered
 
 

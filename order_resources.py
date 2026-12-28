@@ -450,4 +450,12 @@ def assess(site, order, report, hashes, evidence):
         closeout["billing_review"]["delivery_lookup"] = lookup
         resources["meter_delivery"] = delivery
         resources["next_action"] = delivery["next_action"]
+    if resources["next_action"] == "review_meter_file_identity":
+        from order_meter_identity import review as review_meter_identity
+        identity, query = review_meter_identity(order, resources)
+        delivery = resources["meter_delivery"]
+        delivery["handoff"] = delivery.pop("next_action")
+        closeout["billing_review"]["application_lookup"] = query
+        resources["meter_file_identity"] = identity
+        resources["next_action"] = identity["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)
