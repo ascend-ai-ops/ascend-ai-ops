@@ -185,6 +185,7 @@ def assess(site, order, report, hashes, evidence):
     adjustments = [training["adjustment"]["original_event"]]
     comparison = None
     bounds = None
+    cutover = None
     if load["command_late"] is None:
         action = "review_command_metering"
     elif load["command_late"] or load["alarm_late"]:
@@ -199,8 +200,12 @@ def assess(site, order, report, hashes, evidence):
             from order_work import review as review_work
             bounds = review_work(order, report, comparison["order"])
             comparison["handoff"] = comparison.pop("next_action")
-            action = ("review_cutover_budget" if bounds["min_delivery_margin_ns"] > 0
-                      else "review_dispatch_delays")
+            if bounds["min_delivery_margin_ns"] > 0:
+                from cutover_review import review as review_cutover
+                cutover = review_cutover(site, order, report, evidence, candidate, bounds)
+                action = cutover["next_action"]
+            else:
+                action = "review_dispatch_delays"
     elif closeout["status"] != "matched" or candidate["dependencies"]["deployment"] == "hold":
         action = "await_site_receipts"
     else:
@@ -218,4 +223,6 @@ def assess(site, order, report, hashes, evidence):
         resources["engine_comparison"] = comparison
     if bounds is not None:
         resources["work_bounds"] = bounds
+    if cutover is not None:
+        resources["cutover"] = cutover
     return dict(resources=resources, engine_trial=mode, missing=missing)

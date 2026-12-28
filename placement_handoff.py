@@ -45,7 +45,8 @@ def manifest(plan):
     container, = pod["containers"]
     port, = service["spec"]["ports"]
     backend, = container["ports"]
-    probe = container["readinessProbe"]["httpGet"]
+    readiness = container["readinessProbe"]
+    probe = readiness["httpGet"]
     labels = template["metadata"]["labels"]
     require(service["metadata"]["namespace"] == deployment["metadata"]["namespace"] == plan["namespace"]
             and service["metadata"]["name"] == plan["service"]
@@ -54,7 +55,9 @@ def manifest(plan):
             "candidate service does not reach the declared container")
     route = dict(namespace=plan["namespace"], service_type=service["spec"]["type"], port=port["port"],
                  deployment=deployment["metadata"]["name"], selector=labels, container=container["name"],
-                 image=container["image"], target_port=port["targetPort"], readiness_path=probe["path"])
+                 image=container["image"], target_port=port["targetPort"], readiness_path=probe["path"],
+                 readiness_period_s=readiness["periodSeconds"],
+                 termination_grace_s=pod["terminationGracePeriodSeconds"])
     volumes = {v["name"] for v in pod.get("volumes", [])}
     mounts = [m["name"] for m in container.get("volumeMounts", [])]
     require(set(mounts) <= volumes, "undeclared volume")

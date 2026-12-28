@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
+RUN = "51185610691"
 DIGESTS = {
     "settlement": "3fa3d75ac4e8e80e2b4a14d6bed91585024fcef1b924bcd26724b3d4b261d1a6",
     "proxy": "27802f1d1aa4a5ac6b14831e6277afdd5aa6cdde2902cb45de68bdb3b109c6c9",
@@ -12,7 +13,7 @@ DIGESTS = {
 
 
 def receipt(name):
-    raw = (Path(__file__).parent / "examples" / f"{name}-51185610691.json").read_bytes()
+    raw = (Path(__file__).parent / "examples" / f"{name}-{RUN}.json").read_bytes()
     if hashlib.sha256(raw).hexdigest() != DIGESTS[name]:
         raise ValueError("changed receipt")
     return json.loads(raw)
@@ -79,5 +80,5 @@ def check_gateway(data, sha):
             or {(w,i,r) for w,i,r,_ in later}!={("drain",i,"stable") for i in range(11,31)}
             or any(t>=pending[0][3] for *_,t in later)):
         raise ValueError("drain interval")
-    return dict(delivered=sum(deliveries.values()), rejected=duplicates.total(),
+    return dict(delivered=sum(deliveries.values()), rejected=sum(duplicates.values()),
                 samples=dict(samples), during_drain=len(later))

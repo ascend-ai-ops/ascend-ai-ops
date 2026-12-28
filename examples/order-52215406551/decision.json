@@ -17,6 +17,7 @@
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
     "engine_recommendation": "defer",
+    "cutover": "defer",
     "next_action": "review_dispatch_delays"
   },
   "candidate": {
@@ -37,7 +38,8 @@
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
     "engine_recommendation": "keep_current",
-    "next_action": "review_cutover_budget"
+    "cutover": "retain_original",
+    "next_action": "review_existing_endpoint"
   },
   "matched_conditions": {
     "model": true,
@@ -296,7 +298,9 @@
             "container": "engine",
             "image": "ops-fixture:ci",
             "target_port": 8000,
-            "readiness_path": "/health"
+            "readiness_path": "/health",
+            "readiness_period_s": 2,
+            "termination_grace_s": 30
           },
           "node_selector": {
             "kubernetes.io/os": "linux"
@@ -799,7 +803,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_cutover_budget",
+    "next_action": "review_existing_endpoint",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -1068,6 +1072,115 @@
       },
       "required_flop_per_s_if_outside_unchanged": 15906099,
       "min_delivery_margin_ns": 36562373
+    },
+    "cutover": {
+      "run": "52215406551-1",
+      "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
+      "decided_ns": 103778630668,
+      "actor": "174",
+      "pending_batches": [],
+      "windows": [
+        {
+          "batch": 220,
+          "state": "new",
+          "due_ns": 103780745895,
+          "received_ns": 103784112552,
+          "deadline_ns": 103830745895,
+          "slack_ns": 46633343,
+          "pause_limit_ns": 48748570
+        },
+        {
+          "batch": 221,
+          "state": "new",
+          "due_ns": 103830745895,
+          "received_ns": 103834283639,
+          "deadline_ns": 103880745895,
+          "slack_ns": 46462256,
+          "pause_limit_ns": 98577483
+        },
+        {
+          "batch": 222,
+          "state": "new",
+          "due_ns": 103880745895,
+          "received_ns": 103884101510,
+          "deadline_ns": 103930745895,
+          "slack_ns": 46644385,
+          "pause_limit_ns": 148759612
+        },
+        {
+          "batch": 223,
+          "state": "new",
+          "due_ns": 103930745895,
+          "received_ns": 103934347568,
+          "deadline_ns": 103980745895,
+          "slack_ns": 46398327,
+          "pause_limit_ns": 198513554
+        }
+      ],
+      "protected": {
+        "completed_before": 8,
+        "pending": 0,
+        "new": 0,
+        "last_receipt_ns": 102034201707
+      },
+      "first_arrival_after_ns": 2115227,
+      "first_deadline_after_ns": 52115227,
+      "min_slack_ns": 46398327,
+      "min_slack_batch": 223,
+      "ordinary_pause_if_path_unchanged_ns": 48748570,
+      "limiting_batch": 220,
+      "policy_rollback_ns": 99761439779,
+      "serving_history": {
+        "source": {
+          "run": "51185610691",
+          "revision": "fa951f87b014aa2045694051c9488ce3c5fba8e6",
+          "sha256": {
+            "canary": "43394971fc4fea139ea17fb589f5adb724e24eae120ebea2aff370662ec08e1f",
+            "proxy": "27802f1d1aa4a5ac6b14831e6277afdd5aa6cdde2902cb45de68bdb3b109c6c9"
+          }
+        },
+        "status": "verified_behavior_only",
+        "cases": {
+          "preflight": {
+            "candidate": [],
+            "errors": []
+          },
+          "regression": {
+            "candidate": [
+              10,
+              20
+            ],
+            "errors": [
+              20
+            ]
+          },
+          "takeover": {
+            "candidate": [
+              10
+            ],
+            "errors": []
+          }
+        },
+        "first_stable_after_error": 21,
+        "stable_after_error": 10,
+        "stable_response": {
+          "revision": "stable",
+          "label": "repair"
+        },
+        "pending_at_takeover": "drain/10",
+        "stable_during_drain": 20,
+        "protected_on_stable_in_window": 3,
+        "duplicates_rejected": 11,
+        "release": false
+      },
+      "missing_receipts": [
+        "candidate_ready",
+        "route_effective",
+        "candidate_delivery",
+        "independent_restore"
+      ],
+      "decision": "retain_original",
+      "next_action": "review_existing_endpoint"
     }
   },
   "engine_trial": "hold",
