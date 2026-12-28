@@ -94,6 +94,8 @@ def review():
 
 def verified(run):
     """Use the exact independent receipt, never treat local replay as fresh site authority."""
+    from order_resources import assess
+
     pins = {
         "52215406551": "9019349cb84b9e74b621578513c84d3837163813198ef0dc654179aeb925c4ff",
         "52090489318": "b859b967b399cf7d226f1d01b970380334bf636ea2f35057f14f1f9f1bf95b3e",
@@ -105,11 +107,13 @@ def verified(run):
             "unrecognized receipt")
     expected = json.loads(receipt)
     inputs = {name: (folder / (name+".json")).read_bytes() for name in ("order", "admission")}
-    require(expected.pop("sha256") == {k: sha256(v).hexdigest() for k,v in inputs.items()},
+    hashes = expected.pop("sha256")
+    require(hashes == {k: sha256(v).hexdigest() for k,v in inputs.items()},
             "order/admission changed")
     order = json.loads(inputs["order"])
+    site = json.loads(inputs["admission"])
     require(expected["run"] == run+"-1", "wrong attempt")
-    report = delivery(order, expected["revision"], expected["run"], json.loads(inputs["admission"]))
+    report = delivery(order, expected["revision"], expected["run"], site)
     analysis = None
     if "inference" in expected:
         from inference_receipt import review as review_inference, proposal, review_lanes, recovery_window
@@ -122,8 +126,7 @@ def verified(run):
     machine = order["state_audit"]["machine"]
     return dict(replayed=True, original_delivery=report, live_authority=False, analysis=analysis,
                 receipt_sha256=pins[run], cpu=machine["cpu"], boot=machine["boot"],
-                engine_trial="hold", missing=["pool_history", "usable_link_gbps",
-                "experiment_authorization", "model_profile"])
+                **assess(site, order, report, hashes))
 
 
 def retained(run="52215406551"):
@@ -142,7 +145,8 @@ def decision():
         return dict(run=report["run"], receipt_sha256=item["receipt_sha256"], cpu=item["cpu"],
                     protected_in_budget=report["late"] == 0, alarm_max_ms=report["max_alarm_ms"],
                     ordinary_on_time=usage["on_time_commands"], commands=usage["commands"],
-                    metering_matched=matched, all_lab_deadlines_met=passed)
+                    metering_matched=matched, all_lab_deadlines_met=passed,
+                    next_action=item["resources"]["next_action"])
     a, b = (item["original_delivery"]["inference"] for item in (baseline, candidate))
     checks = dict(model=a["model"] == b["model"],
                   demand=all(a[k] == b[k] for k in ("commands","input_tokens","output_tokens","synthetic_deadline_ms")),
@@ -156,7 +160,8 @@ def decision():
                           concurrent_delivery_demonstrated=new["all_lab_deadlines_met"] and recovery["observed"],
                           evidence_gaps=gaps+["uncontrolled_event_timing", "no_independent_holdout"],
                           speedup_attributable=False, improved_proposer_established=False,
-                          engine_trial=candidate["engine_trial"], missing=candidate["missing"],
+                          resources=candidate["resources"], engine_trial=candidate["engine_trial"],
+                          missing=candidate["missing"],
                           live_authority=False, release=False), indent=2))
 
 

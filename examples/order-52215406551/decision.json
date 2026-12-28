@@ -8,7 +8,8 @@
     "ordinary_on_time": 872,
     "commands": 896,
     "metering_matched": true,
-    "all_lab_deadlines_met": false
+    "all_lab_deadlines_met": false,
+    "next_action": "review_dispatch_delays"
   },
   "candidate": {
     "run": "52215406551-1",
@@ -19,7 +20,8 @@
     "ordinary_on_time": 896,
     "commands": 896,
     "metering_matched": true,
-    "all_lab_deadlines_met": true
+    "all_lab_deadlines_met": true,
+    "next_action": "review_placement_dependencies"
   },
   "matched_conditions": {
     "model": true,
@@ -39,11 +41,235 @@
   ],
   "speedup_attributable": false,
   "improved_proposer_established": false,
+  "resources": {
+    "source": {
+      "evidence": "github-cpu",
+      "run": "52215406551-1",
+      "revision": "ca38fb947cf25537c4ce3af6c327a52bec545cba",
+      "boot": "36fd50079d7d0fa45ffbedf6baf495ff7d06e6bbbfede74fa7ffac5f3fadf854",
+      "sources": {
+        "ray-source": "b03b26af4bcfdb02ccf431b1e0574b4e1805fc9a",
+        "serving-source": "fa951f87b014aa2045694051c9488ce3c5fba8e6"
+      },
+      "sha256": {
+        "order": "207643434e6972036ad518b1740e3e5cbcb7fe56630eb56cb71fa415828227e7",
+        "admission": "4764e8e5bcec62637f574fada307bd7fe1401c505a47e5f36949c5d594e1a23b"
+      }
+    },
+    "contract": {
+      "tenant": "blue",
+      "number": "train-1",
+      "product": "managed",
+      "volume": "disk-B",
+      "device": "cpu-B"
+    },
+    "host": {
+      "cpus": 4,
+      "available_ram": 15766462464,
+      "root_type": "ext4",
+      "available_bytes": 90908897280,
+      "available_inodes": 18407589,
+      "interfaces": {
+        "down": 1,
+        "unknown": 1,
+        "up": 2
+      },
+      "mapping": "unverified",
+      "write_allowed": false
+    },
+    "workload": {
+      "window_ns": 11197960244,
+      "batches": 224,
+      "torch": "2.7.1+cpu",
+      "protected_requests": 8,
+      "alarm_budget_ms": 250.0,
+      "alarm_max_ms": 83.817184,
+      "alarm_late": 0,
+      "inference": {
+        "model": "1e380cc32cc5f49298698675345bb1e3c2299921748d3e3583d67bde419367d0",
+        "batches": 224,
+        "commands": 896,
+        "input_tokens": 3584,
+        "output_tokens": 1792,
+        "p99_ms": {
+          "ttft": 3.062852,
+          "tpot": 1.872082,
+          "request": 4.880528,
+          "queue_to_actor": 1.419538
+        },
+        "synthetic_deadline_ms": 50.0,
+        "on_time_commands": 896,
+        "duplicate_charge": 0,
+        "scope": "local-ray-client"
+      },
+      "command_late": 0,
+      "training_steps": 4,
+      "bill": "matched",
+      "released_epochs": [
+        1,
+        5
+      ],
+      "final_policy": [
+        "v1",
+        1,
+        "auto",
+        5,
+        0
+      ]
+    },
+    "placement": {
+      "logical_capacity": {
+        "CPU": 3.0,
+        "training": 1.0,
+        "online": 1.0
+      },
+      "protected_cpu_slots": 1,
+      "decisions": {
+        "open": {
+          "free": 0,
+          "returning": 0,
+          "spare": 0,
+          "action": "capacity"
+        },
+        "frozen": {
+          "free": 1,
+          "returning": 0,
+          "spare": 0,
+          "action": "hold"
+        },
+        "takeover": {
+          "free": 1,
+          "returning": 0,
+          "spare": 0,
+          "action": "hold"
+        },
+        "telemetry_restored": {
+          "free": 2,
+          "returning": 1,
+          "spare": 0,
+          "action": "hold"
+        },
+        "reviewed": {
+          "free": 2,
+          "returning": 1,
+          "spare": 0,
+          "action": "hold"
+        },
+        "rollback": {
+          "free": 2,
+          "returning": 1,
+          "spare": 0,
+          "action": "capacity"
+        },
+        "resumed": {
+          "free": 1,
+          "returning": 0,
+          "spare": 0,
+          "action": "capacity"
+        },
+        "released": {
+          "free": 2,
+          "returning": 0,
+          "spare": 1,
+          "action": "hold"
+        },
+        "frame-5": {
+          "free": 2,
+          "returning": 0,
+          "spare": 1,
+          "action": "hold"
+        },
+        "frame-6": {
+          "free": 2,
+          "returning": 0,
+          "spare": 1,
+          "action": "candidate"
+        }
+      },
+      "recovery_epochs": [
+        5.0,
+        6.0
+      ],
+      "recovery_span_ns": 522017978,
+      "candidates": [
+        {
+          "at": "frame-6",
+          "tenant": "blue",
+          "service": "assistant",
+          "epoch": 5,
+          "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
+          "replicas": 1,
+          "container_resources": {
+            "requests": {
+              "cpu": "100m",
+              "memory": "64Mi"
+            },
+            "limits": {
+              "cpu": "500m",
+              "memory": "128Mi"
+            }
+          },
+          "auto_apply": false
+        }
+      ],
+      "applied": 0
+    },
+    "trial": {
+      "limits": {
+        "stable_s": 1800,
+        "gap_s": 300,
+        "run_s": 300,
+        "drain_s": 60,
+        "slots": 2,
+        "min_link_gbps": 10,
+        "tolerance_pct": 10
+      },
+      "snapshot": {
+        "at": 103,
+        "pool": null,
+        "chip": "AMD EPYC 9V45 96-Core Processor",
+        "topology": null,
+        "deployment": null,
+        "workload": "8 alarms@250.0ms/896 commands@50.0ms/4 steps",
+        "slots": 3,
+        "reserved": 2,
+        "link_gbps": null,
+        "lease_until": null,
+        "healthy": null,
+        "authorized": null,
+        "isolated": null
+      },
+      "pool_coverage_s": 0,
+      "slot_deficit": 1,
+      "admission": {
+        "mode": "hold",
+        "reason": "inventory",
+        "slots": 0,
+        "drain": false,
+        "auto_promote": false
+      },
+      "evidence": {
+        "site_binding": false,
+        "pool_history": false,
+        "pool_health": false,
+        "usable_link_gbps": false,
+        "experiment_authorization": false,
+        "isolated_lease": false,
+        "command_metering": true,
+        "model_profile": false
+      }
+    },
+    "next_action": "review_placement_dependencies",
+    "read_only": true
+  },
   "engine_trial": "hold",
   "missing": [
+    "site_binding",
     "pool_history",
+    "pool_health",
     "usable_link_gbps",
     "experiment_authorization",
+    "isolated_lease",
     "model_profile"
   ],
   "live_authority": false,

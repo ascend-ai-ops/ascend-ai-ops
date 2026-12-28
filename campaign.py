@@ -2,25 +2,27 @@
 from dataclasses import dataclass, replace
 import json
 from math import isfinite
+from typing import Optional
 
 from optimize import compare, fixture
 
 
 @dataclass(frozen=True)
 class Pool:
+    """A partial observation can veto admission. Unknown inventory stays unknown."""
     at: int
-    pool: str
+    pool: Optional[str]
     chip: str
-    topology: str
-    deployment: str  # model, precision, engine build and layout revision
+    topology: Optional[str]
+    deployment: Optional[str]  # model, precision, engine build and layout revision
     workload: str    # task mix and SLA revision
     slots: int
     reserved: int    # includes serving, training, dedicated and failover capacity
-    link_gbps: int   # usable link capacity after production reservations
-    lease_until: int
-    healthy: bool = True
-    authorized: bool = True
-    isolated: bool = True
+    link_gbps: Optional[int]   # usable link capacity after production reservations
+    lease_until: Optional[int]
+    healthy: Optional[bool] = True
+    authorized: Optional[bool] = True
+    isolated: Optional[bool] = True
 
 
 @dataclass(frozen=True)
@@ -32,6 +34,9 @@ class Trial:
     slots: int = 2
     min_link_gbps: int = 10
     tolerance_pct: int = 10
+
+    def slot_deficit(self, observation):
+        return max(0, self.slots - (observation.slots - observation.reserved))
 
 
 def admit(history, now, trial, active=False):
@@ -57,7 +62,7 @@ def admit(history, now, trial, active=False):
         return result("hold", "telemetry_clock")
     if last.healthy is not True or last.authorized is not True:
         return result("hold", "health_or_permission")
-    if last.isolated is not True or last.slots - last.reserved < trial.slots:
+    if last.isolated is not True or trial.slot_deficit(last):
         return result("schedule", "protected_capacity")
     if last.lease_until - now < trial.run_s + trial.drain_s or last.link_gbps < trial.min_link_gbps:
         return result("schedule", "time_or_bandwidth")
