@@ -79,8 +79,8 @@ class SamplingTest(unittest.TestCase):
 
     def test_no_silent_retarget(self):
         decision = self.plan(1)
-        first = dict(decision=decision,inventory=self.frame,seq=1,start=1,end=2)
-        last = dict(first,seq=2,start=3,end=4)
+        first = dict(decision=decision,inventory=self.frame,seq=1,start=1,end=2,allowed=True,monitor=self.obs)
+        last = dict(first,seq=2,start=3,end=4,monitor=dict(issued=4,scraped=5,at=6))
         self.assertTrue(compatible(first,last))
         self.assertFalse(compatible(first,dict(last,seq=3)))
         self.assertFalse(compatible(first,dict(last,decision=dict(decision,route="west"))))
@@ -110,6 +110,22 @@ class SamplingTest(unittest.TestCase):
 
 
 class WindowArchive(unittest.TestCase):
+    def test_monitor_time_reversal_cancels_reservation(self):
+        import json
+        raw = Path(__file__).with_name("examples").joinpath("window-51307206293.json").read_bytes()
+        window = json.loads(raw)["frames"][0]
+        first,last = window["first"],window["last"]
+        self.assertTrue(compatible(first,last))
+        # Each frame still passes its own scrape and binding checks.
+        monitor = last["monitor"]
+        for field in ("issued","scraped","at"):
+            monitor[field] -= 10
+        for row in monitor["rows"]:
+            row["value"][0] -= 10
+        self.assertEqual(decide(last["seq"],last["inventory"],monitor,ARCHIVE,last["allowed"],
+                                last["end"]-last["start"]),last["decision"])
+        self.assertFalse(compatible(first,last))
+
     def test_cross_domain_transfer(self):
         from window_questions import run
         result = run()

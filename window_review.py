@@ -10,6 +10,10 @@ from path_review import expected
 from restart_review import require, same
 from site_review import ARCHIVE
 
+RUN = "51307206293"
+REV = "60b0f15fe103bdefc52007a6dddf08696be2c099"
+PIN = "cd484334c0bbf85ce6b4fc12e97ad9972754f64ba5c54b13f138bfa14848a259"
+
 SCENES = (
     ("parallel","east","east","dispatch",[200,409],["reserve","arm","served","duplicate"]),
     ("cut","east","west","none",[],["reserve","cancel"]),
@@ -113,6 +117,13 @@ def audit(report,commit,run):
             previous = row[2]
     return dict(samples=22,read_receipts=5,denied=3,duplicates=1,
                 cancelled=4,filesystem_groups=len(set(groups.values())),release=False)
+
+
+def verified_window():
+    raw = Path(__file__).with_name("examples").joinpath(f"window-{RUN}.json").read_bytes()
+    require(sha256(raw).hexdigest()==PIN,"changed test record")
+    report = json.loads(raw)
+    return report,audit(report,REV,RUN)
 
 
 if __name__=="__main__":

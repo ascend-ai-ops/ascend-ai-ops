@@ -32,6 +32,26 @@ def exposition(seq,frame,expected,stress):
     return "\n".join(lines)+"\n"
 
 
+def bound_resources(seq,frame,observed):
+    """Decode a fresh scrape correlated with this discovery frame."""
+    try:
+        start,stamp,at = (observed[k] for k in ("issued","scraped","at"))
+        if not (0<start<stamp<=at and at-start<5):
+            return None
+        rows,tags = [],[]
+        for row in observed["rows"]:
+            if not math.isclose(row["value"][0],at,abs_tol=.002,rel_tol=0):
+                return None
+            if row["metric"]==dict(TARGET,__name__="site_binding"):
+                tags.append(float(row["value"][1]))
+            else:
+                rows.append(row)
+        number,items = decode(rows)
+        return items if number==seq and tags==[binding(seq,frame)] else None
+    except (KeyError,ValueError,IndexError,TypeError,OverflowError):
+        return None
+
+
 def decide(seq,frame,observed,expected,allowed,elapsed):
     held = dict(route=None,streams=0,experiment=False)
     if allowed is not True:
@@ -39,22 +59,8 @@ def decide(seq,frame,observed,expected,allowed,elapsed):
     if (type(elapsed)!=int or not 0<elapsed<TTL or type(frame["age_ms"])!=int or
             not 0<=frame["age_ms"]<=5000):
         return dict(held,reason="expired")
-    try:
-        start,stamp,at = (observed[k] for k in ("issued","scraped","at"))
-        if not (0<start<stamp<=at and at-start<5):
-            return dict(held,reason="telemetry")
-        rows,tags = [],[]
-        for row in observed["rows"]:
-            if not math.isclose(row["value"][0],at,abs_tol=.002,rel_tol=0):
-                return dict(held,reason="telemetry")
-            if row["metric"]==dict(TARGET,__name__="site_binding"):
-                tags.append(float(row["value"][1]))
-            else:
-                rows.append(row)
-        number,items = decode(rows)
-        if number!=seq or tags!=[binding(seq,frame)]:
-            return dict(held,reason="telemetry")
-    except (KeyError,ValueError,IndexError,TypeError,OverflowError):
+    items = bound_resources(seq,frame,observed)
+    if items is None:
         return dict(held,reason="telemetry")
     gate = choose(frame,expected,True)
     options = []
@@ -78,11 +84,18 @@ def decide(seq,frame,observed,expected,allowed,elapsed):
 
 
 def compatible(first,last):
+    """A reservation needs a newer observation on both clocks, each in its own time domain."""
     side = first["decision"]["route"]
     if not side or last["decision"]["route"]!=side or last["seq"]!=first["seq"]+1:
         return False
     def reference(point):
         service = point["inventory"]["services"][side]
         return service["volume"],service["mount"]["group"],service["mount"]["object"]
-    return (reference(first)==reference(last) and first["end"]<last["start"] and
-            last["end"]-first["start"]<2*TTL)
+    try:
+        return (first["allowed"] is last["allowed"] is True
+                and first["monitor"]["at"]<last["monitor"]["issued"]
+                and all(0<p["end"]-p["start"]<TTL for p in (first,last))
+                and first["end"]<last["start"] and last["end"]-first["start"]<2*TTL
+                and reference(first)==reference(last))
+    except (KeyError,TypeError):
+        return False

@@ -434,4 +434,12 @@ def assess(site, order, report, hashes, evidence):
         closeout["billing_review"]["replica_review"] = query
         resources["meter_fork"] = fork
         resources["next_action"] = fork["next_action"]
+    if resources["next_action"] == "review_meter_path":
+        from order_meter_path import review as review_meter_path
+        path, request = review_meter_path(order, resources)
+        fork = resources["meter_fork"]
+        fork["handoff"] = fork.pop("next_action")
+        closeout["billing_review"]["read_request"] = request
+        resources["meter_path"] = path
+        resources["next_action"] = path["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)

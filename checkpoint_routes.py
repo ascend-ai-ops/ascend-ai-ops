@@ -26,11 +26,10 @@ def plan_frame(point, digest, paths):
     return plan
 
 
-def grant_turnover(ledger, seq, previous):
+def grant_turnover(ledger, seq, previous, *, terminal=("cancel", "duplicate", "revoked")):
     """Order endpoint events only within the single-host archive and the same file."""
     marks = [(action, at) for n, action, at in ledger["trace"] if n == seq]
-    require(marks and marks[0][0] == "reserve" and marks[-1][0] in ("cancel", "duplicate", "revoked"),
-            "unresolved checkpoint grant")
+    require(marks and marks[0][0] == "reserve" and marks[-1][0] in terminal, "unresolved read grant")
     prior = None
     if previous:
         frame, mark, recorded = previous

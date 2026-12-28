@@ -5,7 +5,7 @@ from pathlib import Path
 
 from checkpoint_lab import accepts, evaluate, investigate
 from fork_questions import study
-from window_review import audit, ARCHIVE
+from window_review import verified_window, ARCHIVE
 
 ROOT = Path(__file__).with_name("examples")
 FIELDS = ("permission","route_bound","capacity")
@@ -51,11 +51,7 @@ def compare(report,early,late):
 
 def run():
     early,late = freeze()
-    raw = (ROOT/"window-51307206293.json").read_bytes()
-    if sha256(raw).hexdigest()!="cd484334c0bbf85ce6b4fc12e97ad9972754f64ba5c54b13f138bfa14848a259":
-        raise ValueError("changed test record")
-    report = json.loads(raw)
-    audit(report,"60b0f15fe103bdefc52007a6dddf08696be2c099","51307206293")
+    report,_ = verified_window()
     return compare(report,early,late)
 
 
