@@ -1,6 +1,6 @@
 # Ascend AI Ops · 联调与验证记录
 
-[现场准入与订单交付](docs/operator-entry.md)已通过两种跨仓 CPU 链路。最新一次保护告警余量仅 3.055 ms，普通请求按合成门槛有 24 条迟到。执行 `python3 -B operator_entry.py` 复算同机绑定、告警、撤权、人工回退和四步模拟对账。尚无实机引擎试验许可。
+[12 月 28 日现场准入与订单回执](docs/operator-entry.md)通过同机分组演练。896 条命令全部按时，保护告警最慢 83.82 ms。用 `python3 -B operator_entry.py` 核对第 41 批与告警查回窗口。加 `serial` 可追溯上一笔的 24 条迟到。运行器不同，禁止用两笔差值承诺收益。
 
 [回流时的训练槽转交](docs/reentry.md)用 `python3 -B reentry_evidence.py` 核对两机四次回流、七段用时和计量。两机分别提前约 51 和 6 毫秒交付结果，监控确认空闲均变晚。
 

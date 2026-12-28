@@ -141,3 +141,17 @@ def review_lanes(data, report):
                 overlap_observed=any(overlap.values()),
                 ordinary_late=usage["commands"]-usage["on_time_commands"],
                 release=False)
+
+
+def recovery_window(data, report):
+    """After journal/usage audits, distinguish full client deliveries from partial overlaps."""
+    events = data["dispatch"]["events"]
+    start, = [e["at"] for e in events if e["phase"] == "other_free" and e["outcome"] == "completed"]
+    end, = [e["at"] for e in events if e["phase"] == "other_free" and e["outcome"] == "resolved"]
+    # 'at' records the operation clock, not a disk flush or process exit timestamp.
+    full = [row[0] for row in data["api"] if start <= row[2] and row[6] <= end]
+    require(set(full) <= set(report["lanes"]["completed_while_confirming"]["other_free"]),
+            "wrong confirmation interval")
+    meets_lab = report["lab_accepted"] and report["lanes"]["ordinary_late"] == 0
+    return dict(finish_to_lookup_ns=end-start, complete_batches=full,
+                observed=bool(full), all_on_time=meets_lab, release=False)

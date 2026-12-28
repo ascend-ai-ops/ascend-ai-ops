@@ -92,9 +92,10 @@ def review():
     require(report["lab_accepted"], "protection deadline missed")
 
 
-def retained(run="52092437509"):
+def retained(run="52215406551"):
     """Use the exact independent receipt, never treat local replay as fresh site authority."""
     pins = {
+        "52215406551": "9019349cb84b9e74b621578513c84d3837163813198ef0dc654179aeb925c4ff",
         "52090489318": "b859b967b399cf7d226f1d01b970380334bf636ea2f35057f14f1f9f1bf95b3e",
         "52092437509": "38f82ed050a6934b6da7ace35ab59267e37f167c4e0f9c6c20d2e61377e81dd3",
     }
@@ -117,6 +118,9 @@ def retained(run="52092437509"):
             from inference_receipt import review_lanes
             report["lanes"] = review_lanes(order, report)
         analysis = proposal(order, report)
+    if "lanes" in expected:
+        from inference_receipt import recovery_window
+        analysis["recovery"] = recovery_window(order, report)
     require(report == expected and report["lab_accepted"], "receipt differs from independent review")
     print(json.dumps(dict(replayed=True, original_delivery=report, live_authority=False, analysis=analysis,
                           engine_trial="hold", missing=["pool_history", "usable_link_gbps",
@@ -132,8 +136,9 @@ def replay():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] not in ([], ["run"], ["review"], ["first"], ["legacy"]):
-        raise SystemExit("usage: operator_entry.py [run|review|first|legacy]")
+    if sys.argv[1:] not in ([], ["run"], ["review"], ["serial"], ["first"], ["legacy"]):
+        raise SystemExit("usage: operator_entry.py [run|review|serial|first|legacy]")
     commands = {"run": collect, "review": review, "legacy": replay,
+                "serial": lambda: retained("52092437509"),
                 "first": lambda: retained("52090489318"), "replay": retained}
     commands[sys.argv[1] if len(sys.argv)>1 else "replay"]()

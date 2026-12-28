@@ -1,0 +1,67 @@
+{
+  "evidence": "github-cpu",
+  "run": "52215406551-1",
+  "revision": "ca38fb947cf25537c4ce3af6c327a52bec545cba",
+  "site_bound": true,
+  "order": "train-1",
+  "max_alarm_ms": 83.817184,
+  "late": 0,
+  "billed_steps": 4,
+  "synthetic_bill": "matched",
+  "policy_path": [
+    "open",
+    "frozen",
+    "takeover",
+    "telemetry_restored",
+    "reviewed",
+    "rollback",
+    "resumed"
+  ],
+  "final_policy": [
+    "v1",
+    1,
+    "auto",
+    5,
+    0
+  ],
+  "api_p95_ms": 4.612466,
+  "placement_candidates": 1,
+  "applied": 0,
+  "release": false,
+  "lab_accepted": true,
+  "inference": {
+    "model": "1e380cc32cc5f49298698675345bb1e3c2299921748d3e3583d67bde419367d0",
+    "batches": 224,
+    "commands": 896,
+    "input_tokens": 3584,
+    "output_tokens": 1792,
+    "p99_ms": {
+      "ttft": 3.062852,
+      "tpot": 1.872082,
+      "request": 4.880528,
+      "queue_to_actor": 1.419538
+    },
+    "synthetic_deadline_ms": 50.0,
+    "on_time_commands": 896,
+    "duplicate_charge": 0,
+    "scope": "local-ray-client"
+  },
+  "lanes": {
+    "shared_actor": true,
+    "completed_while_confirming": {
+      "busy": [],
+      "other_free": [
+        41
+      ],
+      "moving": [],
+      "resumed": []
+    },
+    "overlap_observed": true,
+    "ordinary_late": 0,
+    "release": false
+  },
+  "sha256": {
+    "order": "207643434e6972036ad518b1740e3e5cbcb7fe56630eb56cb71fa415828227e7",
+    "admission": "4764e8e5bcec62637f574fada307bd7fe1401c505a47e5f36949c5d594e1a23b"
+  }
+}
