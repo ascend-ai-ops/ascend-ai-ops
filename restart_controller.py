@@ -49,18 +49,40 @@ def recover(c,address):
         flush(c,address,lambda label:pause(len(entries)-1,label))
 
 
+def assignment_action(catalog, assigned, dispatched, active, holds):
+    """Single-order decision after reconciling cataloged attempts, before any new issue."""
+    if any(type(n) is not int or n < 0 for n in (catalog, assigned, dispatched, active, holds)):
+        return "hold"
+    if assigned == dispatched == catalog and active == holds == 0:
+        return "request_grants"
+    if assigned == catalog + 1 and active == holds == 1:
+        if dispatched == catalog:
+            return "reuse_assignment"
+        if dispatched == assigned:
+            return "lookup_result"
+    return "hold"
+
+
 def next_grant(c,owner,index):
     # A restart may find durable assignments without any checkpoint row.
     with c.pool.transaction():
+        counts = c.db.execute("""SELECT (SELECT count(*) FROM attempts), count(*),
+            count(*) FILTER (WHERE dispatched=1), (SELECT count(*) FROM leases WHERE closed IS NULL),
+            (SELECT count(*) FROM holds WHERE drained=0) FROM assignments""").fetchone()
+        action = assignment_action(*counts)
+        if counts[0] != index or action == "hold":
+            raise PermissionError("unresolved training or storage allocation")
         existing = c.db.execute("""SELECT l.owner,l.token,h.token,h.epoch,h.version,t.dispatched
             FROM assignments t JOIN leases l ON t.lease=l.token JOIN holds h ON t.hold=h.token
             WHERE t.n=?""",(index,)).fetchone()
+        if (existing is None) != (action == "request_grants"):
+            raise PermissionError("missing or inconsistent assignment")
         if existing:
             g = Grant(*existing[:5])
-            if g.owner!=owner:
-                raise PermissionError("worker replaced before resolution")
+            if g.owner!=owner or existing[5] != int(action == "lookup_result"):
+                raise PermissionError("worker or dispatch changed before resolution")
             c.check(g)
-            return g,bool(existing[5])
+            return g,action == "lookup_result"
 
     # Restore the simulated operator approval only at the prescribed lab gate.
     if c.desk.snapshot(SCOPE)[2]=="manual":

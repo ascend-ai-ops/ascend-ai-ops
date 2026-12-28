@@ -410,4 +410,12 @@ def assess(site, order, report, hashes, evidence):
         closeout["storage_review"] = storage
         resources["checkpoint_publication"] = publication
         resources["next_action"] = publication["next_action"]
+    if resources["next_action"] == "review_publication_restart":
+        from publication_restart import review as review_controller
+        controller, queries = review_controller(order, resources)
+        publication = resources["checkpoint_publication"]
+        publication["handoff"] = publication.pop("next_action")
+        closeout["billing_review"]["publication_queries"] = queries
+        resources["publication_restart"] = controller
+        resources["next_action"] = controller["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)
