@@ -4,7 +4,7 @@ from dataclasses import asdict
 from alarm_review import require
 from campaign import Pool, Trial, admit
 from order_planning import stable
-from planning_review import identity
+from placement_handoff import review as review_candidate
 from pool_review import LIMIT, RESOURCES
 
 # The pinned ascend-serving lab policy retains one logical CPU for failover.
@@ -12,7 +12,7 @@ from pool_review import LIMIT, RESOURCES
 PROTECTED_CPU_SLOTS = 1
 
 
-def placement(order, report):
+def placement(site, order, report):
     points = order["planning"]["readings"]
     rows = order["planning"]["track"]
     decisions, candidates = {}, []
@@ -33,12 +33,7 @@ def placement(order, report):
         require(action == recorded and confirmed == row["steady"], "placement replay mismatch")
         decisions[row["name"]] = dict(free=free, returning=row["returning"], spare=spare, action=action)
         if action == "candidate":
-            deployment, = [obj["spec"] for obj in plan["objects"] if obj["kind"] == "Deployment"]
-            container, = deployment["template"]["spec"]["containers"]
-            candidates.append(dict(at=row["name"], tenant=plan["tenant"], service=plan["service"],
-                                   epoch=plan["epoch"], plan_sha256=identity(plan),
-                                   replicas=deployment["replicas"], container_resources=container["resources"],
-                                   auto_apply=plan["auto_apply"]))
+            candidates.append(review_candidate(site, order, report, row["name"]))
     require(len(candidates) == report["placement_candidates"], "candidate count")
     return dict(logical_capacity=dict(zip(RESOURCES, order["capacity"])),
                 protected_cpu_slots=PROTECTED_CPU_SLOTS, decisions=decisions,
@@ -109,24 +104,33 @@ def trial_review(point, load, profile, *, history=()):
 
 def assess(site, order, report, hashes):
     """Join only after the original receipt, site and order have passed audit."""
-    schedule = placement(order, report)
+    schedule = placement(site, order, report)
+    candidate, = schedule["candidates"]
     load = workload(order, report)
     point = pool_snapshot(site, order, load, schedule)
     trial = trial_review(point, load, order["state_audit"]["machine"].get("model_profile"))
     missing = [name for name, present in trial["evidence"].items() if not present]
     mode = "hold" if missing else trial["admission"]["mode"]
+    contract = order["order"]["contract"]
+    pending = [dict(request=request, version=version, epoch=epoch, status=status)
+               for tenant, project, request, version, epoch, status, _ in order["order"]["intents"]
+               if tenant == contract["tenant"] and project == contract["number"] and status != "confirmed"]
     if load["command_late"] is None:
         action = "review_command_metering"
     elif load["command_late"] or load["alarm_late"]:
         action = "review_dispatch_delays"
-    elif mode != "experiment":
-        action = "review_placement_dependencies"
+    elif candidate["retained_service"] != "on_time":
+        action = "review_service_continuity"
+    elif pending:
+        action = "review_pending_tool_intents"
+    elif candidate["dependencies"]["deployment"] == "hold":
+        action = "review_site_bindings"
     else:
         action = "review_trial_admission"
     source = dict(evidence=report["evidence"], run=report["run"], revision=report["revision"],
                   boot=site["boot"], sources=site["sources"], sha256=hashes)
     host = {key: site[key] for key in ("cpus", "available_ram", "root_type", "available_bytes",
                                       "available_inodes", "interfaces", "mapping", "write_allowed")}
-    resources = dict(source=source, contract=order["order"]["contract"], host=host,
-                     workload=load, placement=schedule, trial=trial, next_action=action, read_only=True)
+    resources = dict(source=source, contract=contract, host=host, workload=load, placement=schedule,
+                     trial=trial, pending_tool_intents=pending, next_action=action, read_only=True)
     return dict(resources=resources, engine_trial=mode, missing=missing)

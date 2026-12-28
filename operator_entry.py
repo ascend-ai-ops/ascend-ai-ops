@@ -139,6 +139,7 @@ def decision():
     def outcome(item):
         report = item["original_delivery"]
         usage = report["inference"]
+        plan, = item["resources"]["placement"]["candidates"]
         matched = report["synthetic_bill"] == "matched" and not usage["duplicate_charge"]
         passed = (report["lab_accepted"] and report["late"] == 0 and matched
                   and usage["on_time_commands"] == usage["commands"])
@@ -146,6 +147,7 @@ def decision():
                     protected_in_budget=report["late"] == 0, alarm_max_ms=report["max_alarm_ms"],
                     ordinary_on_time=usage["on_time_commands"], commands=usage["commands"],
                     metering_matched=matched, all_lab_deadlines_met=passed,
+                    deployment=plan["dependencies"]["deployment"], plan_sha256=plan["plan_sha256"],
                     next_action=item["resources"]["next_action"])
     a, b = (item["original_delivery"]["inference"] for item in (baseline, candidate))
     checks = dict(model=a["model"] == b["model"],

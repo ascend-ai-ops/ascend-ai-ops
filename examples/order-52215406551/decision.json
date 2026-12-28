@@ -9,6 +9,8 @@
     "commands": 896,
     "metering_matched": true,
     "all_lab_deadlines_met": false,
+    "deployment": "hold",
+    "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
     "next_action": "review_dispatch_delays"
   },
   "candidate": {
@@ -21,7 +23,9 @@
     "commands": 896,
     "metering_matched": true,
     "all_lab_deadlines_met": true,
-    "next_action": "review_placement_dependencies"
+    "deployment": "hold",
+    "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
+    "next_action": "review_pending_tool_intents"
   },
   "matched_conditions": {
     "model": true,
@@ -198,6 +202,15 @@
           "service": "assistant",
           "epoch": 5,
           "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
+          "run": "52215406551-1",
+          "order": "train-1",
+          "decided_ns": 103778630668,
+          "same_digest_snapshot_only": [
+            "rollback",
+            "released",
+            "frame-5",
+            "frame-6"
+          ],
           "replicas": 1,
           "container_resources": {
             "requests": {
@@ -209,7 +222,78 @@
               "memory": "128Mi"
             }
           },
-          "auto_apply": false
+          "declared_route": {
+            "namespace": "serving-lab",
+            "service_type": "ClusterIP",
+            "port": 8000,
+            "deployment": "assistant-stable",
+            "selector": {
+              "app": "assistant",
+              "revision": "stable"
+            },
+            "container": "engine",
+            "image": "ops-fixture:ci",
+            "target_port": 8000,
+            "readiness_path": "/health"
+          },
+          "node_selector": {
+            "kubernetes.io/os": "linux"
+          },
+          "volume_mounts": [],
+          "auto_apply": false,
+          "dependencies": {
+            "deployment": "hold",
+            "blockers": [
+              "node_binding",
+              "device_binding",
+              "network_element_path",
+              "usable_link_gbps",
+              "deployment_permission"
+            ],
+            "apply": false,
+            "compute": {
+              "training_device": "cpu-B",
+              "cpu": "AMD EPYC 9V45 96-Core Processor",
+              "training_leases_released": true,
+              "unverified": [
+                "node_binding",
+                "device_binding"
+              ]
+            },
+            "network": {
+              "host_interfaces_up": 2,
+              "unverified": [
+                "network_element_path",
+                "usable_link_gbps"
+              ]
+            },
+            "storage": {
+              "training_volume": "disk-B",
+              "root_block_link": true,
+              "root_type": "ext4",
+              "unverified": [
+                "volume_binding",
+                "mount_binding"
+              ]
+            }
+          },
+          "retained_service": "on_time",
+          "retained_delivery": {
+            "path": "local-ray-client",
+            "actor": "174",
+            "batches": [
+              220,
+              221,
+              222,
+              223
+            ],
+            "commands": 16,
+            "on_time": 16,
+            "input_tokens": 64,
+            "output_tokens": 32,
+            "max_latency_ns": 3601673,
+            "last_receipt_ns": 103934347568
+          }
         }
       ],
       "applied": 0
@@ -259,7 +343,15 @@
         "model_profile": false
       }
     },
-    "next_action": "review_placement_dependencies",
+    "pending_tool_intents": [
+      {
+        "request": "repair",
+        "version": "v1",
+        "epoch": 1,
+        "status": "queued"
+      }
+    ],
+    "next_action": "review_pending_tool_intents",
     "read_only": true
   },
   "engine_trial": "hold",
