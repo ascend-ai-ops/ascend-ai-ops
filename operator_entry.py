@@ -162,6 +162,7 @@ def decision():
                     resource_closeout=item["resources"]["resource_closeout"]["status"],
                     all_tool_requests_confirmed=item["resources"]["tool_review"]["all_confirmed"],
                     deployment=plan["dependencies"]["deployment"], plan_sha256=plan["plan_sha256"],
+                    engine_recommendation=item["resources"].get("engine_comparison", {}).get("recommendation", "defer"),
                     next_action=item["resources"]["next_action"])
     a, b = (item["original_delivery"]["inference"] for item in (baseline, candidate))
     checks = dict(model=a["model"] == b["model"],

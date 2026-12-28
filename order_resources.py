@@ -164,6 +164,7 @@ def assess(site, order, report, hashes, evidence):
     tools, pending = review_tools(order, report)
     # A reconciled reversal remains evidence, not an outstanding action.
     adjustments = [training["adjustment"]["original_event"]]
+    comparison = None
     if load["command_late"] is None:
         action = "review_command_metering"
     elif load["command_late"] or load["alarm_late"]:
@@ -171,7 +172,9 @@ def assess(site, order, report, hashes, evidence):
     elif candidate["retained_service"] != "on_time" or service["status"] != "on_time":
         action = "review_service_continuity"
     elif "model_profile" in missing:
-        action = "review_engine_comparability"
+        from order_engine import review as review_engines
+        comparison = review_engines(order, report, point.deployment)
+        action = comparison["next_action"]
     elif closeout["status"] != "matched" or candidate["dependencies"]["deployment"] == "hold":
         action = "await_site_receipts"
     else:
@@ -185,4 +188,6 @@ def assess(site, order, report, hashes, evidence):
                      training_review=training, reversed_training_events=adjustments, resource_closeout=closeout,
                      fallback_dispatch=fallback, training_service=service,
                      next_action=action, read_only=True)
+    if comparison is not None:
+        resources["engine_comparison"] = comparison
     return dict(resources=resources, engine_trial=mode, missing=missing)

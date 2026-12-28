@@ -16,6 +16,7 @@
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
+    "engine_recommendation": "defer",
     "next_action": "review_dispatch_delays"
   },
   "candidate": {
@@ -35,7 +36,8 @@
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
-    "next_action": "review_engine_comparability"
+    "engine_recommendation": "keep_current",
+    "next_action": "review_order_work_bounds"
   },
   "matched_conditions": {
     "model": true,
@@ -782,8 +784,211 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_engine_comparability",
-    "read_only": true
+    "next_action": "review_order_work_bounds",
+    "read_only": true,
+    "engine_comparison": {
+      "order": {
+        "run": "52215406551-1",
+        "model": "1e380cc32cc5f49298698675345bb1e3c2299921748d3e3583d67bde419367d0",
+        "torch": "2.7.1+cpu",
+        "boot": "36fd50079d7d0fa45ffbedf6baf495ff7d06e6bbbfede74fa7ffac5f3fadf854",
+        "batch": 4,
+        "input_tokens": 4,
+        "output_tokens": 2,
+        "returns_per_batch": 2,
+        "deadline_ms": 50.0,
+        "endpoint": "client_last_token",
+        "deployment": null
+      },
+      "reference": {
+        "run": "51371314282",
+        "revision": "b640b640e1bb7e581a5182320ef0242a9b0dae28",
+        "sha256": "a5c4ebc327619ebc7ad371d08edc1b6b094d0b5ca678a9dd63e6edb617157ed0",
+        "sites": {
+          "a": {
+            "boot": null,
+            "deployment": null
+          },
+          "b": {
+            "boot": null,
+            "deployment": null
+          }
+        },
+        "runtime": {
+          "torch": "2.7.1+cpu",
+          "ray": "2.56.0",
+          "ort": "1.22.1"
+        },
+        "input_tokens": 4,
+        "output_tokens": 2,
+        "widths": [
+          64,
+          128
+        ],
+        "returns_per_batch": 1,
+        "endpoint": "worker_complete",
+        "deadline_ms": 25,
+        "versions": {
+          "decoder": {
+            "weights": "8d875937ef04bf07aade47471bfa63d080ed1780480ced67467687a63b46d06c",
+            "graphs": {
+              "64": "607c019091c3a4fcc4552fd2a792005991d540138ffda7e0576647159065081f",
+              "128": "fe96917ba8f74fd7340a13daa5907f88b7b353b0cba9710beb398497e5d48a32"
+            }
+          },
+          "joint": {
+            "weights": "9f89592546c2ec7f3576b64e90948a1f655565c264cded7bc5874d532ac1acab",
+            "graphs": {
+              "64": "45031414256a0f2ba2d70ea6578e10a595279e57dfec1ec35153d96796fbd7f3",
+              "128": "2e275421761bb428efbf1143ee83758f8eb6ca979b8dfe4d7120f3e2009c0c97"
+            }
+          }
+        },
+        "cells": {
+          "decoder-torch": {
+            "model": "decoder",
+            "backend": "torch",
+            "output_sha256": "4f224c87b235684e2c0ac07056fd62ce0ce5c5bce74c1f810db735833bd4416e",
+            "sampled_windows": {
+              "a": 8,
+              "b": 8
+            },
+            "ordinary_late_batches": {
+              "a": {
+                "paced": 0,
+                "burst": 85
+              },
+              "b": {
+                "paced": 17,
+                "burst": 15
+              }
+            },
+            "disposition": "control"
+          },
+          "decoder-ort": {
+            "model": "decoder",
+            "backend": "ort",
+            "output_sha256": "4f224c87b235684e2c0ac07056fd62ce0ce5c5bce74c1f810db735833bd4416e",
+            "sampled_windows": {
+              "a": 8,
+              "b": 8
+            },
+            "ordinary_late_batches": {
+              "a": {
+                "paced": 0,
+                "burst": 0
+              },
+              "b": {
+                "paced": 0,
+                "burst": 0
+              }
+            },
+            "disposition": "review"
+          },
+          "joint-torch": {
+            "model": "joint",
+            "backend": "torch",
+            "output_sha256": "4f224c87b235684e2c0ac07056fd62ce0ce5c5bce74c1f810db735833bd4416e",
+            "sampled_windows": {
+              "a": 8,
+              "b": 8
+            },
+            "ordinary_late_batches": {
+              "a": {
+                "paced": 0,
+                "burst": 0
+              },
+              "b": {
+                "paced": 0,
+                "burst": 0
+              }
+            },
+            "disposition": "control"
+          },
+          "joint-ort": {
+            "model": "joint",
+            "backend": "ort",
+            "output_sha256": "4f224c87b235684e2c0ac07056fd62ce0ce5c5bce74c1f810db735833bd4416e",
+            "sampled_windows": {
+              "a": 8,
+              "b": 8
+            },
+            "ordinary_late_batches": {
+              "a": {
+                "paced": 0,
+                "burst": 0
+              },
+              "b": {
+                "paced": 0,
+                "burst": 0
+              }
+            },
+            "disposition": "reject"
+          }
+        },
+        "switches": {
+          "decoder": {
+            "status": "reject",
+            "reasons": [
+              "b/burst/service"
+            ],
+            "restore": "decoder-torch"
+          },
+          "joint": {
+            "status": "reject",
+            "reasons": [
+              "no strict gain"
+            ],
+            "restore": "joint-torch"
+          }
+        },
+        "release": false
+      },
+      "group_commands": 64,
+      "complete_groups": 14,
+      "ungrouped_commands": 0,
+      "output_digests": {
+        "4f224c87b235684e2c0ac07056fd62ce0ce5c5bce74c1f810db735833bd4416e": 14
+      },
+      "paths": {
+        "decoder-torch": {
+          "matching_groups": 14,
+          "fingerprint_match": false
+        },
+        "decoder-ort": {
+          "matching_groups": 14,
+          "fingerprint_match": false
+        },
+        "joint-torch": {
+          "matching_groups": 14,
+          "fingerprint_match": false
+        },
+        "joint-ort": {
+          "matching_groups": 14,
+          "fingerprint_match": false
+        }
+      },
+      "output_matches": [
+        "decoder-torch",
+        "decoder-ort",
+        "joint-torch",
+        "joint-ort"
+      ],
+      "performance_checks": {
+        "input_tokens": true,
+        "output_tokens": true,
+        "returns_per_batch": false,
+        "endpoint": false,
+        "deadline_ms": false,
+        "batch": false,
+        "torch": true,
+        "boot": null,
+        "deployment": null
+      },
+      "comparable_paths": [],
+      "next_action": "review_order_work_bounds",
+      "recommendation": "keep_current"
+    }
   },
   "engine_trial": "hold",
   "missing": [
