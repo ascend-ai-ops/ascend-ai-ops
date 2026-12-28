@@ -1,0 +1,29 @@
+--- a/vllm_ascend/ops/triton/fused_gdn_gating.py
++++ b/vllm_ascend/ops/triton/fused_gdn_gating.py
+@@ -74,10 +74,18 @@
+     num_cores = get_vectorcore_num()
+-
+-    BLK_HEADS = 8
+-
+-    progs = num_cores
+-    row_per_core = triton.cdiv(batch, progs)
+-    BLK_BATCHES = 64
+-    ROW_ITER = triton.cdiv(row_per_core, BLK_BATCHES)
+-
++
++    # A short 32-head prefill otherwise gives only program 0 valid rows.
++    # Keep a full contiguous row in each tile and let the existing mask
++    # handle a partial last tile. Stay within one wave of vector cores.
++    if seq_len == 1 and num_heads == 32 and 0 < batch <= min(64, 8 * num_cores):
++        BLK_HEADS = 32
++        BLK_BATCHES = 8
++        progs = triton.cdiv(batch, BLK_BATCHES)
++        ROW_ITER = 1
++    else:
++        BLK_HEADS = 8
++        BLK_BATCHES = 64
++        progs = num_cores
++        row_per_core = triton.cdiv(batch, progs)
++        ROW_ITER = triton.cdiv(row_per_core, BLK_BATCHES)
++
+     output_shape = (1, batch, num_heads)

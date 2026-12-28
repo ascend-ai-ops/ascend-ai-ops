@@ -1,0 +1,37 @@
+{
+  "tilelang": {
+    "repo": "tile-ai/tilelang-ascend",
+    "rev": "d1c87a487f6075b1299dcbc7c4864b23ef76630e",
+    "sha256": {
+      "LICENSE": "bfd7d57808112905dce724b04e7b3bebb823d3e74737d5d83e9194464015017b",
+      "examples/xllm_kernels/fused_gdn_gating.py": "c05b81a205eaa3aed29205c93851afd0402b03558b43861a07fd7e0e5d8bfadf",
+      "src/tl_templates/ascend/common.h": "0bb85334d59b6ab80217c5d5628b7344425448ae38a2404d1dd853be6d4068f2"
+    }
+  },
+  "triton": {
+    "repo": "triton-lang/triton-ascend",
+    "rev": "89e4bfea95e050244baa9240811e497c7df1461b",
+    "sha256": {
+      "LICENSE": "4c4e9e91d43be2b3ec01b4dc4d7b810aa43c7bca960e555f817b054ddd283ada",
+      "python/src/specialize.cc": "de3c159654944aa847d161b677a2aeec5528bb181919fd27ab8e063e69b551a9",
+      "python/triton/_utils.py": "631df86cecf90a5fbf2103b2d1d3d0f0bdc5fc68d7e571df9a76e3ae979d936e",
+      "python/triton/backends/compiler.py": "c5d3403b88b5bb728f8ac78c55163198e418430f126c842892c68cb4b6baaa78",
+      "python/triton/runtime/jit.py": "0b70358d901afd70937a344a7811e4a2bcd10edca8a7c241e47842dc9ac660c8",
+      "third_party/ascend/backend/block_batching.py": "ac4ce2041c3aa0304880cb7b91cfd74e09ab175b0804e9ee036f41aba9b3b444",
+      "third_party/ascend/backend/compiler.py": "406f0a65269bb5ede8f3d9fbaf1fd727e77e6e621f3199ff8ccde91c6cfaf8d0",
+      "third_party/ascend/backend/launcher_src/launcher_abi.h": "755c28600aa648aca325b6052cfb115701a0145cce2c8988de6dbf9642dc578e",
+      "third_party/ascend/backend/launcher_src/launcher_args.h": "c2d87cf4eb718d91c6ddabb79a4f54365a734d23900a513240452366484eb51f",
+      "third_party/ascend/backend/launcher_src/launcher_runtime.cpp": "04064c11c99f279ec6dd312b6a715ab302e0a72570e5f0607a8376d709a8695c",
+      "third_party/ascend/backend/reuse/config.py": "3b45c0f59d1c5b80a38e3ebbb26061fad8d2d1eb2c598d35af68d659f644b8fb",
+      "third_party/ascend/backend/utils.py": "3127ddb5adfd610c585e310c86517e2ba6d4dd9860c2f618995aed7ab7d20aa3",
+      "third_party/ascend/patch/triton-ascend-3.6.0.patch": "5680f0f7be4530ebb7f5dd5e6992efc404218b4bb7cf657712af489ad190a53f"
+    }
+  },
+  "vllm": {
+    "repo": "vllm-project/vllm-ascend",
+    "rev": "5275f4bf77327d27259ec55a613039cce1b95772",
+    "sha256": {
+      "vllm_ascend/ops/triton/fused_gdn_gating.py": "d991ae9dba15a4b5176a42be70dad6033eff67cd30a072c01b0af406a54b264b"
+    }
+  }
+}

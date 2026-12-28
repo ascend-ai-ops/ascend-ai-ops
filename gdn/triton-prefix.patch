@@ -1,0 +1,79 @@
+--- a/python/src/specialize.cc
++++ b/python/src/specialize.cc
+@@ -570,7 +570,35 @@
+   return PyTuple_Pack(2, type.ptr(), key.ptr());
+ }
+-
++
++// The Ascend warm binder has already fixed the parameter order, constness
++// and an alignment-independent native specialization. Keep no live tensors.
++// The launcher still resolves and validates every current data_ptr.
++PyObject *match_tensor_prefix(PyObject *, PyObject *const *args,
++                              Py_ssize_t nargs) {
++  if (nargs != 2 || !PyTuple_CheckExact(args[0]) ||
++      !PyTuple_CheckExact(args[1])) {
++    PyErr_SetString(PyExc_TypeError, "expected positional args and dtypes");
++    return nullptr;
++  }
++  const auto n = PyTuple_GET_SIZE(args[1]);
++  if (!init_called || !torch_tensor_cls || n > PyTuple_GET_SIZE(args[0]))
++    Py_RETURN_FALSE;
++  for (Py_ssize_t i = 0; i < n; ++i) {
++    auto *arg = PyTuple_GET_ITEM(args[0], i);
++    if (Py_TYPE(arg) != reinterpret_cast<PyTypeObject *>(torch_tensor_cls))
++      Py_RETURN_FALSE;
++    auto dtype = from_new_ref(PyObject_GetAttr(arg, dtype_attr));
++    if (!dtype)
++      return nullptr;
++    if (dtype.ptr() != PyTuple_GET_ITEM(args[1], i))
++      Py_RETURN_FALSE;
++  }
++  Py_RETURN_TRUE;
++}
++
+ static PyMethodDef module_methods[] = {
++    {"native_match_tensor_prefix", (PyCFunction)match_tensor_prefix,
++     METH_FASTCALL, nullptr},
+     {"native_specialize_impl", (PyCFunction)specialize_impl, METH_FASTCALL,
+      nullptr},
+     {nullptr, nullptr, 0, nullptr} // sentinel
+--- a/third_party/ascend/backend/block_batching.py
++++ b/third_party/ascend/backend/block_batching.py
+@@ -330,6 +330,21 @@
+         else:
+             return None
+-
++
++    # Only batch an ordinary, positional Tensor prefix. Descriptors,
++    # subclasses, alignment keys and custom backend decisions stay generic.
++    from triton._C import libtriton
++    match = getattr(libtriton, "native_match_tensor_prefix", None)
++    dtypes = ()
++    if match is not None and not alignment and backend.supports_native_tensor_specialization is True:
++        prefix = []
++        for value, (kind, _, flags, expected) in zip(args, rules):
++            if kind is not Tensor or flags is None or flags[2] or expected[1] not in ("", None):
++                break
++            prefix.append(value.dtype)
++        if len(prefix) >= 2:
++            dtypes = tuple(prefix)
++            rules = rules[len(dtypes):]
++
+     names = (*supplied, *defaults)
+     positions = tuple(names.index(name) for name in bound)
+     select = itemgetter(*positions) if len(positions) > 1 else None
+@@ -343,7 +358,13 @@
+                 or warned and not warned.issubset(utils._WARNED_DEPRECATED_NPU_OPTIONS)):
+             return None
+         values = args + tuple(kwargs.values())
+-        for value, (kind, previous, flags, expected) in zip(values, rules):
++        if dtypes:
++            if backend.supports_native_tensor_specialization is not True or not match(args, dtypes):
++                return None
++            remaining = values[len(dtypes):]
++        else:
++            remaining = values
++        for value, (kind, previous, flags, expected) in zip(remaining, rules):
+             if type(value) is not kind:
+                 return None
+             if value is previous:

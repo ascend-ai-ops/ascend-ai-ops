@@ -1,0 +1,26 @@
+--- a/src/tl_templates/ascend/common.h
++++ b/src/tl_templates/ascend/common.h
+@@ -534,8 +534,22 @@
+   uint64_t srcOffset = 0;
+   while (remaining > 0) {
+     uint32_t rows = remaining > MAX_DMA_ROWS ? MAX_DMA_ROWS : remaining;
++    // Fold only complete, contiguous, byte-addressable tiles. A flat
++    // tile under the same conservative 65535-byte cap as UB->GM has
++    // at most 2047 aligned rows, so it cannot span two DMA batches.
++    constexpr uint64_t rowBytes = EleNumToBytes<T>(dstN);
++    uint32_t blockCount = rows;
++    uint32_t burstLen = blockLen;
++    if constexpr (dstM > 1 && dstN > 0 && ElementSizeBits<T>() >= 8 &&
++                  rowBytes % 32 == 0 && rowBytes <= 65535 / dstM) {
++      const bool flat =
++          maskShapeM == dstM && maskShapeN == dstN && realSrcN == dstN;
++      blockCount = flat ? 1 : rows;
++      burstLen = flat ? static_cast<uint32_t>(rowBytes * dstM) : blockLen;
++    }
+     AscendC::DataCopyExtParams dataCopyParams(
+-        rows, blockLen, EleNumToBytes<T>(realSrcN - maskShapeN), dstStride, 0);
++        blockCount, burstLen, EleNumToBytes<T>(realSrcN - maskShapeN),
++        dstStride, 0);
+     AscendC::DataCopyPad(dstTensor[dstOffset], srcTensor[srcOffset],
+                          dataCopyParams, padParams);
+     dstOffset += static_cast<uint64_t>(rows) * dstRowElements;
