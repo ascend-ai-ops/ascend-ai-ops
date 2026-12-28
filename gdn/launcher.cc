@@ -22,7 +22,7 @@ using namespace triton::ascend;
 using Gate = int32_t (*)(float *, float *, float *, float *, float *, float *);
 using Addresses = std::array<void *, 6>;
 
-// Preserve the three constexpr positions in the input signature. ArgLayout
+// Preserve the four constexpr positions in the input signature. ArgLayout
 // omits them from the packed slots, including the gap before ROW_ITER.
 constexpr TritonNpuArgTypeV1 types[] = {
     {TRITON_NPU_POINTER, -1}, {TRITON_NPU_POINTER, -1},
@@ -32,7 +32,7 @@ constexpr TritonNpuArgTypeV1 types[] = {
     {TRITON_NPU_I32, -1},     {TRITON_NPU_F32, -1},
     {TRITON_NPU_F32, -1},     {TRITON_NPU_CONSTEXPR, -1},
     {TRITON_NPU_CONSTEXPR, -1}, {TRITON_NPU_CONSTEXPR, -1},
-    {TRITON_NPU_I32, -1}};
+    {TRITON_NPU_I32, -1},       {TRITON_NPU_CONSTEXPR, -1}};
 
 struct CheckedCase {
   py::tuple tensors; // Keep the buffers alive and require the registered owners.
@@ -68,7 +68,8 @@ py::cpp_function make_launcher(uintptr_t call_address, py::tuple cases) {
         args[0].cast<int>() != 8 || args[1].cast<int>() != 1 ||
         args[2].cast<int>() != 1 || !args[7].is_none() || !args[8].is_none() ||
         args[base + 11].ptr() != Py_False ||
-        args[base + 12].cast<int>() != 32 || args[base + 13].cast<int>() != 8)
+        args[base + 12].cast<int>() != 32 || args[base + 13].cast<int>() != 8 ||
+        args[base + 15].ptr() != Py_True)
       throw py::value_error("unexpected GDN grid, hooks or constexpr values");
 
     Packet packet;

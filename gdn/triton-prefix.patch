@@ -1,32 +1,67 @@
 --- a/python/src/specialize.cc
 +++ b/python/src/specialize.cc
-@@ -570,7 +570,36 @@
+@@ -44,6 +44,7 @@
+ static PyObject *canonicalize_dtype_fn = nullptr;
+ static PyObject *canonicalize_ptr_dtype_fn = nullptr;
+ static PyObject *torch_tensor_cls = nullptr;
++static PyObject *torch_parameter_cls = nullptr;
+-
++
+ static PyObject *i32_str = nullptr;
+ static PyObject *i64_str = nullptr;
+@@ -137,6 +138,7 @@
+-
++
+   try {
+     torch_tensor_cls = import_from("torch", "Tensor");
++    torch_parameter_cls = import_from("torch.nn", "Parameter");
+   } catch (py::error_already_set &e) {
+   }
+-
++
+@@ -570,7 +572,52 @@
    return PyTuple_Pack(2, type.ptr(), key.ptr());
  }
 -
 +
-+// The Ascend warm binder has already fixed the parameter order, constness
-+// and an alignment-independent native specialization. Keep no live tensors.
-+// The launcher still resolves and validates every current data_ptr.
++// Batch a positional tensor prefix using the original specialization logic.
++// Keep the complete binder key, including constness, and still query data_ptr
++// on every specialized argument. The launcher resolves addresses separately.
 +PyObject *match_tensor_prefix(PyObject *, PyObject *const *args,
 +                              Py_ssize_t nargs) {
-+  if (nargs != 3 || !PyTuple_CheckExact(args[0]) ||
-+      !PyTuple_CheckExact(args[1]) || !PyTuple_CheckExact(args[2])) {
-+    PyErr_SetString(PyExc_TypeError, "expected positional args, types and dtypes");
++  if (nargs != 3 || !PyTuple_CheckExact(args[1]) ||
++      !PyTuple_CheckExact(args[2])) {
++    PyErr_SetString(PyExc_TypeError, "expected backend, args and tensor rules");
 +    return nullptr;
 +  }
-+  const auto n = PyTuple_GET_SIZE(args[1]);
-+  if (!init_called || !torch_tensor_cls || n > PyTuple_GET_SIZE(args[0]) ||
-+      PyTuple_GET_SIZE(args[2]) != n)
++  const auto n = PyTuple_GET_SIZE(args[2]);
++  if (!init_called || !torch_tensor_cls || n < 2 ||
++      n > PyTuple_GET_SIZE(args[1]))
 +    Py_RETURN_FALSE;
 +  for (Py_ssize_t i = 0; i < n; ++i) {
-+    auto *arg = PyTuple_GET_ITEM(args[0], i);
-+    if (reinterpret_cast<PyObject *>(Py_TYPE(arg)) != PyTuple_GET_ITEM(args[1], i))
++    auto *arg = PyTuple_GET_ITEM(args[1], i);
++    auto *rule = PyTuple_GET_ITEM(args[2], i);
++    auto *kind = reinterpret_cast<PyObject *>(Py_TYPE(arg));
++    if ((kind != torch_tensor_cls && kind != torch_parameter_cls) ||
++        !PyTuple_CheckExact(rule) || PyTuple_GET_SIZE(rule) != 3 ||
++        kind != PyTuple_GET_ITEM(rule, 0))
 +      Py_RETURN_FALSE;
-+    auto dtype = from_new_ref(PyObject_GetAttr(arg, dtype_attr));
-+    if (!dtype)
-+      return nullptr;
-+    if (dtype.ptr() != PyTuple_GET_ITEM(args[2], i))
++    auto *is_const = PyTuple_GET_ITEM(rule, 1);
++    auto *expected = PyTuple_GET_ITEM(rule, 2);
++    if (!PyBool_Check(is_const) || !PyTuple_CheckExact(expected) ||
++        PyTuple_GET_SIZE(expected) != 2)
++      Py_RETURN_FALSE;
++    auto [type, key] =
++        handle_tensor(args[0], arg, is_const == Py_True, true, false);
++    if (!type || !key) {
++      if (PyErr_Occurred())
++        return nullptr;
++      Py_RETURN_FALSE;
++    }
++    // Both objects are interned or owned by the native dtype cache.
++    // A different identity can safely take the regular binder path.
++    if (type.ptr() != PyTuple_GET_ITEM(expected, 0) ||
++        key.ptr() != PyTuple_GET_ITEM(expected, 1))
 +      Py_RETURN_FALSE;
 +  }
 +  Py_RETURN_TRUE;
@@ -50,7 +85,7 @@
      from triton._C.libtriton import native_specialize_impl
      from . import utils
      from .compiler import NPUOptions
-@@ -317,18 +319,38 @@
+@@ -317,18 +319,36 @@
      # Share the compiler's policy, including its legacy option normalization.
      raw_options = {name: kwargs[name] for name in fields if name not in params}
      alignment = backend.use_alignment_specialization(raw_options)
@@ -70,8 +105,8 @@
 -            rules.append((kind, None if kind is Tensor else value, flags, specialization[p.num]))
 +            expected = specialization[p.num]
 +            if (batch and is_tensor and len(prefix) == len(rules) < nargs
-+                    and not flags[2] and expected[1] in ("", None)):
-+                prefix.append((kind, value.dtype))
++                    and specialize and not flags[2] and expected[1] == ""):
++                prefix.append((kind, bool(p.is_const), expected))
 +            elif kind is Parameter:
 +                return None
 +            rules.append((kind, None if is_tensor else value, flags, expected))
@@ -82,26 +117,24 @@
 +
 +    # Keep only immutable metadata. Exact nn.Parameter weights use the
 +    # same native dtype key as Tensor, but subclasses must still miss.
-+    kinds, dtypes = (), ()
-+    if len(prefix) >= 2:
-+        kinds, dtypes = zip(*prefix)
-+        rules = rules[len(prefix):]
-+    elif any(rule[0] is Parameter for rule in rules):
++    if len(prefix) < 2 and any(rule[0] is Parameter for rule in rules):
 +        return None
++    prefix = tuple(prefix) if len(prefix) >= 2 else ()
++    rules = rules[len(prefix):]
 -
 +
      names = (*supplied, *defaults)
      positions = tuple(names.index(name) for name in bound)
-@@ -342,8 +364,12 @@
+@@ -342,8 +362,12 @@
          if (len(args) != nargs or tuple(kwargs) != fields or NPUOptions.compile_mode is not default_mode
                  or warned and not warned.issubset(utils._WARNED_DEPRECATED_NPU_OPTIONS)):
              return None
-+        if dtypes and (getattr(backend, "supports_native_tensor_specialization", False) is not True
-+                       or not match(args, kinds, dtypes)):
++        if prefix and (getattr(backend, "supports_native_tensor_specialization", False) is not True
++                       or not match(backend, args, prefix)):
 +            return None
          values = args + tuple(kwargs.values())
 -        for value, (kind, previous, flags, expected) in zip(values, rules):
-+        remaining = values[len(dtypes):] if dtypes else values
++        remaining = values[len(prefix):] if prefix else values
 +        for value, (kind, previous, flags, expected) in zip(remaining, rules):
              if type(value) is not kind:
                  return None

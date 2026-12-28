@@ -90,11 +90,11 @@ def load_host(root):
 
 
 def signature(g, y, log_a, a, b, bias, seq_len, heads, batch, beta, threshold,
-              raw: "constexpr", block_h: "constexpr", block_b: "constexpr", rows):
+              raw: "constexpr", block_h: "constexpr", block_b: "constexpr", rows, short_32: "constexpr" = False):
     raise RuntimeError("CPU target is installed in the kernel cache")
 
 
-TILES = dict(raw=False, block_h=32, block_b=8, rows=1)
+TILES = dict(raw=False, block_h=32, block_b=8, rows=1, short_32=True)
 OPTS = dict(TILES, debug=False, instrumentation_mode="")
 
 
@@ -135,6 +135,23 @@ def bind(jit, cls, policy, args, launch):
         shifted = torch.empty(args[0].numel() + 1)[1:].view_as(args[0])
         assert simt((shifted, *args[1:]), aligned, kernels) is None
     assert lookup((args[0].half(), *args[1:]), OPTS, kernels) is None
+    if type(args[2]) is torch.nn.Parameter:
+        # Simulate a weight changing dtype after the binder computed the key.
+        changed = (*args[:2], torch.nn.Parameter(args[2].half(), False), *args[3:])
+        stale = policy._make_warm_binding(fn, backend, binder, changed, OPTS, bound, spec, opts, key)
+        assert stale is None or stale(changed, OPTS, kernels) is None
+        # An overridden pointer accessor must still fail in specialization.
+        weight = torch.nn.Parameter(args[2].detach(), False)
+        def fail_on_pointer():
+            raise ValueError("invalid weight pointer")
+        weight.data_ptr = fail_on_pointer
+        try:
+            lookup((*args[:2], weight, *args[3:]), OPTS, kernels)
+        except ValueError as exc:
+            assert str(exc) == "invalid weight pointer"
+        else:
+            raise AssertionError("missed invalid weight pointer")
+    assert lookup(args, dict(OPTS, short_32=False), kernels) is None
     assert lookup(args, dict(OPTS, raw=True), kernels) is None
     assert lookup(args, OPTS, {}) is None
     return fn[(8, 1)], backend
