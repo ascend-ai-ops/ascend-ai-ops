@@ -6,6 +6,7 @@ from campaign import Pool, Trial, admit
 from order_planning import stable
 from placement_handoff import review as review_candidate
 from pool_review import LIMIT, RESOURCES
+from tool_receipts import review as review_tools
 
 # The pinned ascend-serving lab policy retains one logical CPU for failover.
 # Online occupancy is already excluded from Ray's free vector.
@@ -112,17 +113,18 @@ def assess(site, order, report, hashes):
     missing = [name for name, present in trial["evidence"].items() if not present]
     mode = "hold" if missing else trial["admission"]["mode"]
     contract = order["order"]["contract"]
-    pending = [dict(request=request, version=version, epoch=epoch, status=status)
-               for tenant, project, request, version, epoch, status, _ in order["order"]["intents"]
-               if tenant == contract["tenant"] and project == contract["number"] and status != "confirmed"]
+    tools, pending = review_tools(order, report)
+    # A held tool request stays with the operator. The billing reviewer can
+    # independently follow the original charge even when a reversal was replayed.
+    adjustments = sorted({r["line"]["reverses"] for r in order["order"]["meter"] if r["line"]["reverses"]})
     if load["command_late"] is None:
         action = "review_command_metering"
     elif load["command_late"] or load["alarm_late"]:
         action = "review_dispatch_delays"
     elif candidate["retained_service"] != "on_time":
         action = "review_service_continuity"
-    elif pending:
-        action = "review_pending_tool_intents"
+    elif adjustments:
+        action = "review_training_adjustments"
     elif candidate["dependencies"]["deployment"] == "hold":
         action = "review_site_bindings"
     else:
@@ -132,5 +134,6 @@ def assess(site, order, report, hashes):
     host = {key: site[key] for key in ("cpus", "available_ram", "root_type", "available_bytes",
                                       "available_inodes", "interfaces", "mapping", "write_allowed")}
     resources = dict(source=source, contract=contract, host=host, workload=load, placement=schedule,
-                     trial=trial, pending_tool_intents=pending, next_action=action, read_only=True)
+                     trial=trial, tool_review=tools, pending_tool_intents=pending,
+                     reversed_training_events=adjustments, next_action=action, read_only=True)
     return dict(resources=resources, engine_trial=mode, missing=missing)

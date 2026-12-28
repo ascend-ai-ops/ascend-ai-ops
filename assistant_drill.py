@@ -6,6 +6,12 @@ import sqlite3
 from tempfile import TemporaryDirectory
 
 
+def matches_grant(version, issued, current):
+    """Compare version, mode and epoch only. Desk.current separately enforces stops."""
+    active_version, mode, epoch = current
+    return active_version == version and mode == "auto" and issued == epoch
+
+
 class Desk:
     def __init__(self, directory):
         self.control = sqlite3.connect(Path(directory) / "control.db")
@@ -133,10 +139,10 @@ class Desk:
         return row
 
     def allowed(self, scope, request, version):
-        current, mode, epoch = self.current(scope)
+        current = self.current(scope)
         issued, = self.control.execute("""SELECT epoch FROM intents
             WHERE tenant=? AND project=? AND request=?""", (*scope, request)).fetchone()
-        return current == version and mode == "auto" and issued == epoch
+        return matches_grant(version, issued, current)
 
     def submit(self, scope, request, lost_reply=False):
         with self.control:

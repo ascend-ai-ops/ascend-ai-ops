@@ -9,6 +9,7 @@
     "commands": 896,
     "metering_matched": true,
     "all_lab_deadlines_met": false,
+    "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
     "next_action": "review_dispatch_delays"
@@ -23,9 +24,10 @@
     "commands": 896,
     "metering_matched": true,
     "all_lab_deadlines_met": true,
+    "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
-    "next_action": "review_pending_tool_intents"
+    "next_action": "review_training_adjustments"
   },
   "matched_conditions": {
     "model": true,
@@ -343,15 +345,72 @@
         "model_profile": false
       }
     },
+    "tool_review": {
+      "run": "52215406551-1",
+      "tenant": "blue",
+      "project": "train-1",
+      "current_version": "v1",
+      "current_epoch": 5,
+      "confirmed": [
+        {
+          "request": "prior",
+          "version": "v1",
+          "epoch": 1,
+          "receipt": 1,
+          "ticket_asset": "valve"
+        },
+        {
+          "request": "fresh",
+          "version": "v1",
+          "epoch": 5,
+          "receipt": 3,
+          "ticket_asset": "pump"
+        }
+      ],
+      "all_confirmed": false,
+      "repair": {
+        "pre_projection_policy": [
+          "v1",
+          1,
+          "auto",
+          1,
+          0
+        ],
+        "before_projection": "denied",
+        "projection_gap_ns": 728157718,
+        "frozen": "denied",
+        "telemetry_restored": "denied",
+        "rollback": "hold"
+      },
+      "prior": {
+        "initial": "pending",
+        "lookup": "confirmed",
+        "replay": "duplicate"
+      },
+      "read_only": true
+    },
     "pending_tool_intents": [
       {
         "request": "repair",
         "version": "v1",
         "epoch": 1,
-        "status": "queued"
+        "status": "queued",
+        "receipt": null,
+        "excluded_other_projects": [
+          {
+            "project": "west",
+            "receipt": 2
+          }
+        ],
+        "reason": "superseded_epoch",
+        "action": "manual_review",
+        "resend_allowed": false
       }
     ],
-    "next_action": "review_pending_tool_intents",
+    "reversed_training_events": [
+      "step-3"
+    ],
+    "next_action": "review_training_adjustments",
     "read_only": true
   },
   "engine_trial": "hold",
