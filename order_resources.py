@@ -460,10 +460,11 @@ def assess(site, order, report, hashes, evidence):
         resources["next_action"] = identity["next_action"]
     if resources["next_action"] == "review_recipient_authority":
         from order_recipient import review as review_recipient
-        recipient, lookup = review_recipient(order, resources)
+        recipient, lookup, duty = review_recipient(order, resources)
         identity = resources["meter_file_identity"]
         identity["handoff"] = identity.pop("next_action")
         resources["tool_review"]["recipient_lookup"] = lookup
+        resources["tool_review"]["duty_handoff"] = duty
         resources["recipient_authority"] = recipient
         resources["next_action"] = recipient["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)

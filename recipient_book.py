@@ -65,6 +65,17 @@ class Book:
             order[3] = 2
         return expected
 
+    def _retry_basis(self,key,store,order):
+        """Bind the actual claim to the original closed batch and its specific decision."""
+        if not self._intact(1):
+            return None
+        expected = {o[2]:digest(o) for o in self._approved_retries()}
+        if expected.get(key)!=digest(order):
+            return None
+        ref, = self.db.execute("SELECT decision FROM review WHERE id=?",(key,)).fetchone()
+        seal, = self.db.execute("SELECT seal FROM state WHERE epoch=1").fetchone()
+        return digest([self.run,seal,ref,store,order])
+
     def begin(self,store,orders,origin):
         require(type(origin) is str and len(origin)==64,"missing externally observed owner")
         require(orders and isinstance(store,str) and len(store)==32,"missing recipient")
@@ -96,10 +107,11 @@ class Book:
                 return None
             order = json.loads(row[1])
             if epoch==2:
-                if not self._intact(1):
+                basis = self._retry_basis(key,row[0],order)
+                if not basis:
                     return None
-                expected = {o[2]:digest(o) for o in self._approved_retries()}
-                if expected.get(key)!=digest(order):
+                db.execute("CREATE TABLE IF NOT EXISTS retry_claim(id TEXT PRIMARY KEY,basis TEXT NOT NULL)")
+                if not db.execute("INSERT OR IGNORE INTO retry_claim VALUES(?,?)",(key,basis)).rowcount:
                     return None
             db.execute("UPDATE orders SET phase='unknown' WHERE id=? AND epoch=?",(key,epoch))
             return [row[0],order]
@@ -151,6 +163,15 @@ class Book:
                     db.execute("UPDATE orders SET phase='dispute' WHERE id=? AND epoch=?",(key,epoch))
                     return "dispute"
                 return "hold"
+            if epoch==2:
+                # Keep the sealed ticket even if the approval disappeared in flight. Never
+                # reconstruct a missing claim from a later receipt or erase a prior posting.
+                basis = self._retry_basis(key,store,expected["order"])
+                if (not basis or not db.execute(
+                        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='retry_claim'").fetchone()
+                        or not db.execute("SELECT 1 FROM retry_claim WHERE id=? AND basis=?",(key,basis)).fetchone()):
+                    db.execute("UPDATE orders SET phase='dispute' WHERE id=? AND epoch=?",(key,epoch))
+                    return "dispute"
             if phase in ("posted","absent","approved","cancelled"):
                 return "duplicate"
             require(phase in ("unknown","ready"),"invalid phase")

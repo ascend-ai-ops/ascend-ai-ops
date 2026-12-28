@@ -6,13 +6,24 @@ import os
 import sys
 
 from recipient_book import Book
-from ticket_client import call
 
 HOST = "127.0.0.1"
 DB = "/state/control.db"
 
 
+def review_votes(ledger,orders,seal):
+    """The original lab's six simulated votes, also usable without the ticket client."""
+    def vote(i,decision,mark=seal,reviewer="owner"):
+        key,ref = orders[i][2],"case-"+str(i)
+        result = ledger.decide(key,1,mark,ref,decision,"ops",reviewer)
+        return dict(request=key,case=ref,action=decision,actor="ops",reviewer=reviewer,
+                    current_seal=mark==seal,result=result)
+    return [vote(0,"retry"),vote(2,"retry","stale"),vote(2,"retry",reviewer="ops"),
+            vote(2,"retry"),vote(2,"retry"),vote(4,"cancel")]
+
+
 def run(action,p):
+    from ticket_client import call
     epoch,orders,store = p["epoch"],p["orders"],p["store"]
     run_id = p["run"]
     with closing(Book(DB,run_id,action=="dispatch" and epoch==1)) as ledger:
@@ -48,12 +59,8 @@ def run(action,p):
             reclaims = [ledger.claim(epoch,o[2]) for o in orders]
             return dict(probes=probes,results=results,reclaims=reclaims,state=ledger.snapshot())
         if action=="review":
-            seal = p["fence"]["seal"]
-            def vote(i,decision,mark=seal,reviewer="owner"):
-                return ledger.decide(orders[i][2],1,mark,"case-"+str(i),decision,"ops",reviewer)
-            votes = [vote(0,"retry"),vote(2,"retry","stale"),vote(2,"retry",reviewer="ops"),
-                     vote(2,"retry"),vote(2,"retry"),vote(4,"cancel")]
-            return dict(votes=votes,state=ledger.snapshot())
+            votes = review_votes(ledger,orders,p["fence"]["seal"])
+            return dict(votes=[v["result"] for v in votes],state=ledger.snapshot())
         if action=="conflict":
             prior = p["original"]
             key = prior["order"][2]

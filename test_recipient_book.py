@@ -19,7 +19,7 @@ class ReceiptBook(TestCase):
         self.db.begin(self.store,[self.order],"a"*64)
 
     def fixture(self,ticket):
-        scope = ["blue","desk",1]
+        scope = ["blue","desk",self.order[3]]
         rows = [["abc",digest(self.order),ticket]]
         seal = digest([self.store,scope,rows])
         return (dict(scope=scope,rows=rows,store=self.store,seal=seal),
@@ -52,6 +52,26 @@ class ReceiptBook(TestCase):
         self.db.begin("2"*32,[next_order],"b"*64)
         self.assertEqual(self.db.observe(1,"abc",dict(proof,ticket=1,status="present")),"dispute")
         self.assertIsNone(self.db.claim(2,"abc"))
+
+    def test_approval_lost_after_claim_retains_ticket_without_posting(self):
+        self.db.claim(1,"abc")
+        first,absent = self.fixture(None)
+        self.assertTrue(self.db.seal(1,first,"a"*64))
+        self.assertEqual(self.db.observe(1,"abc",absent),"absent")
+        self.assertEqual(self.db.decide("abc",1,first["seal"],"vote","retry","ops","owner"),"approved")
+        self.order = [*self.order[:3],2,*self.order[4:]]
+        self.store = "2"*32
+        self.db.begin(self.store,[self.order],"b"*64)
+        self.assertEqual(self.db.claim(2,"abc"),[self.store,self.order])
+        with self.db.db:
+            self.db.db.execute("DELETE FROM review WHERE id='abc'")
+        second,present = self.fixture(1)
+        with closing(Book(self.path,"job")) as recovered:
+            self.assertTrue(recovered.seal(2,second,"b"*64))
+            self.assertEqual(recovered.observe(2,"abc",present),"dispute")
+            self.assertIn(["abc",2,"dispute",1],recovered.snapshot()["phases"])
+            self.assertEqual(recovered.snapshot()["units"],[])
+            self.assertIsNone(recovered.claim(2,"abc"))
 
     def test_single_claim(self):
         def claim(_):

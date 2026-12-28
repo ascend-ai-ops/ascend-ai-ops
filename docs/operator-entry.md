@@ -42,6 +42,7 @@
 | 站点读取 → 交付对账 | 签发编号、端点用证、接收库回读、首次及再次对账明细 | 编号冲突或缺少完整副本时停账，已有记录保留并标争议。禁止据此补发或冲正 |
 | 接收库回读 → 应用消费 | 同一交付编号、客户指定的文件合同、消费时的长度和摘要、原对象凭据及应用结果 | 预检后换件须重新判断。合同或消费回执缺失时暂停业务确认，不改变原账 |
 | 助手待核工单 → 接收端查证 | 原请求、签发代次、派发前登记的接收实例、整批封账摘要与逐单查询 | 旧副本不能首次封账。清单不完整或未查到原凭据时暂停补发、取消和计量 |
+| 未接收裁定 → 补发对账与值班交接 | 运营与业务裁定、获批请求、新接收端回执、原账和监控恢复后的争议告警 | 审批依据丢失或工单号冲突时保留原记录，停止新增计量和再次领取，交值班员核对 |
 
 ## 一笔订单怎样交给调度员
 
@@ -878,7 +879,28 @@
 
 运行 `python3 -B -m unittest test_recipient_evidence.ReceiverCopies.test_partial_inventory_blocks_other_orders_and_prepared_retry test_recipient_book.ReceiptBook.test_copy_cannot_originate_a_negative` 复查。缺档或归档审核不符时转 `verify_recipient_archive`，保留本单待核项目。
 
-**下一项独立工作**　`review_recipient_decisions` 续接独立演练中已证实未接收的两笔，核对双角色裁定、获批请求与新批次逐项对应、迟到回执和争议保账。将争议单交给监控恢复后的值班员。不得据此批准本单 `repair`。
+### 哪些工单能补发，监控恢复后谁来核对争议
+
+运行 `python3 -B operator_entry.py decision`。值班员从 `resources.tool_review.duty_handoff` 查看本单未决请求，从 `resources.recipient_authority.reference.decisions` 核对独立演练中获批、取消、补发入账和争议的处理经过。
+
+最小验收要求只有原端确认未接收并经运营与业务两方裁定的请求才能进入补发批次。领取后丢失批准依据不能新增计量，迟到和重复回执不得重复记账。监控失联期间不能推断争议已解除，恢复后须能定位原单、原工单号、冲突回执和保留的账项。
+
+**本单只查原接收凭据。** 在 `52215406551-1` 中，`ops-duty` 和 `ops-reviewer` 处理的是 `alert` 事件。独立暂停记录已复核，项目恢复到 v1 第 5 代。第 1 代的 `blue / train-1 / repair` 仍无未接收证明和工单裁定。`lookup_sha256` 指向上一节的原请求查证项，禁止补发、取消或新增计量。演练角色不能提供客户授权。
+
+**独立演练的裁定与入账。** [订单入口](../order_recipient.py)沿用上一节的临时控制账本，复用[演练的模拟投票](../recipient_agent.py)，逐阶段比对[归档](../examples/recipient-watch-51404252072.json)中的结果和完整快照。未调用工单客户端。
+
+| 阶段 | 核对结果 |
+|---|---|
+| 运营与业务裁定 | 6 次投票中，已接收、过期清单、同角色自批、重复审批各拒绝 1 次。仅 `case-2` 批准补发 `1/2`，`case-4` 取消 `1/4` |
+| 第 2 批 | 仅变更获批请求的批次代次。领取一次，未收到应答时仍保留 4 笔。新端封账后查回 1 号工单，按接收端和业务键新增 1 笔 |
+| 迟到与冲突 | 重查第 2 批及迟到的第 1 批回执均为重复。第 1 批 `1/1` 原号 2，冲突回执为 102。重交原回执仍为争议，再次领取被拒，5 笔原账均保留 |
+| 值班交接 | 抓取中断时 12 个面板均无业务读数，出现 `HandoffScrapeDown`。恢复后逐项比对 [Prometheus 指标与 Grafana 面板](../recipient_watch.py)，`WorkOrderDispute` 仍有 1 笔。值班员按 `decisions.duty_handoff` 的接收端、代次和业务键核对两份回执。面板是顺序回放，未验证实时告警时限 |
+
+**本地反例与修复。** 领取补发后删除临时账本的审批记录，原先仍能按新端回执入账。[控制账本](../recipient_book.py)现在在领取事务中保存运行、原封账摘要、裁定编号、新接收端和请求正文的联合摘要。重启后入账前复核这些依据。缺失或不符时保留新工单号并转争议，不新增或抹去账项。该检查不能证明同库全部记录未被一起回退。
+
+运行 `python3 -B -m unittest test_recipient_book.ReceiptBook.test_approval_lost_after_claim_retains_ticket_without_posting test_recipient_book.ReceiptBook.test_conflict_after_approval`。独立归档缺失或复算不符时转 `verify_recipient_archive`，本单继续挂起。
+
+**下一项独立工作**　`review_device_release` 续接本单 `resource_closeout` 的设备缺口。将合同 `cpu-B`、最后训练步、执行器和租约归还与提供方设备释放凭据逐项绑定，排除其他运行或设备的回执。缺现场映射时不认定物理设备已释放。
 
 用 `python3 -B operator_entry.py decision | diff -u examples/order-52215406551/decision.json -` 比对归档，完全一致时没有差异输出。
 

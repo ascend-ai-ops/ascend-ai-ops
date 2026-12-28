@@ -99,7 +99,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_recipient_decisions"
+    "next_action": "review_device_release"
   },
   "matched_conditions": {
     "model": true,
@@ -567,6 +567,28 @@
           "sealed_inventory",
           "matching_recipient_probe"
         ]
+      },
+      "duty_handoff": {
+        "run": "52215406551-1",
+        "key": [
+          "blue",
+          "train-1",
+          "repair"
+        ],
+        "lookup_sha256": "61a98d7e789ad12f8f2d7843e39f2eb94810706937a89fec8c96fedcd0c075cc",
+        "reviewed_incident": {
+          "event": "alert",
+          "actor": "ops-duty",
+          "reviewer": "ops-reviewer"
+        },
+        "work_order_decision": null,
+        "action": "obtain_original_recipient_evidence",
+        "blocked": [
+          "retry",
+          "cancel",
+          "post"
+        ],
+        "decision": "hold"
       }
     },
     "pending_tool_intents": [
@@ -1090,7 +1112,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_recipient_decisions",
+    "next_action": "review_device_release",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -6607,9 +6629,103 @@
           "1/4"
         ],
         "duplicate_lookups": 6,
-        "new_on_repeat": 0
+        "new_on_repeat": 0,
+        "decisions": {
+          "votes": [
+            {
+              "request": "1/0",
+              "case": "case-0",
+              "action": "retry",
+              "actor": "ops",
+              "reviewer": "owner",
+              "current_seal": true,
+              "result": "denied"
+            },
+            {
+              "request": "1/2",
+              "case": "case-2",
+              "action": "retry",
+              "actor": "ops",
+              "reviewer": "owner",
+              "current_seal": false,
+              "result": "denied"
+            },
+            {
+              "request": "1/2",
+              "case": "case-2",
+              "action": "retry",
+              "actor": "ops",
+              "reviewer": "ops",
+              "current_seal": true,
+              "result": "denied"
+            },
+            {
+              "request": "1/2",
+              "case": "case-2",
+              "action": "retry",
+              "actor": "ops",
+              "reviewer": "owner",
+              "current_seal": true,
+              "result": "approved"
+            },
+            {
+              "request": "1/2",
+              "case": "case-2",
+              "action": "retry",
+              "actor": "ops",
+              "reviewer": "owner",
+              "current_seal": true,
+              "result": "denied"
+            },
+            {
+              "request": "1/4",
+              "case": "case-4",
+              "action": "cancel",
+              "actor": "ops",
+              "reviewer": "owner",
+              "current_seal": true,
+              "result": "cancelled"
+            }
+          ],
+          "retry_posting": [
+            "1/2",
+            2,
+            "fe2efb9de44041cb927c8d564178d58d",
+            1
+          ],
+          "repeat": "duplicate",
+          "late_original": "duplicate",
+          "new_after_recovery": 0,
+          "dispute_attempts": [
+            "dispute",
+            "dispute",
+            null
+          ],
+          "duty_handoff": {
+            "request": "1/1",
+            "epoch": 1,
+            "store": "fe8a9ff489014e1abe727b564866c292",
+            "retained_ticket": 2,
+            "conflicting_ticket": 102,
+            "outage_alerts": [
+              [
+                "HandoffScrapeDown",
+                ""
+              ]
+            ],
+            "restored_alerts": [
+              [
+                "WorkOrderDispute",
+                "desk"
+              ]
+            ],
+            "restored_panels": 12,
+            "action": "manual_review",
+            "retained_units": 5
+          }
+        }
       },
-      "next_action": "review_recipient_decisions"
+      "next_action": "review_device_release"
     }
   },
   "engine_trial": "hold",
