@@ -15,7 +15,11 @@ def digest(value):
 
 
 def audit(report,commit,run):
-    case,source = evidence()
+    return audit_rehearsal(report,commit,run,*evidence())
+
+
+def audit_rehearsal(report,commit,run,case,source):
+    """Check the isolated branch against the same verified snapshot as its parent case."""
     site,trial = report["site"],report["trial"]
     require(report["commit"]==commit and report["run"]==run and run!=case["run"] and
             report["simulation"] is True and report["release"] is False,"trial identity")

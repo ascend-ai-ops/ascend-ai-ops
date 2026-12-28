@@ -25,15 +25,26 @@ def read(item):
     return raw
 
 
-def evidence():
+def verified_case():
+    """Keep the observed candidate job steps with the independently rebuilt hold."""
     raw = read(FILES[0])
     ticket,clock,*sites = [json.loads(read(x)) for x in FILES[1:]]
     jobs = audit_cost(clock,COMMIT,RUN,sites,exhausted=True)
     require(not any(site["downloaded"] for site in jobs["sites"]),"unexpected transfer")
+    effects = []
+    for site in jobs["sites"]:
+        job, = [j for j in clock["jobs"] if j["id"]==site["job"]]
+        steps = {s["number"]:s["conclusion"] for s in job["steps"]}
+        effects.append("/".join(steps[n] for n in (8,9,10)))
     expected = build(raw,sites,COMMIT,RUN,sha256(raw).hexdigest(),ticket["origin"],
-                     ticket["source"]["replica_id"],["skipped/skipped/skipped"]*3,"rng-drill")
+                     ticket["source"]["replica_id"],effects,"rng-drill")
     require(same(ticket,expected),"case does not match source")
-    return ticket,json.loads(raw)["replay_cpu"]
+    return ticket,json.loads(raw)["replay_cpu"],jobs["sites"]
+
+
+def evidence():
+    case,source,_ = verified_case()
+    return case,source
 
 
 if __name__=="__main__":

@@ -153,6 +153,7 @@ def decision():
         retry = item["resources"].get("checkpoint_retry_budget")
         takeover = item["resources"].get("checkpoint_budget_recovery")
         replacement = item["resources"].get("checkpoint_replacement")
+        exhaustion = item["resources"].get("checkpoint_candidate_exhaustion")
         matched = (training["status"] == "matched" and training["net_units"] == report["billed_steps"]
                    and not usage["duplicate_charge"])
         passed = (report["lab_accepted"] and report["late"] == 0 and matched
@@ -170,6 +171,7 @@ def decision():
                     checkpoint_retry=retry["order"]["decision"] if retry else "defer",
                     checkpoint_takeover=takeover["order"]["decision"] if takeover else "defer",
                     checkpoint_replacement=replacement["order"]["decision"] if replacement else "defer",
+                    checkpoint_manual_review=exhaustion["order"]["decision"] if exhaustion else "defer",
                     all_tool_requests_confirmed=item["resources"]["tool_review"]["all_confirmed"],
                     deployment=plan["dependencies"]["deployment"], plan_sha256=plan["plan_sha256"],
                     engine_recommendation=item["resources"].get("engine_comparison", {}).get("recommendation", "defer"),

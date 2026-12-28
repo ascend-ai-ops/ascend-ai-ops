@@ -18,6 +18,7 @@
     "checkpoint_retry": "defer",
     "checkpoint_takeover": "defer",
     "checkpoint_replacement": "defer",
+    "checkpoint_manual_review": "defer",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -46,6 +47,7 @@
     "checkpoint_retry": "hold",
     "checkpoint_takeover": "hold",
     "checkpoint_replacement": "hold",
+    "checkpoint_manual_review": "hold",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -53,7 +55,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_checkpoint_candidate_exhaustion"
+    "next_action": "review_checkpoint_object_version"
   },
   "matched_conditions": {
     "model": true,
@@ -818,7 +820,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_checkpoint_candidate_exhaustion",
+    "next_action": "review_checkpoint_object_version",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -2373,7 +2375,261 @@
         "independent_review_job": 158549502623,
         "release": false
       },
-      "next_action": "review_checkpoint_candidate_exhaustion"
+      "handoff": "review_checkpoint_candidate_exhaustion"
+    },
+    "checkpoint_candidate_exhaustion": {
+      "order": {
+        "run": "52215406551-1",
+        "volume": "disk-B",
+        "step": 4,
+        "decision": "hold",
+        "automatic_sites_left": null,
+        "probe_authorized": false,
+        "download": false,
+        "migrate": false,
+        "missing": [
+          "candidate_limit",
+          "reviewer_identity",
+          "probe_grant"
+        ]
+      },
+      "frozen_case": {
+        "source": {
+          "run": "51328687005",
+          "revision": "c2c3ca8e5c0ad067241d4ab08c3b8bdda9e0a835",
+          "sha256": {
+            "journey-51328687005.json": "4e3dc04a7815c0cf033fdc8e9d20a539a0cae2e97f283a85a1572d553c071ba1",
+            "manual-case-51328687005.json": "ee41f54843d882f42c9df6b6710179a25b1ff8598ef4dd6dcb78c75822831f84",
+            "cost-51328687005.json": "f91f648374562bbcdfe25101c935e1c5a413b6647afa68f2696f94843a5124de",
+            "candidate-1-51328687005.json": "31e90ce4816163e6c42fe6933140404c14b0ed7405e8a1e69efc903e6c49a2ea",
+            "candidate-2-51328687005.json": "5b69c75d6dc76a5defb1289d3736600353a4eda61b0642f3db8d49614ea86b48",
+            "candidate-3-51328687005.json": "ec58a1352690df37c07fa53b5612f42894fec4f2c100c3e44915f2ef79f2ca18"
+          }
+        },
+        "case_id": "7aaffdbac2b06ed27bf9d3bb4deb09490e12862b1de6e783a80eedbc19a8b06f",
+        "status": "manual_review",
+        "mode": "rng-drill",
+        "candidates": [
+          {
+            "slot": 1,
+            "job": 158571820512,
+            "updates": 1,
+            "changed": [
+              "rng"
+            ],
+            "injected": true,
+            "download": "skipped",
+            "recovery": "skipped",
+            "upload": "skipped"
+          },
+          {
+            "slot": 2,
+            "job": 158572225006,
+            "updates": 2,
+            "changed": [
+              "rng"
+            ],
+            "injected": true,
+            "download": "skipped",
+            "recovery": "skipped",
+            "upload": "skipped"
+          },
+          {
+            "slot": 3,
+            "job": 158572723403,
+            "updates": 4,
+            "changed": [
+              "rng"
+            ],
+            "injected": true,
+            "download": "skipped",
+            "recovery": "skipped",
+            "upload": "skipped"
+          }
+        ],
+        "source_steps": [
+          1,
+          2,
+          3
+        ],
+        "source_net_units": 3,
+        "retention_days": 1,
+        "replica_available": null,
+        "automatic_sites_left": 0,
+        "transfers": 0,
+        "accepted_batches": 0,
+        "additional_units": 0,
+        "options": [
+          "keep_hold",
+          "close_migration",
+          "request_one_probe"
+        ],
+        "release": false
+      },
+      "rehearsal": {
+        "source": {
+          "run": "51330058148",
+          "revision": "926023acd3f6258230b58eda973f6f52024fcb7b",
+          "sha256": "fa3e1e0a33dbb9f16d1f80f1595b806ae93c95a0c92b823c18a396c3e4d28e63"
+        },
+        "status": "verified_isolated_rehearsal",
+        "case_id": "7aaffdbac2b06ed27bf9d3bb4deb09490e12862b1de6e783a80eedbc19a8b06f",
+        "decisions": [
+          {
+            "actor": "operator",
+            "action": "request_one_probe",
+            "revision": 0,
+            "outcome": "proposed",
+            "current": 1,
+            "remaining": 1,
+            "at_ns": 53772258174
+          },
+          {
+            "actor": "operator",
+            "action": "approve",
+            "revision": 1,
+            "outcome": "forbidden",
+            "current": 1,
+            "remaining": 1,
+            "at_ns": 53778431935,
+            "request_revision": 0
+          },
+          {
+            "actor": "reviewer",
+            "action": "keep_hold",
+            "revision": 1,
+            "outcome": "held",
+            "current": 2,
+            "remaining": 1,
+            "at_ns": 53781932556
+          },
+          {
+            "actor": "operator",
+            "action": "request_one_probe",
+            "revision": 2,
+            "outcome": "proposed",
+            "current": 3,
+            "remaining": 1,
+            "at_ns": 53785345411
+          },
+          {
+            "actor": "reviewer",
+            "action": "approve",
+            "revision": 3,
+            "outcome": "unbound",
+            "current": 3,
+            "remaining": 1,
+            "at_ns": 53792105685,
+            "request_revision": 0
+          },
+          {
+            "actor": "reviewer",
+            "action": "approve",
+            "revision": 3,
+            "outcome": "approved",
+            "current": 4,
+            "remaining": 1,
+            "at_ns": 53795804827,
+            "request_revision": 2
+          },
+          {
+            "actor": "worker-b",
+            "action": "claim",
+            "revision": 4,
+            "outcome": "claimed",
+            "current": 5,
+            "remaining": 0,
+            "at_ns": 53800347874,
+            "request_revision": 2
+          },
+          {
+            "actor": "worker-a",
+            "action": "claim",
+            "revision": 4,
+            "outcome": "stale",
+            "current": 5,
+            "remaining": 0,
+            "at_ns": 53808693905,
+            "request_revision": 2
+          },
+          {
+            "actor": "worker-b",
+            "action": "download",
+            "revision": 5,
+            "outcome": "forbidden",
+            "current": 5,
+            "remaining": 0,
+            "at_ns": 53815422107,
+            "request_revision": 2
+          },
+          {
+            "actor": "worker-b",
+            "action": "finish",
+            "revision": 5,
+            "outcome": "reported",
+            "current": 6,
+            "remaining": 0,
+            "at_ns": 56744029570,
+            "request_revision": 2
+          },
+          {
+            "actor": "worker-b",
+            "action": "restore",
+            "revision": 6,
+            "outcome": "unbound",
+            "current": 6,
+            "remaining": 0,
+            "at_ns": 56748160925,
+            "request_revision": 2
+          },
+          {
+            "actor": "operator",
+            "action": "request_one_probe",
+            "revision": 6,
+            "outcome": "unbound",
+            "current": 6,
+            "remaining": 0,
+            "at_ns": 56751878811
+          }
+        ],
+        "claimed_permit": {
+          "scope": "6e7c53ec54494f8d107ce021fcedc2ab0da465b731075a6cd8e3ce39f0ada2dc",
+          "revision": 2,
+          "site": "90b109cb926c23b02cafa4bed210e5612de2afdf109b7d0baa354d5a3c872280",
+          "updates": 4,
+          "download": false,
+          "bill": false,
+          "restore": false,
+          "expires": 173785345411
+        },
+        "worker": "worker-b",
+        "receipt": "da107af2b585e4a02e1b0d5c45ded15a64b26d70db328680a3e88d786b6887c9",
+        "probe": {
+          "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+          "container_ns": 2707105605,
+          "updates": 1,
+          "compatible": false,
+          "changed_steps": {
+            "model": [
+              1
+            ],
+            "adam": [
+              1
+            ]
+          },
+          "runtime_changes": []
+        },
+        "phase": "review_after_probe",
+        "remaining": 0,
+        "active_permit": null,
+        "operator_review_required": true,
+        "simulated_operator_choices": [
+          "keep_hold",
+          "close_migration"
+        ],
+        "release": false
+      },
+      "next_action": "review_checkpoint_object_version"
     }
   },
   "engine_trial": "hold",

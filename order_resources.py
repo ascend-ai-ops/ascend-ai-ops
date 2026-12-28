@@ -288,4 +288,11 @@ def assess(site, order, report, hashes, evidence):
         recovery["handoff"] = recovery.pop("next_action")
         resources["checkpoint_replacement"] = replacement
         resources["next_action"] = replacement["next_action"]
+    if resources["next_action"] == "review_checkpoint_candidate_exhaustion":
+        from checkpoint_exhaustion import review as review_exhaustion
+        replacement = resources["checkpoint_replacement"]
+        exhaustion = review_exhaustion(resources)
+        replacement["handoff"] = replacement.pop("next_action")
+        resources["checkpoint_candidate_exhaustion"] = exhaustion
+        resources["next_action"] = exhaustion["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)

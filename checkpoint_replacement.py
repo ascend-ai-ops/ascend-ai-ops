@@ -20,9 +20,8 @@ PINS = {
 }
 
 
-def candidate_decision(source, site, job):
-    """Explain the full four-update contract and check the actual artifact download gate."""
-    cpu = site["cpu"]
+def calibration_changes(source, cpu):
+    """Describe only the updates observed. The caller checks coverage and eligibility."""
     changed = {k: [] for k in ("model", "adam", "rng", "version", "exact_matches", "expected_reward")}
     for step, (want, got) in enumerate(zip(source["calibration"], cpu["calibration"]), 1):
         for key in ("adam", "rng"):
@@ -32,6 +31,13 @@ def candidate_decision(source, site, job):
             if not same(value, got["reference"][key]):
                 changed["model" if key == "digest" else key].append(step)
     runtime = [k for k in source if k not in ("cpu", "calibration") and not same(source[k], cpu[k])]
+    return changed, runtime
+
+
+def candidate_decision(source, site, job):
+    """Explain the full four-update contract and check the actual artifact download gate."""
+    cpu = site["cpu"]
+    changed, runtime = calibration_changes(source, cpu)
     eligible = not runtime and not any(changed.values())
     require(eligible is site["eligible"] is job["downloaded"], "calibration or download differs")
     return dict(slot=site["slot"], site=site["site"], cpu=cpu["cpu"], runtime_changes=runtime,
