@@ -25,9 +25,13 @@
       48,
       2
     ],
-    "3073": [
+    "3072": [
       48,
       48
+    ],
+    "3073": [
+      48,
+      25
     ],
     "262144": [
       48,
@@ -65,9 +69,9 @@
         },
         "live": {
           "ub_row_calls": 0,
-          "broadcast_calls": 192,
-          "set_flags": 240,
-          "barriers": 2424
+          "broadcast_calls": 100,
+          "set_flags": 148,
+          "barriers": 2286
         }
       },
       "bitwise_equal": true,
@@ -81,7 +85,7 @@
     "candidate": "0b57d353aa6a791e9905f45af213683f8e1ab56a7ca179cb906193749bb80001",
     "broadcast": "87b619afa1ac8428a5f00287155df60a37b283b7ed11b2fd4dd54a210bf0917b",
     "reserved": "3c5d5b4a369ee37374988b9ff31420107e81cbf9293b1015faff992530c4df6b",
-    "live": "07f584a183cbea6b8892a0d955cef9fd1bc4a372a5e5f77c4e5561d92c2a5e06"
+    "live": "0e986f600b8966b96ea6a6c63d34f9a91535edee9b5c6684a8a1fc50f0203ae5"
   },
   "cases": [
     {

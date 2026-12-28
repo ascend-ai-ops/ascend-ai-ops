@@ -132,9 +132,9 @@
     "broadcast_tmp": 2,
     "bf16_tiles": 2
   },
-  "live_patch_sha256": "d110c34172278cfa25dbdaea1ad16a1916bee844952e7e5d5a6af7b270dcee63",
+  "live_patch_sha256": "64b8bdf64747dbd086e72f0bc94ad7ecce845b968bea69b70772c24d090169e1",
   "live": {
-    "sha256": "07f584a183cbea6b8892a0d955cef9fd1bc4a372a5e5f77c4e5561d92c2a5e06",
+    "sha256": "0e986f600b8966b96ea6a6c63d34f9a91535edee9b5c6684a8a1fc50f0203ae5",
     "source_sites": [
       "KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_MIX_AIC_1_2);",
       "auto cid = AscendC::GetBlockIdx();",
@@ -149,10 +149,10 @@
       "tl::ascend::copy_gm_to_ub<bfloat16_t, 32, 32>(b_half_ub[0], b[(((((cid * 2) + vid) * ((num_batches + 3071) / 3072)) * 1024) + (chunk_idx * 1024))], 32, ((1 <= ((8192 - (((cid * 2) + vid) * ((num_batches + 3071) / 3072))) - chunk_idx)) ? 32 : ((((((cid * 2) + vid) * ((num_batches + 3071) / 3072)) + chunk_idx) < 8192) ? ((262144 - ((((cid * 2) + vid) * ((num_batches + 3071) / 3072)) * 32)) - (chunk_idx * 32)) : 0)), 32, bfloat16_t(0.000000e+00f));",
       "tl::ascend::copy_gm_to_ub<bfloat16_t, 32, 1>(a_half_ub[(r * 32)], a[((((((cid * 2) + vid) * ((num_batches + 3071) / 3072)) * 1024) + (chunk_idx * 1024)) + (r * 32))], 8388608, ((-262143 <= (((0 - r) - ((((cid * 2) + vid) * ((num_batches + 3071) / 3072)) * 32)) - (chunk_idx * 32))) ? 1 : 0), 32, bfloat16_t(0.000000e+00f));",
       "tl::ascend::copy_gm_to_ub<bfloat16_t, 32, 1>(b_half_ub[(r * 32)], b[((((((cid * 2) + vid) * ((num_batches + 3071) / 3072)) * 1024) + (chunk_idx * 1024)) + (r * 32))], 8388608, ((-262143 <= (((0 - r) - ((((cid * 2) + vid) * ((num_batches + 3071) / 3072)) * 32)) - (chunk_idx * 32))) ? 1 : 0), 32, bfloat16_t(0.000000e+00f));",
-      "fused_gdn_gating_kernel_kernel<<<(1 > (48 < ((num_batches + 63) / 64) ? 48 : ((num_batches + 63) / 64)) ? 1 : (48 < ((num_batches + 63) / 64) ? 48 : ((num_batches + 63) / 64))), nullptr, stream>>>(A_log_handle, a_handle, b_handle, dt_bias_handle, g_out_handle, beta_out_handle, num_batches, softplus_beta, softplus_threshold, fftsAddr);"
+      "fused_gdn_gating_kernel_kernel<<<(((0 > (num_batches - 1) ? 0 : (num_batches - 1)) / ((1 > ((num_batches + 3071) / 3072) ? 1 : ((num_batches + 3071) / 3072)) * 64)) + 1), nullptr, stream>>>(A_log_handle, a_handle, b_handle, dt_bias_handle, g_out_handle, beta_out_handle, num_batches, softplus_beta, softplus_threshold, fftsAddr);"
     ],
     "launch": [
-      "(1>(48<((num_batches+63)/64)?48:((num_batches+63)/64))?1:(48<((num_batches+63)/64)?48:((num_batches+63)/64)))"
+      "(((0>(num_batches-1)?0:(num_batches-1))/((1>((num_batches+3071)/3072)?1:((num_batches+3071)/3072))*64))+1)"
     ],
     "capacity": 262144,
     "ratio_1_2": true,
@@ -162,5 +162,6 @@
     "broadcast_sites": 2,
     "broadcast_tmp": 2,
     "bf16_tiles": 2
-  }
+  },
+  "common_source_sha256": "ef481d05b7ae50632ec9e8981928674aec3729f408b39de4b94f4ef35048ae91"
 }

@@ -139,32 +139,32 @@
     },
     "commit": "b8804bf188cba3efe1be35df392b7e3fd762ec4d"
   },
-  "52324426985": {
-    "url": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52324426985",
+  "52325187503": {
+    "url": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52325187503",
     "jobs": {
       "aarch64": {
-        "artifact": 18061957054,
-        "digest": "sha256:a12b9b00a7641f073f0f784f284b74e58de018c2aca0239960d715ff4d5368a5",
+        "artifact": 18063195587,
+        "digest": "sha256:09cd04ad3a84e5f2535d51ac7da6cb8fba9d1d705d177cd8138b9ad5742a5343",
         "cpu": "Neoverse-N2",
         "python": "Python 3.12.16",
         "gxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
         "files": {
-          "ascendc.json": "1927962eaf2db3ea081b93e8af37cb1a0797bdc919cd2b2e08d9ea8c9633ff5d",
-          "replay.json": "bb497996f6f983422d3e01204bd14596f527581964d87745f14531feab04e983"
+          "ascendc.json": "8e61dd729423fa36b994e942c816bf06fa4ed570f244fdbe04a8a23296af3821",
+          "replay.json": "d206d98c9b3f65ab66b550c4b8e51578aa2e84bb47cbb563093a82dcce68947b"
         }
       },
       "x86_64": {
-        "artifact": 18060879857,
-        "digest": "sha256:8abbbdcac3a67ca55af991b57c1f00b90a59a7b584550ae589a69378dbdbdb51",
-        "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "artifact": 18061538069,
+        "digest": "sha256:526a732e1600055df7970fdd4fe1d8305223ee03e99438016f7cd5e03ab3dc0e",
+        "cpu": "AMD EPYC 9V45 96-Core Processor",
         "python": "Python 3.12.16",
         "gxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
         "files": {
-          "ascendc.json": "527585992d72204ac26b7b33d10e30eedb568cbef0854980d0c4079d4eae72fd",
-          "replay.json": "05a610eaf6570bcbba9fa8f9a02d5c38e87169c944e9986eb44d07ee3684d583"
+          "ascendc.json": "5bb3ffab0750620efdad76b1815c31e2316b915654dbbea569c16ff800c847d7",
+          "replay.json": "c0f195a528ca07d81b418a60af2524caa0bed8977d883429bfe24e231ffae06c"
         }
       }
     },
-    "commit": "af4698b24bc55faece7fcbbfa0f5b796c50e336d"
+    "commit": "e9d93d694a2b690cbd7ef2379029a86d9debf8ca"
   }
 }

@@ -25,9 +25,13 @@
       48,
       2
     ],
-    "3073": [
+    "3072": [
       48,
       48
+    ],
+    "3073": [
+      48,
+      25
     ],
     "262144": [
       48,
@@ -65,9 +69,9 @@
         },
         "live": {
           "ub_row_calls": 0,
-          "broadcast_calls": 192,
-          "set_flags": 240,
-          "barriers": 2424
+          "broadcast_calls": 100,
+          "set_flags": 148,
+          "barriers": 2286
         }
       },
       "bitwise_equal": true,
@@ -79,9 +83,9 @@
   "variants": {
     "original": "1f3b813c7e5efafa37cc227639d30b57faf99b1d2f490deffa41eabe21b78b38",
     "candidate": "1a71503e2d2ee0da861234cec422315ce9290afd5cc064def0191de6dc51e2f3",
-    "broadcast": "b18efa5f1898d6718abd9828afa7691a6854b1dc89aedda912e0e5574e46dfe2",
-    "reserved": "7dffe1e80fe530c47d9c94e093244805945a609dc7e1db481d069ecd3282bb44",
-    "live": "22b8a1d03f034dba2cde3e5ac3ffd93d5d33d6a8b0a23b63b75c4104a5254062"
+    "broadcast": "9f782cd490b35d7ed1d278315cad4a3b930e57620b5584931e7a222606275adb",
+    "reserved": "96b6e5f913e1f7331dfda441f966fa9c48d36b8743067c137fc4f6cf7e83d077",
+    "live": "cb23e9649bac0e73c363dc02f98973f8e9d1f6851050b92b8a6c22d41a3fd3fc"
   },
   "cases": [
     {
@@ -120,7 +124,7 @@
             "barriers": 50
           }
         },
-        "result_sha256": "cd9bd3cb14634b77899594f1dbb4eec234ef541392b016e9e016af4e4f5439b6",
+        "result_sha256": "521ff2893cc5e49a29a47913dce0a6c5e45f40d01bc8d9f480dafff744504de4",
         "max_abs": {
           "g": 5.632608477412759e-07,
           "readout": 2.778613869547364e-08,
@@ -163,10 +167,10 @@
             "barriers": 30
           }
         },
-        "result_sha256": "a2409513aa2f85c37f0ba72d75ebc10649f803af1446c83cf61c6784b7a40eae",
+        "result_sha256": "6f1592c002bb210f3525b53dba5c14f62f911ebca24ae409d2b7d3ced55bbacd",
         "max_abs": {
           "g": 3.272989523850356e-07,
-          "readout": 1.1359963913992743e-08,
+          "readout": 1.1359963886237168e-08,
           "state": 4.151096300031298e-09
         },
         "bitwise_equal": true
@@ -208,10 +212,10 @@
             "barriers": 62
           }
         },
-        "result_sha256": "074eff1ad8588ea5d4157d78a3e7a5b0d2117748005998a8b27888c4d0b0bf2e",
+        "result_sha256": "9a7fa6bce4b636a0d233382ca3e752f063edf16aa1ecafae58a72a382b82933e",
         "max_abs": {
           "g": 5.632608477412759e-07,
-          "readout": 2.464972537197241e-08,
+          "readout": 2.464972542748356e-08,
           "state": 6.529000395882889e-09
         },
         "bitwise_equal": true
@@ -251,10 +255,10 @@
             "barriers": 30
           }
         },
-        "result_sha256": "17152de954775a95a862a2167f8e9772773d1038d8f128206d6e646c73bfd716",
+        "result_sha256": "f2a17bc359ed5f1a40f10ec521dd1c9f371d67c13d6b30fce874151b3ef856ba",
         "max_abs": {
           "g": 3.272989523850356e-07,
-          "readout": 2.02721930631089e-08,
+          "readout": 2.0272193035353325e-08,
           "state": 7.528975977388885e-09
         },
         "bitwise_equal": true

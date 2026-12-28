@@ -75,11 +75,31 @@
 
 [状态交接](ascendc/replay.py)用 32 个头各自的 128×128 递归状态。三种排布在本架构内对两条序列逐字节一致。相对 FP64 数学参考与舍入后的 beta，读出和状态最大绝对误差分别不超过 2.78e-8 和 7.53e-9。下一步解码复用编译容量 64 的内核，以核对交接和边界。线上融合解码可能跳过独立门控。
 
+## 5　大容量内核按实际行数启动
+
+[动态网格补丁](ascendc/tilelang-live-grid.patch)把计算放进 [C++ 生成器输出的主机启动行](evidence/ascendc-launch.json)。原始设备分工和每任务块数保持不变。令实际行数为 N，每块 R 行，原有 T 个任务，每个 block 有两个向量子任务。
+
+1. 原算法分配给每个任务的块数为 K = ceil(ceil(N/R)/T) = ceil(N/(R×T))。
+2. 按原顺序，编号 i 的任务起始行为 i×K×R。如果这一行已越界，其后任务全部没有输出。因此只需启动 ceil(N/(2×K×R)) 个 block。实际表达式对零分母和零启动数做保护，业务验收仍限正行数。
+3. K 必须由原任务数推导。若缩小网格后重新划分工作，原来执行的跨块事件和尾行位置都可能改变。
+
+[双架构验证](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52325187503)固定容量 262,144 行、每块 32 行、原有 96 个任务。在同一架构上，移除启动表达式后，两份生成源码完全一致。执行的是编译器生成的 C++ 启动表达式。表中的静态对照与动态候选都已使用行广播。
+
+| 实际行数 | 原 block 数 | 动态 block 数 | 验收内容 |
+|---|---:|---:|---|
+| 1、17、64 | 48 | 1 | 两组 prefill 和后继解码，五版门控、读出和状态逐字节一致 |
+| 65 | 48 | 2 | 首个跨 block 尾行，广播 192 → 8 次，输出一致 |
+| 3,072 | 48 | 48 | 仅核对启动表达式 |
+| 3,073 | 48 | 25 | 97 块交给 49 个有效任务，广播 192 → 100 次，保留 48 对跨块事件，输出一致 |
+| 262,144 | 48 | 48 | 仅核对启动表达式 |
+
+3,073 行时 K 从 1 变成 2，原分工本身只有 49 个任务有输出。动态网格保留这些任务及同一 block 内的一个空任务。数值回放覆盖到 3,073 行。大容量下的单行搬运跨距、设备编译和图捕获时的启动参数仍须在目标环境核实。捕获后冻结的网格不能直接复用于更大行数。
+
 [GM→UB 模板补丁](tilelang-copy.patch)单独作用于 d1c87a48 的 [common.h](https://github.com/tile-ai/tilelang-ascend/blob/d1c87a487f6075b1299dcbc7c4864b23ef76630e/src/tl_templates/ascend/common.h#L481-L546)。[描述符回放](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52313971547)将每个连续输入块由 32×64 B 合成 1×2,048 B。a 和 b 合计仍为两次调用、4,096 B。跨距、尾块、空块、超限和 int4 均保留原路。该补丁没有与旧版发行包头文件混编，只有描述符级证据，优先级最低。
 
 ## 复用与下一阶段
 
-- [源码清单](sources.json)锁定上游提交及摘要。Triton-Ascend 对应 triton-prefix.patch，vLLM-Ascend 对应 ascend-grid.patch，TileLang-Ascend 依次应用 tilelang-tasks.patch 和 ascendc/tilelang-broadcast.patch。先在匹配提交执行 `git apply --check <补丁路径>`，再执行 `git apply <补丁路径>`。DMA 模板保持独立。各仓许可随附。
+- [源码清单](sources.json)锁定上游提交及摘要。Triton-Ascend 对应 triton-prefix.patch，vLLM-Ascend 对应 ascend-grid.patch。TileLang-Ascend 的验证顺序为 tilelang-tasks.patch、ascendc/tilelang-broadcast.patch、大容量时再加 ascendc/tilelang-live-grid.patch。先在匹配提交执行 `git apply --check <补丁路径>`，再执行 `git apply <补丁路径>`。DMA 模板保持独立。各仓许可随附。
 - 两个工作流仅在实验分支匹配相关改动时触发，也支持手动入口。[证据索引](evidence/index.json)记录任务、提交、CPU、软件版本、下载时校验的压缩包 SHA-256 和保留文件摘要。运行 `python3 gdn/evidence/check.py` 只读取归档，复核配对统计和跨架构一致性，不运行内核。
 - 等用户提供设备后，先确认实际请求命中独立门控，区分动态图外 prefill 和整图 replay，记录版本、形状、偏置类型、融合选择和调用次数。如果被融合绕过，停止这条设备实验。
 - 先对同一批 64 行和 17 行输入核对原版及候选的 g、beta、读出、末态和下一 token。分别测主机改动与网格改动，记录线程 CPU、设备 kernel 时长、TTFT 和吞吐。关闭探针复核业务指标。TileLang 只在业务已走该后端时比较任务补丁与叠加广播，核对真实工作区、同步和尾块。发现数值或状态异常即回退。
