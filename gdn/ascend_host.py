@@ -115,7 +115,25 @@ def bind(jit, cls, policy, args, launch):
     fn.device_caches[0] = (kernels, keys, None, backend, binder)
     backend.jit_run = handler.bind(fn, backend, fn._run_jit_tail, keys)
     lookup = policy._make_warm_binding(fn, backend, binder, args, OPTS, bound, spec, opts, key)
+    if type(args[2]) is torch.nn.Parameter and policy.__name__.endswith(".baseline"):
+        # Upstream accepts exact Tensor only, so model weights force a rebind.
+        assert lookup is None
+        return fn[(8, 1)], backend
     assert lookup(args, OPTS, kernels)[0] is kernel
+    class Derived(torch.nn.Parameter):
+        pass
+
+    assert lookup((*args[:2], Derived(args[2]), *args[3:]), OPTS, kernels) is None
+    # A simt_only cache entry must miss on a change of address alignment.
+    aligned = dict(OPTS, compile_mode="simt_only")
+    values, types, options = binder(*args, **aligned)
+    simt = policy._make_warm_binding(fn, backend, binder, args, aligned, values, types, options, key)
+    if type(args[2]) is torch.nn.Parameter:
+        assert simt is None
+    else:
+        assert simt(args, aligned, kernels)[0] is kernel
+        shifted = torch.empty(args[0].numel() + 1)[1:].view_as(args[0])
+        assert simt((shifted, *args[1:]), aligned, kernels) is None
     assert lookup((args[0].half(), *args[1:]), OPTS, kernels) is None
     assert lookup(args, dict(OPTS, raw=True), kernels) is None
     assert lookup(args, OPTS, {}) is None

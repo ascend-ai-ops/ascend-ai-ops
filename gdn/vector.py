@@ -18,7 +18,7 @@ import torch
 
 from ascend_host import bind, load_host, TILES
 from build import ARM_FLAGS
-from host import gate, prepare, validate
+from host import gate, model_weights, prepare, validate
 
 
 SOURCE = Path(__file__).resolve().with_name("gate_math.cc")
@@ -53,7 +53,7 @@ def load_kernels(folder):
         code = k.adapter.lib_code
         assert "int32_tcall(float*G,float*Y,float*LogW,float*A,float*B,float*Bias)" in re.sub(r"\s+", "", code)
         if name != "original":
-            assert "gdn_gate32" in code
+            assert "int32_tgdn_gate32(float*,float*,float*,float*,float*,float*)" in re.sub(r"\s+", "", code)
         (folder / (name + ".cpp")).write_text(code)
         disassembly = subprocess.check_output(["objdump", "-d", k.adapter.lib._name], text=True)
         evidence = [l.strip() for l in disassembly.splitlines() if re.search(r"\b(bl|callq?)\s+.*(?:logf|expf)@", l)]
@@ -96,6 +96,7 @@ def main(work, output):
     for k in kernels.values():
         for args in buffers:
             k(*args)
+    buffers = model_weights(buffers)
     cases = [(*args, 1, 32, 64, 1., 20.) for args in buffers]
     native, jit, cls, policies = load_host(work)
     calls, verified = {}, {}

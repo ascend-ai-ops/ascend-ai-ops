@@ -32,14 +32,8 @@ static inline void store4(float *p, Vec v) {
 }
 #endif
 
-extern "C" int32_t gdn_gate32(void *g, void *y, void *w, void *a, void *b,
-                              void *bias) {
-  auto G = static_cast<float *>(g);
-  auto Y = static_cast<float *>(y);
-  auto W = static_cast<const float *>(w);
-  auto A = static_cast<const float *>(a);
-  auto B = static_cast<const float *>(b);
-  auto Bias = static_cast<const float *>(bias);
+extern "C" int32_t gdn_gate32(float *G, float *Y, float *W, float *A,
+                              float *B, float *Bias) {
   alignas(16) float scale[32];
   for (int h = 0; h < 32; ++h)
     scale[h] = -std::exp(W[h]);

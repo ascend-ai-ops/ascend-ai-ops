@@ -1,6 +1,6 @@
 --- a/python/src/specialize.cc
 +++ b/python/src/specialize.cc
-@@ -570,7 +570,35 @@
+@@ -570,7 +570,36 @@
    return PyTuple_Pack(2, type.ptr(), key.ptr());
  }
 -
@@ -10,22 +10,23 @@
 +// The launcher still resolves and validates every current data_ptr.
 +PyObject *match_tensor_prefix(PyObject *, PyObject *const *args,
 +                              Py_ssize_t nargs) {
-+  if (nargs != 2 || !PyTuple_CheckExact(args[0]) ||
-+      !PyTuple_CheckExact(args[1])) {
-+    PyErr_SetString(PyExc_TypeError, "expected positional args and dtypes");
++  if (nargs != 3 || !PyTuple_CheckExact(args[0]) ||
++      !PyTuple_CheckExact(args[1]) || !PyTuple_CheckExact(args[2])) {
++    PyErr_SetString(PyExc_TypeError, "expected positional args, types and dtypes");
 +    return nullptr;
 +  }
 +  const auto n = PyTuple_GET_SIZE(args[1]);
-+  if (!init_called || !torch_tensor_cls || n > PyTuple_GET_SIZE(args[0]))
++  if (!init_called || !torch_tensor_cls || n > PyTuple_GET_SIZE(args[0]) ||
++      PyTuple_GET_SIZE(args[2]) != n)
 +    Py_RETURN_FALSE;
 +  for (Py_ssize_t i = 0; i < n; ++i) {
 +    auto *arg = PyTuple_GET_ITEM(args[0], i);
-+    if (Py_TYPE(arg) != reinterpret_cast<PyTypeObject *>(torch_tensor_cls))
++    if (reinterpret_cast<PyObject *>(Py_TYPE(arg)) != PyTuple_GET_ITEM(args[1], i))
 +      Py_RETURN_FALSE;
 +    auto dtype = from_new_ref(PyObject_GetAttr(arg, dtype_attr));
 +    if (!dtype)
 +      return nullptr;
-+    if (dtype.ptr() != PyTuple_GET_ITEM(args[1], i))
++    if (dtype.ptr() != PyTuple_GET_ITEM(args[2], i))
 +      Py_RETURN_FALSE;
 +  }
 +  Py_RETURN_TRUE;
@@ -39,40 +40,68 @@
      {nullptr, nullptr, 0, nullptr} // sentinel
 --- a/third_party/ascend/backend/block_batching.py
 +++ b/third_party/ascend/backend/block_batching.py
-@@ -330,6 +330,21 @@
-         else:
-             return None
+@@ -297,6 +297,8 @@
+     from struct import pack
 -
 +
-+    # Only batch an ordinary, positional Tensor prefix. Descriptors,
-+    # subclasses, alignment keys and custom backend decisions stay generic.
+     from torch import Tensor
++    from torch.nn import Parameter
 +    from triton._C import libtriton
+     from triton._C.libtriton import native_specialize_impl
+     from . import utils
+     from .compiler import NPUOptions
+@@ -317,18 +319,38 @@
+     # Share the compiler's policy, including its legacy option normalization.
+     raw_options = {name: kwargs[name] for name in fields if name not in params}
+     alignment = backend.use_alignment_specialization(raw_options)
 +    match = getattr(libtriton, "native_match_tensor_prefix", None)
-+    dtypes = ()
-+    if match is not None and not alignment and backend.supports_native_tensor_specialization is True:
-+        prefix = []
-+        for value, (kind, _, flags, expected) in zip(args, rules):
-+            if kind is not Tensor or flags is None or flags[2] or expected[1] not in ("", None):
-+                break
-+            prefix.append(value.dtype)
-+        if len(prefix) >= 2:
-+            dtypes = tuple(prefix)
-+            rules = rules[len(dtypes):]
++    batch = (match is not None and not alignment
++             and getattr(backend, "supports_native_tensor_specialization", False) is True)
++    prefix = []
+     rules = []
+     for name, value in zip(supplied, (*args, *kwargs.values())):
+         p = params.get(name)
+         kind = type(value)
+-        if p is not None and not p.is_constexpr and not p.annotation_type and kind in (Tensor, bool, int, float):
++        is_tensor = kind is Tensor or kind is Parameter
++        if p is not None and not p.is_constexpr and not p.annotation_type and (is_tensor or kind in (bool, int, float)):
+             specialize = not p.do_not_specialize
+             flags = (p.is_const, specialize, alignment and specialize and not p.do_not_specialize_on_alignment)
+-            rules.append((kind, None if kind is Tensor else value, flags, specialization[p.num]))
++            expected = specialization[p.num]
++            if (batch and is_tensor and len(prefix) == len(rules) < nargs
++                    and not flags[2] and expected[1] in ("", None)):
++                prefix.append((kind, value.dtype))
++            elif kind is Parameter:
++                return None
++            rules.append((kind, None if is_tensor else value, flags, expected))
+         elif kind in literals:
+             rules.append((kind, value, None, None))
+         else:
+             return None
++
++    # Keep only immutable metadata. Exact nn.Parameter weights use the
++    # same native dtype key as Tensor, but subclasses must still miss.
++    kinds, dtypes = (), ()
++    if len(prefix) >= 2:
++        kinds, dtypes = zip(*prefix)
++        rules = rules[len(prefix):]
++    elif any(rule[0] is Parameter for rule in rules):
++        return None
+-
 +
      names = (*supplied, *defaults)
      positions = tuple(names.index(name) for name in bound)
-     select = itemgetter(*positions) if len(positions) > 1 else None
-@@ -343,7 +358,13 @@
+@@ -342,8 +364,12 @@
+         if (len(args) != nargs or tuple(kwargs) != fields or NPUOptions.compile_mode is not default_mode
                  or warned and not warned.issubset(utils._WARNED_DEPRECATED_NPU_OPTIONS)):
              return None
++        if dtypes and (getattr(backend, "supports_native_tensor_specialization", False) is not True
++                       or not match(args, kinds, dtypes)):
++            return None
          values = args + tuple(kwargs.values())
 -        for value, (kind, previous, flags, expected) in zip(values, rules):
-+        if dtypes:
-+            if backend.supports_native_tensor_specialization is not True or not match(args, dtypes):
-+                return None
-+            remaining = values[len(dtypes):]
-+        else:
-+            remaining = values
++        remaining = values[len(dtypes):] if dtypes else values
 +        for value, (kind, previous, flags, expected) in zip(remaining, rules):
              if type(value) is not kind:
                  return None

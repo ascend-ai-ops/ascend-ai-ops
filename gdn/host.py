@@ -3,7 +3,6 @@ import cProfile
 import ctypes
 import hashlib
 import json
-import os
 from pathlib import Path
 import platform
 import re
@@ -127,6 +126,12 @@ def measure(calls, cases):
     return dict(calls_per_window=count, runs=runs, paired=summary)
 
 
+def model_weights(buffers):
+    # The non-fused caller passes self.A_log and self.dt_bias as Parameters.
+    return tuple(tuple(torch.nn.Parameter(x, requires_grad=False) if i in (2, 5) else x
+                       for i, x in enumerate(args)) for args in buffers)
+
+
 def main(work, output):
     if not __debug__:
         raise RuntimeError("validation requires Python assertions")
@@ -140,30 +145,30 @@ def main(work, output):
     address = ctypes.cast(kernel.adapter.lib.call, ctypes.c_void_p).value
     buffers, refs = zip(*(prepare(kernel, i) for i in (0, 1)))
     native, jit, cls, policies = load_host(work)
-    launch = native.make_launcher(address, buffers)
-    cases = [(*args, 1, 32, 64, 1., 20.) for args in buffers]
-    calls = {}
-    verified, counts = {}, {}
-    for name, policy in zip(("stock", "prefix"), policies):
-        call, backend = bind(jit, cls, policy, cases[0], launch)
-        verified[name] = validate(call, cases, refs)
-        counts[name] = profile(call, cases)
-        calls[name] = call
-    assert verified["stock"] == verified["prefix"]
-    assert counts["stock"] == dict(native_specialize_impl=144, native_match_tensor_prefix=0, compute_cache_key=0), counts
-    assert counts["prefix"] == dict(native_specialize_impl=0, native_match_tensor_prefix=24, compute_cache_key=0), counts
-    assert backend.use_alignment_specialization({"compile_mode": "simt_only"})
-    tensor = torch.zeros(32)
-    assert [native.native_specialize_impl(backend, tensor[i:], False, True, True)[1] for i in (0, 1)] == ["D", ""]
-    timers = measure(calls, cases)
-    for name, call in calls.items():
-        assert validate(call, cases, refs) == verified[name]
     result = dict(arch=platform.machine(), python=platform.python_version(), torch=torch.__version__,
                   tilelang=tilelang.__version__, triton_ascend=SOURCES["triton"]["rev"],
-                  arm_flags=ARM_FLAGS, kernel_sha256=hashlib.sha256(code.encode()).hexdigest(),
-                  checks=verified["stock"], profile_24=counts, **timers)
+                  arm_flags=ARM_FLAGS, kernel_sha256=hashlib.sha256(code.encode()).hexdigest())
+    for kind, inputs in (("tensor", buffers), ("parameter", model_weights(buffers))):
+        launch = native.make_launcher(address, inputs)
+        cases = [(*args, 1, 32, 64, 1., 20.) for args in inputs]
+        calls, verified, counts = {}, {}, {}
+        for name, policy in zip(("stock", "prefix"), policies):
+            call, backend = bind(jit, cls, policy, cases[0], launch)
+            verified[name] = validate(call, cases, refs)
+            counts[name] = profile(call, cases)
+            calls[name] = call
+        assert verified["stock"] == verified["prefix"]
+        regular = kind == "parameter"
+        assert counts["stock"] == dict(native_specialize_impl=288 if regular else 144,
+                                       native_match_tensor_prefix=0, compute_cache_key=24 if regular else 0), counts
+        assert counts["prefix"] == dict(native_specialize_impl=0, native_match_tensor_prefix=24, compute_cache_key=0), counts
+        timers = measure(calls, cases)
+        for name, call in calls.items():
+            assert validate(call, cases, refs) == verified[name]
+        result[kind] = dict(checks=verified["stock"], profile_24=counts, **timers)
+        print(json.dumps(dict(kind=kind, counts=counts, paired=timers["paired"])))
+    assert result["parameter"]["checks"] == result["tensor"]["checks"]
     output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
-    print(json.dumps(dict(counts=counts, paired=timers["paired"])))
 
 
 if __name__ == "__main__":
