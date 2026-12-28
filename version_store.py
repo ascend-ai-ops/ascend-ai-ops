@@ -57,6 +57,45 @@ def snapshot(board,name,restore=False):
         reader.backup(writer)
 
 
+def compare_copy(files,recheck):
+    """Compare the ordered checkpoint manifest with the storage read at submission."""
+    expected = [digest for _,digest in files]
+    observed = recheck["digests"]
+    changed = [i for i,(want,got) in enumerate(zip(expected,observed),1) if want!=got]
+    complete = len(files)==len(observed) and sum(size for size,_ in files)==recheck["size"]
+    return complete and not changed,changed
+
+
+def request_denial(state,op,request,now,current,valid):
+    """Return the first blocking condition before fetching or rechecking any bytes."""
+    ticket = state["ticket"]
+    if not ticket:
+        return 403,"revoked"
+    if packed(request.get("ticket"))!=packed(ticket):
+        return 403,"unbound_permit"
+    if now>=ticket["expires"]:
+        return 403,"expired"
+    if state["accepted"]:
+        return 409,"already_accepted"
+    if not valid:
+        return 503,"catalog_mismatch"
+    if state["held"]:
+        return 503,"generation_held"
+    if ticket["head"]!=current:
+        return 412,"obsolete_generation"
+    if op=="fetch":
+        if state["used"] or not state["left"]:
+            return 409,"read_unavailable"
+    else:
+        if not state["used"]:
+            return 409,"not_fetched"
+        cfg = state["config"]
+        expected = dict(proofs=cfg["proofs"],anchor=cfg["scope"],challenge=ticket["challenge"])
+        if fingerprint(request.get("answer"))!=fingerprint(expected):
+            return 422,"unbound_result"
+    return None
+
+
 def operate(board,op,request=None):
     request = request or {}
     data = b""
@@ -108,30 +147,17 @@ def operate(board,op,request=None):
             state["epoch"] += 1
             state["ticket"] = None
         elif op in ("fetch","finish"):
-            if not ticket or packed(request.get("ticket"))!=packed(ticket) or now>=ticket["expires"]:
-                status = 403
-            elif state["accepted"]:
-                status = 409
-            elif not valid or state["held"]:
-                status = 503
-            elif ticket["head"]!=current:
-                status = 412
+            denied = request_denial(state,op,request,now,current,valid)
+            if denied:
+                status = denied[0]
             elif op=="fetch":
-                if state["used"] or not state["left"]:
-                    status = 409
+                blob, = db.execute("SELECT body FROM objects.versions WHERE id=?",(current,)).fetchone()
+                if sha256(blob).hexdigest()!=cfg["digest"]:
+                    status = 422
                 else:
-                    blob, = db.execute("SELECT body FROM objects.versions WHERE id=?",(current,)).fetchone()
-                    if sha256(blob).hexdigest()!=cfg["digest"]:
-                        status = 422
-                    else:
-                        state["used"] = True
-                        state["left"] -= 1
-                        status,data = 200,blob
-            elif not state["used"]:
-                status = 409
-            elif fingerprint(request.get("answer"))!=fingerprint(dict(
-                    proofs=cfg["proofs"],anchor=cfg["scope"],challenge=ticket["challenge"])):
-                status = 422
+                    state["used"] = True
+                    state["left"] -= 1
+                    status,data = 200,blob
             else:
                 # A correct computation alone does not prove continued recoverability.
                 start = monotonic_ns()
@@ -142,7 +168,8 @@ def operate(board,op,request=None):
                     digests.append(sha256(blob[cursor:cursor+size]).hexdigest())
                     cursor += size
                 recheck = dict(digests=digests,size=len(blob),ns=monotonic_ns()-start)
-                if cursor!=len(blob) or digests!=[d for _,d in cfg["files"]]:
+                matches,_ = compare_copy(cfg["files"],recheck)
+                if not matches:
                     state["held"] = True
                     status = 422
                 else:

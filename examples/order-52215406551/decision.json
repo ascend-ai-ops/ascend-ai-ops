@@ -19,6 +19,7 @@
     "checkpoint_takeover": "defer",
     "checkpoint_replacement": "defer",
     "checkpoint_manual_review": "defer",
+    "checkpoint_object_version": "defer",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -48,6 +49,7 @@
     "checkpoint_takeover": "hold",
     "checkpoint_replacement": "hold",
     "checkpoint_manual_review": "hold",
+    "checkpoint_object_version": "hold",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -55,7 +57,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_checkpoint_object_version"
+    "next_action": "review_training_relay"
   },
   "matched_conditions": {
     "model": true,
@@ -820,7 +822,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_checkpoint_object_version",
+    "next_action": "review_training_relay",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -2629,7 +2631,261 @@
         ],
         "release": false
       },
-      "next_action": "review_checkpoint_object_version"
+      "handoff": "review_checkpoint_object_version"
+    },
+    "checkpoint_object_version": {
+      "order": {
+        "run": "52215406551-1",
+        "step": 4,
+        "volume": "disk-B",
+        "decision": "hold",
+        "generation": null,
+        "recoverable": null,
+        "stored_bytes": null,
+        "storage_due": null,
+        "download": false,
+        "resume": false,
+        "repair": {
+          "verified_source": null,
+          "authorized": false,
+          "missing": [
+            "repair_source_receipt",
+            "repair_authority"
+          ]
+        },
+        "missing": [
+          "volume_binding",
+          "mount_binding",
+          "retention_receipt",
+          "object_version_contract",
+          "catalog_generation",
+          "object_generation",
+          "submission_readback",
+          "checkpoint_read_grant"
+        ]
+      },
+      "reference": {
+        "source": {
+          "run": "51355796003",
+          "revision": "b8ec263fcfb13a85a2bccd48e66d8a3ed4e4074d",
+          "sha256": {
+            "journey": "e34718c8f6586a6a76b10dab83ab4e98faddb904512a7aa104cfd78cf9b5c2fd",
+            "version-check": "a7c3045b440bf176ce7bec7b7ffa3b7818f60478c6b6ad72373d669c21d08c4d"
+          }
+        },
+        "status": "verified_isolated_cpu_replay",
+        "source_net_units": 3,
+        "source_replay_added": 0,
+        "source_copy_bytes": 408288,
+        "store": {
+          "records": 34,
+          "batches": [
+            {
+              "fetch_record": 18,
+              "generation": 6,
+              "permit_epoch": 6,
+              "received_bytes": 408288,
+              "remaining_reads": 2,
+              "compute_ns": 3967788302,
+              "submit_record": 20,
+              "authority_epoch": 7,
+              "outcome": "revoked"
+            },
+            {
+              "fetch_record": 22,
+              "generation": 6,
+              "permit_epoch": 8,
+              "received_bytes": 408288,
+              "remaining_reads": 1,
+              "compute_ns": 3954468219,
+              "reread": {
+                "size": 408288,
+                "ns": 788462,
+                "mismatched_steps": [
+                  1
+                ]
+              },
+              "submit_record": 24,
+              "authority_epoch": 8,
+              "outcome": "copy_mismatch"
+            },
+            {
+              "fetch_record": 30,
+              "generation": 7,
+              "permit_epoch": 9,
+              "received_bytes": 408288,
+              "remaining_reads": 0,
+              "compute_ns": 3966730588,
+              "reread": {
+                "size": 408288,
+                "ns": 853604,
+                "mismatched_steps": []
+              },
+              "submit_record": 33,
+              "authority_epoch": 9,
+              "outcome": "accepted"
+            }
+          ],
+          "blocked": [
+            {
+              "record": 2,
+              "operation": "fetch",
+              "generation": 1,
+              "observed": 1,
+              "permit_generation": 1,
+              "permit_epoch": 1,
+              "status": 403,
+              "reason": "unbound_permit"
+            },
+            {
+              "record": 4,
+              "operation": "fetch",
+              "generation": 2,
+              "observed": 2,
+              "permit_generation": 1,
+              "permit_epoch": 1,
+              "status": 412,
+              "reason": "obsolete_generation"
+            },
+            {
+              "record": 6,
+              "operation": "fetch",
+              "generation": 2,
+              "observed": 1,
+              "permit_generation": 2,
+              "permit_epoch": 2,
+              "status": 503,
+              "reason": "catalog_mismatch"
+            },
+            {
+              "record": 8,
+              "operation": "fetch",
+              "generation": 2,
+              "observed": 2,
+              "permit_generation": 2,
+              "permit_epoch": 2,
+              "status": 403,
+              "reason": "revoked"
+            },
+            {
+              "record": 11,
+              "operation": "fetch",
+              "generation": 3,
+              "observed": 3,
+              "permit_generation": 3,
+              "permit_epoch": 4,
+              "status": 422,
+              "reason": "publication_mismatch"
+            },
+            {
+              "record": 16,
+              "operation": "fetch",
+              "generation": 6,
+              "observed": 6,
+              "permit_generation": 4,
+              "permit_epoch": 5,
+              "status": 412,
+              "reason": "obsolete_generation"
+            },
+            {
+              "record": 20,
+              "operation": "finish",
+              "generation": 6,
+              "observed": 6,
+              "permit_generation": 6,
+              "permit_epoch": 6,
+              "status": 403,
+              "reason": "revoked"
+            },
+            {
+              "record": 24,
+              "operation": "finish",
+              "generation": 6,
+              "observed": 6,
+              "permit_generation": 6,
+              "permit_epoch": 8,
+              "status": 422,
+              "reason": "copy_mismatch"
+            },
+            {
+              "record": 25,
+              "operation": "finish",
+              "generation": 6,
+              "observed": 6,
+              "permit_generation": 6,
+              "permit_epoch": 8,
+              "status": 503,
+              "reason": "generation_held"
+            },
+            {
+              "record": 27,
+              "operation": "finish",
+              "generation": 7,
+              "observed": 7,
+              "permit_generation": 6,
+              "permit_epoch": 8,
+              "status": 412,
+              "reason": "obsolete_generation"
+            },
+            {
+              "record": 29,
+              "operation": "finish",
+              "generation": 7,
+              "observed": 7,
+              "permit_generation": 7,
+              "permit_epoch": 9,
+              "status": 409,
+              "reason": "not_fetched"
+            },
+            {
+              "record": 31,
+              "operation": "fetch",
+              "generation": 7,
+              "observed": 7,
+              "permit_generation": 7,
+              "permit_epoch": 9,
+              "status": 409,
+              "reason": "read_unavailable"
+            },
+            {
+              "record": 32,
+              "operation": "finish",
+              "generation": 7,
+              "observed": 7,
+              "permit_generation": 7,
+              "permit_epoch": 9,
+              "status": 422,
+              "reason": "unbound_result"
+            },
+            {
+              "record": 34,
+              "operation": "finish",
+              "generation": 7,
+              "observed": 7,
+              "permit_generation": 7,
+              "permit_epoch": 9,
+              "status": 409,
+              "reason": "already_accepted"
+            }
+          ],
+          "repairs": [
+            {
+              "record": 26,
+              "from_generation": 6,
+              "to_generation": 7,
+              "remaining_reads": 1
+            }
+          ],
+          "received_bytes": 1224864,
+          "remaining_reads": 0,
+          "unaccepted_compute_ns": 7922256521,
+          "accepted_batches": 1,
+          "accepted_generation": 7,
+          "accepted_result": "a7e31d8a68917296da2ed35367f5c88906a9fb596b363be676ce2697d326b94b"
+        },
+        "release": false
+      },
+      "next_action": "review_training_relay"
     }
   },
   "engine_trial": "hold",
