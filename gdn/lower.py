@@ -70,7 +70,10 @@ def lower(path, raw, folder, name):
     assert "Ascend910B2" in ttir and "tt.store" in ttir
     rows, heads = kwargs["BLK_BATCHES"], kwargs["BLK_HEADS"]
     assert f"tensor<{rows}x{heads}x" in ttir
-    adapter = stages["ttadapter"](mod, meta)
+    # Only select the target toolchain's pass policy. No CANN or device
+    # compiler is present on the hosted CPU runner.
+    with patch("triton.backends.ascend.utils.get_cann_version", return_value=(9, 2, 1)):
+        adapter = stages["ttadapter"](mod, meta)
     (folder / (name + ".mlir")).write_text(adapter)
     assert "func.func" in adapter and "tt.store" not in adapter
     counts = {op: len(re.findall(r"(?<![\w.])" + re.escape(op) + r"\b", adapter))
@@ -86,7 +89,8 @@ def main(root, output):
     pinned = json.loads((HERE / "sources.json").read_text())["vllm"]
     assert __debug__ and hashlib.sha256(original).hexdigest() == pinned["sha256"][FILE]
     report = dict(arch=platform.machine(), target="Ascend910B2", repo=pinned["rev"],
-                  backend=importlib.metadata.version("triton-ascend"), variants={})
+                  backend=importlib.metadata.version("triton-ascend"), variants={},
+                  assumed_cann_version="9.2.1", cann_installed=False, last_stage="ttadapter")
     with tempfile.TemporaryDirectory() as tmp:
         candidate = Path(tmp) / FILE
         candidate.parent.mkdir(parents=True)
