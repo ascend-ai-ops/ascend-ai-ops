@@ -102,6 +102,31 @@ class ArchiveTest(unittest.TestCase):
                          units=3,bytes_retained=408288,release=False,replayed=8,denied=7,
                          probe_conflicts=1))
 
+    def test_catchup_checks_retry_body_before_projection(self):
+        from copy import deepcopy
+        fork = self.data["fork"]
+        book = fork["book"]
+        rows = fork["records"][:fork["held"][2][0]]
+        start = fork["seed"][0]
+        altered = deepcopy(rows)
+        retry = altered[fork["lost"][0]]
+        self.assertEqual(retry[3],"duplicate")
+        retry[2]["compute"] += 1
+        with self.assertRaises(Fenced):
+            snapshot(altered,self.data["run"])
+        with TemporaryDirectory() as root:
+            cache = Path(root)/"replica"
+            create(cache,book)
+            def recover(history):
+                def exchange(anchor,**kwargs):
+                    return dict(tail=history[anchor[0]:],head=head(history))
+                return sync(cache,book,fork["writers"][1],fork["epochs"][1],exchange)
+            seed = recover(rows[:start])
+            with self.assertRaises(Fenced):
+                recover(altered)
+            self.assertEqual(inspect(cache,book),seed)
+            self.assertEqual(snapshot(recover(rows),self.data["run"]),self.data["receiver"])
+
     def test_false_claims(self):
         from copy import deepcopy
         for keys,value in [

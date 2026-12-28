@@ -167,6 +167,7 @@ def promote(path,book,writer,previous,current,candidate):
         rows = read(db,book)
         prefix(rows,candidate)
         prefix(rows,current)
+        replay_deltas(rows)
         if current!=head(rows) or not db.execute(
                 "UPDATE grant_state SET epoch=epoch+1,writer=? WHERE epoch=? AND writer<>?",
                 (writer,previous,writer)).rowcount:
@@ -174,11 +175,40 @@ def promote(path,book,writer,previous,current,candidate):
     return previous+1
 
 
+def _disposition(original,message):
+    if original is None:
+        return "inserted"
+    return "duplicate" if canonical(original)==canonical(message) else "conflict"
+
+
 def classify(rows,message):
     for _,_,old,_ in rows:
         if (old["run"],old["event"])==(message["run"],message["event"]):
-            return "duplicate" if canonical(old)==canonical(message) else "conflict"
-    return "inserted"
+            return _disposition(old,message)
+    return _disposition(None,message)
+
+
+def replay_deltas(rows):
+    """Validate full bodies before projecting away retry contents. A dispute has no payable delta."""
+    originals = {}
+    deltas = []
+    for row in rows:
+        if not isinstance(row,(list,tuple)) or len(row)!=4:
+            raise Fenced("invalid journal record")
+        _,_,message,status = row
+        try:
+            validate(message)
+        except ValueError as exc:
+            raise Fenced("invalid journal message") from exc
+        key = message["run"],message["event"]
+        if status!=_disposition(originals.get(key),message):
+            raise Fenced("journal disposition disagrees with original")
+        if status=="inserted":
+            originals[key] = message
+            deltas.append(message["units"])
+        else:
+            deltas.append(0 if status=="duplicate" else None)
+    return deltas
 
 
 def commit(path,book,writer,epoch,anchor,message=None):
@@ -191,6 +221,7 @@ def commit(path,book,writer,epoch,anchor,message=None):
             raise Fenced("inactive writer")
         rows = read(db,book)
         prefix(rows,anchor)
+        replay_deltas(rows)
         if message is not None:
             item = [epoch,writer,message,classify(rows,message)]
             rows.append(item)
@@ -209,13 +240,15 @@ def sync(path,book,writer,epoch,exchange,message=None,after=None):
         response = exchange(book=book,writer=writer,epoch=epoch,anchor=head(rows),message=message)
         if after:
             after(response)
-        for item in response["tail"]:
-            rows.append(item)
-            db.execute("INSERT INTO records VALUES(?,?)",(len(rows),canonical(item)))
+        start = len(rows)+1
+        rows.extend(response["tail"])
         if head(rows)!=response["head"]:
             raise Fenced("incomplete replay")
         if message is not None and (not response["tail"] or rows[-1][:3]!=[epoch,writer,message]):
             raise Fenced("unbound reply")
+        replay_deltas(rows)
+        for number,item in enumerate(response["tail"],start):
+            db.execute("INSERT INTO records VALUES(?,?)",(number,canonical(item)))
     return rows
 
 
@@ -232,6 +265,7 @@ def inspect(path,book):
 
 
 def snapshot(rows,run):
+    replay_deltas(rows)
     events,visits = [],[]
     for _,_,msg,result in rows:
         if msg["run"]==run:

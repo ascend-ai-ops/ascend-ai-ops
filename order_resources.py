@@ -426,4 +426,12 @@ def assess(site, order, report, hashes, evidence):
         closeout["billing_review"]["volume_lookup"] = lookup
         resources["meter_volume"] = volume
         resources["next_action"] = volume["next_action"]
+    if resources["next_action"] == "review_meter_fork":
+        from order_meter_fork import review as review_fork
+        fork, query = review_fork(order, resources)
+        volume = resources["meter_volume"]
+        volume["handoff"] = volume.pop("next_action")
+        closeout["billing_review"]["replica_review"] = query
+        resources["meter_fork"] = fork
+        resources["next_action"] = fork["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)
