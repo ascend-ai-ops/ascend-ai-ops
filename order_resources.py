@@ -418,4 +418,12 @@ def assess(site, order, report, hashes, evidence):
         closeout["billing_review"]["publication_queries"] = queries
         resources["publication_restart"] = controller
         resources["next_action"] = controller["next_action"]
+    if resources["next_action"] == "review_meter_volume":
+        from order_meter_volume import review as review_volume
+        volume, lookup = review_volume(order, resources)
+        controller = resources["publication_restart"]
+        controller["handoff"] = controller.pop("next_action")
+        closeout["billing_review"]["volume_lookup"] = lookup
+        resources["meter_volume"] = volume
+        resources["next_action"] = volume["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)

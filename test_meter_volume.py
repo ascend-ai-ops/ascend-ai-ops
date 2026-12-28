@@ -127,6 +127,20 @@ class ContainerRecovery(unittest.TestCase):
         self.assertEqual((results["units"],results["deliveries"],results["meter_generations"]),(3,14,5))
         self.assertEqual(results["probe"],"disputed")
 
+    def test_committed_credit_requires_one_original_visit(self):
+        from meter_outbox import settlement
+        handover = self.d["handover"]
+        book = handover["final"]
+        visits = book["visits"]
+        key = handover["exits"][0]["event"]
+        index = visits.index([key,"inserted"])
+        self.assertEqual(settlement(self.d["run"],self.d["records"],book),"matched")
+        self.assertEqual(visits[index+1],[key,"duplicate"])
+        for pair in ([[key,"duplicate"]], [[key,"inserted"]]*2):
+            changed = dict(book,visits=visits[:index]+pair+visits[index+2:])
+            with self.subTest(pair=pair):
+                self.assertEqual(settlement(self.d["run"],self.d["records"],changed),"disputed")
+
     def test_evidence(self):
         from copy import deepcopy
         for change in ("mount","lost","highwater","fresh","fence","conflict","isolation","exit","retry"):

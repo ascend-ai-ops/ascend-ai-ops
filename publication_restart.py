@@ -84,11 +84,11 @@ def dispatch_review(data, units_by_lease):
     return decisions
 
 
-def meter_review(data):
+def meter_review(data, run=RUN):
     receiver = data["receiver"]
     events, visits = receiver["events"], receiver["visits"]
     sent = {m["event"]: m for m, ack in data["outbox"] if ack == 1}
-    require(settlement(RUN, data["records"], receiver) == data["settled"] == "matched"
+    require(settlement(run, data["records"], receiver) == data["settled"] == "matched"
             and same(sent, {m["event"]: m for m in events}), "incomplete sender or receiver ledger")
     units = {}
     for msg in events:

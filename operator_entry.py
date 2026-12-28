@@ -170,6 +170,7 @@ def decision():
         reclaim = item["resources"].get("slot_reclaim")
         publication = item["resources"].get("checkpoint_publication")
         controller = item["resources"].get("publication_restart")
+        volume = item["resources"].get("meter_volume")
         matched = (training["status"] == "matched" and training["net_units"] == report["billed_steps"]
                    and not usage["duplicate_charge"])
         passed = (report["lab_accepted"] and report["late"] == 0 and matched
@@ -204,6 +205,7 @@ def decision():
                     slot_reclaim=reclaim["order"]["decision"] if reclaim else "defer",
                     checkpoint_publication=publication["order"]["decision"] if publication else "defer",
                     publication_restart=controller["order"]["decision"] if controller else "defer",
+                    meter_volume=volume["order"]["decision"] if volume else "defer",
                     all_tool_requests_confirmed=item["resources"]["tool_review"]["all_confirmed"],
                     deployment=plan["dependencies"]["deployment"], plan_sha256=plan["plan_sha256"],
                     engine_recommendation=item["resources"].get("engine_comparison", {}).get("recommendation", "defer"),

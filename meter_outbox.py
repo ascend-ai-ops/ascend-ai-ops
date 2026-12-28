@@ -84,9 +84,28 @@ def history(catalog):
         JOIN attempts a ON a.name=b.name ORDER BY a.rowid""")]
 
 
+def receipt_positions(visits):
+    """Index the first durable visit and its retries in a single-run meter snapshot."""
+    if not isinstance(visits,list):
+        raise ValueError("missing meter history")
+    positions = {}
+    for number,visit in enumerate(visits,1):
+        if not isinstance(visit,(list,tuple)) or len(visit)!=2:
+            raise ValueError("invalid meter visit")
+        event,status = visit
+        if type(event)!=str or status!=("duplicate" if event in positions else "inserted"):
+            raise ValueError("disputed or out-of-order meter delivery")
+        positions.setdefault(event,[]).append(number)
+    return positions
+
+
 def settlement(run,records,inbox):
     """Account for every durable event, including fully offset attempts."""
-    if not records or any(state=="conflict" for _,state in inbox["visits"]):
+    if not records:
+        return "disputed"
+    try:
+        positions = receipt_positions(inbox.get("visits"))
+    except ValueError:
         return "disputed"
     expected = {}
     leases = set()
@@ -114,4 +133,9 @@ def settlement(run,records,inbox):
         if expected.get(key)!=msg or key in seen:
             return "disputed"
         seen.add(key)
-    return "matched" if seen==set(expected) else "pending"
+    if seen!=set(expected):
+        return "pending"
+    # snapshot() reads both tables in rowid order within the same transaction.
+    if list(positions)!=[m["event"] for m in inbox["events"]]:
+        return "disputed"
+    return "matched"
