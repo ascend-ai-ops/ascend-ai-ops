@@ -330,4 +330,11 @@ def assess(site, order, report, hashes, evidence):
         dispatch["handoff"] = dispatch.pop("next_action")
         resources["receipt_contention"] = contention
         resources["next_action"] = contention["next_action"]
+    if resources["next_action"] == "review_same_file_metering":
+        from same_file_metering import review as review_metering
+        contention = resources["receipt_contention"]
+        metering = review_metering(order, resources)
+        contention["handoff"] = contention.pop("next_action")
+        resources["same_file_metering"] = metering
+        resources["next_action"] = metering["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)

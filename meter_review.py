@@ -20,6 +20,14 @@ def ordered(*times):
     return positive(*times) and all(a<b for a,b in zip(times,times[1:]))
 
 
+def ordinary_cohort(data):
+    """Fixed one-second cohort, starting at the first scheduled request after arrival."""
+    arrival = data["inflight"]["arrival"]
+    cohort = [a for a in data["api"] if a[2]>=arrival][:20]
+    require(len(cohort)==20,"short ordinary stream")
+    return cohort
+
+
 def check_slices(meter,busy,locked,lookup,received):
     w = meter["writer"]
     chunks = w["chunks"]
@@ -94,9 +102,7 @@ def inspect_order(data,sha,run,layout):
               "finish","restart","reply")
     parts = dict(zip(pieces,[y-x for x,y in zip(times,times[1:])]))
     require(ordered(*times) and sum(parts.values())==report["alarm_ns"][1],"incomplete latency")
-    # Fixed one-second cohort, starting at the first scheduled request after arrival.
-    cohort = [a for a in data["api"] if a[2]>=times[0]][:20]
-    require(len(cohort)==20,"short ordinary stream")
+    cohort = ordinary_cohort(data)
     return dict(layout=layout,parts_ns=parts,thread_cpu_ns=cpu,sched_delta=sched,
                 model_envelope_ns=elapsed,alarm_ns=report["alarm_ns"],late=report["late"],
                 ordinary_ns=[a[6]-a[2] for a in cohort],usage=sum(i[-1] for i in meter["rows"]),

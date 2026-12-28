@@ -24,6 +24,7 @@
     "shared_pool_standby": "defer",
     "takeover_dispatch": "defer",
     "receipt_contention": "defer",
+    "same_file_metering": "defer",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -58,6 +59,7 @@
     "shared_pool_standby": "retain_online",
     "takeover_dispatch": "retain_parallel",
     "receipt_contention": "hold",
+    "same_file_metering": "hold",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -65,7 +67,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_same_file_metering"
+    "next_action": "review_meter_takeover"
   },
   "matched_conditions": {
     "model": true,
@@ -830,7 +832,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_same_file_metering",
+    "next_action": "review_meter_takeover",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -3811,7 +3813,181 @@
         },
         "review_candidate_if_authorized": "separate"
       },
-      "next_action": "review_same_file_metering"
+      "handoff": "review_same_file_metering"
+    },
+    "same_file_metering": {
+      "order": {
+        "run": "52215406551-1",
+        "decision": "hold",
+        "change_authorized": false,
+        "alarm_budget_ns": 250000000,
+        "ordinary_budget_ns": 50000000,
+        "retained_window": {
+          "first_batch": 40,
+          "last_batch": 59,
+          "commands": 80,
+          "on_time": 80,
+          "input_tokens": 320,
+          "output_tokens": 160,
+          "max_latency_ns": 3862371
+        },
+        "missing": [
+          "staging_authorization",
+          "other_tenant_meter_deadline"
+        ],
+        "reviewable_limits_ms": []
+      },
+      "reference": {
+        "source": {
+          "run": "51433068664",
+          "revision": "b37ed252cc0c4bcb0fa64fcddcccc05b3f0d7c89",
+          "sha256": {
+            "A-shared": "1a8d2f37e063cc8f4ea670bc92b4e6d72547a4089848c348d6500df963326d7d",
+            "A-sliced": "aaf39320ef836672a71724dfbc67b4bc5600b37da5d97bd3d2e9edf75e48c7af",
+            "B-shared": "f8da15e741d24f75de40c86ba89d44f1d0e5c361abc9b8fdf533888c9747d8d2",
+            "B-sliced": "228dc3c220ea153c48ea31ef6b0e417d6b81e2ce58f34344cf7cb347fc7801c1"
+          }
+        },
+        "release": false,
+        "status": "verified_isolated_cpu_replay",
+        "hosts": {
+          "A": {
+            "shared": {
+              "run": "51433068664-1-A-shared",
+              "late_requests": 2,
+              "ordinary_late_batches": 7,
+              "red_commit_ns": 315109885
+            },
+            "sliced": {
+              "run": "51433068664-1-A-sliced",
+              "alarm_ns": 138564896,
+              "late_requests": 0,
+              "write_wait_ns": 33465787,
+              "priority_timeout": false,
+              "first_commit_to_resume_ns": 48752520,
+              "ack_to_platform_ns": 715913,
+              "ordinary_batches": 20,
+              "ordinary_max_ns": 98932676,
+              "ordinary_late": [
+                44,
+                46,
+                47
+              ],
+              "late_commands": 12,
+              "expired_before_execution": [
+                44,
+                46
+              ],
+              "late_batches_due_after_receipt": [
+                46,
+                47
+              ],
+              "blue_training_units": 4,
+              "red_units": 528,
+              "red_commit_ns": 396320782,
+              "red_replay_new_slices": 0,
+              "visible_rows_after_commits": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                32
+              ],
+              "confirmed_by_ms": {
+                "350": {
+                  "commits": 6,
+                  "billable_rows": 0
+                },
+                "500": {
+                  "commits": 8,
+                  "billable_rows": 32
+                }
+              }
+            }
+          },
+          "B": {
+            "shared": {
+              "run": "51433068664-1-B-shared",
+              "late_requests": 2,
+              "ordinary_late_batches": 6,
+              "red_commit_ns": 301620093
+            },
+            "sliced": {
+              "run": "51433068664-1-B-sliced",
+              "alarm_ns": 117942951,
+              "late_requests": 0,
+              "write_wait_ns": 33393883,
+              "priority_timeout": false,
+              "first_commit_to_resume_ns": 33638761,
+              "ack_to_platform_ns": 384541,
+              "ordinary_batches": 20,
+              "ordinary_max_ns": 122213411,
+              "ordinary_late": [
+                36,
+                37
+              ],
+              "late_commands": 8,
+              "expired_before_execution": [
+                36,
+                37
+              ],
+              "late_batches_due_after_receipt": [
+                36,
+                37
+              ],
+              "blue_training_units": 4,
+              "red_units": 528,
+              "red_commit_ns": 374840482,
+              "red_replay_new_slices": 0,
+              "visible_rows_after_commits": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                32
+              ],
+              "confirmed_by_ms": {
+                "350": {
+                  "commits": 7,
+                  "billable_rows": 0
+                },
+                "500": {
+                  "commits": 8,
+                  "billable_rows": 32
+                }
+              }
+            }
+          }
+        },
+        "paired_gate": true,
+        "if_staging_allowed_ms": {
+          "350": {
+            "original_review": false,
+            "joint_review": false,
+            "veto": [
+              "A_usage_late",
+              "B_usage_late",
+              "A_ordinary_late",
+              "B_ordinary_late"
+            ]
+          },
+          "500": {
+            "original_review": true,
+            "joint_review": false,
+            "veto": [
+              "A_ordinary_late",
+              "B_ordinary_late"
+            ]
+          }
+        }
+      },
+      "next_action": "review_meter_takeover"
     }
   },
   "engine_trial": "hold",
