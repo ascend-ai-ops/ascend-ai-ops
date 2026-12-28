@@ -1,0 +1,51 @@
+{
+  "baseline": {
+    "run": "52092437509-1",
+    "receipt_sha256": "38f82ed050a6934b6da7ace35ab59267e37f167c4e0f9c6c20d2e61377e81dd3",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "protected_in_budget": true,
+    "alarm_max_ms": 246.945191,
+    "ordinary_on_time": 872,
+    "commands": 896,
+    "metering_matched": true,
+    "all_lab_deadlines_met": false
+  },
+  "candidate": {
+    "run": "52215406551-1",
+    "receipt_sha256": "9019349cb84b9e74b621578513c84d3837163813198ef0dc654179aeb925c4ff",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "protected_in_budget": true,
+    "alarm_max_ms": 83.817184,
+    "ordinary_on_time": 896,
+    "commands": 896,
+    "metering_matched": true,
+    "all_lab_deadlines_met": true
+  },
+  "matched_conditions": {
+    "model": true,
+    "demand": true,
+    "cpu": false,
+    "boot": false
+  },
+  "full_batches_during_recovery": [
+    41
+  ],
+  "concurrent_delivery_demonstrated": true,
+  "evidence_gaps": [
+    "cpu_differs",
+    "boot_differs",
+    "uncontrolled_event_timing",
+    "no_independent_holdout"
+  ],
+  "speedup_attributable": false,
+  "improved_proposer_established": false,
+  "engine_trial": "hold",
+  "missing": [
+    "pool_history",
+    "usable_link_gbps",
+    "experiment_authorization",
+    "model_profile"
+  ],
+  "live_authority": false,
+  "release": false
+}

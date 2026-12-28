@@ -92,7 +92,7 @@ def review():
     require(report["lab_accepted"], "protection deadline missed")
 
 
-def retained(run="52215406551"):
+def verified(run):
     """Use the exact independent receipt, never treat local replay as fresh site authority."""
     pins = {
         "52215406551": "9019349cb84b9e74b621578513c84d3837163813198ef0dc654179aeb925c4ff",
@@ -107,24 +107,57 @@ def retained(run="52215406551"):
     inputs = {name: (folder / (name+".json")).read_bytes() for name in ("order", "admission")}
     require(expected.pop("sha256") == {k: sha256(v).hexdigest() for k,v in inputs.items()},
             "order/admission changed")
-    report = delivery(json.loads(inputs["order"]), expected["revision"], expected["run"],
-                      json.loads(inputs["admission"]))
+    order = json.loads(inputs["order"])
+    require(expected["run"] == run+"-1", "wrong attempt")
+    report = delivery(order, expected["revision"], expected["run"], json.loads(inputs["admission"]))
     analysis = None
     if "inference" in expected:
-        from inference_receipt import review as review_inference, proposal
-        order = json.loads(inputs["order"])
+        from inference_receipt import review as review_inference, proposal, review_lanes, recovery_window
         report["inference"] = review_inference(order, report["run"])
-        if "lanes" in expected:
-            from inference_receipt import review_lanes
-            report["lanes"] = review_lanes(order, report)
         analysis = proposal(order, report)
-    if "lanes" in expected:
-        from inference_receipt import recovery_window
-        analysis["recovery"] = recovery_window(order, report)
+        if "lanes" in expected:
+            report["lanes"] = review_lanes(order, report)
+            analysis["recovery"] = recovery_window(order, report)
     require(report == expected and report["lab_accepted"], "receipt differs from independent review")
-    print(json.dumps(dict(replayed=True, original_delivery=report, live_authority=False, analysis=analysis,
-                          engine_trial="hold", missing=["pool_history", "usable_link_gbps",
-                          "experiment_authorization", "model_profile"]), indent=2))
+    machine = order["state_audit"]["machine"]
+    return dict(replayed=True, original_delivery=report, live_authority=False, analysis=analysis,
+                receipt_sha256=pins[run], cpu=machine["cpu"], boot=machine["boot"],
+                engine_trial="hold", missing=["pool_history", "usable_link_gbps",
+                "experiment_authorization", "model_profile"])
+
+
+def retained(run="52215406551"):
+    print(json.dumps(verified(run), indent=2))
+
+
+def decision():
+    """Separate operational acceptance from causal attribution, promotion and RSI claims."""
+    baseline, candidate = map(verified, ("52092437509", "52215406551"))
+    def outcome(item):
+        report = item["original_delivery"]
+        usage = report["inference"]
+        matched = report["synthetic_bill"] == "matched" and not usage["duplicate_charge"]
+        passed = (report["lab_accepted"] and report["late"] == 0 and matched
+                  and usage["on_time_commands"] == usage["commands"])
+        return dict(run=report["run"], receipt_sha256=item["receipt_sha256"], cpu=item["cpu"],
+                    protected_in_budget=report["late"] == 0, alarm_max_ms=report["max_alarm_ms"],
+                    ordinary_on_time=usage["on_time_commands"], commands=usage["commands"],
+                    metering_matched=matched, all_lab_deadlines_met=passed)
+    a, b = (item["original_delivery"]["inference"] for item in (baseline, candidate))
+    checks = dict(model=a["model"] == b["model"],
+                  demand=all(a[k] == b[k] for k in ("commands","input_tokens","output_tokens","synthetic_deadline_ms")),
+                  cpu=baseline["cpu"] == candidate["cpu"],
+                  boot=baseline["boot"] == candidate["boot"])
+    gaps = [key+"_differs" for key, ok in checks.items() if not ok]
+    old, new = map(outcome, (baseline,candidate))
+    recovery = candidate["analysis"]["recovery"]
+    print(json.dumps(dict(baseline=old, candidate=new, matched_conditions=checks,
+                          full_batches_during_recovery=recovery["complete_batches"],
+                          concurrent_delivery_demonstrated=new["all_lab_deadlines_met"] and recovery["observed"],
+                          evidence_gaps=gaps+["uncontrolled_event_timing", "no_independent_holdout"],
+                          speedup_attributable=False, improved_proposer_established=False,
+                          engine_trial=candidate["engine_trial"], missing=candidate["missing"],
+                          live_authority=False, release=False), indent=2))
 
 
 def replay():
@@ -136,9 +169,9 @@ def replay():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] not in ([], ["run"], ["review"], ["serial"], ["first"], ["legacy"]):
-        raise SystemExit("usage: operator_entry.py [run|review|serial|first|legacy]")
-    commands = {"run": collect, "review": review, "legacy": replay,
+    if sys.argv[1:] not in ([], ["run"], ["review"], ["serial"], ["first"], ["legacy"], ["decision"]):
+        raise SystemExit("usage: operator_entry.py [run|review|serial|first|legacy|decision]")
+    commands = {"run": collect, "review": review, "legacy": replay, "decision": decision,
                 "serial": lambda: retained("52092437509"),
                 "first": lambda: retained("52090489318"), "replay": retained}
     commands[sys.argv[1] if len(sys.argv)>1 else "replay"]()
