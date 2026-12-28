@@ -7,14 +7,36 @@ from pathlib import Path
 from journey_budget import Controller, Stop
 from journey_review import audit
 
+BUDGET_RUN = "51314060582"
+BUDGET_REVISION = "107120ab0d6d994e49b1f7c6fcb81325e0821da8"
+BUDGET_SHA256 = "6b2014dd0217019be1670b80b506dbcff78910abbe115d91802b45e1e08abe4f"
+
 
 def evidence():
-    raw = Path(__file__).with_name("examples").joinpath("journey-51314060582.json").read_bytes()
-    if sha256(raw).hexdigest()!="6b2014dd0217019be1670b80b506dbcff78910abbe115d91802b45e1e08abe4f":
+    raw = Path(__file__).with_name("examples").joinpath(f"journey-{BUDGET_RUN}.json").read_bytes()
+    if sha256(raw).hexdigest()!=BUDGET_SHA256:
         raise ValueError("changed order")
     d = json.loads(raw)
-    audit(d,"107120ab0d6d994e49b1f7c6fcb81325e0821da8","51314060582")
+    audit(d,BUDGET_REVISION,BUDGET_RUN)
     return d["journey"]
+
+
+def replay_window(controller, flow, attempt, epoch, *, omit_duplicate=False):
+    """Only expose this request's endpoint records to the controller."""
+    step = attempt["step"]
+    first = attempt["first"]
+    # This archive records observation times, not the preceding admission tick.
+    controller.admit(flow["lines"][step-1], epoch, first["allowed"], first["start"]-1)
+    side = first["decision"]["route"]
+    subset = dict(trace=[], grants=[])
+    if side:
+        log = flow["endpoints"][step-1]["logs"][side]
+        for key in subset:
+            subset[key] = [r for r in log[key] if r[0] == first["seq"]]
+    if omit_duplicate:
+        subset["trace"] = [r for r in subset["trace"] if r[1] != "duplicate"]
+    controller.finish(attempt, subset, flow["prefix"])
+    return subset
 
 
 def compare(flow,*,extra=None,windows=8,restore_retries=1,stale=False,lost=False):
@@ -23,21 +45,10 @@ def compare(flow,*,extra=None,windows=8,restore_retries=1,stale=False,lost=False
     reason = None
     try:
         for attempt,decision in zip(flow["attempts"],flow["budget"]["decisions"]):
-            step = attempt["step"]
-            first = attempt["first"]
             epoch = decision["epoch"]
             if stale and decision["seq"]==15:
                 epoch = 3
-            controller.admit(flow["lines"][step-1],epoch,first["allowed"],first["start"]-1)
-            side = first["decision"]["route"]
-            subset = dict(trace=[],grants=[])
-            if side:
-                log = flow["endpoints"][step-1]["logs"][side]
-                for key in subset:
-                    subset[key] = [r for r in log[key] if r[0]==first["seq"]]
-            if lost and decision["seq"]==5:
-                subset["trace"] = [r for r in subset["trace"] if r[1]!="duplicate"]
-            controller.finish(attempt,subset,flow["prefix"])
+            replay_window(controller,flow,attempt,epoch,omit_duplicate=lost and decision["seq"]==5)
         controller.retry_restore(flow["orders"],flow["first_restore"])
     except Stop as exc:
         reason = str(exc)

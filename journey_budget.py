@@ -15,6 +15,9 @@ def ensure(ok,reason):
 
 
 class Controller:
+    step_windows = 4
+    transfer_ns = 90_000_000_000
+
     def __init__(self,lines,start,*,extra=None,windows=8,restore_retries=1):
         self.lines = lines
         self.start = start
@@ -30,15 +33,19 @@ class Controller:
         self.history = []
         self.stopped = False
 
+    @property
+    def undelivered_bytes(self):
+        return sum(line["size"] for line in self.lines[self.index:])
+
     def admit(self,line,epoch,allowed,now):
         ensure(not self.stopped and self.pending is None and self.index<len(self.lines)
                and line==self.lines[self.index],"order or outstanding attempt")
         ensure(type(allowed)==bool and type(epoch)==int and epoch>=self.epoch and epoch>0,"authority")
         ensure(not allowed or epoch>self.floor,"fresh authorization required")
-        ensure(0<=now-self.start<90_000_000_000 and self.count<self.windows and self.step_count<4,
+        ensure(0<=now-self.start<self.transfer_ns and self.count<self.windows and self.step_count<self.step_windows,
                "observation budget")
         # A retry may not spend the bytes required to deliver the remaining checkpoints.
-        ensure(not allowed or self.balance>=sum(x["size"] for x in self.lines[self.index:]),
+        ensure(not allowed or self.balance>=self.undelivered_bytes,
                "reserved payload budget")
         self.epoch = epoch
         self.count += 1
@@ -53,7 +60,7 @@ class Controller:
         seq = 2*self.count-1
         ensure(event["step"]==line["step"] and first["seq"]==seq and last["seq"]==seq+1
                and first["allowed"] is allowed and last["allowed"] is allowed
-               and now<=first["start"]<last["end"]<self.start+90_000_000_000,"window mismatch")
+               and now<=first["start"]<last["end"]<self.start+self.transfer_ns,"window mismatch")
         action,_,debit,delivered = self.transfer_result(line,self.index,event,ledger,prefix)
         if action=="await_authority":
             self.floor = self.epoch

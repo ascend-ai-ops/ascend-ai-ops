@@ -267,4 +267,11 @@ def assess(site, order, report, hashes, evidence):
             resources["next_action"] = routes["next_action"]
         else:
             resources["next_action"] = "await_site_receipts"
+    if resources["next_action"] == "review_checkpoint_retry_budget":
+        from checkpoint_retry import review as review_retry
+        routes = resources["checkpoint_routes"]
+        retry = review_retry(resources)
+        routes["handoff"] = routes.pop("next_action")
+        resources["checkpoint_retry_budget"] = retry
+        resources["next_action"] = retry["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)

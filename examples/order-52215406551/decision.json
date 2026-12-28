@@ -15,6 +15,7 @@
     "resource_closeout": "pending",
     "checkpoint_retention": "hold",
     "checkpoint_route": "defer",
+    "checkpoint_retry": "defer",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -40,6 +41,7 @@
     "resource_closeout": "pending",
     "checkpoint_retention": "hold",
     "checkpoint_route": "hold",
+    "checkpoint_retry": "hold",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -47,7 +49,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_checkpoint_retry_budget"
+    "next_action": "review_checkpoint_budget_recovery"
   },
   "matched_conditions": {
     "model": true,
@@ -812,7 +814,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_checkpoint_retry_budget",
+    "next_action": "review_checkpoint_budget_recovery",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -1741,7 +1743,181 @@
         "retry_budget": null,
         "release": false
       },
-      "next_action": "review_checkpoint_retry_budget"
+      "handoff": "review_checkpoint_retry_budget"
+    },
+    "checkpoint_retry_budget": {
+      "order": {
+        "run": "52215406551-1",
+        "volume": "disk-B",
+        "step": 4,
+        "decision": "hold",
+        "transfer_left_bytes": null,
+        "restore_left": null,
+        "missing": [
+          "network_element_path",
+          "usable_link_gbps",
+          "volume_binding",
+          "mount_binding",
+          "checkpoint_read_grant",
+          "transfer_allowance",
+          "retry_limits",
+          "restore_allowance"
+        ]
+      },
+      "reference": {
+        "source": {
+          "run": "51314060582",
+          "revision": "107120ab0d6d994e49b1f7c6fcb81325e0821da8",
+          "sha256": "6b2014dd0217019be1670b80b506dbcff78910abbe115d91802b45e1e08abe4f"
+        },
+        "status": "verified_simulation_only",
+        "matched_route_run": "51312676969",
+        "cap_bytes": 544384,
+        "initial_extra_bytes": 136096,
+        "window_limit": 8,
+        "per_file_limit": 4,
+        "transfer_limit_ns": 90000000000,
+        "last_recheck_elapsed_ns": 26405296268,
+        "windows": [
+          {
+            "seq": 1,
+            "step": 1,
+            "epoch": 1,
+            "action": "advance",
+            "debit": 136096,
+            "observed_bytes": 136096,
+            "left": 408288,
+            "epoch_floor_before": 0,
+            "reserved_after": 272192,
+            "extra_after": 136096
+          },
+          {
+            "seq": 3,
+            "step": 2,
+            "epoch": 1,
+            "action": "reprobe",
+            "debit": 0,
+            "observed_bytes": 0,
+            "left": 408288,
+            "epoch_floor_before": 0,
+            "reserved_after": 272192,
+            "extra_after": 136096
+          },
+          {
+            "seq": 5,
+            "step": 2,
+            "epoch": 1,
+            "action": "reissue",
+            "debit": 136096,
+            "observed_bytes": 4096,
+            "left": 272192,
+            "epoch_floor_before": 0,
+            "reserved_after": 272192,
+            "extra_after": 0,
+            "prior_grant": {
+              "frame": 3,
+              "last_mark": "cancel",
+              "gap_to_reservation_ns": 1972018195
+            },
+            "reserve_for_retry": 136096,
+            "reserve_for_later_files": 136096
+          },
+          {
+            "seq": 7,
+            "step": 2,
+            "epoch": 1,
+            "action": "advance",
+            "debit": 136096,
+            "observed_bytes": 136096,
+            "left": 136096,
+            "epoch_floor_before": 0,
+            "reserved_after": 136096,
+            "extra_after": 0,
+            "prior_grant": {
+              "frame": 5,
+              "last_mark": "duplicate",
+              "gap_to_reservation_ns": 1789034254
+            }
+          },
+          {
+            "seq": 9,
+            "step": 3,
+            "epoch": 1,
+            "action": "await_observation",
+            "debit": 0,
+            "observed_bytes": 0,
+            "left": 136096,
+            "epoch_floor_before": 0,
+            "reserved_after": 136096,
+            "extra_after": 0
+          },
+          {
+            "seq": 11,
+            "step": 3,
+            "epoch": 2,
+            "action": "await_authority",
+            "debit": 0,
+            "observed_bytes": 0,
+            "left": 136096,
+            "epoch_floor_before": 0,
+            "reserved_after": 136096,
+            "extra_after": 0
+          },
+          {
+            "seq": 13,
+            "step": 3,
+            "epoch": 3,
+            "action": "await_authority",
+            "debit": 0,
+            "observed_bytes": 0,
+            "left": 136096,
+            "epoch_floor_before": 2,
+            "reserved_after": 136096,
+            "extra_after": 0,
+            "prior_grant": {
+              "frame": 9,
+              "last_mark": "cancel",
+              "gap_to_reservation_ns": 4017104098
+            }
+          },
+          {
+            "seq": 15,
+            "step": 3,
+            "epoch": 5,
+            "action": "advance",
+            "debit": 136096,
+            "observed_bytes": 136096,
+            "left": 0,
+            "epoch_floor_before": 3,
+            "reserved_after": 0,
+            "extra_after": 0,
+            "prior_grant": {
+              "frame": 13,
+              "last_mark": "revoked",
+              "gap_to_reservation_ns": 1624973431
+            }
+          }
+        ],
+        "windows_left": 0,
+        "debited_bytes": 544384,
+        "observed_bytes": 412384,
+        "complete_bytes": 408288,
+        "transfer_left_bytes": 0,
+        "restore": {
+          "allowance": 1,
+          "action": "clean_restore",
+          "failed": [
+            3
+          ],
+          "left": 0,
+          "verified_before": 2,
+          "verified_after": 3,
+          "replay_added": 0
+        },
+        "billable_bytes": null,
+        "release": false
+      },
+      "next_action": "review_checkpoint_budget_recovery"
     }
   },
   "engine_trial": "hold",
