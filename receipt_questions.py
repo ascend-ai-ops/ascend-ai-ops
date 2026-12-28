@@ -21,18 +21,26 @@ from journey_review import audit
 from site_guard import Handler, audit as log, setup, transition
 from site_path import read_object
 
+RECOVERY_RUN = "51315896049"
+RECOVERY_REVISION = "e5a6d8f83ed8f103ba53da707c4889321bd7412b"
+RECOVERY_SHA256 = "236ba01255d7c5dd9837e199113d6bad42f34ad056d7811a5d8a0c6c8422301f"
+
 
 def digest(body):
     return sha256(body).hexdigest()
 
 
-def source():
-    raw = Path(__file__).with_name("examples").joinpath("journey-51315896049.json").read_bytes()
-    if digest(raw)!="236ba01255d7c5dd9837e199113d6bad42f34ad056d7811a5d8a0c6c8422301f":
+def audited_source():
+    """Read the archived failover and its independent checks without starting a trial."""
+    raw = Path(__file__).with_name("examples").joinpath(f"journey-{RECOVERY_RUN}.json").read_bytes()
+    if digest(raw)!=RECOVERY_SHA256:
         raise ValueError("order changed")
     data = json.loads(raw)
-    audit(data,"e5a6d8f83ed8f103ba53da707c4889321bd7412b","51315896049")
-    return data["journey"]
+    return data["journey"], audit(data,RECOVERY_REVISION,RECOVERY_RUN)
+
+
+def source():
+    return audited_source()[0]
 
 
 def conflicts(flow):

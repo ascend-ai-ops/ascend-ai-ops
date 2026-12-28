@@ -35,6 +35,31 @@ def install(path,lines,start,prefix):
                    owner INTEGER,challenge TEXT,decision TEXT,proof TEXT)""")
 
 
+def settlement_event(item,preview,receipt,ledger):
+    """Validate both sides of a pending read without consuming its reservation."""
+    ensure(preview["reply"] is None,"preview contains response")
+    if preview["armed"]:
+        ensure(receipt and receipt["intent"]==item,"missing or unrelated customer receipt")
+        reply = receipt["reply"]
+    else:
+        ensure(receipt is None,"unexpected read")
+        reply = None
+    event = dict(preview,reply=reply)
+    side = event["first"]["decision"]["route"]
+    seq = 2*item["n"]-1
+    if side:
+        grants = [g for g in ledger["grants"] if g[0]==seq]
+        ticks = [t for n,_,t in ledger["trace"] if n==seq]
+        first,last = event["first"],event["last"]
+        deadline = first["start"]+10_000_000_000
+        if preview["armed"]:
+            deadline = min(deadline,last["start"]+5_000_000_000)
+        ensure(len(grants)==1 and grants[0][2]==deadline and len(ticks)>=2 and
+               first["end"]<ticks[0]<last["start"] and last["end"]<ticks[1]
+               and ticks==sorted(set(ticks)) and ticks[-1]<deadline,"endpoint clock")
+    return event
+
+
 class State:
     def __init__(self,db,run):
         self.db = db
@@ -67,26 +92,7 @@ class State:
         self.reload = db.execute("SELECT owner,challenge,decision,proof FROM reload WHERE id=1").fetchone()
 
     def apply(self,item,preview,receipt,ledger):
-        ensure(preview["reply"] is None,"preview contains response")
-        if preview["armed"]:
-            ensure(receipt and receipt["intent"]==item,"missing or unrelated customer receipt")
-            reply = receipt["reply"]
-        else:
-            ensure(receipt is None,"unexpected read")
-            reply = None
-        event = dict(preview,reply=reply)
-        side = event["first"]["decision"]["route"]
-        seq = 2*item["n"]-1
-        if side:
-            grants = [g for g in ledger["grants"] if g[0]==seq]
-            ticks = [t for n,_,t in ledger["trace"] if n==seq]
-            first,last = event["first"],event["last"]
-            deadline = first["start"]+10_000_000_000
-            if preview["armed"]:
-                deadline = min(deadline,last["start"]+5_000_000_000)
-            ensure(len(grants)==1 and grants[0][2]==deadline and len(ticks)>=2 and
-                   first["end"]<ticks[0]<last["start"] and last["end"]<ticks[1]
-                   and ticks==sorted(set(ticks)) and ticks[-1]<deadline,"endpoint clock")
+        event = settlement_event(item,preview,receipt,ledger)
         action = self.c.finish(event,ledger,self.prefix)
         self.events.append(event)
         return action

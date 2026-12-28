@@ -16,6 +16,7 @@
     "checkpoint_retention": "hold",
     "checkpoint_route": "defer",
     "checkpoint_retry": "defer",
+    "checkpoint_takeover": "defer",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -42,6 +43,7 @@
     "checkpoint_retention": "hold",
     "checkpoint_route": "hold",
     "checkpoint_retry": "hold",
+    "checkpoint_takeover": "hold",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -49,7 +51,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_checkpoint_budget_recovery"
+    "next_action": "review_checkpoint_replacement"
   },
   "matched_conditions": {
     "model": true,
@@ -814,7 +816,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_checkpoint_budget_recovery",
+    "next_action": "review_checkpoint_replacement",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -1917,7 +1919,257 @@
         "billable_bytes": null,
         "release": false
       },
-      "next_action": "review_checkpoint_budget_recovery"
+      "handoff": "review_checkpoint_budget_recovery"
+    },
+    "checkpoint_budget_recovery": {
+      "order": {
+        "run": "52215406551-1",
+        "step": 4,
+        "volume": "disk-B",
+        "decision": "hold",
+        "held_bytes": null,
+        "redispatch": false,
+        "release_reservation": false,
+        "missing": [
+          "authoritative_budget_ledger",
+          "dispatch_intent",
+          "endpoint_grant_log",
+          "customer_receipt",
+          "takeover_authority"
+        ]
+      },
+      "reference": {
+        "source": {
+          "run": "51315896049",
+          "revision": "e5a6d8f83ed8f103ba53da707c4889321bd7412b",
+          "sha256": "236ba01255d7c5dd9837e199113d6bad42f34ad056d7811a5d8a0c6c8422301f"
+        },
+        "status": "verified_single_host_simulation",
+        "matched_retry_run": "51314060582",
+        "controller_crashes": 9,
+        "denied_workers": 13,
+        "contests": 9,
+        "windows": [
+          {
+            "window": 1,
+            "step": 1,
+            "epoch": 1,
+            "dispatch_owner": 5082,
+            "held_at_dispatch_bytes": 136096,
+            "exit": {
+              "operation": "reserve",
+              "cut": "during",
+              "phase": "idle",
+              "held_bytes": 0,
+              "available_bytes": 544384,
+              "action": "recheck_admission"
+            },
+            "settlement_owner": 5464,
+            "outcome": "advance",
+            "debit_bytes": 136096,
+            "released_bytes": 0,
+            "available_after_bytes": 408288,
+            "completed": 1,
+            "epoch_floor": 0
+          },
+          {
+            "window": 2,
+            "step": 2,
+            "epoch": 1,
+            "dispatch_owner": 5952,
+            "held_at_dispatch_bytes": 136096,
+            "exit": {
+              "operation": "reserve",
+              "cut": "after",
+              "phase": "reserved",
+              "held_bytes": 136096,
+              "available_bytes": 272192,
+              "action": "claim_original_window"
+            },
+            "settlement_owner": 6321,
+            "outcome": "reprobe",
+            "debit_bytes": 0,
+            "released_bytes": 136096,
+            "available_after_bytes": 408288,
+            "completed": 1,
+            "epoch_floor": 0
+          },
+          {
+            "window": 3,
+            "step": 2,
+            "epoch": 1,
+            "dispatch_owner": 6349,
+            "held_at_dispatch_bytes": 136096,
+            "exit": {
+              "operation": "dispatch",
+              "cut": "after",
+              "phase": "observed",
+              "held_bytes": 136096,
+              "available_bytes": 272192,
+              "action": "reconcile_only"
+            },
+            "rejected": [
+              "missing or unrelated customer receipt",
+              "already dispatched"
+            ],
+            "settlement_owner": 6768,
+            "outcome": "reissue",
+            "debit_bytes": 136096,
+            "released_bytes": 0,
+            "available_after_bytes": 272192,
+            "completed": 1,
+            "epoch_floor": 0
+          },
+          {
+            "window": 4,
+            "step": 2,
+            "epoch": 1,
+            "dispatch_owner": 6825,
+            "held_at_dispatch_bytes": 136096,
+            "exit": {
+              "operation": "settle",
+              "cut": "during",
+              "phase": "observed",
+              "held_bytes": 136096,
+              "available_bytes": 136096,
+              "action": "reconcile_only"
+            },
+            "settlement_owner": 7266,
+            "outcome": "advance",
+            "debit_bytes": 136096,
+            "released_bytes": 0,
+            "available_after_bytes": 136096,
+            "completed": 2,
+            "epoch_floor": 0
+          },
+          {
+            "window": 5,
+            "step": 3,
+            "epoch": 1,
+            "dispatch_owner": 7788,
+            "held_at_dispatch_bytes": 136096,
+            "exit": {
+              "operation": "settle",
+              "cut": "after",
+              "phase": "idle",
+              "held_bytes": 0,
+              "available_bytes": 136096,
+              "action": "keep_committed_result"
+            },
+            "settlement_owner": 8142,
+            "rejected": [
+              "no unsettled observation"
+            ],
+            "outcome": "await_observation",
+            "debit_bytes": 0,
+            "released_bytes": 136096,
+            "available_after_bytes": 136096,
+            "completed": 2,
+            "epoch_floor": 0
+          },
+          {
+            "window": 6,
+            "step": 3,
+            "epoch": 2,
+            "dispatch_owner": 8173,
+            "held_at_dispatch_bytes": 0,
+            "settlement_owner": 8474,
+            "outcome": "await_authority",
+            "debit_bytes": 0,
+            "released_bytes": 0,
+            "available_after_bytes": 136096,
+            "completed": 2,
+            "epoch_floor": 2
+          },
+          {
+            "window": 7,
+            "step": 3,
+            "epoch": 3,
+            "dispatch_owner": 8477,
+            "held_at_dispatch_bytes": 136096,
+            "exit": {
+              "operation": "dispatch",
+              "cut": "after",
+              "phase": "observed",
+              "held_bytes": 136096,
+              "available_bytes": 0,
+              "action": "reconcile_only"
+            },
+            "settlement_owner": 8886,
+            "outcome": "await_authority",
+            "debit_bytes": 0,
+            "released_bytes": 136096,
+            "available_after_bytes": 136096,
+            "completed": 2,
+            "epoch_floor": 3
+          },
+          {
+            "window": 8,
+            "step": 3,
+            "epoch": 5,
+            "dispatch_owner": 8942,
+            "held_at_dispatch_bytes": 136096,
+            "exit": {
+              "operation": "dispatch",
+              "cut": "after",
+              "phase": "observed",
+              "held_bytes": 136096,
+              "available_bytes": 0,
+              "action": "reconcile_only"
+            },
+            "settlement_owner": 9322,
+            "outcome": "advance",
+            "debit_bytes": 136096,
+            "released_bytes": 0,
+            "available_after_bytes": 0,
+            "completed": 3,
+            "epoch_floor": 3
+          }
+        ],
+        "debited_bytes": 544384,
+        "held_bytes": 0,
+        "available_bytes": 0,
+        "receipt_comparison": {
+          "windows": [
+            3,
+            4
+          ],
+          "event": "charge-d9dff4077e6947ffbbad82008f5cdf94",
+          "route": "west",
+          "endpoint_marks": [
+            "reserve",
+            "arm",
+            "served",
+            "duplicate"
+          ],
+          "observed_bytes": [
+            4096,
+            136096
+          ],
+          "complete": [
+            false,
+            true
+          ]
+        },
+        "restore": {
+          "allowance": 1,
+          "action": "clean_restore",
+          "failed": [
+            3
+          ],
+          "left": 0,
+          "verified_before": 2,
+          "verified_after": 3,
+          "replay_added": 0,
+          "owner": 9717,
+          "during_exit": "review_unclaimed_restore",
+          "after_exit": "verify_proof_only",
+          "repeat_rejected": true
+        },
+        "simulated_net_units": 3,
+        "release": false
+      },
+      "next_action": "review_checkpoint_replacement"
     }
   },
   "engine_trial": "hold",
