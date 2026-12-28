@@ -49,7 +49,8 @@ def collect():
                             METER_LAYOUT="", SLOT_TRIAL="0", SLOT_SITE=""))
 
 
-def delivery(order, revision, run, site=None):
+def audited_delivery(order, revision, run, site=None):
+    """Keep the independent per-phase clocks alongside the pinned delivery summary."""
     if site is not None:
         admission(site)
         require(site["revision"] == revision and site["run"] == run and site["sources"] == PINS
@@ -58,13 +59,18 @@ def delivery(order, revision, run, site=None):
     require(r["billing"] == ["pending", "pending", "matched", "matched"]
             and r["training_units"] == 4 and r["projected_once"] and r["deployment_candidates"] == 1
             and r["applied"] == 0 and r["release"] is False, "unsettled order")
-    return dict(evidence="github-cpu" if site else "archive-only", run=run, revision=revision,
-                site_bound=site is not None, order=r["order"], max_alarm_ms=max(r["alarm_ns"])/1e6,
-                late=r["late"], billed_steps=r["training_units"], synthetic_bill=r["billing"][-1],
-                policy_path=[e["name"] for e in order["order"]["events"]],
-                final_policy=order["order"]["events"][-1]["snapshot"], api_p95_ms=r["api_p95_ns"]/1e6,
-                placement_candidates=r["deployment_candidates"], applied=r["applied"],
-                release=False, lab_accepted=site is not None and r["late"] == 0)
+    report = dict(evidence="github-cpu" if site else "archive-only", run=run, revision=revision,
+                  site_bound=site is not None, order=r["order"], max_alarm_ms=max(r["alarm_ns"])/1e6,
+                  late=r["late"], billed_steps=r["training_units"], synthetic_bill=r["billing"][-1],
+                  policy_path=[e["name"] for e in order["order"]["events"]],
+                  final_policy=order["order"]["events"][-1]["snapshot"], api_p95_ms=r["api_p95_ns"]/1e6,
+                  placement_candidates=r["deployment_candidates"], applied=r["applied"],
+                  release=False, lab_accepted=site is not None and r["late"] == 0)
+    return report, r
+
+
+def delivery(order, revision, run, site=None):
+    return audited_delivery(order, revision, run, site)[0]
 
 
 def review():
@@ -113,7 +119,7 @@ def verified(run):
     order = json.loads(inputs["order"])
     site = json.loads(inputs["admission"])
     require(expected["run"] == run+"-1", "wrong attempt")
-    report = delivery(order, expected["revision"], expected["run"], site)
+    report, evidence = audited_delivery(order, expected["revision"], expected["run"], site)
     analysis = None
     if "inference" in expected:
         from inference_receipt import review as review_inference, proposal, review_lanes, recovery_window
@@ -126,7 +132,7 @@ def verified(run):
     machine = order["state_audit"]["machine"]
     return dict(replayed=True, original_delivery=report, live_authority=False, analysis=analysis,
                 receipt_sha256=pins[run], cpu=machine["cpu"], boot=machine["boot"],
-                **assess(site, order, report, hashes))
+                **assess(site, order, report, hashes, evidence))
 
 
 def retained(run="52215406551"):
@@ -147,6 +153,7 @@ def decision():
                   and usage["on_time_commands"] == usage["commands"])
         return dict(run=report["run"], receipt_sha256=item["receipt_sha256"], cpu=item["cpu"],
                     protected_in_budget=report["late"] == 0, alarm_max_ms=report["max_alarm_ms"],
+                    fallback_requests=item["resources"]["fallback_dispatch"]["delivered_requests"],
                     ordinary_on_time=usage["on_time_commands"], commands=usage["commands"],
                     metering_matched=matched, all_lab_deadlines_met=passed,
                     resource_closeout=item["resources"]["resource_closeout"]["status"],

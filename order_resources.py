@@ -3,6 +3,7 @@ from dataclasses import asdict
 
 from alarm_review import require
 from campaign import Pool, Trial, admit
+from fallback_dispatch import review as review_fallback
 from order_planning import stable
 from placement_handoff import review as review_candidate, training_return
 from pool_review import LIMIT, RESOURCES
@@ -15,14 +16,21 @@ from training_receipts import review as review_training
 PROTECTED_CPU_SLOTS = 1
 
 
-def placement(site, order, report):
+def placement(site, order, report, admission):
     returned = training_return(order)
+    require((admission["owner"], admission["epoch"], admission["trainer_active_ns"]) ==
+            (returned["owner"], returned["epoch"], returned["active_observed_ns"]),
+            "different returning trainer")
     points = order["planning"]["readings"]
     rows = order["planning"]["track"]
     decisions, candidates = {}, []
     for row in rows:
         free = int(row["free"][0])
-        spare = max(0, free - PROTECTED_CPU_SLOTS - row["returning"])
+        # Keep one slot through manual review. Once the actor is running,
+        # Ray already excludes it from free capacity.
+        returning = int(admission["telemetry_ready_ns"] <= row["start"] < admission["trainer_active_ns"])
+        require(returning == row["returning"], "training reservation differs from recovery timeline")
+        spare = max(0, free - PROTECTED_CPU_SLOTS - returning)
         _, enabled, mode, epoch, frozen = row["policy"]
         # Only post-return readings available to this decision can confirm reuse.
         visible = [p for p in points if returned["released_plan_end_ns"] < p["at"] <= row["start"]]
@@ -41,7 +49,7 @@ def placement(site, order, report):
         plan = row["plans"]["deploy"]
         recorded = "candidate" if isinstance(plan, dict) else plan
         require(action == recorded and confirmed == row["steady"], "placement replay mismatch")
-        decisions[row["name"]] = dict(free=free, returning=row["returning"], spare=spare, action=action,
+        decisions[row["name"]] = dict(free=free, returning=returning, spare=spare, action=action,
                                       reviewable_slots=reviewable)
         if action == "candidate":
             candidates.append(review_candidate(site, order, report, row["name"]))
@@ -77,15 +85,14 @@ def resource_closeout(order, training, schedule):
                 missing_receipts=sorted(CLOSEOUT_RECEIPTS - records.keys()))
 
 
-def workload(order, report, training):
+def workload(order, report, training, fallback):
     usage = report.get("inference")
     return dict(window_ns=order["window"][1]-order["window"][0], batches=len(order["api"]),
                 torch=order["state_audit"]["machine"]["torch"],
                 protected_requests=sum(len(a[6]) for a in order["alarms"]),
                 alarm_budget_ms=LIMIT/1e6, alarm_max_ms=report["max_alarm_ms"],
                 alarm_late=report["late"], inference=usage,
-                primary_exceptions={r["phase"]: r["decision"] for r in order["primary_checks"]
-                                    if r["decision"] != "responding"},
+                primary_exceptions={phase: batch["primary"] for phase, batch in fallback["batches"].items()},
                 command_late=usage["commands"]-usage["on_time_commands"] if usage else None,
                 training_steps=training["net_units"], bill=training["status"],
                 released_epochs=[epoch for _, epoch, status in order["leases"] if status == "released"],
@@ -139,13 +146,14 @@ def trial_review(point, load, profile, *, history=()):
                 slot_deficit=limits.slot_deficit(point), admission=gate, evidence=checks)
 
 
-def assess(site, order, report, hashes):
+def assess(site, order, report, hashes, evidence):
     """Join only after the original receipt, site and order have passed audit."""
-    schedule = placement(site, order, report)
+    fallback = review_fallback(order, report, evidence)
+    schedule = placement(site, order, report, fallback["training"])
     candidate, = schedule["candidates"]
     training = review_training(order, report)
     closeout = resource_closeout(order, training, schedule)
-    load = workload(order, report, training)
+    load = workload(order, report, training, fallback)
     point = pool_snapshot(site, order, load, schedule)
     trial = trial_review(point, load, order["state_audit"]["machine"].get("model_profile"))
     missing = [name for name, present in trial["evidence"].items() if not present]
@@ -160,8 +168,9 @@ def assess(site, order, report, hashes):
         action = "review_dispatch_delays"
     elif candidate["retained_service"] != "on_time":
         action = "review_service_continuity"
-    elif load["primary_exceptions"]:
-        action = "review_fallback_dispatch"
+    elif any(step["begin"] <= batch[2] < step["committed_at"]
+             for step in order["canary"] for batch in order["api"]):
+        action = "review_training_service_overlap"
     elif closeout["status"] != "matched" or candidate["dependencies"]["deployment"] == "hold":
         action = "await_site_receipts"
     else:
@@ -173,5 +182,6 @@ def assess(site, order, report, hashes):
     resources = dict(source=source, contract=contract, host=host, workload=load, placement=schedule,
                      trial=trial, tool_review=tools, pending_tool_intents=pending,
                      training_review=training, reversed_training_events=adjustments, resource_closeout=closeout,
+                     fallback_dispatch=fallback,
                      next_action=action, read_only=True)
     return dict(resources=resources, engine_trial=mode, missing=missing)

@@ -5,6 +5,7 @@ from pathlib import Path
 
 from alarm_review import require
 from inflight_review import audit
+from pool_review import LIMIT
 
 FIRST = ("51427520555","d2083ff99f74a59778ac77262801e321d53cd657",
          "ea5ad9a7414193b40fdd5abaa338d12ed2404a6bd559cf530d1767f7c27bf416")
@@ -50,16 +51,20 @@ REPEAT = pair("51429919153",
               "1e03149249e6627c1998330a487a8a9a4b8931efe5fb6c56f80529b59ebb7cf3")
 
 
-def split_time(data,report):
-    check = data["primary_checks"][1]
-    start = data["inflight"]["arrival"]
-    claim = data["probes"][1]["checked"]
-    model,received = data["alarms"][1][4:6]
+def split_time(data,report,index=1):
+    check = data["primary_checks"][index]
+    phase = check["phase"]
+    start = data["inflight"]["arrival"] if phase == "other_free" else check["due"]
+    # Expired and revoked probes have no corresponding alarm in the delivered stream.
+    claim, = [p["checked"] for p in data["probes"] if p["phase"] == phase]
+    alarm = data["alarms"][index]
+    require(alarm[0] == phase, "unrelated alarm clock")
+    model,received = alarm[4:6]
     intervals = dict(queue=check["due"]-start,monitor=check["at"]-check["due"],
                      grant=claim-check["at"],execution=model-claim,receipt=received-model)
-    require(min(intervals.values())>=0 and sum(intervals.values())==report["alarm_ns"][1],
+    require(min(intervals.values())>=0 and sum(intervals.values())==report["alarm_ns"][index],
             "unaccounted time")
-    return dict(stages_ns=intervals,margin_ns=250_000_000-(received-start))
+    return dict(stages_ns=intervals,margin_ns=LIMIT-(received-start))
 
 
 def study():

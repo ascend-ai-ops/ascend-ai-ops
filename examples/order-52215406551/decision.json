@@ -5,6 +5,7 @@
     "cpu": "AMD EPYC 9V74 80-Core Processor",
     "protected_in_budget": true,
     "alarm_max_ms": 246.945191,
+    "fallback_requests": 4,
     "ordinary_on_time": 872,
     "commands": 896,
     "metering_matched": true,
@@ -21,6 +22,7 @@
     "cpu": "AMD EPYC 9V45 96-Core Processor",
     "protected_in_budget": true,
     "alarm_max_ms": 83.817184,
+    "fallback_requests": 4,
     "ordinary_on_time": 896,
     "commands": 896,
     "metering_matched": true,
@@ -29,7 +31,7 @@
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
-    "next_action": "review_fallback_dispatch"
+    "next_action": "review_training_service_overlap"
   },
   "matched_conditions": {
     "model": true,
@@ -567,7 +569,126 @@
         "storage"
       ]
     },
-    "next_action": "review_fallback_dispatch",
+    "fallback_dispatch": {
+      "batches": {
+        "other_free": {
+          "primary": "timeout",
+          "arrival_ns": 94767213454,
+          "received_ns": 94851030638,
+          "arrival_source": "inflight.arrival",
+          "latency_ns": 83817184,
+          "stages_ns": {
+            "queue": 297533,
+            "monitor": 40099378,
+            "grant": 5179633,
+            "execution": 2048284,
+            "receipt": 36192356
+          },
+          "margin_ns": 166182816,
+          "actor": "174",
+          "observed_batches": 41,
+          "probe_age_ns": 4172669,
+          "request_ids": [
+            19,
+            20
+          ],
+          "journal_writer": 265,
+          "rejected_duplicates": [
+            "claim",
+            "reserve"
+          ],
+          "lookup": {
+            "worker": 285,
+            "gap_ns": 31252355
+          }
+        },
+        "moving": {
+          "primary": "busy",
+          "arrival_ns": 96585633466,
+          "received_ns": 96593886342,
+          "arrival_source": "primary_checks.due",
+          "latency_ns": 8252876,
+          "stages_ns": {
+            "queue": 0,
+            "monitor": 7511,
+            "grant": 3949710,
+            "execution": 1713589,
+            "receipt": 2582066
+          },
+          "margin_ns": 241747124,
+          "actor": "174",
+          "observed_batches": 77,
+          "probe_age_ns": 3409540,
+          "request_ids": [
+            19,
+            20
+          ],
+          "journal_writer": 285,
+          "rejected_duplicates": [
+            "claim"
+          ]
+        }
+      },
+      "delivered_requests": 4,
+      "denied": {
+        "expired": {
+          "outcome": "expired",
+          "probe_age_ns": 304186991,
+          "withdrawn": false
+        },
+        "revoked": {
+          "outcome": "revoked",
+          "probe_age_ns": 5217525,
+          "withdrawn": true
+        }
+      },
+      "training": {
+        "late_up_ns": 97293382017,
+        "admitted_after_late": false,
+        "observations": [
+          {
+            "epoch": null,
+            "up": 0.0,
+            "at_ns": 97736953609,
+            "telemetry_ready": false
+          },
+          {
+            "epoch": 2.0,
+            "up": 1.0,
+            "at_ns": 98257066526,
+            "telemetry_ready": false
+          },
+          {
+            "epoch": null,
+            "up": 0.0,
+            "at_ns": 98783206611,
+            "telemetry_ready": false
+          },
+          {
+            "epoch": 3.0,
+            "up": 1.0,
+            "at_ns": 99231146121,
+            "telemetry_ready": false
+          },
+          {
+            "epoch": 4.0,
+            "up": 1.0,
+            "at_ns": 99754906156,
+            "telemetry_ready": true
+          }
+        ],
+        "telemetry_ready_ns": 99754924554,
+        "lease_at_recovery": "denied",
+        "stop_reviewed_ns": 99758643920,
+        "lease_after_review": "denied",
+        "auto_restored_ns": 99761439779,
+        "trainer_active_ns": 100938286352,
+        "resumed_ns": 100942424112,
+        "owner": "302",
+        "epoch": 5
+      }
+    },
+    "next_action": "review_training_service_overlap",
     "read_only": true
   },
   "engine_trial": "hold",
