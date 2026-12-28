@@ -27,7 +27,7 @@
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
-    "next_action": "review_training_adjustments"
+    "next_action": "review_site_bindings"
   },
   "matched_conditions": {
     "model": true,
@@ -407,10 +407,95 @@
         "resend_allowed": false
       }
     ],
+    "training_review": {
+      "run": "52215406551-1",
+      "tenant": "blue",
+      "project": "train-1",
+      "status": "matched",
+      "net_units": 4,
+      "distinct_events": 6,
+      "history": [
+        {
+          "received_lines": 4,
+          "last_event": "step-4",
+          "last_event_units": 1,
+          "net_units": 4,
+          "status": "pending"
+        },
+        {
+          "received_lines": 5,
+          "last_event": "replacement",
+          "last_event_units": 1,
+          "net_units": 5,
+          "status": "pending"
+        },
+        {
+          "received_lines": 6,
+          "last_event": "cancel",
+          "last_event_units": -1,
+          "net_units": 4,
+          "status": "matched"
+        },
+        {
+          "received_lines": 7,
+          "last_event": "cancel",
+          "last_event_units": 0,
+          "net_units": 4,
+          "status": "matched"
+        }
+      ],
+      "adjustment": {
+        "step": 3,
+        "original_event": "step-3",
+        "owner": "175",
+        "epoch": 1,
+        "write_status": "denied",
+        "attempted_sha256": "f086a9362335d9f2ff357f7d001a925845a6cb2f5d7e63b2431531ed8c238679",
+        "source_step": 2,
+        "reversal_event": "cancel",
+        "original_net_units": 0,
+        "replacement_event": "replacement",
+        "replacement_committed_at_ns": 101863522123
+      },
+      "charges": [
+        {
+          "step": 1,
+          "owner": "175",
+          "epoch": 1,
+          "checkpoint_sha256": "be140c4535cbfbee56bdcc510f5b4599dc783bb3c1dbd748db5551bff3d14e4a",
+          "event": "step-1",
+          "units": 1
+        },
+        {
+          "step": 2,
+          "owner": "175",
+          "epoch": 1,
+          "checkpoint_sha256": "dba05f54fc9a6d87b991a9be516e7543ab8bdcad936209d82a565fd743007fe6",
+          "event": "step-2",
+          "units": 1
+        },
+        {
+          "step": 3,
+          "owner": "302",
+          "epoch": 5,
+          "checkpoint_sha256": "f086a9362335d9f2ff357f7d001a925845a6cb2f5d7e63b2431531ed8c238679",
+          "event": "replacement",
+          "units": 1
+        },
+        {
+          "step": 4,
+          "owner": "302",
+          "epoch": 5,
+          "checkpoint_sha256": "735acb9fc38c81f7a0b46bf42463bddaa0568c480e6f43f371e10fe1ae977352",
+          "event": "step-4",
+          "units": 1
+        }
+      ]
+    },
     "reversed_training_events": [
       "step-3"
     ],
-    "next_action": "review_training_adjustments",
+    "next_action": "review_site_bindings",
     "read_only": true
   },
   "engine_trial": "hold",

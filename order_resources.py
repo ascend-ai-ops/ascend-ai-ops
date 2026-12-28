@@ -7,6 +7,7 @@ from order_planning import stable
 from placement_handoff import review as review_candidate
 from pool_review import LIMIT, RESOURCES
 from tool_receipts import review as review_tools
+from training_receipts import review as review_training
 
 # The pinned ascend-serving lab policy retains one logical CPU for failover.
 # Online occupancy is already excluded from Ray's free vector.
@@ -43,7 +44,7 @@ def placement(site, order, report):
                 candidates=candidates, applied=report["applied"])
 
 
-def workload(order, report):
+def workload(order, report, training):
     usage = report.get("inference")
     return dict(window_ns=order["window"][1]-order["window"][0], batches=len(order["api"]),
                 torch=order["state_audit"]["machine"]["torch"],
@@ -51,7 +52,7 @@ def workload(order, report):
                 alarm_budget_ms=LIMIT/1e6, alarm_max_ms=report["max_alarm_ms"],
                 alarm_late=report["late"], inference=usage,
                 command_late=usage["commands"]-usage["on_time_commands"] if usage else None,
-                training_steps=report["billed_steps"], bill=report["synthetic_bill"],
+                training_steps=training["net_units"], bill=training["status"],
                 released_epochs=[epoch for _, epoch, status in order["leases"] if status == "released"],
                 final_policy=report["final_policy"])
 
@@ -107,24 +108,22 @@ def assess(site, order, report, hashes):
     """Join only after the original receipt, site and order have passed audit."""
     schedule = placement(site, order, report)
     candidate, = schedule["candidates"]
-    load = workload(order, report)
+    training = review_training(order, report)
+    load = workload(order, report, training)
     point = pool_snapshot(site, order, load, schedule)
     trial = trial_review(point, load, order["state_audit"]["machine"].get("model_profile"))
     missing = [name for name, present in trial["evidence"].items() if not present]
     mode = "hold" if missing else trial["admission"]["mode"]
     contract = order["order"]["contract"]
     tools, pending = review_tools(order, report)
-    # A held tool request stays with the operator. The billing reviewer can
-    # independently follow the original charge even when a reversal was replayed.
-    adjustments = sorted({r["line"]["reverses"] for r in order["order"]["meter"] if r["line"]["reverses"]})
+    # A reconciled reversal remains evidence, not an outstanding action.
+    adjustments = [training["adjustment"]["original_event"]]
     if load["command_late"] is None:
         action = "review_command_metering"
     elif load["command_late"] or load["alarm_late"]:
         action = "review_dispatch_delays"
     elif candidate["retained_service"] != "on_time":
         action = "review_service_continuity"
-    elif adjustments:
-        action = "review_training_adjustments"
     elif candidate["dependencies"]["deployment"] == "hold":
         action = "review_site_bindings"
     else:
@@ -135,5 +134,6 @@ def assess(site, order, report, hashes):
                                       "available_inodes", "interfaces", "mapping", "write_allowed")}
     resources = dict(source=source, contract=contract, host=host, workload=load, placement=schedule,
                      trial=trial, tool_review=tools, pending_tool_intents=pending,
-                     reversed_training_events=adjustments, next_action=action, read_only=True)
+                     training_review=training, reversed_training_events=adjustments,
+                     next_action=action, read_only=True)
     return dict(resources=resources, engine_trial=mode, missing=missing)
