@@ -1,0 +1,3 @@
+triton-ascend==3.6.0.post3 \
+    --hash=sha256:9720b12288bedd7ec91a275fec9e149810956711576ed7abffa5d1cae4836c74 \
+    --hash=sha256:7df96611639ecac83d47e290c1f1ab8f4809b3a75c5b8e3f28081ec40613eca2

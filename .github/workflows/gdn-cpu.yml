@@ -9,6 +9,7 @@ on:
       - 'gdn/*.cpp'
       - 'gdn/*.patch'
       - 'gdn/sources.json'
+      - 'gdn/ascend-wheel.txt'
   workflow_dispatch:
 permissions:
   contents: read
@@ -79,6 +80,17 @@ jobs:
       - name: Check hoisting and SIMD in the same CPU path
         if: ${{ !cancelled() && steps.affected.outputs.vector }}
         run: python gdn/vector.py "$RUNNER_TEMP/src" results/vector.json
+      - name: Lower BF16 gates to Ascend TTIR and Linalg without a device
+        if: ${{ !cancelled() && steps.affected.outputs.lower }}
+        run: |
+          python -m venv "$RUNNER_TEMP/ascend"
+          source "$RUNNER_TEMP/ascend/bin/activate"
+          python -m pip install --only-binary=:all: torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --only-binary=:all: triton==3.6.0 numpy==2.2.6 attrs scipy decorator psutil pyyaml pybind11 pandas pyelftools
+          python -m pip install --only-binary=:all: --require-hashes --no-deps -r gdn/ascend-wheel.txt
+          python -m pip freeze > results/ascend-packages.txt
+          python gdn/build.py "$RUNNER_TEMP/ir" vllm
+          python gdn/lower.py "$RUNNER_TEMP/ir/vllm" results/lower.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: '!cancelled()'
         with:

@@ -5,6 +5,7 @@ import subprocess
 paths = {
     "copy": {"copy.cpp", "replay_copy.py", "tilelang-copy.patch"},
     "tasks": {"tasks.py", "tilelang-tasks.patch"},
+    "lower": {"lower.py", "ascend-wheel.txt", "inputs.py", "ascend-grid.patch"},
     "grid": {"ascend-grid.patch", "grid.py", "inputs.py"},
     "host": {"triton-prefix.patch", "host.py", "inputs.py", "ascend_host.py", "launcher.cc"},
     "vector": {"vector.py", "gate_math.cc", "host.py", "inputs.py", "ascend_host.py", "launcher.cc", "triton-prefix.patch"},
