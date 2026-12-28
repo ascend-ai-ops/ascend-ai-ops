@@ -10,6 +10,9 @@ on:
       - 'gdn/*.patch'
       - 'gdn/sources.json'
       - 'gdn/ascend-wheel.txt'
+      - 'gdn/bridge/**'
+      - 'gdn/ascendc/replay.h'
+      - 'gdn/ascendc/replay.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -80,8 +83,8 @@ jobs:
       - name: Check hoisting and SIMD in the same CPU path
         if: ${{ !cancelled() && steps.affected.outputs.vector }}
         run: python gdn/vector.py "$RUNNER_TEMP/src" results/vector.json
-      - name: Lower BF16 gates to Ascend TTIR and Linalg without a device
-        if: ${{ !cancelled() && steps.affected.outputs.lower }}
+      - name: Prepare the isolated Triton-Ascend CPU environment
+        if: ${{ !cancelled() && (steps.affected.outputs.lower || steps.affected.outputs.bridge) }}
         run: |
           python -m venv "$RUNNER_TEMP/ascend"
           source "$RUNNER_TEMP/ascend/bin/activate"
@@ -90,7 +93,17 @@ jobs:
           python -m pip install --only-binary=:all: --require-hashes --no-deps -r gdn/ascend-wheel.txt
           python -m pip freeze > results/ascend-packages.txt
           python gdn/build.py "$RUNNER_TEMP/ir" vllm
+      - name: Lower BF16 gates to Ascend TTIR and Linalg without a device
+        if: steps.affected.outputs.lower
+        run: |
+          source "$RUNNER_TEMP/ascend/bin/activate"
           python gdn/lower.py "$RUNNER_TEMP/ir/vllm" results/lower.json
+      - name: Route the vLLM BF16 wrapper through Ascend JIT and native argument slots to the A2 CPU model
+        if: steps.affected.outputs.bridge
+        run: |
+          source "$RUNNER_TEMP/ascend/bin/activate"
+          python gdn/build.py "$RUNNER_TEMP/ir" triton
+          python gdn/bridge/join.py "$RUNNER_TEMP/ir" results/join.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: '!cancelled()'
         with:

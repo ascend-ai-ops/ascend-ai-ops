@@ -7,6 +7,9 @@ paths = {
     "tasks": {"tasks.py", "tilelang-tasks.patch"},
     "lower": {"lower.py", "ascend-wheel.txt", "inputs.py", "ascend-grid.patch"},
     "grid": {"ascend-grid.patch", "grid.py", "inputs.py"},
+    "bridge": {"bridge/join.py", "bridge/packet.cc", "bridge/aarch64/live.cc", "bridge/x86_64/live.cc",
+               "lower.py", "ascend-wheel.txt", "inputs.py", "launcher.cc", "triton-prefix.patch",
+               "ascend-grid.patch", "ascendc/replay.h", "ascendc/replay.py"},
     "host": {"triton-prefix.patch", "host.py", "inputs.py", "ascend_host.py", "launcher.cc"},
     "vector": {"vector.py", "gate_math.cc", "host.py", "inputs.py", "ascend_host.py", "launcher.cc", "triton-prefix.patch"},
 }
