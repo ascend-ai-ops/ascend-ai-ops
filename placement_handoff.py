@@ -5,15 +5,21 @@ from planning_review import DEPLOY, identity
 from pool_review import RESOURCES, ready
 
 
+def continuation(verified_steps, prepared):
+    """Choose the next step from a verified ledger or reader-visible catalog prefix."""
+    require(verified_steps and all(step == i for i, (step, _) in enumerate(verified_steps, 1))
+            and len(verified_steps) in (prepared-1, prepared), "ambiguous interrupted progress")
+    step, digest = verified_steps[-1]
+    return dict(from_step=step, source_sha256=digest, next_step=step+1, prepared_committed=step == prepared)
+
+
 def resume_point(lease, committed, prepared, *, returned):
     """Use only the outgoing writer's durable prefix, never its last RPC result."""
     owner, epoch, state = lease
     if not returned or state != "released" or not committed:
         return None
-    require(all(row[:3] == [i, owner, epoch] for i, row in enumerate(committed, 1))
-            and len(committed) in (prepared-1, prepared), "ambiguous interrupted progress")
-    step, _, _, digest = committed[-1]
-    return dict(from_step=step, source_sha256=digest, next_step=step+1, prepared_committed=step == prepared)
+    require(all(row[1:3] == [owner, epoch] for row in committed), "different checkpoint writer")
+    return continuation([(step, digest) for step, _, _, digest in committed], prepared)
 
 
 def replacement_plan(order, row, admission, allowed, protected):

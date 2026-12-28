@@ -402,4 +402,12 @@ def assess(site, order, report, hashes, evidence):
         reentry["handoff"] = reentry.pop("next_action")
         resources["slot_reclaim"] = reclaim
         resources["next_action"] = reclaim["next_action"]
+    if resources["next_action"] == "review_checkpoint_publication":
+        from checkpoint_publication import review as review_publication
+        publication, storage = review_publication(order, resources)
+        reclaim = resources["slot_reclaim"]
+        reclaim["handoff"] = reclaim.pop("next_action")
+        closeout["storage_review"] = storage
+        resources["checkpoint_publication"] = publication
+        resources["next_action"] = publication["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)

@@ -33,6 +33,7 @@
     "returned_slot": "defer",
     "slot_reentry": "defer",
     "slot_reclaim": "defer",
+    "checkpoint_publication": "defer",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -76,6 +77,7 @@
     "returned_slot": "hold",
     "slot_reentry": "hold",
     "slot_reclaim": "hold",
+    "checkpoint_publication": "hold",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -83,7 +85,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_checkpoint_publication"
+    "next_action": "review_publication_restart"
   },
   "matched_conditions": {
     "model": true,
@@ -673,6 +675,41 @@
         "external_billable_units": null,
         "provider_costs": null,
         "decision": "hold"
+      },
+      "storage_review": {
+        "query": {
+          "tenant": "blue",
+          "project": "train-1",
+          "run": "52215406551-1",
+          "boot": "36fd50079d7d0fa45ffbedf6baf495ff7d06e6bbbfede74fa7ffac5f3fadf854",
+          "volume": "disk-B",
+          "step": 4,
+          "event": "step-4",
+          "owner": "302",
+          "epoch": 5,
+          "checkpoint_sha256": "735acb9fc38c81f7a0b46bf42463bddaa0568c480e6f43f371e10fe1ae977352"
+        },
+        "action": "request_bound_publication_receipt",
+        "missing": [
+          "volume_binding",
+          "mount_binding",
+          "retention_receipt",
+          "object_version_contract",
+          "catalog_generation",
+          "object_generation",
+          "submission_readback",
+          "checkpoint_read_grant"
+        ],
+        "charges_without_file_or_storage_epoch": [
+          "step-1",
+          "step-2",
+          "replacement",
+          "step-4"
+        ],
+        "retained_bytes": null,
+        "storage_due": null,
+        "tenant_recovery": "unverified",
+        "decision": "hold"
       }
     },
     "fallback_dispatch": {
@@ -884,7 +921,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_checkpoint_publication",
+    "next_action": "review_publication_restart",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -5334,7 +5371,163 @@
           }
         }
       },
-      "next_action": "review_checkpoint_publication"
+      "handoff": "review_checkpoint_publication"
+    },
+    "checkpoint_publication": {
+      "order": {
+        "run": "52215406551-1",
+        "volume": "disk-B",
+        "step": 4,
+        "local_scope": "temporary_control_db",
+        "decision": "hold",
+        "download": false,
+        "resume": false
+      },
+      "reference": {
+        "source": {
+          "run": "51291429807",
+          "revision": "05feec8c5f254fd8d7df6f86ece6be5133e1b7e7",
+          "archive_sha256": "38fc4f93eb7c79fd78e8eabd0f2337772e4bd9a306f670f690ebb6c4b17241a0"
+        },
+        "release": false,
+        "status": "verified_isolated_cpu_replay",
+        "attempts": {
+          "seed": {
+            "step": 1,
+            "object_id": "a387400b2d5b4befab71e3c1a107450b",
+            "owner": "160",
+            "compute_epoch": 1,
+            "storage_epoch": 1,
+            "published": true,
+            "action": "kept",
+            "final_reply": "published duplicate",
+            "charge": "attempt-0",
+            "reversal": null
+          },
+          "storage-written": {
+            "step": 2,
+            "object_id": "b38e74290f374b06abf079fe5648b9ea",
+            "owner": "159",
+            "compute_epoch": 3,
+            "storage_epoch": 5,
+            "published": false,
+            "action": "removed",
+            "final_reply": "denied",
+            "charge": "attempt-1",
+            "reversal": "reverse-1"
+          },
+          "manual-synced": {
+            "step": 2,
+            "object_id": "0b5bbbfce0804059b534358216fbd48e",
+            "owner": "160",
+            "compute_epoch": 5,
+            "storage_epoch": 7,
+            "published": false,
+            "action": "removed",
+            "final_reply": "denied",
+            "charge": "attempt-2",
+            "reversal": "reverse-2"
+          },
+          "renew-synced": {
+            "step": 2,
+            "object_id": "e59729e5f7e34fd9a2605b6cbf41e926",
+            "owner": "159",
+            "compute_epoch": 7,
+            "storage_epoch": 9,
+            "published": false,
+            "action": "removed",
+            "final_reply": "denied",
+            "charge": "attempt-3",
+            "reversal": "reverse-3"
+          },
+          "kill-synced": {
+            "step": 2,
+            "object_id": "f3edb55a010745a8b33a7215ead225b8",
+            "owner": "160",
+            "compute_epoch": 9,
+            "storage_epoch": 11,
+            "published": false,
+            "action": "removed",
+            "final_reply": null,
+            "charge": "attempt-4",
+            "reversal": "reverse-4"
+          },
+          "kill-indexed": {
+            "step": 2,
+            "object_id": "5cc85e6b524343fb90038cb825f4c76f",
+            "owner": "159",
+            "compute_epoch": 11,
+            "storage_epoch": 13,
+            "published": true,
+            "action": "kept",
+            "final_reply": null,
+            "charge": "attempt-5",
+            "reversal": null
+          },
+          "resume": {
+            "step": 3,
+            "object_id": "376cf21f7d614b9e960d32c58fe41553",
+            "owner": "160",
+            "compute_epoch": 13,
+            "storage_epoch": 15,
+            "published": true,
+            "action": "kept",
+            "final_reply": "published duplicate",
+            "charge": "attempt-6",
+            "reversal": null
+          }
+        },
+        "interrupted": {
+          "kill-synced": {
+            "last_milestone": "synced",
+            "visible_object": "a387400b2d5b4befab71e3c1a107450b",
+            "next_writer": "159",
+            "from_step": 1,
+            "source_sha256": "be140c4535cbfbee56bdcc510f5b4599dc783bb3c1dbd748db5551bff3d14e4a",
+            "next_step": 2,
+            "prepared_committed": false
+          },
+          "kill-indexed": {
+            "last_milestone": "indexed",
+            "visible_object": "5cc85e6b524343fb90038cb825f4c76f",
+            "next_writer": "160",
+            "from_step": 2,
+            "source_sha256": "dba05f54fc9a6d87b991a9be516e7543ab8bdcad936209d82a565fd743007fe6",
+            "next_step": 3,
+            "prepared_committed": true
+          }
+        },
+        "restore_and_next_step_verified": [
+          1,
+          2,
+          3
+        ],
+        "logical_bytes_written": 952672,
+        "logical_bytes_removed": 544384,
+        "logical_bytes_retained": 408288,
+        "retained_mib": 1,
+        "retained_inodes": 3,
+        "simulated_meter": {
+          "source": "in_memory",
+          "status": "matched",
+          "charges": 7,
+          "reversals": 4,
+          "net_units": 3
+        },
+        "comparison": {
+          "matching_digest_steps": [
+            1,
+            2,
+            3
+          ],
+          "matching_attempts": 7,
+          "unmatched_steps": [
+            4
+          ],
+          "reuse": "reject_foreign_run"
+        }
+      },
+      "next_action": "review_publication_restart"
     }
   },
   "engine_trial": "hold",
