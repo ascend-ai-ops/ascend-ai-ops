@@ -149,6 +149,7 @@ def decision():
         training = item["resources"]["training_review"]
         service = item["resources"]["training_service"]
         settlement = item["resources"].get("endpoint_settlement")
+        routes = item["resources"].get("checkpoint_routes")
         matched = (training["status"] == "matched" and training["net_units"] == report["billed_steps"]
                    and not usage["duplicate_charge"])
         passed = (report["lab_accepted"] and report["late"] == 0 and matched
@@ -162,6 +163,7 @@ def decision():
                     metering_matched=matched, all_lab_deadlines_met=passed,
                     resource_closeout=item["resources"]["resource_closeout"]["status"],
                     checkpoint_retention=item["resources"].get("checkpoint_retention", {}).get("decision", "defer"),
+                    checkpoint_route=routes["order"]["decision"] if routes else "defer",
                     all_tool_requests_confirmed=item["resources"]["tool_review"]["all_confirmed"],
                     deployment=plan["dependencies"]["deployment"], plan_sha256=plan["plan_sha256"],
                     engine_recommendation=item["resources"].get("engine_comparison", {}).get("recommendation", "defer"),

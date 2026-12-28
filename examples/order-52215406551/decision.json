@@ -14,6 +14,7 @@
     "all_lab_deadlines_met": false,
     "resource_closeout": "pending",
     "checkpoint_retention": "hold",
+    "checkpoint_route": "defer",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -38,6 +39,7 @@
     "all_lab_deadlines_met": true,
     "resource_closeout": "pending",
     "checkpoint_retention": "hold",
+    "checkpoint_route": "hold",
     "all_tool_requests_confirmed": false,
     "deployment": "hold",
     "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
@@ -45,7 +47,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_checkpoint_routes"
+    "next_action": "review_checkpoint_retry_budget"
   },
   "matched_conditions": {
     "model": true,
@@ -810,7 +812,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_checkpoint_routes",
+    "next_action": "review_checkpoint_retry_budget",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -1514,6 +1516,7 @@
         "replay_added": 0,
         "release": false
       },
+      "handoff": "review_checkpoint_routes",
       "serial_comparison": {
         "other_run": "52092437509-1",
         "other_owner": "299",
@@ -1531,6 +1534,214 @@
         ],
         "reuse": "reject_foreign_run"
       }
+    },
+    "checkpoint_routes": {
+      "order": {
+        "run": "52215406551-1",
+        "step": 4,
+        "volume": "disk-B",
+        "host_interfaces_up": 2,
+        "missing": [
+          "network_element_path",
+          "usable_link_gbps",
+          "volume_binding",
+          "mount_binding",
+          "checkpoint_read_grant"
+        ],
+        "route": null,
+        "decision": "hold"
+      },
+      "history": {
+        "status": "verified_behavior_only",
+        "source": {
+          "run": "51312676969",
+          "revision": "1acf3f8fad78e2dfee89facb85892a1064a04d4e",
+          "sha256": "348ab6b34a5c263d0e6474d0bb61095d04bcef5a3b1276bada615d9dfa547a79"
+        },
+        "paths": {
+          "east": {
+            "volume": "site-east",
+            "read_only": true,
+            "filesystem": "ext4",
+            "missing_client_port_frames": [
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          },
+          "west": {
+            "volume": "site-west",
+            "read_only": true,
+            "filesystem": "ext4",
+            "missing_client_port_frames": []
+          }
+        },
+        "filesystem_groups": [
+          [
+            "east",
+            "west"
+          ]
+        ],
+        "shared_simulated_resources": [
+          "compute",
+          "controller",
+          "metadata",
+          "mount",
+          "volume"
+        ],
+        "redundancy": "shared_filesystem",
+        "windows": [
+          {
+            "step": 1,
+            "initial_frame": 1,
+            "recheck_frame": 2,
+            "initial": "east",
+            "rechecked": "east",
+            "reason": "read",
+            "simulated_streams": 3,
+            "armed": true,
+            "grant": "used",
+            "client_status": 200,
+            "observed_bytes": 136096,
+            "repeat_status": 409,
+            "assessment": "advance"
+          },
+          {
+            "step": 2,
+            "initial_frame": 3,
+            "recheck_frame": 4,
+            "initial": "east",
+            "rechecked": "west",
+            "reason": "read",
+            "simulated_streams": 2,
+            "armed": false,
+            "grant": "cancelled",
+            "client_status": null,
+            "observed_bytes": 0,
+            "repeat_status": null,
+            "assessment": "reprobe"
+          },
+          {
+            "step": 2,
+            "initial_frame": 5,
+            "recheck_frame": 6,
+            "initial": "west",
+            "rechecked": "west",
+            "reason": "read",
+            "simulated_streams": 2,
+            "armed": true,
+            "grant": "used",
+            "client_status": 0,
+            "observed_bytes": 4096,
+            "repeat_status": 409,
+            "assessment": "reissue",
+            "prior_grant": {
+              "frame": 3,
+              "last_mark": "cancel",
+              "gap_to_reservation_ns": 943510823
+            }
+          },
+          {
+            "step": 2,
+            "initial_frame": 7,
+            "recheck_frame": 8,
+            "initial": "west",
+            "rechecked": "west",
+            "reason": "read",
+            "simulated_streams": 2,
+            "armed": true,
+            "grant": "used",
+            "client_status": 200,
+            "observed_bytes": 136096,
+            "repeat_status": 409,
+            "assessment": "advance",
+            "prior_grant": {
+              "frame": 5,
+              "last_mark": "duplicate",
+              "gap_to_reservation_ns": 1862151173
+            }
+          },
+          {
+            "step": 3,
+            "initial_frame": 9,
+            "recheck_frame": 10,
+            "initial": "east",
+            "rechecked": null,
+            "reason": "telemetry",
+            "simulated_streams": 0,
+            "armed": false,
+            "grant": "cancelled",
+            "client_status": null,
+            "observed_bytes": 0,
+            "repeat_status": null,
+            "assessment": "await_observation"
+          },
+          {
+            "step": 3,
+            "initial_frame": 11,
+            "recheck_frame": 12,
+            "initial": null,
+            "rechecked": null,
+            "reason": "manual",
+            "simulated_streams": 0,
+            "armed": false,
+            "grant": null,
+            "client_status": null,
+            "observed_bytes": 0,
+            "repeat_status": null,
+            "assessment": "await_authority"
+          },
+          {
+            "step": 3,
+            "initial_frame": 13,
+            "recheck_frame": 14,
+            "initial": "east",
+            "rechecked": "east",
+            "reason": "read",
+            "simulated_streams": 3,
+            "armed": true,
+            "grant": "cancelled",
+            "client_status": 403,
+            "observed_bytes": 0,
+            "repeat_status": null,
+            "assessment": "await_authority",
+            "prior_grant": {
+              "frame": 9,
+              "last_mark": "cancel",
+              "gap_to_reservation_ns": 3002106142
+            }
+          },
+          {
+            "step": 3,
+            "initial_frame": 15,
+            "recheck_frame": 16,
+            "initial": "east",
+            "rechecked": "east",
+            "reason": "read",
+            "simulated_streams": 3,
+            "armed": true,
+            "grant": "used",
+            "client_status": 200,
+            "observed_bytes": 136096,
+            "repeat_status": 409,
+            "assessment": "advance",
+            "prior_grant": {
+              "frame": 13,
+              "last_mark": "revoked",
+              "gap_to_reservation_ns": 1627460911
+            }
+          }
+        ],
+        "consumed_grants": 4,
+        "observed_bytes": 412384,
+        "complete_copies": 3,
+        "complete_bytes": 408288,
+        "retry_budget": null,
+        "release": false
+      },
+      "next_action": "review_checkpoint_retry_budget"
     }
   },
   "engine_trial": "hold",

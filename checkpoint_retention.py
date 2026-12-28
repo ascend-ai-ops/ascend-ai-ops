@@ -65,9 +65,8 @@ def readback(order, resources, target):
                 next_step_verified=None)
 
 
-def delivery_reference(target):
+def delivery_reference(target, data):
     """Check the receiver's copy under its own run and review round, never as disk-B."""
-    data = independent()
     flow = data["journey"]
     require(data["run"] != target["run"].split("-")[0] and data["release"] is False,
             "not an independent delivery")
@@ -113,9 +112,12 @@ def review(order, resources):
 
 
 def review_delivery(retention):
+    """Pass the exact reviewed snapshot on to route selection without reopening it."""
     reference = dict(source=dict(run=ARCHIVE_RUN, revision=ARCHIVE_REVISION, sha256=ARCHIVE_SHA256))
     try:
-        reference.update(delivery_reference(retention["subject"]))
+        data = independent()
+        reference.update(delivery_reference(retention["subject"], data))
     except (FileNotFoundError, ValueError) as error:
         reference.update(status="unverified", reason="missing" if isinstance(error, FileNotFoundError) else str(error))
-    return reference
+        return reference, None
+    return reference, data

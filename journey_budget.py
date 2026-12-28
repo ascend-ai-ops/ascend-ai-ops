@@ -54,6 +54,24 @@ class Controller:
         ensure(event["step"]==line["step"] and first["seq"]==seq and last["seq"]==seq+1
                and first["allowed"] is allowed and last["allowed"] is allowed
                and now<=first["start"]<last["end"]<self.start+90_000_000_000,"window mismatch")
+        action,_,debit,delivered = self.transfer_result(line,self.index,event,ledger,prefix)
+        if action=="await_authority":
+            self.floor = self.epoch
+        if action=="advance":
+            self.index += 1
+            self.step_count = 0
+        self.balance -= debit
+        self.pending = None
+        self.history.append(dict(seq=seq,step=line["step"],epoch=self.epoch,action=action,
+                                 debit=debit,observed_bytes=delivered,left=self.balance))
+        self.stopped = False
+        return action
+
+    @staticmethod
+    def transfer_result(line,index,event,ledger,prefix):
+        """Classify one receipt without granting a retry or changing any budget."""
+        first,last = event["first"],event["last"]
+        seq,allowed = first["seq"],first["allowed"]
         side = first["decision"]["route"]
         grants = [g for g in ledger["grants"] if g[0]==seq]
         marks = [m for n,m,_ in ledger["trace"] if n==seq]
@@ -77,7 +95,7 @@ class Controller:
         else:
             ensure(reply is not None,"unknown result")
             code = reply["status"]
-            stored = reply["orders"][self.index]
+            stored = reply["orders"][index]
             ensure(stored["seq"]==line["step"] and stored["tracking"]==line["name"]
                    and stored["expected"]==line["digest"] and stored["size"]==line["size"],
                    "receiver identity")
@@ -101,17 +119,7 @@ class Controller:
                            stored["stored"]==dict(tracking=line["name"],size=debit,object=line["digest"]),
                            "no verified receiver copy")
                     action = "advance"
-        if action=="await_authority":
-            self.floor = self.epoch
-        if action=="advance":
-            self.index += 1
-            self.step_count = 0
-        self.balance -= debit
-        self.pending = None
-        self.history.append(dict(seq=seq,step=line["step"],epoch=self.epoch,action=action,
-                                 debit=debit,observed_bytes=delivered,left=self.balance))
-        self.stopped = False
-        return action
+        return action,state,debit,delivered
 
     def retry_restore(self,orders,proofs):
         ensure(not self.stopped and self.pending is None and self.index==len(self.lines)

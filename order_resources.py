@@ -256,11 +256,15 @@ def assess(site, order, report, hashes, evidence):
     if action == "review_checkpoint_retention":
         from checkpoint_retention import review_delivery
         retention = resources["checkpoint_retention"]
-        retention["delivery_reference"] = review_delivery(retention)
+        retention["delivery_reference"], archive = review_delivery(retention)
         if retention["delivery_reference"]["status"] != "verified_behavior_only":
             resources["next_action"] = "verify_checkpoint_archive"
         elif "mount_binding" in retention["contract_storage"]["missing"]:
-            resources["next_action"] = "review_checkpoint_routes"
+            from checkpoint_routes import review as review_routes
+            retention["handoff"] = "review_checkpoint_routes"
+            routes = review_routes(resources, archive)
+            resources["checkpoint_routes"] = routes
+            resources["next_action"] = routes["next_action"]
         else:
             resources["next_action"] = "await_site_receipts"
     return dict(resources=resources, engine_trial=mode, missing=missing)
