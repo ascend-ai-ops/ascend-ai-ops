@@ -189,6 +189,7 @@ def decision():
                     metering_matched=matched, all_lab_deadlines_met=passed,
                     resource_closeout=item["resources"]["resource_closeout"]["status"],
                     device_release=item["resources"]["resource_closeout"]["device_review"]["decision"],
+                    network_charges=item["resources"]["resource_closeout"]["network_review"]["decision"],
                     checkpoint_retention=item["resources"].get("checkpoint_retention", {}).get("decision", "defer"),
                     checkpoint_route=routes["order"]["decision"] if routes else "defer",
                     checkpoint_retry=retry["order"]["decision"] if retry else "defer",

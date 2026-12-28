@@ -14,6 +14,7 @@
     "all_lab_deadlines_met": false,
     "resource_closeout": "pending",
     "device_release": "hold",
+    "network_charges": "hold",
     "checkpoint_retention": "hold",
     "checkpoint_route": "defer",
     "checkpoint_retry": "defer",
@@ -66,6 +67,7 @@
     "all_lab_deadlines_met": true,
     "resource_closeout": "pending",
     "device_release": "hold",
+    "network_charges": "hold",
     "checkpoint_retention": "hold",
     "checkpoint_route": "hold",
     "checkpoint_retry": "hold",
@@ -101,7 +103,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_network_charges"
+    "next_action": "review_volume_charges"
   },
   "matched_conditions": {
     "model": true,
@@ -746,6 +748,7 @@
         "receipt_id": null,
         "physical_release": null,
         "decision": "hold",
+        "handoff": "review_network_charges",
         "serial_comparison": {
           "other_run": "52092437509-1",
           "other_owner": "299",
@@ -764,6 +767,70 @@
             "released_plan_start_ns"
           ],
           "reuse": "reject_foreign_return"
+        }
+      },
+      "network_review": {
+        "run": "52215406551-1",
+        "return_sha256": "fe7746fe86a7617d7bee06014ae6b40023331bff1a2e1b8fb0488fe65603f489",
+        "allocation_id": null,
+        "missing": [
+          "bound_device_release",
+          "device_network_due",
+          "network_element_path",
+          "meter_clock_and_windows",
+          "metered_bytes",
+          "approved_tariff",
+          "network_charge_receipt"
+        ],
+        "conflicts": [],
+        "receipt_id": null,
+        "metered_bytes": null,
+        "network_due": null,
+        "decision": "hold",
+        "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
+        "host_interfaces_up": 2,
+        "route": null,
+        "reference": {
+          "source": {
+            "run": "51307206293",
+            "revision": "60b0f15fe103bdefc52007a6dddf08696be2c099",
+            "archive_sha256": "cd484334c0bbf85ce6b4fc12e97ad9972754f64ba5c54b13f138bfa14848a259"
+          },
+          "paths": {
+            "east": {
+              "frames": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  13,
+                  14
+                ],
+                [
+                  21,
+                  22
+                ]
+              ],
+              "payload_bytes": 133746
+            },
+            "west": {
+              "frames": [
+                [
+                  5,
+                  6
+                ],
+                [
+                  11,
+                  12
+                ]
+              ],
+              "payload_bytes": 89164
+            }
+          },
+          "payload_bytes": 222910,
+          "provider_metered_bytes": null,
+          "release": false
         }
       },
       "missing_receipts": [
@@ -1167,7 +1234,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_network_charges",
+    "next_action": "review_volume_charges",
     "read_only": true,
     "engine_comparison": {
       "order": {
@@ -6383,6 +6450,63 @@
             }
           }
         },
+        "response_windows": [
+          {
+            "path": "east",
+            "start_ns": 607909563298,
+            "end_ns": 611263438997,
+            "bytes": 44582,
+            "served_ns": 608707481451,
+            "frames": [
+              1,
+              2
+            ]
+          },
+          {
+            "path": "west",
+            "start_ns": 615887404019,
+            "end_ns": 619327486806,
+            "bytes": 44582,
+            "served_ns": 616716118465,
+            "frames": [
+              5,
+              6
+            ]
+          },
+          {
+            "path": "west",
+            "start_ns": 625885337901,
+            "end_ns": 629327843386,
+            "bytes": 44582,
+            "served_ns": 626709356368,
+            "frames": [
+              11,
+              12
+            ]
+          },
+          {
+            "path": "east",
+            "start_ns": 629880827709,
+            "end_ns": 633354428207,
+            "bytes": 44582,
+            "served_ns": 630708798829,
+            "frames": [
+              13,
+              14
+            ]
+          },
+          {
+            "path": "east",
+            "start_ns": 644913127094,
+            "end_ns": 648270338733,
+            "bytes": 44582,
+            "served_ns": 645736028252,
+            "frames": [
+              21,
+              22
+            ]
+          }
+        ],
         "cancelled": 4,
         "denied_probes": 2,
         "revoked_after_arm": 1,

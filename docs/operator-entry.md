@@ -44,6 +44,7 @@
 | 助手待核工单 → 接收端查证 | 原请求、签发代次、派发前登记的接收实例、整批封账摘要与逐单查询 | 旧副本不能首次封账。清单不完整或未查到原凭据时暂停补发、取消和计量 |
 | 未接收裁定 → 补发对账与值班交接 | 运营与业务裁定、获批请求、新接收端回执、原账和监控恢复后的争议告警 | 审批依据丢失或工单号冲突时保留原记录，停止新增计量和再次领取，交值班员核对 |
 | Ray 租约归还 → 合同设备核销 | 末步事件、执行器退出和槽位回流观测、独立的节点与设备分配记录、提供方释放回执 | 跨运行、设备不符或分配记录缺失时挂起设备核销，不释放客户额度 |
+| 设备回执 → 网络费用核对 | 同一分配的网元路径、计量点和时钟、独立确认的分窗用量与费用、账单明细 | 金额相同但路径或窗口不同、重复覆盖同一计量区间时挂起关单 |
 
 ## 一笔订单怎样交给调度员
 
@@ -913,7 +914,19 @@
 
 **离线反例。** 原核账程序会把混入另一运行设备回执的同合同模拟账判为匹配。现在未绑定运行的核账仅接受隔离演练格式，带运行的记录须通过上述核对。运行 `python3 -B -m unittest test_tenant_drill.TenantDrill.test_bound_device_release test_tenant_drill.TenantDrill.test_independent_bill` 可复核模拟匹配和拒绝路径。
 
-**下一项独立工作**　`review_network_charges` 从关单账本中的 `network_due` 追到同一运行的网元路径、计量窗口和费用凭据。核对错路径或跨窗口的费用能否被拒绝。不得用网口在线、逻辑槽归还或命令条数估算客户应付金额。
+## 网络费用对应哪条路径和哪个计量窗口
+
+入口为 `python3 -B operator_entry.py decision`。设备核销把本次分配与归还依据交给[费用核对](../network_charges.py)，结果见 `resources.resource_closeout.network_review`。最小验收要求同额错路、窗口错位或重复覆盖不能关单，缺独立用量或费用凭据时应付金额保持未知。既有选路归档只验证响应归属，不向本单转入用量。
+
+**订单 52215406551。** [决策归档](../examples/order-52215406551/decision.json)关联本单运行号、设备归还摘要和部署候选摘要。主机有两个在线接口，尚未确认实际网元路径和设备分配。缺提供方释放回执、分窗计量、适用费率和网络费用凭据。`candidate.network_charges` 为 `hold`，`metered_bytes` 和 `network_due` 均为 `null`。不以零结算，也不按命令数、Ray 归还时刻或接口容量换算。
+
+**离线反例与修复。** 原程序仅检查设备回执中的 `network_due` 与账单网络合计相等。保持金额不变，替换路径或计量窗口后仍能关单。现在[按运行核账](../tenant_drill.py)将独立复核的 `network` 对账单与 `billing.network_receipt` 分开接收。两份材料都须绑定合同、运行、分配编号、归还摘要、单向计量点、时钟和费率版本，费用回执另须提供回执号。
+
+每个窗口以 `path` 标识网管确认的路径，按同一时钟的 `[start_ns, end_ns)` 核对字节数和整数费用单位。明细可乱序，相邻窗口可交接，同一计量点跨路重叠或重复则挂起。逐窗相符后再核对费用之和、设备回执与账单总额。来源、路径映射与费率核定由独立审核方负责。用 `python3 -B -m unittest test_tenant_drill.TenantDrill.test_network_charge_windows test_tenant_drill.TenantDrill.test_bound_device_release` 复核模拟账项。
+
+**独立 CPU 归档。** [选路复核](../order_meter_path.py)复用[运行 51307206293](../examples/window-51307206293.json)的同机记录。从复查结束到许可到期，核对服务端用证时刻、复查选路和客户端响应。`meter_path.reference.response_windows` 保留 5 个窗口。东路第 1、13、21 帧发起的读取共收到 133,746 字节，西路第 5、11 帧共收到 89,164 字节。4 次取消和 1 次重复拒绝未增加完整响应。这里记录的是应用载荷，未测链路协议开销、重传或运营商计费流量。
+
+**下一项独立工作**　`review_volume_charges` 续接 `storage_review` 的合同卷核查。将 `disk-B` 的卷与挂载身份、检查点保留期和用量凭据交给费用核对，排除同额错卷或错保留期，复用已有发布与回读依据。
 
 用 `python3 -B operator_entry.py decision | diff -u examples/order-52215406551/decision.json -` 比对归档，完全一致时没有差异输出。
 

@@ -3,9 +3,10 @@ from alarm_review import require, same
 from checkpoint_routes import grant_turnover, plan_frame
 from cut_review import fingerprint
 from domain_ops import DEMAND, affected
+from network_charges import compare_windows
 from observability.paths import PATHS
 from rewind_review import ORIGINAL
-from site_window import bound_resources, compatible
+from site_window import TTL, bound_resources, compatible
 from window_review import PIN, REV, RUN, verified_window
 
 
@@ -80,6 +81,62 @@ def read_result(frame, servers, digest, size, initial, final):
                 received_bytes=sum(r["bytes"] for r in received))
 
 
+def response_windows(data, windows, size):
+    """Check endpoint consumption against the client's rechecked path and grant deadline."""
+    frames = {f["first"]["seq"]: f for f in data["frames"]}
+    endpoint, client, observed = [], [], []
+    for side, server in data["servers"].items():
+        for seq, _, expires, state in server["grants"]:
+            if state != "used":
+                continue
+            served, = [at for n, action, at in server["trace"] if n == seq and action == "served"]
+            start = frames[seq]["last"]["end"]
+            require(start < served < expires, "response outside grant window")
+            row = dict(path=side, start_ns=start, end_ns=expires, bytes=size)
+            endpoint.append(row)
+            observed.append(dict(**row, served_ns=served, frames=[seq, frames[seq]["last"]["seq"]]))
+    for result in windows.values():
+        if result["outcome"] != "received":
+            continue
+        frame = frames[result["frames"][0]]
+        first, last = frame["first"], frame["last"]
+        client.append(dict(path=result["rechecked"], start_ns=last["end"],
+                           end_ns=min(first["start"] + 2*TTL, last["start"] + TTL),
+                           bytes=result["received_bytes"]))
+    require(not compare_windows(endpoint, client, priced=False), "response path or window mismatch")
+    return sorted(observed, key=lambda row: row["start_ns"])
+
+
+def network_handoff(resources):
+    """Keep the order's cost inquiry separate from the archived file transfer."""
+    path = resources["meter_path"]
+    source, prior = path["reference"], path["order"]
+    closeout = resources["resource_closeout"]
+    charges, device = closeout["network_review"], closeout["device_review"]
+    bill = closeout["billing_review"]
+    candidate, = resources["placement"]["candidates"]
+    network = candidate["dependencies"]["network"]
+    require(charges["run"] == prior["run"] == candidate["run"] == bill["run"] == resources["source"]["run"]
+            and charges["return_sha256"] == device["return_sha256"]
+            and prior["host_interfaces_up"] == network["host_interfaces_up"]
+            and prior["missing_path"] == network["unverified"]
+            and prior["route"] is bill["provider_costs"] is None and prior["read_allowed"] is False
+            and source["source"] == dict(run=RUN, revision=REV, archive_sha256=PIN)
+            and charges["run"].split("-")[0] != RUN and source["release"] is False
+            and source["status"] == "verified_isolated_cpu_replay", "unbound network inquiry")
+    paths = {}
+    for row in source["response_windows"]:
+        entry = paths.setdefault(row["path"], dict(frames=[], payload_bytes=0))
+        entry["frames"].append(row["frames"])
+        entry["payload_bytes"] += row["bytes"]
+    require(sum(item["payload_bytes"] for item in paths.values()) == source["received_bytes"]
+            and len(source["response_windows"]) == source["complete_responses"], "network payload mismatch")
+    reference = dict(source=source["source"], paths=paths, payload_bytes=source["received_bytes"],
+                     provider_metered_bytes=None, release=False)
+    return dict(plan_sha256=candidate["plan_sha256"], host_interfaces_up=network["host_interfaces_up"],
+                route=prior["route"], reference=reference)
+
+
 def replay(source):
     run, revision, digest = ORIGINAL
     data, audit = verified_window()
@@ -126,7 +183,8 @@ def replay(source):
             "inconsistent meter read totals")
     return dict(status="verified_isolated_cpu_replay", archive_run=run, archive_sha256=digest,
                 archive_bytes=size, paths=paths, filesystem_groups=list(groups.values()),
-                simulated_limits=limits, windows=windows, cancelled=cancelled, denied_probes=probes,
+                simulated_limits=limits, windows=windows, response_windows=response_windows(data, windows, size),
+                cancelled=cancelled, denied_probes=probes,
                 revoked_after_arm=revoked, duplicate_denials=duplicates, complete_responses=len(received),
                 received_bytes=sum(w["received_bytes"] for w in received), durable_copies=None)
 

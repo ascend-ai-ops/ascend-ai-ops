@@ -481,8 +481,17 @@ def assess(site, order, report, hashes, evidence):
         device = closeout["device_review"]
         if device["conflicts"]:
             resources["next_action"] = "resolve_device_dispute"
-        elif "billing" in closeout["missing_receipts"]:
-            resources["next_action"] = "review_network_charges"
+        else:
+            device["handoff"] = "review_network_charges"
+            resources["next_action"] = device["handoff"]
+    if resources["next_action"] == "review_network_charges":
+        from order_meter_path import network_handoff
+        network = closeout["network_review"]
+        network.update(network_handoff(resources))
+        if network["conflicts"]:
+            resources["next_action"] = "resolve_network_dispute"
+        elif "storage" in closeout["missing_receipts"]:
+            resources["next_action"] = "review_volume_charges"
         else:
             resources["next_action"] = "await_site_receipts"
     return dict(resources=resources, engine_trial=mode, missing=missing)
