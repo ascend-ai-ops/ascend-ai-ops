@@ -12,6 +12,9 @@ import subprocess
 import sys
 from time import perf_counter_ns, thread_time_ns
 
+# A warm disk entry may have a shared library but no adapter.lib_code.
+# Require fresh source and the emitted assembly for the same candidate.
+os.environ["TILELANG_DISABLE_CACHE"] = "1"
 import tilelang
 import tilelang.cpu.language as T
 import torch
