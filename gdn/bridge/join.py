@@ -60,7 +60,10 @@ class Target:
         return None
 
     def run(self, x, y, z, stream, function, packed, metadata, enter, leave, *values):
-        assert enter is None and leave is None and self.stream == stream
+        assert self.stream == stream, (self.stream, stream)
+        # Released Triton forwards empty HookChain objects even with no profiler.
+        assert enter is triton.knobs.runtime.launch_enter_hook and not enter.calls
+        assert leave is triton.knobs.runtime.launch_exit_hook and not leave.calls
         g, beta, w, a, b, d = values[:6]
         assert all(u is v for u, v in zip((w, a, b, d), self.current))
         n = len(a)
