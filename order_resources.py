@@ -4,12 +4,11 @@ from dataclasses import asdict
 from alarm_review import require
 from campaign import Pool, Trial, admit, ceiling
 from compute_charges import lease_basis, online_delivery
-from cut_review import fingerprint
 from fallback_dispatch import review as review_fallback
 from order_planning import confirmed_after_return
 from placement_handoff import replacement_plan, review as review_candidate, training_return
 from pool_review import LIMIT, RESOURCES
-from tenant_drill import JOB, reconcile_run
+from tenant_drill import JOB, reconcile_return
 from tool_receipts import review as review_tools
 from training_receipts import review as review_training
 from training_service import review as review_training_service
@@ -93,9 +92,8 @@ def resource_closeout(order, training, schedule, site, order_sha256):
                   event=charge["event"], **{k: returned[k] for k in (
                       "step", "owner", "epoch", "checkpoint_sha256", "lease", "commit_ack_ns",
                       "exit_and_free_observed_ns", "released_plan_start_ns")})
-    job = dict(order=contract, run=target["run"], state="finished", return_sha256=fingerprint(target))
-    result = reconcile_run(JOB, {"job": job}, target=target, lease_basis=lease_basis(order, training, target))
-    return dict(job=job["state"], final_event=charge["event"],
+    result = reconcile_return(target, lease_basis(order, training, target))
+    return dict(job="finished", final_event=charge["event"],
                 unverified_bindings={JOB.device: compute["unverified"], JOB.volume: storage["unverified"]},
                 **result)
 
@@ -180,7 +178,7 @@ def trial_review(point, load, profile, *, history=()):
                 slot_deficit=limits.slot_deficit(point), admission=gate, evidence=checks, hardware=hardware)
 
 
-def assess(site, order, report, hashes, evidence):
+def assess(site, order, report, hashes, evidence, *, closeout_evidence=None):
     """Join only after the original receipt, site and order have passed audit."""
     fallback = review_fallback(order, report, evidence)
     schedule = placement(site, order, report, fallback["training"])
@@ -510,8 +508,9 @@ def assess(site, order, report, hashes, evidence):
             resources["next_action"] = "resolve_compute_dispute"
         elif compute["compute_due"]:
             resources["next_action"] = "review_compute_balance"
-        elif closeout["billing_review"]["pending_events"]:
-            resources["next_action"] = "review_closeout_consistency"
         else:
-            resources["next_action"] = "await_site_receipts"
+            from order_closeout import review as review_closeout
+            compute["handoff"] = "review_closeout_consistency"
+            closeout["consistency"] = review_closeout(order, resources, closeout_evidence)
+            resources["next_action"] = closeout["consistency"]["next_action"]
     return dict(resources=resources, engine_trial=mode, missing=missing)

@@ -98,7 +98,7 @@ def review():
     require(report["lab_accepted"], "protection deadline missed")
 
 
-def verified(run):
+def verified(run, *, closeout_evidence=None):
     """Use the exact independent receipt, never treat local replay as fresh site authority."""
     from order_resources import assess
 
@@ -132,11 +132,30 @@ def verified(run):
     machine = order["state_audit"]["machine"]
     return dict(replayed=True, original_delivery=report, live_authority=False, analysis=analysis,
                 receipt_sha256=pins[run], cpu=machine["cpu"], boot=machine["boot"],
-                **assess(site, order, report, hashes, evidence))
+                **assess(site, order, report, hashes, evidence, closeout_evidence=closeout_evidence))
 
 
 def retained(run="52215406551"):
     print(json.dumps(verified(run), indent=2))
+
+
+def closeout():
+    """Read independently checked records from stdin. Never update the archived decision."""
+    def unique(pairs):
+        fields = dict(pairs)
+        require(len(fields) == len(pairs), "duplicate evidence field")
+        return fields
+
+    try:
+        packet = json.load(sys.stdin, object_pairs_hook=unique)
+        require(type(packet) is dict, "expected closeout evidence")
+        item = verified("52215406551", closeout_evidence=packet)
+        result = item["resources"]["resource_closeout"].get("consistency")
+        require(result is not None, "closeout unavailable")
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
+    print(json.dumps(dict(receipt_sha256=item["receipt_sha256"], live_authority=item["live_authority"],
+                          **result), indent=2))
 
 
 def decision():
@@ -176,6 +195,7 @@ def decision():
         meter_delivery = item["resources"].get("meter_delivery")
         meter_identity = item["resources"].get("meter_file_identity")
         recipient = item["resources"].get("recipient_authority")
+        consistency = item["resources"]["resource_closeout"].get("consistency")
         matched = (training["status"] == "matched" and training["net_units"] == report["billed_steps"]
                    and not usage["duplicate_charge"])
         passed = (report["lab_accepted"] and report["late"] == 0 and matched
@@ -192,6 +212,7 @@ def decision():
                     network_charges=item["resources"]["resource_closeout"]["network_review"]["decision"],
                     volume_charges=item["resources"]["resource_closeout"]["volume_review"]["decision"],
                     compute_charges=item["resources"]["resource_closeout"]["compute_review"]["decision"],
+                    business_closeout=consistency["decision"] if consistency else "defer",
                     checkpoint_retention=item["resources"].get("checkpoint_retention", {}).get("decision", "defer"),
                     checkpoint_route=routes["order"]["decision"] if routes else "defer",
                     checkpoint_retry=retry["order"]["decision"] if retry else "defer",
@@ -268,9 +289,9 @@ def replay():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] not in ([], ["run"], ["review"], ["serial"], ["first"], ["legacy"], ["decision"]):
-        raise SystemExit("usage: operator_entry.py [run|review|serial|first|legacy|decision]")
-    commands = {"run": collect, "review": review, "legacy": replay, "decision": decision,
+    if sys.argv[1:] not in ([], ["run"], ["review"], ["serial"], ["first"], ["legacy"], ["decision"], ["closeout"]):
+        raise SystemExit("usage: operator_entry.py [run|review|serial|first|legacy|decision|closeout]")
+    commands = {"run": collect, "review": review, "legacy": replay, "decision": decision, "closeout": closeout,
                 "serial": lambda: retained("52092437509"),
                 "first": lambda: retained("52090489318"), "replay": retained}
     commands[sys.argv[1] if len(sys.argv)>1 else "replay"]()

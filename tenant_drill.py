@@ -80,6 +80,17 @@ def reconcile(order, records):
     return _balance(order, records)
 
 
+def reconcile_return(target, lease_basis, *, device=None, storage=None, billing=None,
+                     assignment=None, network=None, volume=None, compute=None):
+    """Only the audited return can supply job completion and the training basis."""
+    from cut_review import fingerprint
+
+    job = dict(order=target["order"], run=target["run"], state="finished", return_sha256=fingerprint(target))
+    records = {k: v for k, v in (("device", device), ("storage", storage), ("billing", billing)) if v is not None}
+    return reconcile_run(JOB, dict(records, job=job), target=target, lease_basis=lease_basis,
+                         assignment=assignment, network=network, volume=volume, compute=compute)
+
+
 def reconcile_run(order, records, *, target, assignment=None, network=None, volume=None,
                   lease_basis=None, compute=None):
     """Compare pre-verified allocation and provider evidence against an audited Ray return."""

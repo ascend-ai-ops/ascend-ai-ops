@@ -17,6 +17,7 @@
     "network_charges": "hold",
     "volume_charges": "hold",
     "compute_charges": "hold",
+    "business_closeout": "defer",
     "checkpoint_retention": "hold",
     "checkpoint_route": "defer",
     "checkpoint_retry": "defer",
@@ -72,6 +73,7 @@
     "network_charges": "hold",
     "volume_charges": "hold",
     "compute_charges": "hold",
+    "business_closeout": "hold",
     "checkpoint_retention": "hold",
     "checkpoint_route": "hold",
     "checkpoint_retry": "hold",
@@ -107,7 +109,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_closeout_consistency"
+    "next_action": "review_sender_ack_history"
   },
   "matched_conditions": {
     "model": true,
@@ -975,7 +977,8 @@
             "output_tokens": 136,
             "max_latency_ns": 13437627
           }
-        }
+        },
+        "handoff": "review_closeout_consistency"
       },
       "missing_receipts": [
         "billing",
@@ -1167,6 +1170,109 @@
         "storage_due": null,
         "tenant_recovery": "unverified",
         "decision": "hold"
+      },
+      "consistency": {
+        "scope": {
+          "order": {
+            "tenant": "blue",
+            "number": "train-1",
+            "product": "managed",
+            "volume": "disk-B",
+            "device": "cpu-B"
+          },
+          "run": "52215406551-1",
+          "return_sha256": "fe7746fe86a7617d7bee06014ae6b40023331bff1a2e1b8fb0488fe65603f489",
+          "meter_sha256": "d68cc6f36ee573f3c4a3732586281b85ebb5d68240abbf900c45b44efba9bb7e"
+        },
+        "evidence_sha256": null,
+        "provider": {
+          "status": "pending",
+          "checks": {
+            "device": "hold",
+            "network": "hold",
+            "volume": "hold",
+            "compute": "hold"
+          },
+          "missing_receipts": [
+            "billing",
+            "device",
+            "storage"
+          ],
+          "missing": {
+            "device": [
+              "node_binding",
+              "device_binding",
+              "allocation_id",
+              "provider_release_receipt"
+            ],
+            "network": [
+              "bound_device_release",
+              "device_network_due",
+              "network_element_path",
+              "meter_clock_and_windows",
+              "metered_bytes",
+              "approved_tariff",
+              "network_charge_receipt"
+            ],
+            "volume": [
+              "volume_binding",
+              "mount_binding",
+              "filesystem_identity",
+              "published_inventory",
+              "retention_interval",
+              "approved_storage_tariff",
+              "retention_receipt",
+              "storage_charge_binding"
+            ],
+            "compute": [
+              "bound_device_release",
+              "provider_stop_statement",
+              "compute_invoice_receipt"
+            ]
+          },
+          "conflicts": {},
+          "due": {
+            "compute": null,
+            "network": null,
+            "storage": null
+          },
+          "outstanding": [],
+          "zero_balance": null
+        },
+        "recipient": {
+          "confirmed": null,
+          "recipient_net": null,
+          "pending_events": [
+            "replacement",
+            "cancel"
+          ],
+          "original_receipts": {},
+          "missing": [
+            "independent_recipient_head",
+            "original_receipts"
+          ],
+          "conflicts": [],
+          "decision": "hold",
+          "next_query": {
+            "event": "replacement",
+            "deliveries": [
+              5
+            ],
+            "local_event_sha256": "bd43ef834cb6b080a7475c5a4803c06e0b63772dab6a2c5b668e2b1cd8043462",
+            "requires_receipt": null
+          }
+        },
+        "blockers": [
+          "provider_reconciliation",
+          "recipient_history",
+          "sender_ack_history",
+          "external_invoice",
+          "unresolved_work_order"
+        ],
+        "next_action": "review_sender_ack_history",
+        "decision": "hold",
+        "resend_allowed": false,
+        "release": false
       }
     },
     "fallback_dispatch": {
@@ -1378,7 +1484,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_closeout_consistency",
+    "next_action": "review_sender_ack_history",
     "read_only": true,
     "engine_comparison": {
       "order": {
