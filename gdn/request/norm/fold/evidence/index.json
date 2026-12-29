@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52487046551",
+  "artifacts": [
+    {
+      "id": 18130600928,
+      "name": "gdn-fold-aarch64",
+      "digest": "sha256:08c721c4f18a2612b3c1bfdb093e367c6acf6e1dc6a1450051148e49cae64c01",
+      "size_in_bytes": 8763,
+      "sha": "8b5b22443c6163e26b0fd6d0194561d387e7c184"
+    },
+    {
+      "id": 18130053367,
+      "name": "gdn-fold-x86_64",
+      "digest": "sha256:1c5a73c7f7ad79e71b4f9fe32e4e777fc23d8378345f5350d9bf5fe4a4601477",
+      "size_in_bytes": 9144,
+      "sha": "8b5b22443c6163e26b0fd6d0194561d387e7c184"
+    }
+  ]
+}

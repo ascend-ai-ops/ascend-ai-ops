@@ -1,0 +1,18 @@
+{
+  "ir/fold1.mlir": {
+    "raw_sha256": "7e50ae8830cf3ae6180f5801a0dd4e81364626c91fe3800d97bc5153acdb0b9b",
+    "stored_sha256": "d6ef35668fdef11a710bc8138c69af6c1c1b741f392fefddacf5658505de0bae",
+    "trailing_spaces_by_line": {
+      "42": " "
+    },
+    "trailing_newlines": 1
+  },
+  "ir/fold64.mlir": {
+    "raw_sha256": "b4ebf9987bcde194519ef05b1c604c435d88ac93b23042b3c76a74dd3b4ee22f",
+    "stored_sha256": "f407446d9cecae7304e3f3390fc382a5f2ed4e17934d17de880538658a94b39e",
+    "trailing_spaces_by_line": {
+      "117": " "
+    },
+    "trailing_newlines": 1
+  }
+}

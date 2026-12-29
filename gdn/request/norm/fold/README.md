@@ -47,3 +47,49 @@
 此处不修改生产后端，不据此推断其他 CANN 版本的行为。
 
 新增 C++ 文件采用 [MIT 许可](../../../LICENSE.triton)，归档 IR 的来源与上游许可见[原实验](../README.md)。
+
+## 实验结论
+
+[GitHub 52487046551](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52487046551)
+用 MLIR 19 构建了独立 C++ 驱动，实际改写[解码](evidence/ir/fold1.mlir)和
+[预填充](evidence/ir/fold64.mlir)。关闭时和 910B1 目标保持不变，改写后通过模块验证与幂等检查。
+[Arm](evidence/aarch64/fold.json) 与 [x86](evidence/x86_64/fold.json)
+分别执行变换前后的本机代码。全部 79 个读出归一化和下游投影逐位相同，
+16 份归一化摘要也分别复现同架构上一步 TileLang 回放。
+CPU 降至循环时，解码的静态 scf.for 从 43 个降至 37 个，预填充从 50 个降至 44 个，
+栈分配站点仍为 14 和 15。没有据此测算设备内存或加速。
+[空白还原清单](evidence/source-format.json)保留 MLIR 打印器行尾信息。
+因上述 HFusion 合法性限制，这一原型不进入设备候选，未给生产后端添加开关。
+
+## 原有下游能否避免整幅广播
+
+同一公开版本已经有两次独立的带步长向量乘法路径。
+[HFusion 的广播内联](https://github.com/Ascend/AscendNPU-IR/blob/bc1d74290bd4d216f10957cf4ba730558c851ab8/bishengir/lib/Dialect/HFusion/Transforms/InlineBrc.cpp#L117-L135)
+要求输入像标量，不能据此认为它会消除本例两个向量的广播。关键在更后的 HIVM。
+张量 [`arith.mulf`](https://github.com/Ascend/AscendNPU-IR/blob/bc1d74290bd4d216f10957cf4ba730558c851ab8/bishengir/lib/Conversion/ArithToHFusion/ArithToHFusion.cpp#L490-L500)
+经逐元素二元算子变为 [`hivm.hir.vmul`](https://github.com/Ascend/AscendNPU-IR/blob/bc1d74290bd4d216f10957cf4ba730558c851ab8/bishengir/lib/Conversion/HFusionToHIVM/HFusionToHIVM.cpp#L206-L216)，
+[`linalg.broadcast`](https://github.com/Ascend/AscendNPU-IR/blob/bc1d74290bd4d216f10957cf4ba730558c851ab8/bishengir/lib/Conversion/HFusionToHIVM/HFusionToHIVM.cpp#L600-L635) 补回长度为 1 的维度后变为 `hivm.hir.vbrc`。
+当 [HIVM 张量编译开启](https://github.com/Ascend/AscendNPU-IR/blob/bc1d74290bd4d216f10957cf4ba730558c851ab8/bishengir/lib/Dialect/HIVM/Pipelines/HIVMPipelines.cpp#L525-L539)时，
+[缓冲化前的内联](https://github.com/Ascend/AscendNPU-IR/blob/bc1d74290bd4d216f10957cf4ba730558c851ab8/bishengir/lib/Dialect/HIVM/Pipelines/HIVMPipelines.cpp#L259-L263)
+可把[纯张量、单轴、非 i64 和 i1 的广播](https://github.com/Ascend/AscendNPU-IR/blob/bc1d74290bd4d216f10957cf4ba730558c851ab8/bishengir/lib/Dialect/HIVM/Transforms/InlineOTFBroadcast.cpp#L107-L150)
+改为直接向消费者传入原数据和广播轴。
+[末轴白名单](https://github.com/Ascend/AscendNPU-IR/blob/bc1d74290bd4d216f10957cf4ba730558c851ab8/bishengir/lib/Dialect/HIVM/Transforms/InlineOTFBroadcast.cpp#L46-L74)包含 VMul，非末轴也满足
+[VMul 的二元运算和 BroadcastableOTF 条件](https://github.com/Ascend/AscendNPU-IR/blob/bc1d74290bd4d216f10957cf4ba730558c851ab8/bishengir/include/bishengir/Dialect/HIVM/IR/HIVMVectorOps.td#L697-L719)。
+
+假设仍为二维 FP32、行数 R 为 32 或 64、矩阵行步长 128、末维连续且块对齐，
+按[每块 32 B、每次重复 256 B](https://github.com/Ascend/AscendNPU-IR/blob/bc1d74290bd4d216f10957cf4ba730558c851ab8/bishengir/lib/Template/include/Vector/VecUtils.h#L24-L31)和[二维模板的循环选择](https://github.com/Ascend/AscendNPU-IR/blob/bc1d74290bd4d216f10957cf4ba730558c851ab8/bishengir/lib/Template/lib/Vector/Elementwise/EltWise2D.cpp#L411-L493)，
+每次乘法可分成两段各 64 列，段内按行重复 R 次。以下步长均以块为单位，广播量位于右操作数。
+
+| 右操作数 | 预期 HIVM | 右操作数块步长、重复步长 | 广播临时空间 |
+| --- | --- | --- | --- |
+| 归约倒数 `[R,1]` | `vmul broadcast = [1]` | 0、1 | 每行 8 个 FP32，共 1 或 2 KiB |
+| 权重 `[1,128]` | `vmul broadcast = [0]` | 1、0 | 0 |
+
+倒数连续时，[末轴准备逻辑](https://github.com/Ascend/AscendNPU-IR/blob/bc1d74290bd4d216f10957cf4ba730558c851ab8/bishengir/lib/Template/lib/Vector/Elementwise/EltWise2D.cpp#L537-L610)用 VBRCB 扩为每行一块，行步长不为 1 时可能逐行取标量并同步。
+[临时区大小](https://github.com/Ascend/AscendNPU-IR/blob/bc1d74290bd4d216f10957cf4ba730558c851ab8/bishengir/lib/Template/lib/Vector/Elementwise/EltWise2D.cpp#L721-L751)按 8 行向上取整。权重对应[已有的右输入内联测试](https://github.com/Ascend/AscendNPU-IR/blob/bc1d74290bd4d216f10957cf4ba730558c851ab8/bishengir/test/Dialect/HIVM/hivm-inline-otf-broadcast.mlir#L17-L25)。
+最终模板把块和重复步长传给 [vmul 指令](https://github.com/Ascend/AscendNPU-IR/blob/bc1d74290bd4d216f10957cf4ba730558c851ab8/bishengir/lib/Template/include/Vector/VecUtils.h#L760-L771)。
+两次乘法之间的 FP32 中间张量能否复用仍需单独核对。
+
+现有 Triton-Ascend wheel 只归档到适配器 IR，无法证明所配设备编译器的版本、
+开关、切块与布局命中以上条件。未来先检查未改基线在内联后的两个 VMul、实际步长和 UB 分配。
+若已使用这些路径，否决重复消除广播的改动。若仍物化整幅广播，先定位未匹配的阶段与布局条件。
