@@ -1,0 +1,147 @@
+{
+  "arch": "aarch64",
+  "torch": "2.10.0+cpu",
+  "acl": {
+    "version": "v52.6.0",
+    "commit": "007264fa740de5723ebddef16b7bb3657692c088",
+    "version_matches": true,
+    "commit_matches": true
+  },
+  "mkldnn": {
+    "available": true,
+    "enabled": true,
+    "acl": true
+  },
+  "input_sha256": "28e0a98af932e37bd203c37ff496793f62f8f27bdf54baee139a60a0e3d637d5",
+  "weight_sha256": "6c67641f41e2f7b2b1d09490e477ad9b9bf07f4b469f183f31d5b9275b09d991",
+  "prediction": {
+    "blocks": 4,
+    "width": 640,
+    "rounding": "bf16_rne_after_each_block",
+    "source_version": "v52.6.0",
+    "source_commit": "007264fa740de5723ebddef16b7bb3657692c088"
+  },
+  "integer_reference_matches_float": true,
+  "sha256": {
+    "direct": {
+      "projection": "bbbc04a4ddf1c23a5fa7334f82d5770f902b79911d111a992bea3fdb1220d23a",
+      "activation": "5fb25808d330db0f2e65ac45dba31c45ec6d93896a1720d621f069a3953c32fe",
+      "down": "6769eb0815bd2e1a05822235eafafb709e516a13447943f8d7d933fe9b316dec"
+    },
+    "blocked": {
+      "projection": "bbbc04a4ddf1c23a5fa7334f82d5770f902b79911d111a992bea3fdb1220d23a",
+      "activation": "5fb25808d330db0f2e65ac45dba31c45ec6d93896a1720d621f069a3953c32fe",
+      "down": "6769eb0815bd2e1a05822235eafafb709e516a13447943f8d7d933fe9b316dec"
+    },
+    "fp32": {
+      "projection": "45a02dfd9ea3072dc314da2c1c50f82574f3745aef37ced0c057fd0e7ca82773",
+      "activation": "fd933309e858c49b04010163f591e867c5ad080ca915655776c8dacd3a2e9485",
+      "down": "d3716345783f0ececc39be43e087e6a7f2a866edf28602678a218f1f87dac425"
+    }
+  },
+  "comparisons": {
+    "direct_vs_blocked": {
+      "projection": {
+        "elements": 18432,
+        "bitwise_different": 0,
+        "different": 0,
+        "first_difference": null,
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      },
+      "activation": {
+        "elements": 9216,
+        "bitwise_different": 0,
+        "different": 0,
+        "first_difference": null,
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      },
+      "down": {
+        "elements": 2560,
+        "bitwise_different": 0,
+        "different": 0,
+        "first_difference": null,
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      }
+    },
+    "direct_vs_fp32": {
+      "projection": {
+        "elements": 18432,
+        "bitwise_different": 7508,
+        "different": 7508,
+        "first_difference": {
+          "index": 1,
+          "actual_bits": 16005,
+          "reference_bits": 16004
+        },
+        "max_abs": 0.00390625,
+        "relative_l2": 0.0029626633040606976
+      },
+      "activation": {
+        "elements": 9216,
+        "bitwise_different": 5283,
+        "different": 5283,
+        "first_difference": {
+          "index": 0,
+          "actual_bits": 15625,
+          "reference_bits": 15624
+        },
+        "max_abs": 0.001953125,
+        "relative_l2": 0.004478317219763994
+      },
+      "down": {
+        "elements": 2560,
+        "bitwise_different": 1873,
+        "different": 1873,
+        "first_difference": {
+          "index": 1,
+          "actual_bits": 48388,
+          "reference_bits": 48389
+        },
+        "max_abs": 0.0009765625,
+        "relative_l2": 0.007199084851890802
+      }
+    },
+    "blocked_vs_fp32": {
+      "projection": {
+        "elements": 18432,
+        "bitwise_different": 7508,
+        "different": 7508,
+        "first_difference": {
+          "index": 1,
+          "actual_bits": 16005,
+          "reference_bits": 16004
+        },
+        "max_abs": 0.00390625,
+        "relative_l2": 0.0029626633040606976
+      },
+      "activation": {
+        "elements": 9216,
+        "bitwise_different": 5283,
+        "different": 5283,
+        "first_difference": {
+          "index": 0,
+          "actual_bits": 15625,
+          "reference_bits": 15624
+        },
+        "max_abs": 0.001953125,
+        "relative_l2": 0.004478317219763994
+      },
+      "down": {
+        "elements": 2560,
+        "bitwise_different": 1873,
+        "different": 1873,
+        "first_difference": {
+          "index": 1,
+          "actual_bits": 48388,
+          "reference_bits": 48389
+        },
+        "max_abs": 0.0009765625,
+        "relative_l2": 0.007199084851890802
+      }
+    }
+  },
+  "verdict": "matched"
+}

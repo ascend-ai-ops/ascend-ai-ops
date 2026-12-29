@@ -16,3 +16,12 @@
 2. PyTorch v2.10.0 的 [AArch64 构建脚本](https://github.com/pytorch/pytorch/blob/v2.10.0/.ci/docker/common/install_acl.sh#L6-L17)默认使用 ACL v52.6.0，[CPU wheel](https://github.com/pytorch/pytorch/blob/v2.10.0/.ci/manywheel/build_cpu.sh#L83-L98)包含 `libarm_compute.so`。脚本仅从已安装 wheel 的这一文件读取 [ACL 公开版本字符串](https://github.com/ARM-software/ComputeLibrary/blob/007264fa740de5723ebddef16b7bb3657692c088/SConscript#L285-L295)中的版本和 Git 提交，取不到填 `unknown`。默认构建脚本无法证明实际动态链接版本。
 3. 在该 ACL 提交中，[BF16 输入输出的固定格式分派](https://github.com/ARM-software/ComputeLibrary/blob/007264fa740de5723ebddef16b7bb3657692c088/src/core/NEON/kernels/arm_gemm/gemm_bf16bf16.cpp#L35-L56)有 A64 和 SVE 两个候选。对于既有日志的 128 位向量，两者宽 12、高 8、K 展开 4。实现使用的 [L1 参数为 32768 字节](https://github.com/ARM-software/ComputeLibrary/blob/007264fa740de5723ebddef16b7bb3657692c088/src/core/CPP/CPPTypes.cpp#L35-L51)。按[默认分块公式](https://github.com/ARM-software/ComputeLibrary/blob/007264fa740de5723ebddef16b7bb3657692c088/src/core/NEON/kernels/arm_gemm/gemm_interleaved.hpp#L686-L749)，半个 L1 除以 `2 × 12` 再向下对齐到 4 得 680，向上取整 `2560 / 680` 得 4 块，均分后每块 640 列。
 4. [固定格式 GEMM 每块都合并](https://github.com/ARM-software/ComputeLibrary/blob/007264fa740de5723ebddef16b7bb3657692c088/src/core/NEON/kernels/arm_gemm/gemm_interleaved.hpp#L108-L132)，[非首块追加到既有结果](https://github.com/ARM-software/ComputeLibrary/blob/007264fa740de5723ebddef16b7bb3657692c088/src/core/NEON/kernels/arm_gemm/gemm_interleaved.hpp#L1084-L1117)。单行 [A64 合并](https://github.com/ARM-software/ComputeLibrary/blob/007264fa740de5723ebddef16b7bb3657692c088/src/core/NEON/kernels/arm_gemm/merges/a64_merge_fp32_bf16_8x12.hpp#L1392-L1419)和 [SVE 合并](https://github.com/ARM-software/ComputeLibrary/blob/007264fa740de5723ebddef16b7bb3657692c088/src/core/NEON/kernels/arm_gemm/merges/sve_merge_fp32_bf16_8x3VL.hpp#L1067-L1102)都先展宽旧 BF16，加上当前 FP32 结果，随后转回 BF16 存储。即使预测成立，仍无法据此区分两种指令路径，也不能推断 NPU 的舍入规律。
+
+## 预测结果
+
+[GitHub 52477308240](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52477308240)
+的 Neoverse-V3 上，[执行记录](evidence/aarch64/dispatch.txt)确认为 `gemm:acl`。
+[wheel 元信息和逐项结果](evidence/aarch64/acl.json)中的 v52.6.0 及完整提交均与上述源码一致。
+四段预测与直接调用在投影、激活和下游输出各有 0 项位差。
+只在末尾舍入的参考分别有 7508、5283 和 1873 项位差。
+因此可用这套分块语义构造该固定输入的同精度替换实验，不能推广为任意权重、线程数或后端的行为。

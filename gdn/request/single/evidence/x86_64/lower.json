@@ -1,0 +1,44 @@
+{
+  "arch": "x86_64",
+  "target": "Ascend910B2",
+  "backend": "3.6.0.post3",
+  "grid": [
+    1
+  ],
+  "assumed_cann_version": "9.2.1",
+  "last_stage": "ttadapter",
+  "signature": {
+    "idx_mapping": "*i64",
+    "computed": "*i32",
+    "prefill": "*i32",
+    "sampled": "*i64",
+    "positions": "*i64",
+    "seq_lens": "*i32",
+    "query_offsets": "*i32",
+    "input_ids": "*i32",
+    "cu_logits": "*i32",
+    "local_pos": "*i32",
+    "logits_indices": "*i64",
+    "padding": "*u1"
+  },
+  "observed_signature": true,
+  "ttir": {
+    "arith.constant": 8,
+    "tt.load": 4,
+    "tt.addptr": 12,
+    "arith.addi": 1,
+    "arith.extsi": 1,
+    "tt.store": 17,
+    "arith.cmpi": 1,
+    "arith.trunci": 1,
+    "scf.yield": 1,
+    "scf.if": 1,
+    "tt.bitcast": 1,
+    "tt.return": 1,
+    "tt.func": 1,
+    "builtin.module": 1
+  },
+  "device_compile": false,
+  "ttir_sha256": "a59ac33d0c152eb4ad2cf536a769519c86f629f207fdc5692a06d65c28a75d5e",
+  "adapter_sha256": "95601a4918e0e76ab175581cdb0b4fac84022b167dbe3e905cebc2cbdf2a566c"
+}

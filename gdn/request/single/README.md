@@ -40,3 +40,24 @@
 [调度说明](dispatch.md)区分了普通 FULL、仅解码 FULL 和未捕获三种状态。
 [run.py](run.py) 对照已装好长度和图边界扩展的两版输入准备。[lower.py](lower.py)
 核对解释器实际传入的形状与类型，使用 triton-ascend 3.6.0.post3，选择 9.2.1 编译策略。
+
+## 结果
+
+[GitHub 52477162489](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52477162489)
+覆盖 [Neoverse-N2](evidence/aarch64/single.json) 和 [EPYC 9V74](evidence/x86_64/single.json)。
+每版 16 次调度均检查了未捕获的回退。模拟捕获成功后，预填充保持 NONE，
+15 次解码都由分派器选中 1 行、每请求一个 token 的 FULL 描述符。
+
+| 一次请求的实际调用 | 主机两项改动 | 再加单行内核 |
+| --- | ---: | ---: |
+| 请求行映射复制 | 16 | 16 |
+| 查询边界复制 | 16 | 1 |
+| 位置和序列长度 | 16 | 1 |
+| 采样 token 和 logits 索引 | 16 | 1 |
+| 单行融合内核 | 0 | 15 |
+
+每个架构内，所有输入字段、反馈通道、FP64 读出及物理页哈希逐步相同。
+两架构间，输入、通道和物理页相同，16 份 FP64 读出摘要不同。
+[TTIR](evidence/single.ttir) 有 4 个读、17 个写入位置，一个条件分支，没有循环。
+[适配器](evidence/single.mlir) 把这些标量写降为单元素张量写回。两架构生成的文件相同。
+这只能证实接口合并和控制流，尚不能确认过多的小写入是否抵消减少提交的收益。

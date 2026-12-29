@@ -1,0 +1,83 @@
+--- a/vllm/third_party/flash_linear_attention/ops/fused_recurrent.py
++++ b/vllm/third_party/flash_linear_attention/ops/fused_recurrent.py
+@@ -59,6 +59,7 @@
+     IS_CONTINUOUS_BATCHING: tl.constexpr,
+     IS_SPEC_DECODING: tl.constexpr,
+     IS_KDA: tl.constexpr,
++    FINAL_ONLY: tl.constexpr = False,
+ ):
+     i_k, i_v, i_nh = tl.program_id(0), tl.program_id(1), tl.program_id(2)
+     i_n, i_hv = i_nh // HV, i_nh % HV
+@@ -160,7 +161,7 @@
+                 p_ht = ht + final_state_idx * stride_final_state_token
+                 p_ht = p_ht + i_hv * V * K + o_v[:, None] * K + o_k[None, :]
+                 tl.store(p_ht, b_h.to(p_ht.dtype.element_ty), mask=mask_h)
+-        else:
++        elif not FINAL_ONLY:
+             p_ht = ht + (bos + i_t) * stride_final_state_token
+             p_ht = p_ht + i_hv * V * K + o_v[:, None] * K + o_k[None, :]
+             tl.store(p_ht, b_h.to(p_ht.dtype.element_ty), mask=mask_h)
+@@ -174,6 +175,14 @@
+         else:
+             p_gk += HV * K
+         p_beta += HV * (V if IS_BETA_HEADWISE else 1)
++
++    if FINAL_ONLY:
++        tl.static_assert(B == 1)
++        tl.static_assert(USE_INITIAL_STATE and not INPLACE_FINAL_STATE)
++        tl.static_assert(not IS_VARLEN and not IS_CONTINUOUS_BATCHING)
++        tl.static_assert(not IS_SPEC_DECODING and not IS_KDA)
++        p_ht = ht + i_hv * V * K + o_v[:, None] * K + o_k[None, :]
++        tl.store(p_ht, b_h.to(p_ht.dtype.element_ty), mask=mask_h)
+
+
+ def fused_recurrent_gated_delta_rule_fwd(
+@@ -189,7 +198,29 @@
+     ssm_state_indices: torch.Tensor | None = None,
+     num_accepted_tokens: torch.Tensor | None = None,
+     use_qk_l2norm_in_kernel: bool = False,
++    final_only: bool = False,
+ ) -> tuple[torch.Tensor, torch.Tensor]:
++    # Modified prefill contract: every readout, only one state, no checkpoints.
++    if final_only:
++        if (
++            inplace_final_state
++            or cu_seqlens is not None
++            or ssm_state_indices is not None
++            or num_accepted_tokens is not None
++            or not use_qk_l2norm_in_kernel
++            or initial_state is None
++            or initial_state.shape != (1, 32, 128, 128)
++            or initial_state.dtype != torch.float32
++            or g.shape != (1, 64, 32)
++            or g.dtype != torch.float32
++            or beta.shape != g.shape
++            or beta.dtype != torch.bfloat16
++            or any(x.shape != (1, 64, 32, 128) or x.dtype != torch.bfloat16
++                   for x in (q, k, v))
++            or any(x.device != q.device or not x.is_contiguous() or x.requires_grad
++                   for x in (q, k, v, g, beta, initial_state))
++        ):
++            raise ValueError("final_only requires dense 64-token single-sequence prefill")
+     B, T, H, K, V = *k.shape, v.shape[-1]
+     HV = v.shape[2]
+     N = B if cu_seqlens is None else len(cu_seqlens) - 1
+@@ -203,7 +234,9 @@
+     if inplace_final_state:
+         final_state = initial_state
+     else:
+-        final_state = q.new_empty(T, HV, V, K, dtype=initial_state.dtype)
++        final_state = q.new_empty(
++            1 if final_only else T, HV, V, K, dtype=initial_state.dtype
++        )
+
+     stride_init_state_token = initial_state.stride(0)
+     stride_final_state_token = final_state.stride(0)
+@@ -246,6 +279,7 @@
+         USE_QK_L2NORM_IN_KERNEL=use_qk_l2norm_in_kernel,
+         INPLACE_FINAL_STATE=inplace_final_state,
+         IS_KDA=False,
++        FINAL_ONLY=final_only,
+         num_warps=num_warps,
+         num_stages=num_stages,
+     )

@@ -1,0 +1,12 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52477308240",
+  "artifacts": [
+    {
+      "id": 18125658617,
+      "name": "gdn-gemv-acl-aarch64",
+      "digest": "sha256:5898e11445e7a655554cd1d2065662daf6cf9ed8e6d99e633c1221e1c0c15af4",
+      "size_in_bytes": 2934,
+      "sha": "e7eeba6eb2878c8764a1fb4b19c5eb5b9adbc103"
+    }
+  ]
+}
