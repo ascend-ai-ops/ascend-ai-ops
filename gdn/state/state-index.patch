@@ -1,0 +1,91 @@
+--- a/vllm_ascend/ops/triton/mamba/state_index.py
++++ b/vllm_ascend/ops/triton/mamba/state_index.py
+@@ -31,16 +31,26 @@
+     has_initial_state = tl.load(has_initial_state_ptr + batch_idx * stride_has_initial_state).to(tl.int1)
+-    state_idx = tl.load(
+-        indices_ptr + batch_idx * stride_indices,
+-        mask=has_initial_state,
+-        other=0,
+-    ).to(tl.int64)
+-
+-    values = tl.load(
+-        state_ptr + state_idx * stride_state_batch + offsets,
+-        mask=mask & has_initial_state,
+-        other=0.0,
+-    )
+-    tl.store(output_ptr + batch_idx * row_size + offsets, values, mask=mask)
++    if BLOCK_SIZE == 8192 and row_size == 524288:
++        # One predicate per program. Cold rows must never dereference the
++        # index or cache. A whole, unmasked tile is written on both paths.
++        if has_initial_state:
++            state_idx = tl.load(indices_ptr + batch_idx * stride_indices).to(tl.int64)
++            values = tl.load(state_ptr + state_idx * stride_state_batch + offsets)
++            tl.store(output_ptr + batch_idx * row_size + offsets, values)
++        else:
++            tl.store(output_ptr + batch_idx * row_size + offsets, tl.full((BLOCK_SIZE,), 0.0, tl.float32))
++    else:
++        state_idx = tl.load(
++            indices_ptr + batch_idx * stride_indices,
++            mask=has_initial_state,
++            other=0,
++        ).to(tl.int64)
++
++        values = tl.load(
++            state_ptr + state_idx * stride_state_batch + offsets,
++            mask=mask & has_initial_state,
++            other=0.0,
++        )
++        tl.store(output_ptr + batch_idx * row_size + offsets, values, mask=mask)
+-
++
+-
++
+ @triton.jit
+@@ -121,5 +131,17 @@
+         raise ValueError("each source row must be contiguous")
+-
++
+-
++
++def _state_io_block_size(state: torch.Tensor, batch: int, peer_dtype: torch.dtype) -> int:
++    # A2 GDN short batch. Retain at least 64 programs per selected page.
++    if (
++        batch <= 2
++        and state.shape[1:] == (32, 128, 128)
++        and state.dtype in (torch.float32, torch.bfloat16)
++        and peer_dtype in (torch.float32, torch.bfloat16)
++    ):
++        return 8192
++    return STATE_IO_BLOCK_SIZE
++
++
+ def gather_ssm_states(
+     state: torch.Tensor,
+@@ -153,4 +175,5 @@
+     row_size = math.prod(state.shape[1:])
+-    grid = (triton.cdiv(row_size, STATE_IO_BLOCK_SIZE), indices.numel())
++    block_size = _state_io_block_size(state, indices.numel(), output.dtype)
++    grid = (triton.cdiv(row_size, block_size), indices.numel())
+     _gather_ssm_states_kernel[grid](
+         state,
+@@ -162,5 +185,5 @@
+         has_initial_state.stride(0),
+         row_size=row_size,
+-        BLOCK_SIZE=STATE_IO_BLOCK_SIZE,
++        BLOCK_SIZE=block_size,
+         num_warps=8,
+     )
+@@ -186,4 +209,5 @@
+     row_size = math.prod(state.shape[1:])
+-    grid = (triton.cdiv(row_size, STATE_IO_BLOCK_SIZE), indices.numel())
++    block_size = _state_io_block_size(state, indices.numel(), source.dtype)
++    grid = (triton.cdiv(row_size, block_size), indices.numel())
+     _scatter_ssm_states_kernel[grid](
+         state,
+@@ -194,5 +218,5 @@
+         source.stride(0),
+         row_size=row_size,
+-        BLOCK_SIZE=STATE_IO_BLOCK_SIZE,
++        BLOCK_SIZE=block_size,
+         num_warps=8,
+     )
