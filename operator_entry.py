@@ -3,6 +3,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sqlite3
 import subprocess
 import sys
 
@@ -33,6 +34,8 @@ def admission(site):
 
 
 def collect():
+    from inference_store import reserve, receive
+
     revision, run = identity()
     sources = {folder: subprocess.check_output(["git", "-C", folder, "rev-parse", "HEAD"],
                                                text=True).strip() for folder in PINS}
@@ -41,14 +44,33 @@ def collect():
     site = dict(read_site(), cpus=len(os.sched_getaffinity(0)), available_ram=int(memory.split()[1])*1024,
                 boot=sha256(Path("/proc/sys/kernel/random/boot_id").read_bytes()).hexdigest(),
                 revision=revision, run=run, sources=sources)
-    raw = json.dumps(site, sort_keys=True).encode()
-    Path("admission.json").write_bytes(raw)
     admission(site)
-    require(not Path("order.json").exists(), "stale receipt")
-    subprocess.run(["bash", "order.sh"], check=True,
-                   env=dict(os.environ, OPS_ADMISSION_SHA256=sha256(raw).hexdigest(),
-                            OPS_STREAM="1", OPS_TOKEN_LANE="split", ORDER_OUTAGE="2", INFLIGHT="1", STOP_PATH="parallel",
-                            METER_LAYOUT="", SLOT_TRIAL="0", SLOT_SITE=""))
+    output = Path("order.json")
+    require(not output.exists(), "stale receipt")
+    with reserve(site) as (staging, path, pinned):
+        raw = json.dumps(site, sort_keys=True).encode()
+        Path("admission.json").write_bytes(raw)
+        admission_sha256 = sha256(raw).hexdigest()
+        result = subprocess.run(["bash", "order.sh"],
+                                env=dict(os.environ, OPS_ADMISSION_SHA256=admission_sha256,
+                                         OPS_RECEIVE_DIR=str(staging), OPS_STREAM="1", OPS_TOKEN_LANE="split",
+                                         ORDER_OUTAGE="2", INFLIGHT="1", STOP_PATH="parallel",
+                                         METER_LAYOUT="", SLOT_TRIAL="0", SLOT_SITE=""))
+        # An alarm rejection may still have a complete ledger. Preserve the original failure.
+        captured = staging / "writer.json"
+        if captured.is_file():
+            order = json.loads(captured.read_bytes(), object_pairs_hook=unique)
+            require("usage_delivery" not in order, "host receipt supplied by writer")
+            try:
+                order["usage_delivery"] = receive(path, pinned, site, admission_sha256, order)
+            except (OSError, sqlite3.Error, KeyError, TypeError, ValueError):
+                raise SystemExit("runner usage collection failed, settlement held") from None
+            finally:
+                # Keep the producer evidence for review even if the host cannot accept the book.
+                with output.open("x") as target:
+                    json.dump(order, target, allow_nan=False)
+        result.check_returncode()
+        require(output.is_file(), "missing order after storage handoff")
 
 
 def audited_delivery(order, revision, run, site=None):
@@ -88,6 +110,7 @@ def encode(record):
 def review_order(revision, run):
     """Derive both files from one input snapshot, without consulting a retained order."""
     from inference_receipt import proposal, review as review_inference, review_lanes, review_persistence
+    from inference_store import review as review_store
     from order_resources import assess
 
     inputs = {k: Path(k + ".json").read_bytes() for k in ("order", "admission")}
@@ -99,6 +122,13 @@ def review_order(revision, run):
     report["lanes"] = review_lanes(order, report)
     report["metering"] = review_persistence(order)
     report["sha256"] = {k: sha256(v).hexdigest() for k, v in inputs.items()}
+    try:
+        storage = review_store(site, report["sha256"]["admission"], order)
+    except (KeyError, ValueError, TypeError):
+        # A valid in-container read alone must never settle a new order.
+        storage = dict(status="hold", reason="missing_or_mismatched_host_receipt",
+                       automatic_replay=False, customer_settlement=False)
+    report["metering"]["storage"] = storage
     assessment = assess(site, order, report, report["sha256"], evidence)
     dispatch = assessment["dispatch"]
     report["execution"] = dispatch["execution"]
@@ -115,7 +145,8 @@ def review_order(revision, run):
     usage = report["inference"]
     matched = (training["status"] == "matched" and training["net_units"] == report["billed_steps"]
                and not evidence["duplicate_training_charged"] and not usage["duplicate_charge"]
-               and report["metering"]["committed_batches"] == usage["batches"])
+               and report["metering"]["committed_batches"] == usage["batches"]
+               and storage["status"] == "received")
     # Frozen receipts keep their original alarm-only flag. New orders require both deadlines.
     report["lab_accepted"] = report["lab_accepted"] and report["lanes"]["ordinary_late"] == 0 and matched
     receipt = encode(report)
@@ -153,6 +184,12 @@ def write_review(revision, run, summary):
               f"输入 {usage['input_tokens']}，输出 {usage['output_tokens']} token。"
               f"接收端 P99 毫秒 {usage['p99_ms']}。", file=f)
         meter = report["metering"]
+        store = meter["storage"]
+        if store["status"] == "received":
+            print(f"宿主只读收件 {store['batches']} 批，关窗至收件 {store['after_stop_ns']/1e6:.3f} ms，"
+                  f"文件 SHA-256 `{store['file_sha256']}`。同一工作盘，独立设备与客户卷未核实。", file=f)
+        else:
+            print("宿主收件缺失或不一致，冻结普通计量结算，禁止重建或自动重送。", file=f)
         print(f"普通命令账本关闭后回读 {meter['committed_batches']} 批，"
               f"前一批提交确认前已发送 {meter['sent_before_previous_commit']} 批，"
               f"交接时仍达容量上限 {meter['capacity_overlap_batches']} 批，"

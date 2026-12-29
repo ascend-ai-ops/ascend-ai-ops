@@ -1,11 +1,10 @@
 """Client-side receipt journal for the two-token, four-lane CPU service."""
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import closing, contextmanager
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 from math import ceil
-from pathlib import Path
 import re
 import sqlite3
 from threading import Lock, get_native_id
@@ -16,6 +15,7 @@ from pool_review import PERIOD
 
 # One transaction can still be running while the next receipt is handed off.
 MAX_OUTSTANDING = 2
+USAGE_SCHEMA = "CREATE TABLE usage (seq INTEGER PRIMARY KEY, receipt TEXT, inputs INTEGER, outputs INTEGER)"
 
 
 def digest(parts):
@@ -58,10 +58,14 @@ class OnlineRoute:
 
 
 class Meter:
-    def __init__(self, path, scope):
-        self.db = sqlite3.connect(path)
+    def __init__(self, path, scope, mounted=False):
+        if mounted:
+            from inference_store import open_writer
+            self.db, self.store = open_writer(path, scope)
+        else:
+            self.db = sqlite3.connect(path)
+            self.db.execute(USAGE_SCHEMA)
         self.scope = scope
-        self.db.execute("CREATE TABLE usage (seq INTEGER PRIMARY KEY, receipt TEXT, inputs INTEGER, outputs INTEGER)")
         self.events = []
         self.writes = []
         self.synchronous = self.db.execute("PRAGMA synchronous").fetchone()[0]
@@ -100,7 +104,7 @@ class OrderedMeter:
     def __init__(self, writer, path, scope):
         self.writer = writer
         self.path = path
-        self.ledger = writer.submit(Meter, path, scope).result()
+        self.ledger = writer.submit(Meter, path, scope, True).result()
         self.pending = deque()
         self.handoffs = []
 
@@ -126,11 +130,12 @@ class OrderedMeter:
         # Preserve the duplicate probe and original SELECT, then reopen the closed file read-only.
         result = self.writer.submit(self.ledger.close).result()
         closed = monotonic_ns()
-        with closing(sqlite3.connect(Path(self.path).resolve().as_uri() + "?mode=ro", uri=True)) as reader:
-            rows = reader.execute("SELECT * FROM usage ORDER BY seq").fetchall()
+        from inference_store import read_closed
+        rows, seal = read_closed(self.path, self.ledger.store["binding"])
         require(result["retry"] == "duplicate" and len(rows) == len(self.handoffs) == len(self.ledger.writes)
                 and rows == result["bills"], "incomplete durable usage")
         result["persistence"] = dict(sender=get_native_id(), capacity=MAX_OUTSTANDING,
+                                     store=self.ledger.store, seal=seal,
                                      synchronous=self.ledger.synchronous, journal_mode=self.ledger.journal_mode,
                                      handoffs=self.handoffs, writes=self.ledger.writes, drain_start_ns=start,
                                      drained_ns=drained, closed_ns=closed, readback_ns=monotonic_ns(),

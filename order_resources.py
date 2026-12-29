@@ -261,6 +261,8 @@ def assess(site, order, report, hashes, evidence, *, include_history=False, clos
         action = "review_command_metering"
     elif load["command_late"] or load["alarm_late"]:
         action = "review_dispatch_delays"
+    elif not include_history and report["metering"]["storage"]["status"] != "received":
+        action = "hold_usage_settlement"
     elif candidate["retained_service"] != "on_time" or service["status"] != "on_time":
         action = "review_service_continuity"
     else:
@@ -280,6 +282,7 @@ def assess(site, order, report, hashes, evidence, *, include_history=False, clos
         result["training_feedback"] = review_feedback(order, report, training)
         # The two inputs carry neither provider receipts nor a customer ledger.
         result["business_closeout"] = dict(decision="hold", provider=closeout["status"],
+                                           usage_delivery=report["metering"]["storage"]["status"],
                                            recipient="unverified", external_invoice="unverified",
                                            resend_allowed=False, pending_tools=[t["request"] for t in pending])
         result["archive_only"] = dict(engine_comparison="unverified", independent_cutover="unverified",

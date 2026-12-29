@@ -343,7 +343,8 @@ def exercise(root, desk, monitor=None, order=None):
     with ThreadPoolExecutor(max_workers=1) as pool:
         stream = None
         if order and os.environ.get("OPS_STREAM") == "1":
-            stream = (root/"inference.db", [*SCOPE, order.run])
+            from inference_store import BOOK, MOUNT
+            stream = ((MOUNT if SPLIT else root)/BOOK, [*SCOPE, order.run])
         route = None
         if stream and SPLIT:
             from inference_receipt import OnlineRoute

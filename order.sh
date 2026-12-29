@@ -20,23 +20,32 @@ fi
 secret=$(openssl rand -hex 20)
 signals=$(mktemp -d)
 volume=""
+removed=0
 cleanup() {
-  docker unpause "$name-grafana" >/dev/null 2>&1 || true
-  docker rm -f "$name-grafana" "$name-prom" "$name" >/dev/null 2>&1 || true
+  if [[ "$removed" == 0 ]]; then
+    docker unpause "$name-grafana" >/dev/null 2>&1 || true
+    docker rm -f "$name-grafana" "$name-prom" "$name" >/dev/null 2>&1 || true
+  fi
   if [[ -n "${spare:-}" ]]; then docker rm -f "$spare" >/dev/null 2>&1 || true; fi
   if [[ -n "$volume" ]]; then docker volume rm "$volume" >/dev/null; fi
   rm -rf "$signals"
 }
 trap cleanup EXIT
 mount=()
+usage=""
+order_file=order.json
 if [[ -n "${METER_RECOVERY:-}" ]]; then
   [[ "${METER_LAYOUT:-}" == sliced ]]
   volume=$(docker volume create)
   mount=(--mount "type=volume,src=$volume,dst=/meter" -e METER_RECOVERY="$METER_RECOVERY")
 fi
 if [[ "${OPS_STREAM:-0}" == 1 && "${OPS_TOKEN_LANE:-serial}" == split ]]; then
-  [[ "${OPS_ADMISSION_SHA256:-}" =~ ^[0-9a-f]{64}$ ]]
+  usage="${OPS_RECEIVE_DIR:?missing dedicated usage directory}/usage"
+  order_file="$OPS_RECEIVE_DIR/writer.json"
+  [[ "${OPS_ADMISSION_SHA256:-}" =~ ^[0-9a-f]{64}$ && -d "$usage" && -f "$usage/inference.db" ]]
+  [[ -z "$volume" && -z "${METER_LAYOUT:-}" && "${METER_BOUNDED:-0}" != 1 ]]
   mount+=(--mount "type=bind,src=$PWD/admission.json,dst=/lab/admission.json,readonly" -e OPS_ADMISSION_SHA256)
+  mount+=(--mount "type=bind,src=$usage,dst=/ordinary-usage")
 fi
 docker build -f order.Dockerfile -t "$name" .
 cpus=2
@@ -51,6 +60,10 @@ if [[ "${METER_BOUNDED:-}" == 1 && "$METER_RECOVERY" == warm ]]; then
 fi
 docker run -d --name "$name" "${mount[@]}" -v "$signals:/signals" -e METER_LAYOUT="${METER_LAYOUT:-}" -e METER_WAIT="${METER_WAIT:-}" -e STOP_PATH="${STOP_PATH:-}" -e INFLIGHT="${INFLIGHT:-0}" -e ORDER_OUTAGE="${ORDER_OUTAGE:-0}" --network none --init --cpus="$cpus" --memory="$memory" --shm-size=512m \
   -e OPS_TOKEN_LANE="${OPS_TOKEN_LANE:-serial}" -e OPS_STREAM="${OPS_STREAM:-0}" -e SLOT_SITE="${SLOT_SITE:-}" -e SLOT_TRIAL="${SLOT_TRIAL:-0}" -e ORDER_RUN="$key" -e GITHUB_SHA="$GITHUB_SHA" -e GF_SECURITY_ADMIN_PASSWORD="$secret" "$name" sleep 540
+if [[ -n "$usage" ]]; then
+  binding='{{range .Mounts}}{{if eq .Destination "/ordinary-usage"}}{{.Type}}:{{.RW}}:{{.Source}}{{end}}{{end}}'
+  [[ "$(docker inspect --format "$binding" "$name")" == "bind:true:$usage" ]]
+fi
 docker run -d --name "$name-prom" --network "container:$name" \
   -v "$PWD/evening.yml:/etc/prom.yml:ro" prom/prometheus:v3.5.0 \
   --config.file=/etc/prom.yml --storage.tsdb.path=/prometheus
@@ -74,7 +87,16 @@ if [[ "${ORDER_OUTAGE:-0}" != 0 ]]; then
 else
   docker exec "$name" python -u order_live.py
 fi
-docker cp "$name:/tmp/order.json" order.json
+if [[ -n "$usage" ]]; then
+  # The runner may collect only after Docker has released the sole writable bind.
+  docker cp "$name:/tmp/order.json" "$order_file.pending"
+  docker rm -f "$name-grafana" "$name-prom" >/dev/null
+  docker rm -f "$name" >/dev/null
+  removed=1
+  mv "$order_file.pending" "$order_file"
+else
+  docker cp "$name:/tmp/order.json" "$order_file"
+fi
 if [[ "${INFLIGHT:-0}" == 1 && "${ORDER_OUTAGE:-0}" == 2 ]]; then
   review=inflight_review.py
   flags=("${STOP_PATH:-}")
@@ -100,4 +122,4 @@ if [[ -n "$volume" ]]; then
   python3 -B takeover_review.py order.json "$GITHUB_SHA" "$key" "$METER_RECOVERY" "$signals/volume.json" "${extra[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
   exit 0
 fi
-python3 -B "$review" order.json "$GITHUB_SHA" "$key" "${flags[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+python3 -B "$review" "$order_file" "$GITHUB_SHA" "$key" "${flags[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
