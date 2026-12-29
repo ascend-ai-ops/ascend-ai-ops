@@ -45,7 +45,12 @@ jobs:
           python -m pip install --only-binary=:all: numpy==2.2.6
           python -m pip freeze > results/packages.txt
       - name: Check the first differing stage against an independent integer reference
-        run: python gdn/gemv/diagnose.py results
+        env:
+          ONEDNN_VERBOSE: '1'
+        run: |
+          set -o pipefail
+          python -u gdn/gemv/diagnose.py results | tee "$RUNNER_TEMP/onednn.txt"
+          sed -n '/^BEGIN default projection/,/^END disabled projection/p' "$RUNNER_TEMP/onednn.txt" > results/dispatch.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: '!cancelled()'
         with:

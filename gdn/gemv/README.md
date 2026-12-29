@@ -37,3 +37,41 @@ Ascend wheel。仅生成 A2 的 `original.cc`、`paired.cc`、同名 TIR 和 `ge
 
 上游示例和派生补丁遵循 [Tile-AI MIT 许可](../LICENSE.tilelang)。vLLM 和 vLLM-Ascend
 调用链按 [Apache-2.0](../LICENSE.vllm) 标注，仅作为接口依据。此目录不包含模型权重。
+
+## 两条编译路径的证据
+
+[共同输入和输出约定](handoff.md)使用同一个固定版本的 MLP 前向入口和合成权重。
+NEON 和 x86 的常规对照与配对实现见[主机结果](kunpeng.md)。
+
+- [Triton 双 CPU 解释与 910B2 编译](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52474095119)
+  逐个检查实际读写地址。每个程序 64 行、每次 128 列，共 20 个 K 片。
+  原版投影与激活分别使用 288 个和 144 个逻辑程序，候选为 144 个。
+  [适配器输出](evidence/triton/paired.mlir)可见两个 BF16 中间往返、一个最终转换、两个权重视图和一个输出。
+  额外的工作区参数没有被引用。这一层还看不到物理溢出或动态工作区。
+  [Arm](evidence/triton/aarch64/interpret.json) 和 [x86](evidence/triton/x86_64/interpret.json)
+  的解释器都观察到截断。独立投影和配对投影接各自的截断参考时输出相同。
+  18432 个投影值中有 8381 个与最近偶数舍入不同，不能将截断与硬件混作同一种计算。
+- [TileLang 生成](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52474255817)
+  实际得到 [普通](evidence/tile/original.cc)和[配对](evidence/tile/paired.cc)两个 A2 向量核。
+  启动块从 144 个降到 72 个，每块两个子核。UB 最大结束偏移从 66944 增至 67712 字节，
+  未生成额外 GM 形参。输入 K 片一次加载、两路使用。
+  [CPU 回放](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52474884956)
+  编译生成函数体并核对 5760 个权重块、所有投影输出和最终激活。
+  [Arm](evidence/replay/aarch64/replay.json) 与 [x86](evidence/replay/x86_64/replay.json)
+  的最近偶数舍入激活及后续 2560 个输出均与各自参考一致。
+
+| 每个 token 的逻辑字节数 | 独立投影再激活 | 成对行 |
+| --- | ---: | ---: |
+| 读 X | 1474560 | 737280 |
+| 读权重 | 94371840 | 94371840 |
+| 中间投影写后重读 | 73728 | 0 |
+| 最终激活写回 | 18432 | 18432 |
+| 合计 | 95938560 | 95127552 |
+
+表中包含独立激活对投影向量的再读和激活的最终写回。差值 811008 字节，即 792 KiB，
+约占该段逻辑搬运的 0.85%。同一个 5 KiB 输入很可能驻留在缓存里。两条编译路径都没有减少
+90 MiB 的权重读取。仅凭这些计数，无法认定 AIV 能取代 CANN 的矩阵乘，也不能判断两种 DSL 谁更快。
+
+两架构共用相同的 TileLang 代码与适配器 MLIR。Triton 投影 TTIR 中安装目录不同，
+Arm 的原始版本另存于 aarch64 目录。为了保持仓库无行尾空格，
+[格式清单](evidence/triton/source-format.json)记录了去除的空格、行号及还原前后的文件哈希。

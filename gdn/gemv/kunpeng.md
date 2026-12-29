@@ -39,3 +39,23 @@ extern "C" int project(const uint16_t* x, const uint16_t* w,
 反汇编确认 [Arm 的 FMLA](evidence/host/aarch64/project.asm) 和 [x86 的 FMA](evidence/host/x86_64/project.asm)。
 对照版本同样为自写单线程 SIMD 内核。另以 [library.py](library.py) 直接运行未量化的两次 CPU F.linear
 作为替换判据，计入新建输出和 Python 进入原生函数的开销。实际部署需区分 CPU 推理和 NPU 推理。
+
+## 用直接调用的库作为替换判据
+
+[首次直接对照](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52474700563)中，
+[Xeon 8573C](evidence/library/x86_64/library.json) 通过激活和下游检查，含下游层的
+线程时间从 7.61 ms 到 6.10 ms，21 对的配对降幅中位数为 20.32%。
+[Neoverse-N2](evidence/library/aarch64/failed.md) 在 9216 个激活中出现 5283 个差异，
+按原门槛拒绝替换，不记录速度。
+
+[Neoverse-V3 逐段排查](evidence/diagnose/aarch64/diagnose.json)以整数点积逐行验证 FP32 参考。
+任意累加顺序的部分和均可精确表示。配对实现与参考的激活一致，普通原生投影也与其逐项一致。
+PyTorch 2.10.0 的直接 BF16 投影有 7508/18432 项不同于最近偶数舍入，10720 项不同于截断。
+复制输入形成两行后，第一行结果与单行相同。经激活后仍有 5283 项不同，
+相对 L2 误差为 0.00448，最终输出有 1873/2560 项不同，误差为 0.00720，超出 0.001。
+仅用 FP32 加法顺序、末次统一截断或 M=1 特例均解释不了该差异。
+
+按 [ATen 的 BF16 分派](https://github.com/pytorch/pytorch/blob/v2.10.0/aten/src/ATen/native/CPUBlas.cpp#L338-L386)，
+下一步只改变本次投影的 oneDNN 开关，保持权重、线程和舍入参考不变。
+用库的原始执行记录确认命中的 primitive，按 BF16 表示间隔核查差异。
+开关没有使结果恢复时，保留对其他分派的疑问。此步骤不更换性能基线。
