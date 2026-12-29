@@ -1,0 +1,24 @@
+--- a/examples/linear_attention_and_rnn/opt_gdn/opt_gdn_chunk_h.py
++++ b/examples/linear_attention_and_rnn/opt_gdn/opt_gdn_chunk_h.py
+@@ -27,0 +28 @@
++	group_coeff = use_history and B == 1 and H == 2 and L == 1024
+@@ -123,4 +124,15 @@
+-						T.tile.mul(k_ub[i * 4, :], k_ub[i * 4, :], coeff_ub[i * 4])
+-						T.tile.mul(k_ub[i * 4 + 1, :], k_ub[i * 4 + 1, :], coeff_ub[i * 4 + 1])
+-						T.tile.mul(k_ub[i * 4 + 2, :], k_ub[i * 4 + 2, :], coeff_ub[i * 4 + 2])
+-						T.tile.mul(k_ub[i * 4 + 3, :], k_ub[i * 4 + 3, :], coeff_ub[i * 4 + 3])
++						if group_coeff:
++							T.barrier_all()
++							c0 = coeff_ub[i * 4]
++							c1 = coeff_ub[i * 4 + 1]
++							c2 = coeff_ub[i * 4 + 2]
++							c3 = coeff_ub[i * 4 + 3]
++							T.tile.mul(k_ub[i * 4, :], k_ub[i * 4, :], c0)
++							T.tile.mul(k_ub[i * 4 + 1, :], k_ub[i * 4 + 1, :], c1)
++							T.tile.mul(k_ub[i * 4 + 2, :], k_ub[i * 4 + 2, :], c2)
++							T.tile.mul(k_ub[i * 4 + 3, :], k_ub[i * 4 + 3, :], c3)
++						else:
++							T.tile.mul(k_ub[i * 4, :], k_ub[i * 4, :], coeff_ub[i * 4])
++							T.tile.mul(k_ub[i * 4 + 1, :], k_ub[i * 4 + 1, :], coeff_ub[i * 4 + 1])
++							T.tile.mul(k_ub[i * 4 + 2, :], k_ub[i * 4 + 2, :], coeff_ub[i * 4 + 2])
++							T.tile.mul(k_ub[i * 4 + 3, :], k_ub[i * 4 + 3, :], coeff_ub[i * 4 + 3])
