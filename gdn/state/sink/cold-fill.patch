@@ -1,0 +1,111 @@
+--- a/third_party/ascend/backend/compiler.py
++++ b/third_party/ascend/backend/compiler.py
+@@ -665,3 +665,5 @@
+         pm.run(mod, 'ttir_to_linalg')
++        if opt.enable_gdn_cold_fill_sink is True:
++            ascend.passes.ttir.sink_gdn_cold_fill(mod, opt.target_arch)
+         if "block_batching" in metadata and metadata["block_batching"].get("cv_mode") == "disabled":
+             metadata["block_batching"]["lane_scans_lowered"] = ascend.passes.ttir.lower_block_batching_scans(
+@@ -1557,6 +1559,7 @@
+     # driver-side profile scratch path inert.
+     profile_scratch_size: int = 0
+     enable_graph_optimize: bool = True
++    enable_gdn_cold_fill_sink: bool = field(default=False, kw_only=True)
+     block_auto_contract: Optional[str] = None
+     # Parent-resolved (architecture, graph core count, effective core limit,
+     # SIMT stack bytes). Included in the normal option hash and worker request.
+--- a/third_party/ascend/triton_ascend.cc
++++ b/third_party/ascend/triton_ascend.cc
+@@ -29,6 +29,7 @@
+ #include "ascend/include/TritonToHFusion/Passes.h"
+ #include "ascend/include/TritonToHIVM/Passes.h"
+ #include "ascend/include/TritonToLLVM/Passes.h"
++#include "ascend/include/TritonToLinalg/GdnColdFillSink.h"
+ #include "ascend/include/TritonToLinalg/Passes.h"
+ #include "ascend/include/TritonToLinalg/TLAToLinalgPass.h"
+ #include "ascend/include/TritonToStructured/Passes.h"
+@@ -49,3 +50,4 @@
+ #include <cstdint>
+ #include <limits>
++#include <stdexcept>
+ #include <string>
+@@ -258,6 +260,12 @@
+                compileOn91095, compileMode));
+         });
+-
++
++  m.def("sink_gdn_cold_fill",
++        [](mlir::ModuleOp module, const std::string &arch) {
++          if (mlir::failed(mlir::triton::sinkGdnColdFill(module, arch)))
++            throw std::runtime_error("GDN cold fill sinking failed");
++        });
++
+   m.def("add_tla_to_linalg", [](mlir::PassManager &pm) {
+     pm.addPass(mlir::triton::createTLAToLinalgPass());
+   });
+--- /dev/null
++++ b/third_party/ascend/include/TritonToLinalg/GdnColdFillSink.h
+@@ -0,0 +1,63 @@
++// SPDX-License-Identifier: MIT
++#pragma once
++
++#include "llvm/ADT/STLExtras.h"
++#include "llvm/ADT/StringRef.h"
++#include "mlir/Dialect/Arith/IR/Arith.h"
++#include "mlir/Dialect/Bufferization/IR/Bufferization.h"
++#include "mlir/Dialect/Func/IR/FuncOps.h"
++#include "mlir/Dialect/Linalg/IR/Linalg.h"
++#include "mlir/Dialect/SCF/IR/SCF.h"
++#include "mlir/Dialect/Tensor/IR/Tensor.h"
++#include "mlir/IR/BuiltinOps.h"
++#include "mlir/Pass/PassManager.h"
++#include "mlir/Transforms/Passes.h"
++
++namespace mlir::triton {
++
++// Keep the ordinary lowering intact when another pass has changed the shape,
++// when the zero tensor is shared, or when a fill already writes a buffer.
++inline LogicalResult sinkGdnColdFill(ModuleOp module, llvm::StringRef arch) {
++  if (arch != "Ascend910B2")
++    return success();
++  auto kernel = module.lookupSymbol<func::FuncOp>("_gather_ssm_states_kernel");
++  if (!kernel || !llvm::hasSingleElement(kernel.getBody()))
++    return success();
++
++  Block &entry = kernel.getBody().front();
++  auto branches = entry.getOps<scf::IfOp>();
++  auto fills = entry.getOps<linalg::FillOp>();
++  if (!llvm::hasSingleElement(branches) || !llvm::hasSingleElement(fills))
++    return success();
++  auto branch = *branches.begin();
++  auto fill = *fills.begin();
++  if (branch->getNumResults() || fill->getNumResults() != 1 ||
++      fill->getNumOperands() != 2 || !fill->isBeforeInBlock(branch))
++    return success();
++
++  Value result = fill->getResult(0);
++  auto type = dyn_cast<RankedTensorType>(result.getType());
++  if (!type || type.getRank() != 1 || type.getDimSize(0) != 8192 ||
++      !(type.getElementType().isF32() || type.getElementType().isBF16()) ||
++      !result.hasOneUse())
++    return success();
++
++  auto zero = fill->getOperand(0).getDefiningOp<arith::ConstantOp>();
++  auto init = fill->getOperand(1).getDefiningOp<tensor::EmptyOp>();
++  if (!zero || !init || !init->hasOneUse())
++    return success();
++  auto value = dyn_cast<FloatAttr>(zero.getValue());
++  Operation *user = *result.getUsers().begin();
++  if (!value || !value.getValue().isZero() ||
++      !isa<bufferization::MaterializeInDestinationOp>(user) ||
++      user->getOperand(0) != result ||
++      user->getParentRegion() != &branch.getElseRegion())
++    return success();
++
++  // Anchor on this function only, before tensor bufferization.
++  PassManager pm(module.getContext(), func::FuncOp::getOperationName());
++  pm.addPass(createControlFlowSinkPass());
++  return pm.run(kernel.getOperation());
++}
++
++} // namespace mlir::triton

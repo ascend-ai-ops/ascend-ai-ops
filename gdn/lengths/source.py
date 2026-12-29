@@ -1,6 +1,7 @@
 """Pin the runner, its actual batch classes, attention-state consumer and input kernels."""
 import ast
 import __future__
+from enum import StrEnum
 import hashlib
 import importlib.util
 import json
@@ -50,7 +51,13 @@ def load(name, path):
 
 
 # The attention-state enum is used as a set of identities only.
-STATE = NS(**{k: k for k in ("PrefillNoCache", "DecodeOnly", "ChunkedPrefill", "PrefillCacheHit")})
+class STATE(StrEnum):
+    PrefillNoCache = "PrefillNoCache"
+    DecodeOnly = "DecodeOnly"
+    ChunkedPrefill = "ChunkedPrefill"
+    PrefillCacheHit = "PrefillCacheHit"
+
+
 MODE = NS(FULL="full", NONE="none")
 
 
