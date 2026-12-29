@@ -54,3 +54,34 @@ T 为 1 或 64、Z 末两维步长为 `(128,1)`、权重为同设备 BF16 `[128]
 `5275f4bf77327d27259ec55a613039cce1b95772`。下载后保留上游文件头、Huawei 与
 Tri Dao 的版权说明、FLA 与 Triton 来源以及仓库的
 [Apache-2.0 许可](https://github.com/vllm-project/vllm-ascend/blob/5275f4bf77327d27259ec55a613039cce1b95772/LICENSE)。
+
+## 运行结果
+
+[GitHub 52482804792](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52482804792)
+执行了[完整交接](handoff.md)。[Neoverse-N2](evidence/aarch64/norm.json) 与
+[EPYC 7763](evidence/x86_64/norm.json) 各自的原版和补丁版，全部 79 个 token 的归一化和投影结果、
+16 次反馈、输入缓冲与物理状态页逐步一致。移除的 Rstd 是 10112 字节的 FP32 写入和同量分配。
+单独调用仍取回 Rstd。两台机器的四份适配器 IR 分别相同，TTIR 保留了不同的工具安装路径。
+[空白记录](evidence/source-format.json)用于恢复原始 IR 行尾。
+
+| 910B2 入口 | 行数 | TTIR 带掩码的访存位置 | 整数除法与取余 | 适配器写回位置 |
+| --- | ---: | ---: | ---: | ---: |
+| [原版解码](evidence/original1.mlir) | 64 | 5 | 1 + 1 | 2 |
+| [补丁解码](evidence/candidate1.mlir) | 32 | 0 | 0 + 0 | 1 |
+| [原版预填充](evidence/original64.mlir) | 64 | 5 | 1 + 1 | 2 |
+| [补丁预填充](evidence/candidate64.mlir) | 64 | 4 | 1 + 1 | 1 |
+
+[TileLang 生成路径](tile/README.md)读取同一机器的原始读出，执行同一份单卡投影。
+[Arm](evidence/aarch64/tile-consumer.json) 和 [x86](evidence/x86_64/tile-consumer.json)
+各有 15/16 步反馈与本机 Triton 解释器一致，归一化和投影都没有整步逐位相同。
+以各自舍入方式的 PyTorch 实现为参考，两架构最大逐 token 相对 L2 误差如下。
+
+| 路径 | 归一化 | 投影 |
+| --- | ---: | ---: |
+| Triton 解释器 | 0.00001259 | 0.00017921 |
+| TileLang C++ 回放 | 0.00009256 | 0.00062749 |
+
+位置 73 的四路选择交叉。Arm 上 Triton 解释器选 1536，TileLang 选 1212。
+x86 上 Triton 选 1212，TileLang 选 1536。两端 Triton 的位置 74 输入摘要因此不同。
+TileLang 在每步复用本机 Triton 的输入，无独立反馈轨迹。此前的读出、CPU 库和舍入均可能造成差异。
+因此不把两条路径视为逐位可替换。上述结果涵盖解释器和生成代码的 CPU 回放，不代表设备舍入或耗时。

@@ -16,7 +16,8 @@
 | [C++ 冷分支变换](../state/sink/README.md) | 在真实适配器 IR 上把零填充放回冷分支，两个精度路径均通过 MLIR 验证 | 只验证了独立构建的 C++ 变换。需检查完整后端会否重新提升或消去相同操作 |
 | [TileLang 多块历史](../history/first/README.md) | 1024 token、两头，合并历史写回节省 448 KiB。满足正零等条件再少 256 KiB 和两个矩阵乘 | 长提示专用。短提示 64 行不计该节省，无法认证输入值域时只保留单写 |
 | [TileLang 系数分组](../history/coeff/README.md) | 在单写版之上整核显式 PIPE_ALL 从 2080 次降至 544 次。其他事件和下游输出不变 | 同一个 1024-token 示例。独立于首块跳过，未验证二者叠加或真实吞吐 |
-| [Triton 末态保留](recurrent/README.md) | 真实非原地递推的预填充状态分配和写入各从 128 MiB 降至 2 MiB，所有 79 个读出同机逐位一致 | 仅供没有回滚与中间检查点的固定调用，不能计入默认 fla_npu 的收益 |
+| [Triton 末态保留](recurrent/README.md) | 真实非原地递推的预填充状态分配和写入各从 128 MiB 降至 2 MiB，所有 79 个读出同机逐位一致 | 仅供 32 个等量 Q/K/V 头、没有回滚与中间检查点的固定调用，不能计入默认 fla_npu 的收益 |
+| [分组递推的门控归一化](norm/README.md) | 16 个 Q/K 头与 32 个 V 头。Triton 去掉 10112 字节统计写入，解码 5 个掩码访存点降至 0，双架构各自保留全部投影输出 | 仅推理 out= 分支。TileLang 对照的第 73 号位置出现通道分歧，不能跨实现直接替换 |
 | [两条 DSL 的配对投影](../gemv/README.md) | 省 792 KiB 逻辑访问，仅约 0.85%，每步仍需读取 90 MiB 权重 | 暂不作为租机理由。TileLang 生成代码和 Triton 解释器的舍入证据分开看 |
 | [Arm SIMD 直接替换](../gemv/kunpeng.md) | [oneDNN 分派](../gemv/evidence/dispatch/aarch64/diagnose.json)后激活及下游误差超过 0.001 | 拒绝统一末次舍入。[源码推导的每 640 列舍入](../gemv/acl/README.md)逐位复现当前样本 |
 | [NEON 分段舍入](../gemv/acl/paired.md) | Neoverse-N2 直接 CPU 库对照 34.92 → 23.57 ms，配对下降 32.59%，x86 默认库位差使该策略失效 | 单线程、未预打包、固定离散输入。[vLLM 热态处理器](../gemv/acl/prepack/README.md)实际选中 brg:sve_128，最终 1770 项位差，否决直接替换 |

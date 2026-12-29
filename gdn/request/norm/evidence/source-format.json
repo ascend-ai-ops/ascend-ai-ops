@@ -1,0 +1,38 @@
+{
+  "candidate1.mlir": {
+    "raw_sha256": "8e7bf02793f1a5de52dea8669f845e682c9133c5db35360003347e2a22ec5ea8",
+    "stored_sha256": "ed82e513861a266dfae1b4f38739bae6712117ba284b42635dba5e601551e14f",
+    "trailing_spaces_by_line": {
+      "39": " ",
+      "51": " ",
+      "53": " "
+    }
+  },
+  "candidate64.mlir": {
+    "raw_sha256": "bdcc9fd5c891d953125b7f4ba8f4f2999fb78444812ba7fb3ba4625037c93187",
+    "stored_sha256": "7b337ab564dd228953e1b7216de87d59d84b9bb6f663d759f0cf1ecdd30a2a85",
+    "trailing_spaces_by_line": {
+      "114": " ",
+      "126": " ",
+      "128": " "
+    }
+  },
+  "original1.mlir": {
+    "raw_sha256": "25035f1e1daa99c306bdb79a8c30539af6b85fef4806d01cdd82ae946189a46c",
+    "stored_sha256": "a8c7d3cc15674f8d4ed0e5f7313dbf00a8417956ad06d95fb43832c8cab3a105",
+    "trailing_spaces_by_line": {
+      "116": " ",
+      "133": " ",
+      "135": " "
+    }
+  },
+  "original64.mlir": {
+    "raw_sha256": "25035f1e1daa99c306bdb79a8c30539af6b85fef4806d01cdd82ae946189a46c",
+    "stored_sha256": "a8c7d3cc15674f8d4ed0e5f7313dbf00a8417956ad06d95fb43832c8cab3a105",
+    "trailing_spaces_by_line": {
+      "116": " ",
+      "133": " ",
+      "135": " "
+    }
+  }
+}

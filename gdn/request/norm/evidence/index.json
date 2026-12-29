@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52482804792",
+  "artifacts": [
+    {
+      "id": 18128488201,
+      "name": "gdn-normalize-aarch64",
+      "digest": "sha256:684c93d9720a2427bb352fa6d68db94e9e021835f0d1b1354e5c1b17afeff977",
+      "size_in_bytes": 47645,
+      "sha": "9c00de52ad7fb53273b21654e5f60f94f865ab40"
+    },
+    {
+      "id": 18128102887,
+      "name": "gdn-normalize-x86_64",
+      "digest": "sha256:6ebeaa85fd7537152557655d35447687f3140ecf11df1210c2439cbf143757a5",
+      "size_in_bytes": 47832,
+      "sha": "9c00de52ad7fb53273b21654e5f60f94f865ab40"
+    }
+  ]
+}
