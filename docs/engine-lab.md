@@ -6,25 +6,45 @@
 
 **同单控制路径**　CPU 工具策略 C 按实际批次、两次完整前缀调用（长度 4、5）和客户端末帧核账。[工作量计算](../order_work.py)按一次稠密乘加折两次浮点运算，排除归一化、激活、框架及调度开销。每批估算量除以到达周期得到持续算力需求。逐批从时限扣除该批两段 actor 区间外的全部时间，最小值用于计算其余开销不变时的算力要求。另用时限减去最慢端到端耗时，得到增加串行工作可用的最少余量。两项可能来自不同批次。非正预算不给有限需求率。任何告警或普通命令迟到都先交接 `review_dispatch_delays`，暂停候选评审。账本未交付也先冻结结算。
 
-**候选与来源边界**　以下公开资料核对日为 2026-12-29。`main` 与 `latest` 仅代表该日所见。四个组合均无项目实测，同名不保证权重、量化配方、分词器和模板一致。
+### 无卸载装机筛选
+
+在仓根运行 `python3 -B operator_entry.py engine-capacity`。入口按[原单清单](../examples/order-52459599721/verified.json)核对四件原件，读取交付与调度一致的容量摘要。[离线计算](../order_capacity.py)用 `cells[].model` 关联 `models` 中的 FFN 和 KV。原审规则和计量复核顺序不变。
+
+**一次离线验收结果**　以 8 × 64 GiB、单副本、所有专家驻留加速器为例。A 两格仅 FFN 就需约 612.486 GiB，超过聚合 512 GiB，排除。B 两格的文本 FFN 为 10.125 GiB，仅保留待核完整模型、各卡分片、KV 和工作区。假设有效 100 Gbit/s，追加整份 KV 串行复制分别超出原单余量 18.078879 ms 和 68.662186 ms。四格均未准入。原单无绑定设备画像，保留现有服务，零专项槽，不迁移、不发布。算例不代表站点库存。
+
+| 文本 FFN | 每位置激活权重数 | 全部常驻权重数 | 8,192 位置预填充 ops/请求 | 解码 ops/输出 token | 条件读 B/输出 token |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A · 假设 W8A8，1 B/权重 | 24,178,065,408 | 657,652,187,136 | 396,133,423,644,672 | 48,356,130,816 | 24,178,065,408 |
+| B · 假设 BF16，2 B/权重 | 5,435,817,984 | 5,435,817,984 | 89,060,441,849,856 | 10,871,635,968 | 10,871,635,968 |
+
+每路计 gate、up、down 三个矩阵。一次乘加计 2 ops，W8 运算不能记作 BF16 FLOP。跨卡合计原始权重字节，不计注意力、路由器、词表、KV、尺度、打包、对齐、冗余、碎片、视觉与音频。仅在批量 1、无前缀共享、无跨步权重缓存、每步从显存读每个活跃权重一次时，解码一步至少需 `条件读字节 / 可用显存带宽(B/s)` 秒。预填充按整次请求计运算，不能把单步读量乘输入长度当作实搬。
+
+- A 的[配置](https://huggingface.co/deepseek-ai/DeepSeek-R1-0528/blob/4236a6af538feda4548eca9ab308586007567f52/config.json)标注 fp8，不能确认 W8A8 权重身份。按[矩阵](https://huggingface.co/deepseek-ai/DeepSeek-R1-0528/blob/4236a6af538feda4548eca9ab308586007567f52/modeling_deepseek.py#L383-L385)、[共享专家](https://huggingface.co/deepseek-ai/DeepSeek-R1-0528/blob/4236a6af538feda4548eca9ab308586007567f52/modeling_deepseek.py#L518)和[层选择](https://huggingface.co/deepseek-ai/DeepSeek-R1-0528/blob/4236a6af538feda4548eca9ab308586007567f52/modeling_deepseek.py#L1155)计算 `3 × 7168 × (3 × 18432 + 58 × 2048 × (n + 1))`，激活取 n=8，常驻取 n=256。
+- B 的[配置](https://huggingface.co/openbmb/MiniCPM-o-4_5/blob/fb09628e98b1f55d8d5b863e0eccfcdd11bff499/config.json)和[文本主干](https://huggingface.co/openbmb/MiniCPM-o-4_5/blob/fb09628e98b1f55d8d5b863e0eccfcdd11bff499/modeling_minicpmo.py#L117)对应 [Qwen3 三矩阵](https://github.com/huggingface/transformers/blob/v4.55.4/src/transformers/models/qwen3/modeling_qwen3.py#L69-L80)，均取 `36 × 3 × 4096 × 12288`。两份配置的修订与原件 SHA-256 见输出 `config`。
+
+### 四格证据与比较对象
+
+以下资料核对日为 2026-12-29。`main` 与 `latest` 仅代表当日所见。每格只与同模型的另一引擎比，四格均无项目实测。同名不保证权重、量化配方、分词器和模板一致。
 
 | 候选 | vLLM Ascend | SGLang Ascend |
 | --- | --- | --- |
-| A · DeepSeek-R1-0528 W8A8 | [0.21.0rc A3 夜测清单](https://docs.vllm.ai/projects/ascend/en/v0.21.0rc/developer_guide/contribution/nightly_ci_test.html)列出 `deepseek-r1-0528-w8a8`。缺同构建通过记录。 | [昇腾支持表](https://docs.sglang.io/docs/hardware-platforms/ascend-npus/reference/support_models)列出 `sgl-npu/DeepSeek-R1-0528-W8A8`，标记 A2、A3。待核量化权重身份。 |
-| B · MiniCPM-o 4.5 | [通用模型表](https://docs.vllm.ai/en/latest/models/supported_models/)列出 `openbmb/MiniCPM-o-4_5` 文本输出。待核昇腾构建的图文输入和输出。 | [OpenBMB](https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md)说明可用两引擎。上述昇腾表可见 2.6，4.5 的特定 NPU 支持未证实。 |
+| A · DeepSeek-R1-0528 W8A8 | [0.21.0rc A3 夜测清单](https://docs.vllm.ai/projects/ascend/en/v0.21.0rc/developer_guide/contribution/nightly_ci_test.html)列出 `deepseek-r1-0528-w8a8`。缺同构建通过记录。 | [昇腾支持表](https://github.com/sgl-project/sglang/blob/a9d77231fb070930aa5d2f421ac623a5c4a3f802/docs/docs/hardware-platforms/ascend-npus/reference/support_models.mdx#L53-L56)列出 `sgl-npu/DeepSeek-R1-0528-W8A8`，标记 A2、A3。待核量化权重身份。 |
+| B · MiniCPM-o 4.5 | [通用模型表](https://docs.vllm.ai/en/latest/models/supported_models/)列出 `openbmb/MiniCPM-o-4_5` 文本输出。待核昇腾构建的图文输入和输出。 | [OpenBMB](https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md)提及两引擎。[昇腾表项](https://github.com/sgl-project/sglang/blob/a9d77231fb070930aa5d2f421ac623a5c4a3f802/docs/docs/hardware-platforms/ascend-npus/reference/support_models.mdx#L518)和 [A3 夜测注册](https://github.com/sgl-project/sglang/blob/a9d77231fb070930aa5d2f421ac623a5c4a3f802/test/registered/npu/vlm_models/test_npu_minicpm_o_2_6.py#L7-L21)对应 2.6，4.5 仍待核。 |
 
-SGLang 的 [A 组表项源码](https://github.com/sgl-project/sglang/blob/main/docs/docs/hardware-platforms/ascend-npus/reference/support_models.mdx#L53-L56)按 Git blob `a0de5257cd4bb604712206a8afe6dcd030af4ef9` 第 53–56 行定位。两引擎出现同版本名称是选择 A 进一步核查的理由。
+vLLM Ascend [固定夜测配置](https://github.com/vllm-project/vllm-ascend/blob/279315395444a467a8dbe9e0c9265a8e243531d9/.github/workflows/configs/nightly_config.yaml)未检出 0528 或 MiniCPM，不能推断取消支持或当前夜测通过。SGLang 表项用固定提交定位原 Git blob `a0de5257cd4bb604712206a8afe6dcd030af4ef9`。
+
+**独立旁证**　[vLLM-Omni 三阶段同卡 NPU 配置](https://github.com/vllm-project/vllm-omni/blob/48fad51ab4a1caea843b58dcd5103674b7d8f80c/vllm_omni/deploy/minicpmo_4_5.yaml#L313-L380)中 Talker 固定 KV 4 GiB，不能再叠加比例预算。Code2Wav 图缓冲在比例外，合并配置的最大并发未核。[作者报告](https://github.com/vllm-project/vllm-omni/pull/5604)的 Stage 2 TTFT 约降 15% 仅属该阶段，不能推得客户首响、稳态吞吐或项目收益。不计入常规 vLLM Ascend，也不增列一格。
 
 **条件推导**　按[缓存布局说明](https://docs.vllm.ai/en/v0.35.0/api/vllm/v1/metrics/perf/)区分压缩 MLA 和标准 GQA。该文档版本只用于解释布局。单序列已有 8,192 个文本 token，假设每元素 2 字节，W8A8 不决定 KV 位宽。只计主干逻辑缓存，无共享、副本或对齐，排除权重、附加预测层、多模态编码器、工作区和分片冗余。
 
 | 主干假设与配置依据 | 每个已缓存位置的字节数 | 整份缓存 | 有效 100 Gbit/s 纯传输下限 | 仅给传输 50 ms 所需有效带宽 |
 | --- | ---: | ---: | ---: | ---: |
-| [A 基础配置](https://huggingface.co/deepseek-ai/DeepSeek-R1-0528/blob/main/config.json)，压缩 MLA | 61 × (512 + 64) × 2 = 70,272 | 549 MiB | 46.05 ms | 92.11 Gbit/s |
-| [B 文本配置](https://huggingface.co/openbmb/MiniCPM-o-4_5/blob/main/config.json)，GQA | 36 × 2 × 8 × 128 × 2 = 147,456 | 1,152 MiB | 96.64 ms | 193.27 Gbit/s |
+| A 压缩 MLA | 61 × (512 + 64) × 2 = 70,272 | 549 MiB | 46.05 ms | 92.11 Gbit/s |
+| B 文本 GQA | 36 × 2 × 8 × 128 × 2 = 147,456 | 1,152 MiB | 96.64 ms | 193.27 Gbit/s |
 
-假设整份 S 字节恰好跨同一条链路一次，不能与原工作重叠。在预算 t 秒内要求有效链路至少 8S/t bit/s，源读和目的写各至少 S/t B/s。上表给传输独占 50 ms。调度审核另算把这次传输**追加到原请求**的条件，使用同单最少余量和假设链路最多可传的缓存位置数。即使理想链路也装不下时只查本地驻留条件，能装下才查传输路径。两者都需补实测，不能改路或迁移。这些值不能充当每输出 token 的通信量、显存带宽或候选响应时间。
+假设整份 S 字节跨同一条链路一次，不能与原工作重叠。在预算 t 秒内要求有效链路至少 8S/t bit/s，源读和目的写各至少 S/t B/s。上表末列独占 50 ms。若**追加到原请求**，按 100 Gbit/s 和 27.974579 ms 余量，A 最多传 4,976 个位置，B 最多传 2,371 个。均不足 8,192，只能继续核对本地驻留条件，不能迁移。整份字节数不能充当逐 token 通信量，CPU 的 actor 预算不能当作候选解码时限。
 
-**可比性与硬件归因**　预填充按请求、解码按输出 token、训练按生效步分开核对。每单位需同精度运算量 F、实搬字节 M、关键链路字节 N。对应设备算力 P、内存或显存带宽 B、可用链路 L（Gbit/s）的乐观上界为 `min(P/F, B/M, L×10⁹/(8N))`。只有确认 N 为零才能略去该项。[上界函数](../campaign.py)允许单独算一次传输的链路上界，缺项不合成达成率。硬件画像须独立绑定本单版本、启动、模型、运行时、精度、批形、接收端、资源池、设备、部署与物理拓扑。当前 CPU 回执不能补齐这些条件，画像自报或历史归档均不能替代。需同许可范围、相同工作负载、并行和缓存策略、质量阈值及客户端时限再比较合格吞吐。
+**可比性与硬件归因**　预填充按请求、解码按输出 token、训练按生效步分开核对。每单位需完整运算量 F、实搬字节 M、实际拓扑关键链路字节 N。用同精度有效算力 P、可用显存带宽 B、可用链路 L（Gbit/s）计算乐观上界 `min(P/F, B/M, L×10⁹/(8N))`。只有确认 N 为零才能略去该项。[上界函数](../campaign.py)允许单独算一次传输的链路上界。硬件画像须独立绑定本单版本、启动、模型、运行时、精度、批形、接收端、资源池、设备、部署与物理拓扑。需同许可范围、相同工作负载、并行和缓存策略、质量阈值及客户端时限再比较合格吞吐。缺项时不承诺吞吐、不算达成率。
 
 **外部参照只在各自条件内解释**　[vLLM Ascend 0.13.0](https://docs.vllm.ai/projects/ascend/en/v0.13.0/user_guide/feature_guide/context_parallel.html)在 64 × 910C 64G A3、预填充与解码分离、128k 输入时改变预填充并行，首字从 73.2 s 到 46.0 s，TPOT 从 82 ms 到 83 ms。示例 DeepSeek-R1-W8A8 未确认是 0528。[OpenBMB 的 BF16 示例](https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md)列 154.3 tokens/s、首字 0.6 s 和 GPU 占用 19.0 GB。占用量不能换算带宽，且缺同条件昇腾结果。两条都不计入四格实测。
 

@@ -403,6 +403,24 @@ def history_files(folder, *, expected_manifest=None):
     return approved, files, hashes
 
 
+def engine_capacity():
+    """Use the accepted CPU decision as data only. Never run a historical reviewer or probe a host."""
+    from order_capacity import screen
+
+    folder = Path(__file__).resolve().parent / "examples" / "order-52459599721"
+    (revision, run, _), files, hashes = history_files(folder)
+    decision, receipt = (json.loads(files[k], object_pairs_hook=unique) for k in ("decision", "delivery"))
+    dispatch = decision["dispatch"]
+    summary = decision["resources"]["engine_review"]["summary"]
+    require(run == "52459599721-1" == decision["run"] == receipt["run"] == summary["run"]
+            and revision == decision["revision"] == receipt["revision"]
+            and decision["receipt_sha256"] == hashes["delivery"] and summary["order_sha256"] == hashes["order"]
+            and summary == dispatch["capacity_review"] == receipt["capacity_review"]
+            and dispatch["review_task"] == receipt["review_task"], "unrelated capacity review")
+    evidence = dict(run=run, revision=revision, files_sha256=hashes)
+    print(json.dumps(dict(evidence=evidence, **screen(decision)), ensure_ascii=False, allow_nan=False, indent=2))
+
+
 def checkpoint_path():
     """Join the independently accepted handoff to its order, without replaying the verifier."""
     from order_path import review
@@ -703,6 +721,11 @@ if __name__ == "__main__":
         sys.exit(snapshot(*sys.argv[2:]))
     if len(sys.argv) == 3 and sys.argv[1] == "opinion":
         sys.exit(opinion(sys.argv[2]))
+    if sys.argv[1:] == ["engine-capacity"]:
+        try:
+            sys.exit(engine_capacity())
+        except (OSError, KeyError, TypeError, ValueError) as error:
+            raise SystemExit("容量评审拒收，缺少同单原件或四格依据不一致。") from error
     if sys.argv[1:] == ["checkpoint-path"]:
         try:
             sys.exit(checkpoint_path())
@@ -710,7 +733,7 @@ if __name__ == "__main__":
             raise SystemExit("检查点路径拒收，缺少同单原件或交接证据不一致。") from error
     if sys.argv[1:] not in ([], ["run"], ["review"], ["serial"], ["first"], ["legacy"], ["decision"], ["closeout"]):
         raise SystemExit("usage: operator_entry.py [run|review|verify SHA RUN-ATTEMPT|snapshot ARCHIVE TEXTFILE_DIR"
-                         "|opinion ARCHIVE < OPINION.json|checkpoint-path|serial|first|legacy|decision|closeout]")
+                         "|opinion ARCHIVE < OPINION.json|engine-capacity|checkpoint-path|serial|first|legacy|decision|closeout]")
     commands = {"run": collect, "review": review, "legacy": replay, "decision": decision, "closeout": closeout,
                 "serial": lambda: retained("52092437509"),
                 "first": lambda: retained("52090489318"), "replay": retained}

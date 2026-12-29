@@ -2,7 +2,9 @@
 
 2026 年 12 月 27 日 · Ascend AI Ops · 技术评审版
 
-**12 月 29 日补充**　[新单 52459599721-1](operator-entry.md#订单-52459599721-的三类交付) 在 `5e70cd3` 完成 CPU 末步轨迹交接和隔离加载，964/964 条普通命令按时。不同运行不能直接比较提速。[两模型两引擎的条件容量](engine-lab.md#新单跨引擎容量评审)仍缺同条件硬件实测。下列 PDF、离线 HTML 和第 8 节数据保留 12 月 27 日版本。
+**12 月 29 日补充**　[新单 52459599721-1](operator-entry.md#订单-52459599721-的三类交付) 在 `5e70cd3` 完成 CPU 末步轨迹交接和隔离加载，964/964 条普通命令按时。不同运行不能直接比较提速。下列 PDF、离线 HTML 和第 8 节数据保留 12 月 27 日版本。
+
+**装机与派流**　运行 `python3 -B operator_entry.py engine-capacity` 复算[固定配置与条件下界](engine-lab.md#无卸载装机筛选)。假设 8 × 64 GiB、单副本无卸载，DeepSeek-R1-0528 W8A8 仅常驻 FFN 就超过总量。MiniCPM-o 4.5 BF16 只通过文本 FFN 容量初筛。按有效 100 Gbit/s，两模型的整份 8K KV 串行传输均超出原单追加余量。[两引擎的版本与参照](engine-lab.md#四格证据与比较对象)均缺同条件实测，保留原服务，不承诺吞吐。
 
 [下载八页 PDF](https://github.com/ascend-ai-ops/ascend-ai-ops/raw/refs/heads/codex/platform/docs/inference-frontier.pdf)　·　[下载含容量计算器的离线 HTML](https://github.com/ascend-ai-ops/ascend-ai-ops/raw/refs/heads/codex/platform/docs/inference-frontier.html)　·　[查看数据与原始日志](inference-frontier.csv)
 
