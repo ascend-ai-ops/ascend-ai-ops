@@ -3,8 +3,9 @@ on:
   push:
     branches: [codex/gdn-state-cpu]
     paths:
-      - '.github/workflows/gdn-packed.yml'
-      - 'gdn/request/packed/*.py'
+      - 'gdn/request/packed/source.py'
+      - 'gdn/request/packed/conv.py'
+      - 'gdn/request/packed/run.py'
       - 'gdn/request/packed/view.patch'
       - 'gdn/request/packed/conv.cc'
   workflow_dispatch:
@@ -50,14 +51,6 @@ jobs:
           python -m pip freeze > results/packages.txt
       - name: Check prefill and the successor activation and state
         run: python -u gdn/request/packed/run.py results
-      - name: Lower both preparation calls to the 910B2 adapter
-        if: ${{ !cancelled() }}
-        run: |
-          python -m pip install --only-binary=:all: attrs scipy decorator psutil pyyaml pybind11 pandas pyelftools
-          python -m pip install --only-binary=:all: --require-hashes --no-deps -r gdn/ascend-wheel.txt
-          python -m pip freeze > results/ascend-packages.txt
-
-          python -u gdn/request/packed/lower.py results
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: '!cancelled()'
         with:

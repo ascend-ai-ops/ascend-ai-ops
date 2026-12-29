@@ -11,6 +11,7 @@ from pathlib import Path
 import platform
 import re
 import sys
+import tempfile
 from unittest.mock import patch
 
 os.environ["TRITON_INTERPRET"] = "0"
@@ -113,8 +114,10 @@ if __name__ == "__main__":
     assert __debug__ and version == "3.6.0.post3"
     folder = Path(sys.argv[1])
     folder.mkdir(parents=True, exist_ok=True)
-    producers = variants(Path.cwd() / "packed-source")
-    records = {label: lower(folder, label, producer) for label, producer in producers.items()}
+    # git apply must not inherit a prefix from the enclosing Actions checkout.
+    with tempfile.TemporaryDirectory() as temp:
+        producers = variants(Path(temp))
+        records = {label: lower(folder, label, producer) for label, producer in producers.items()}
     assert records["original"]["allocated_bytes"] - records["candidate"]["allocated_bytes"] == 1048576
     report = dict(arch=platform.machine(), backend=version, target=TARGET.arch, last_stage="ttadapter",
                   ascend=REV, vllm=VLLM, required_fla_source=FLA, assumed_cann_version="9.2.1",
