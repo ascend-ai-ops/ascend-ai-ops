@@ -43,6 +43,7 @@ def main(work, out):
         ("events", RING, "ring.json", "MERGE_RING_EVENT"),
         ("rows", RING / "rows", "rows.json", "RING_ROWS"),
         ("tile", RING / "rows/tile", "compact.json", "COMPACT_UPDATE"),
+        ("hybrid", RING / "rows/tile/hybrid", "shared.json", "HYBRID_SLOT"),
     ):
         if label != "events":
             subprocess.run(["git", "apply", root / f"{label}.patch"], cwd=test, check=True)
@@ -50,7 +51,7 @@ def main(work, out):
         files = {file:digest(test / file) for file in source.PIN}
         changes = [k for k in files if files[k] != source.PIN[k]]
         update = source.KERNEL + "causal_conv1d_update.h"
-        assert changes == ([source.HEADER, update] if label == "tile" else [source.HEADER])
+        assert changes == ([source.HEADER, update] if label in ("tile", "hybrid") else [source.HEADER])
         for arch in ("aarch64", "x86_64"):
             evidence = read(root / "evidence" / arch / report)
             assert evidence["candidate_header"] == files[source.HEADER]
