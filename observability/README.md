@@ -23,6 +23,24 @@ python3 -B operator_entry.py snapshot examples/order-52459599721 "$TEXTFILE_DIR"
 
 新单导出 66 条序列，对应 16 个面板。旧单保留原 54 条，不生成轨迹指标。只有完整快照缺少该类采集时，新增面板才显示“未采集”（查询值 `-2`），不能据此认定零成本或已验证。离线核对限于原版复算、快照与模板字段，尚未验收在线抓取、PromQL 执行和渲染。
 
+### 单笔值班交接与独立复查
+
+[专用工作流](../.github/workflows/order-history.yml)仅供公开总控仓 `codex/platform` 手动触发。首次执行限 6 分钟，无订单参数。它不调用旧演练。待审核后单独决定是否运行。当前尚无服务实测结果。
+
+1. [入口](../order_history.py)锁定清单、已发布的[意见](../examples/opinion-52459599721.json)与看板文件。取完整 Git 历史，原版仅核验一次。用同一份结果核对意见并生成唯一的 textfile，写完才挂载。
+2. [隔离服务](order-history.sh)在无外网的共享网络命名空间使用回环地址，不发布端口。node_exporter 1.9.1 按写入者的 UID/GID 只读挂载专目录（目录 `0700`，文件 `0640`），只开启 textfile 采集器。[Prometheus 3.5.0](order-history.yml)只保留快照和采集错误标志，自动产生的 `up` 用于核对目标。结束时移除容器、匿名卷和临时目录。
+3. [查询程序](order_history_live.py)从 Prometheus 读取一次完整快照，再从 Grafana 12.1.0 取回看板。使用回读的 16 条即时表达式，经 `ops-prom` 数据源代理按同一时间查询。逐条比对目标、指标、标签与数值，并用原单固定事实复核。查询时刻只标识本次后台取数。
+
+交接成功后，在该次 Actions 运行下载 `duty-52459599721-1`（保留 1 天）。将证据文件解压到仓外，使用**交接运行对应提交**的仓根执行下列命令。此步骤只读归档，既不重复调用原版入口，也不启动监控服务。
+
+```sh
+python3 -B order_history.py check < /path/to/order-history.json
+```
+
+将输出的交接运行号和文件 SHA-256 与 Actions 页面及摘要独立核对。内容相符本身不认证运行来源。按 `review.binding` 查原运行、提交、清单、目标、策略和任务证据，按 `original_sha256` 查四份原件。`opinion_file_sha256` 核对原文件，`review.opinion_sha256` 核对规范化 JSON。两者均不证明作者身份。
+
+`monitoring.scrape.readings_sha256` 在直接读取 Prometheus 后计算。用 `monitoring.panels` 的指标名和读数构成同一映射，按键排序、紧凑 JSON 编码后复核摘要。第 3 面板的动作、责任域属于同一条只读序列。第 12 面板接收方和外部账单为 `-1`，提供方待核，三类应付额均为 `null`。其他缺失、重复、串单或值不符均拒收。[值班判断与操作限制](../docs/operator-entry.md#值班长如何复核历史交接)不随查询刷新而改变。
+
 ## 共享 CPU 下的候选复核
 
 [六个 Grafana 面板](sharing.json)按执行机和调度配置展示按时交付、重点交付、训练步数、推理线程等待、出现限流的窗口和全部检查通过的窗口。采集使用[专用 Prometheus 配置](sharing.yml)。每个点对应一次已完成的实验汇总。查询链路为真实服务，历史负载以[两轮 CPU 记录](../docs/cpu-sharing.md)回放，资源池历史和授权事件为实验输入。

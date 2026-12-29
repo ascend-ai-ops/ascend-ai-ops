@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 1s
+  scrape_timeout: 800ms
+scrape_configs:
+  - job_name: order-history
+    static_configs:
+      - targets: ['127.0.0.1:9100']
+        labels:
+          instance: archive-52459599721-1
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: 'ascend_ops_order_history_.+|node_textfile_scrape_error'
+        action: keep

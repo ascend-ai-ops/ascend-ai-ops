@@ -1,0 +1,35 @@
+name: Read-only duty review of CPU order 52459599721-1
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: order-history-52459599721-1
+  cancel-in-progress: false
+jobs:
+  history:
+    if: >-
+      github.repository == 'ascend-ai-ops/ascend-ai-ops' &&
+      github.event.repository.visibility == 'public' &&
+      github.ref == 'refs/heads/codex/platform' &&
+      github.ref_name == github.event.repository.default_branch &&
+      github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify once and read the 16 imported panels
+        run: python3 -B order_history.py collect
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: duty-52459599721-1
+          path: ${{ runner.temp }}/order-history.json
+          if-no-files-found: error
+          retention-days: 1
+      - name: Hand the read-only review to the duty lead
+        run: cat "$RUNNER_TEMP/duty.md" >> "$GITHUB_STEP_SUMMARY"
+      - if: failure()
+        run: echo '历史交接未完成。请保留原服务，客户关单挂起，禁止重发、试验和发布。' >> "$GITHUB_STEP_SUMMARY"
