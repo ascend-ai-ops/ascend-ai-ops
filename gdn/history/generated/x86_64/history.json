@@ -1,0 +1,94 @@
+{
+  "arch": "x86_64",
+  "repo": "tile-ai/tilelang-ascend",
+  "rev": "d1c87a487f6075b1299dcbc7c4864b23ef76630e",
+  "version": "0.1.4+linux.cann910",
+  "platform": "A2",
+  "device_compile": false,
+  "raw_sha256": {
+    "examples/linear_attention_and_rnn/opt_gdn/opt_gdn_chunk_h.py": "23a596f862ce70e5b590d6668dd915fe11c6f90fbc04dc0d7a95e8fce24e55bf",
+    "examples/linear_attention_and_rnn/opt_gdn_full.py": "970940e446222225a7ad6c8ba53358e8ac9cafa94da9c8e655bd0e27997774e7"
+  },
+  "patch_sha256": "9d67567d661eab650baaf603ccdae80d9e2708cb28e0fb17b6c128403e806dae",
+  "original": {
+    "sha256": "5b307a008e562f655af1368fbcae3ee1ff6e59f652ce7251b16340c2e89d2ee4",
+    "tir_sha256": "58268cb3b9d61b7490d8e02e6557b87dd099bd1450d3f3e59e56ea2ab2f78448",
+    "shape": {
+      "B": 1,
+      "H": 2,
+      "L": 1024,
+      "DK": 128,
+      "DV": 128,
+      "C": 128,
+      "BK": 128,
+      "BV": 128
+    },
+    "options": {},
+    "launch": "2",
+    "copy_sites": [
+      "tl::ascend::copy_gm_to_l1<half, 128, 128>(s_l1[0], workspace_3[(cid * 16384)], 128, 128, 128, true);",
+      "tl::ascend::copy_gm_to_l1<half, 128, 128>(w_l1[0], W[((cid * 131072) + (i * 16384))], 128, 128, 128, true);",
+      "tl::ascend::copy_gm_to_l1<half, 128, 128>(k_l1[0], workspace_2[(cid * 16384)], 128, 128, 128, true);",
+      "tl::ascend::copy_gm_to_l1<half, 128, 128>(v_l1[0], V[((cid * 131072) + (i * 16384))], 128, 128, 128, true);",
+      "tl::ascend::copy_ub_to_gm<half, 128, 64>(V[(((cid * 131072) + (i_1 * 16384)) + (vid * 8192))], u_ub_half[0], 128, 64, 128);",
+      "tl::ascend::copy_ub_to_gm<half, 128, 64>(workspace_2[((cid * 16384) + (vid * 8192))], k_ub_half[0], 128, 64, 128);",
+      "tl::ascend::copy_ub_to_gm<half, 128, 64>(workspace_3[((cid * 16384) + (vid * 8192))], s_ub_half[0], 128, 64, 128);",
+      "tl::ascend::copy_ub_to_gm<half, 128, 64>(S[((((cid * 131072) + (i_1 * 16384)) + (vid * 8192)) + 16384)], s_ub_half[0], 128, 64, 128);",
+      "tl::ascend::copy_ub_to_gm<half, 128, 64>(FS[((cid * 16384) + (vid * 8192))], s_ub_half[0], 128, 64, 128);"
+    ],
+    "cross_core_sites": [
+      "AscendC::CrossCoreSetFlag<0x2, PIPE_FIX>(0);",
+      "AscendC::CrossCoreWaitFlag(1);",
+      "AscendC::CrossCoreSetFlag<0x2, PIPE_FIX>(2);",
+      "AscendC::CrossCoreWaitFlag(3);",
+      "AscendC::CrossCoreWaitFlag(0);",
+      "AscendC::CrossCoreSetFlag<0x2, PIPE_MTE3>(1);",
+      "AscendC::CrossCoreWaitFlag(2);",
+      "AscendC::CrossCoreSetFlag<0x2, PIPE_MTE3>(3);"
+    ],
+    "ratio_1_2": true
+  },
+  "patched_sha256": {
+    "examples/linear_attention_and_rnn/opt_gdn/opt_gdn_chunk_h.py": "54a7d46ee8c3eff10989ad1ae7e3cc03f0e64ba2bfb36c121873659813569050",
+    "examples/linear_attention_and_rnn/opt_gdn_full.py": "3f09aaeab6509956c57bf14c7143907ae81136dea6b472f72433cbcebb844993"
+  },
+  "candidate": {
+    "sha256": "ce33d4a0ce41c4a89951ca0d3219d7ace50ec1610e75b4206af62b40a200b897",
+    "tir_sha256": "f83a7032bdadd328cb895fdbb3490796b80c4e31fd386a979e3e9a7b13759ecf",
+    "shape": {
+      "B": 1,
+      "H": 2,
+      "L": 1024,
+      "DK": 128,
+      "DV": 128,
+      "C": 128,
+      "BK": 128,
+      "BV": 128
+    },
+    "options": {
+      "single_history": true
+    },
+    "launch": "2",
+    "copy_sites": [
+      "tl::ascend::copy_gm_to_l1<half, 128, 128>(s_l1[0], S[((cid * 131072) + (i * 16384))], 128, 128, 128, true);",
+      "tl::ascend::copy_gm_to_l1<half, 128, 128>(w_l1[0], W[((cid * 131072) + (i * 16384))], 128, 128, 128, true);",
+      "tl::ascend::copy_gm_to_l1<half, 128, 128>(k_l1[0], workspace_2[(cid * 16384)], 128, 128, 128, true);",
+      "tl::ascend::copy_gm_to_l1<half, 128, 128>(v_l1[0], V[((cid * 131072) + (i * 16384))], 128, 128, 128, true);",
+      "tl::ascend::copy_ub_to_gm<half, 128, 64>(V[(((cid * 131072) + (i_1 * 16384)) + (vid * 8192))], u_ub_half[0], 128, 64, 128);",
+      "tl::ascend::copy_ub_to_gm<half, 128, 64>(workspace_2[((cid * 16384) + (vid * 8192))], k_ub_half[0], 128, 64, 128);",
+      "tl::ascend::copy_ub_to_gm<half, 128, 64>(S[((((cid * 131072) + (i_1 * 16384)) + (vid * 8192)) + 16384)], s_ub_half[0], 128, 64, 128);",
+      "tl::ascend::copy_ub_to_gm<half, 128, 64>(FS[((cid * 16384) + (vid * 8192))], s_ub_half[0], 128, 64, 128);"
+    ],
+    "cross_core_sites": [
+      "AscendC::CrossCoreSetFlag<0x2, PIPE_FIX>(0);",
+      "AscendC::CrossCoreWaitFlag(1);",
+      "AscendC::CrossCoreSetFlag<0x2, PIPE_FIX>(2);",
+      "AscendC::CrossCoreWaitFlag(3);",
+      "AscendC::CrossCoreWaitFlag(0);",
+      "AscendC::CrossCoreSetFlag<0x2, PIPE_MTE3>(1);",
+      "AscendC::CrossCoreWaitFlag(2);",
+      "AscendC::CrossCoreSetFlag<0x2, PIPE_MTE3>(3);"
+    ],
+    "ratio_1_2": true
+  }
+}
