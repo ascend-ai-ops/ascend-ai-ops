@@ -153,9 +153,13 @@ def review_feedback(data, report, training):
                 and start < record["begin_ns"] < record["end_ns"] < end and record["cpu_ns"] > 0,
                 "unbound training attempt")
         result = harness_result(record, step, models[step-1], models[step])
+        # Tool calls describe the work of this attempt. Only a committed step earns a billing unit.
+        calls = sum(result["tools"].values())
+        require(calls == result["samples"], "unaccounted training tool call")
         item = dict(**binding, method=method, outcome=outcome, feedback_sha256=digest(record),
                     checkpoint_sha256=record["checkpoint_sha256"], cpu_ns=record["cpu_ns"],
                     input_model=models[step-1], output_model=models[step],
+                    tool_calls=calls, net_billed_steps=charge["units"] if outcome == "committed" else 0,
                     credited_event=charge["event"] if outcome == "committed" else None, **result)
         if outcome == "denied":
             item.update(reversed_event=adjustment["original_event"], reversal_event=adjustment["reversal_event"])
@@ -172,6 +176,7 @@ def review_feedback(data, report, training):
     check(fourth, 4, "full", "committed", rollback["begin"], rollback["compared_at"])
     effective = [r for r in attempts if r["credited_event"] is not None]
     require(len(effective) == training["net_units"] == report["billed_steps"]
+            and sum(r["net_billed_steps"] for r in attempts) == training["net_units"]
             and [r["credited_event"] for r in effective] == [c["event"] for c in charges],
             "training feedback differs from settlement")
     summary = dict(scope="synthetic_cpu_table", harness="table-harness/v1",

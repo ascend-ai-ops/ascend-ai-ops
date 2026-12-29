@@ -87,7 +87,7 @@ def encode(record):
 
 def review_order(revision, run):
     """Derive both files from one input snapshot, without consulting a retained order."""
-    from inference_receipt import review as review_inference, review_lanes
+    from inference_receipt import proposal, review as review_inference, review_lanes, review_persistence
     from order_resources import assess
 
     inputs = {k: Path(k + ".json").read_bytes() for k in ("order", "admission")}
@@ -97,15 +97,25 @@ def review_order(revision, run):
     require("inference" in order and "lanes" in order, "missing client or lane records")
     report["inference"] = review_inference(order, run)
     report["lanes"] = review_lanes(order, report)
+    report["metering"] = review_persistence(order)
     report["sha256"] = {k: sha256(v).hexdigest() for k, v in inputs.items()}
     assessment = assess(site, order, report, report["sha256"], evidence)
-    report["execution"] = assessment["dispatch"]["execution"]
+    dispatch = assessment["dispatch"]
+    report["execution"] = dispatch["execution"]
+    delays = proposal(order, report, live=True)
+    require(delays["late_commands"] == report["lanes"]["ordinary_late"]
+            and (not (delays["late_commands"] or report["late"])
+                 or dispatch["next_action"] == "review_dispatch_delays"), "missing delay handoff")
+    dispatch["delays"] = dict(delays, next_action=dispatch["next_action"])
+    report["dispatch_delays"] = {k: v for k, v in dispatch["delays"].items() if k != "late_batches"}
+    dispatch["metering"] = report["metering"]
     report["training_feedback"] = assessment["training_feedback"]["summary"]
     resources = assessment["resources"]
     training = resources["training_review"]
     usage = report["inference"]
     matched = (training["status"] == "matched" and training["net_units"] == report["billed_steps"]
-               and not evidence["duplicate_training_charged"] and not usage["duplicate_charge"])
+               and not evidence["duplicate_training_charged"] and not usage["duplicate_charge"]
+               and report["metering"]["committed_batches"] == usage["batches"])
     # Frozen receipts keep their original alarm-only flag. New orders require both deadlines.
     report["lab_accepted"] = report["lab_accepted"] and report["lanes"]["ordinary_late"] == 0 and matched
     receipt = encode(report)
@@ -142,6 +152,20 @@ def write_review(revision, run, summary):
         print(f"在线命令 {usage['commands']} 条，按时 {usage['on_time_commands']} 条，"
               f"输入 {usage['input_tokens']}，输出 {usage['output_tokens']} token。"
               f"接收端 P99 毫秒 {usage['p99_ms']}。", file=f)
+        meter = report["metering"]
+        print(f"普通命令账本关闭后回读 {meter['committed_batches']} 批，"
+              f"前一批提交确认前已发送 {meter['sent_before_previous_commit']} 批，"
+              f"交接时仍达容量上限 {meter['capacity_overlap_batches']} 批，"
+              f"最长写事务 {meter['max_transaction_ns']/1e6:.3f} ms。"
+              f"关窗后提交 {meter['commits_after_stop']} 批，排空等待 {meter['drain_ns']/1e6:.3f} ms，"
+              f"关窗至计量结束 {meter['after_stop_ns']/1e6:.3f} ms。", file=f)
+        delays = dispatch["delays"]
+        if delays["late_batches"]:
+            slow = delays["slowest"]
+            print(f"普通命令迟到批次按最长时段分组 {delays['dominant_late_batches']}，"
+                  f"最慢批次 {slow['batch']} 用时 {slow['elapsed_ns']/1e6:.3f} ms，"
+                  f"其中发送前 {slow['spans_ns']['before_send']/1e6:.3f} ms。"
+                  "逐批时钟见 `dispatch.delays.late_batches`，原因未核实。", file=f)
         print("告警计算后等待确认期间完整返回的普通批次", report["lanes"]["completed_while_confirming"],
               "普通命令迟到", report["lanes"]["ordinary_late"], file=f)
         print(f"\n接替续训从第 {result['verified_direct_step']} 步开始，第 {result['rollback_step']} 步回退，"

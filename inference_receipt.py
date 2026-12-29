@@ -1,14 +1,21 @@
 """Client-side receipt journal for the two-token, four-lane CPU service."""
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing, contextmanager
 from hashlib import sha256
 import json
 from math import ceil
+from pathlib import Path
 import re
 import sqlite3
-from threading import Lock
+from threading import Lock, get_native_id
 from time import monotonic_ns
 
 from alarm_review import require, same
 from pool_review import PERIOD
+
+# One transaction can still be running while the next receipt is handed off.
+MAX_OUTSTANDING = 2
 
 
 def digest(parts):
@@ -56,16 +63,24 @@ class Meter:
         self.scope = scope
         self.db.execute("CREATE TABLE usage (seq INTEGER PRIMARY KEY, receipt TEXT, inputs INTEGER, outputs INTEGER)")
         self.events = []
+        self.writes = []
+        self.synchronous = self.db.execute("PRAGMA synchronous").fetchone()[0]
+        self.journal_mode = self.db.execute("PRAGMA journal_mode").fetchone()[0]
 
     def record(self, seq, frames):
         identity = digest([self.scope, seq, frames])
+        begin = monotonic_ns()
         with self.db:
             old = self.db.execute("SELECT receipt FROM usage WHERE seq=?", (seq,)).fetchone()
             if old:
                 require(old == (identity,), "conflicting inference replay")
                 return "duplicate"
+            require(seq == len(self.events), "out-of-order charge")
             self.db.execute("INSERT INTO usage VALUES (?,?,?,?)",
                             (seq, identity, 4*len(frames[0][5]), sum(len(f[5]) for f in frames)))
+        committed = monotonic_ns()
+        self.writes.append(dict(seq=seq, receipt=identity, writer=get_native_id(),
+                                begin_ns=begin, committed_ns=committed))
         self.events.append(frames)
         return "charged"
 
@@ -79,7 +94,65 @@ class Meter:
             self.db.close()
 
 
-def receive(service, seq, get, meter, ticket=None):
+class OrderedMeter:
+    """Only the writer owns the SQLite connection. Submission is never a charge."""
+
+    def __init__(self, writer, path, scope):
+        self.writer = writer
+        self.path = path
+        self.ledger = writer.submit(Meter, path, scope).result()
+        self.pending = deque()
+        self.handoffs = []
+
+    def confirm(self):
+        require(self.pending.popleft().result() == "charged", "reused request")
+
+    def submit(self, seq, frames, wait_ns, awake_ns):
+        start = monotonic_ns()
+        require(seq == len(self.handoffs), "missing or repeated submission")
+        if len(self.pending) == MAX_OUTSTANDING:
+            self.confirm()
+        # The worker may start before submit returns. Retain both sides of that interval.
+        submit = monotonic_ns()
+        self.pending.append(self.writer.submit(self.ledger.record, seq, frames))
+        self.handoffs.append(dict(seq=seq, wait_ns=wait_ns, awake_ns=awake_ns, start_ns=start,
+                                  submit_ns=submit, submitted_ns=monotonic_ns()))
+
+    def close(self):
+        start = monotonic_ns()
+        while self.pending:
+            self.confirm()
+        drained = monotonic_ns()
+        # Preserve the duplicate probe and original SELECT, then reopen the closed file read-only.
+        result = self.writer.submit(self.ledger.close).result()
+        closed = monotonic_ns()
+        with closing(sqlite3.connect(Path(self.path).resolve().as_uri() + "?mode=ro", uri=True)) as reader:
+            rows = reader.execute("SELECT * FROM usage ORDER BY seq").fetchall()
+        require(result["retry"] == "duplicate" and len(rows) == len(self.handoffs) == len(self.ledger.writes)
+                and rows == result["bills"], "incomplete durable usage")
+        result["persistence"] = dict(sender=get_native_id(), capacity=MAX_OUTSTANDING,
+                                     synchronous=self.ledger.synchronous, journal_mode=self.ledger.journal_mode,
+                                     handoffs=self.handoffs, writes=self.ledger.writes, drain_start_ns=start,
+                                     drained_ns=drained, closed_ns=closed, readback_ns=monotonic_ns(),
+                                     readback_sha256=digest([result["scope"], rows]))
+        return result
+
+
+@contextmanager
+def ordered_meter(path, scope):
+    with ThreadPoolExecutor(max_workers=1) as writer:
+        meter = OrderedMeter(writer, path, scope)
+        try:
+            yield meter
+            meter.result = meter.close()
+        except BaseException:
+            # A sender or writer failure must fail the order, even during the final drain.
+            writer.submit(meter.ledger.db.close).result()
+            raise
+    meter.result["persistence"]["finished_ns"] = monotonic_ns()
+
+
+def receive(service, seq, get, meter, ticket=None, wait=None):
     frames = []
     for part in (0, 1):
         call = service.next_token
@@ -88,7 +161,10 @@ def receive(service, seq, get, meter, ticket=None):
         received = monotonic_ns()
         require(len(proof) == int(ticket is not None), "missing or unsolicited route receipt")
         frames.append([actor, model, start, ready, received, tokens, *proof])
-    require(meter.record(seq, frames) == "charged", "reused request")
+    if wait is None:
+        require(meter.record(seq, frames) == "charged", "reused request")
+    else:
+        meter.submit(seq, frames, *wait)
     return (frames[0][0], frames[0][2], frames[1][3], frames[1][4], correct)
 
 
@@ -126,6 +202,57 @@ def review(data, run):
                 on_time_commands=on_time, duplicate_charge=0, scope="local-ray-client")
 
 
+def review_persistence(data):
+    """Join each client return to an ordered transaction and the reopened SQLite ledger."""
+    usage = data["inference"]
+    trace = usage.get("persistence")
+    n = len(data["api"])
+    require(type(trace) is dict and n > 0 and same(trace["capacity"], MAX_OUTSTANDING)
+            and trace["journal_mode"] == "delete" and type(trace["synchronous"]) is int
+            and trace["synchronous"] in (2, 3)
+            and len(trace["handoffs"]) == len(trace["writes"]) == len(usage["bills"]) == n
+            and trace["readback_sha256"] == digest([usage["scope"], usage["bills"]]),
+            "missing durable usage or incomplete drain")
+    writes = trace["writes"]
+    writer = writes[0]["writer"]
+    require(all(type(t) is int and t > 0 for t in (writer, trace["sender"])) and writer != trace["sender"],
+            "usage writer not separate from sender")
+    previous = data["window"][0]
+    sent_before_commit = 0
+    overlaps, handoffs, transactions = [], [], []
+    for i, (api, hand, write, bill) in enumerate(zip(data["api"], trace["handoffs"], writes, usage["bills"])):
+        wait, awake, start, submit, submitted = (hand[k] for k in (
+            "wait_ns", "awake_ns", "start_ns", "submit_ns", "submitted_ns"))
+        begin, committed = write["begin_ns"], write["committed_ns"]
+        require(same([api[0], hand["seq"], write["seq"], bill[0], write["writer"]], [i,i,i,i,writer])
+                and write["receipt"] == bill[1], "unbound or reordered usage write")
+        require(all(type(t) is int for t in (wait, awake, start, submit, submitted, begin, committed))
+                and previous <= wait <= awake <= api[3] and api[6] <= start <= submit <= submitted
+                and submit <= begin < committed and (not i or writes[i-1]["committed_ns"] <= begin),
+                "inconsistent handoff or transaction clock")
+        if i >= MAX_OUTSTANDING:
+            released = writes[i-MAX_OUTSTANDING]["committed_ns"]
+            require(released <= submit, "unbounded usage backlog")
+            overlaps.append(max(0, released-start))
+        if i and api[3] < writes[i-1]["committed_ns"]:
+            sent_before_commit += 1
+        handoffs.append(submitted-start)
+        transactions.append(committed-begin)
+        previous = submitted
+    tail = [trace[k] for k in ("drain_start_ns", "drained_ns", "closed_ns", "readback_ns", "finished_ns")]
+    start, drained, closed, readback, finished = tail
+    require(all(type(t) is int for t in tail)
+            and max(previous, data["stop_ns"]) <= start <= drained <= closed <= readback <= finished
+            and writes[-1]["committed_ns"] <= drained, "usage not drained before close")
+    return dict(committed_batches=n, capacity=MAX_OUTSTANDING, readback_sha256=trace["readback_sha256"],
+                sent_before_previous_commit=sent_before_commit,
+                max_handoff_ns=max(handoffs), max_transaction_ns=max(transactions),
+                capacity_overlap_batches=sum(v > 0 for v in overlaps), max_capacity_overlap_ns=max(overlaps, default=0),
+                commits_after_stop=sum(w["committed_ns"] > data["stop_ns"] for w in writes),
+                drain_ns=drained-start, retry_close_readback_ns=readback-drained,
+                after_stop_ns=finished-data["stop_ns"], after_last_receipt_ns=finished-data["api"][-1][6])
+
+
 def clock_spans(api, frames):
     """Split one audited client latency. Compute spans include actor-side waits."""
     _, _, due, sent, begin, end, done, _ = api
@@ -137,11 +264,37 @@ def clock_spans(api, frames):
     return spans
 
 
-def proposal(data, receipt):
+def before_send(data, seq):
+    """Partition sender time only. Concurrent SQLite writes can overlap it, never add them to it."""
+    hands = data["inference"]["persistence"]["handoffs"]
+    writes = data["inference"]["persistence"]["writes"]
+    due, sent = data["api"][seq][2:4]
+    prior = hands[seq-1] if seq else None
+    received = data["api"][seq-1][6] if seq else due
+    bounds = [received, prior["start_ns"], prior["submit_ns"], prior["submitted_ns"]] if prior else [due]*4
+    bounds.extend([hands[seq]["wait_ns"], hands[seq]["awake_ns"], sent])
+    names = ("previous_response", "to_handoff", "capacity_check", "submit", "to_wait", "wait_return", "to_send")
+    times = [due] + [max(due, t) for t in bounds]
+    parts = {name: b-a for name, a, b in zip(names, times, times[1:])}
+    require(min(parts.values()) >= 0 and sum(parts.values()) == sent-due, "unclassified sender time")
+    # Only the time until the oldest outstanding commit can overlap the previous capacity gate.
+    overlap = 0
+    if seq > MAX_OUTSTANDING:
+        released = writes[seq-1-MAX_OUTSTANDING]["committed_ns"]
+        overlap = max(0, released - max(due, prior["start_ns"]))
+    return dict(sender_ns=parts, previous_received_by_due=received <= due if seq else None,
+                previous_committed_by_due=writes[seq-1]["committed_ns"] <= due if seq else None,
+                capacity_overlap_ns=overlap,
+                pending_at_send=[i for i in range(max(0, seq-MAX_OUTSTANDING), seq)
+                                 if writes[i]["committed_ns"] > sent])
+
+
+def proposal(data, receipt, *, live=False):
     """Identify the dominant observed span per late batch, without assigning causal blame."""
     from collections import Counter
     dominant = Counter()
     slowest = None
+    late = []
     for api, frames in zip(data["api"], data["inference"]["events"]):
         seq, _, due, _, _, _, done, _ = api
         if done-due <= PERIOD:
@@ -149,15 +302,20 @@ def proposal(data, receipt):
         spans = clock_spans(api, frames)
         key = max(spans, key=spans.get)
         dominant[key] += 1
+        if live:
+            late.append(dict(batch=seq, dominant=key, spans_ns=spans, **before_send(data, seq)))
         if slowest is None or slowest["elapsed_ns"] < done-due:
             slowest = dict(batch=seq, elapsed_ns=done-due, spans_ns=spans)
     usage = receipt["inference"]
     missed = usage["commands"]-usage["on_time_commands"]
     require(missed == 4*sum(dominant.values()), "unclassified commands")
-    return dict(late_commands=missed, dominant_late_batches=dict(dominant), slowest=slowest,
-                alarm_headroom_ms=round(250-receipt["max_alarm_ms"],6),
-                investigate=dominant.most_common(1)[0][0] if dominant else None,
-                automatic_action=False)
+    result = dict(late_commands=missed, dominant_late_batches=dict(dominant), slowest=slowest,
+                  alarm_headroom_ms=round(250-receipt["max_alarm_ms"],6),
+                  investigate=dominant.most_common(1)[0][0] if dominant else None,
+                  automatic_action=False)
+    if live:
+        result.update(late_batches=late, cause="unverified")
+    return result
 
 
 def review_lanes(data, report):
@@ -233,6 +391,7 @@ def review_execution(data, expected):
         seq, actor, due, sent, _, _, _, matches = row
         selected = ticket[-1]
         require(type(selected) is int and due <= selected <= sent and actor == expected["actor"]
+                and data["inference"]["persistence"]["handoffs"][seq]["awake_ns"] <= selected
                 and (not seq or data["api"][seq-1][6] <= selected)
                 and same(ticket, [key, effective, seq, due, selected]), "wrong dispatch or arrival")
         for part, frame in enumerate(events[seq]):

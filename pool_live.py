@@ -246,19 +246,36 @@ def get(task):
 
 
 def traffic(service, d, started, finish, journal=None, route=None):
+    if route:
+        from inference_receipt import ordered_meter
+        with ordered_meter(*journal) as meter:
+            send_batches(service, d, started, finish, meter, route)
+        d["inference"] = meter.result
+        return
+    meter = None
     if journal:
-        from inference_receipt import Meter, receive
+        from inference_receipt import Meter
         meter = Meter(*journal)
+    send_batches(service, d, started, finish, meter, route)
+    if meter:
+        d["inference"] = meter.close()
+
+
+def send_batches(service, d, started, finish, meter, route):
+    if meter:
+        from inference_receipt import receive
     start = clock()
     i = 0
     while True:
         due = start + i*PERIOD
-        if finish.wait(max(0,(due-clock())/1e9)) and due >= d["stop_ns"]:
+        waiting = clock()
+        if finish.wait(max(0,(due-waiting)/1e9)) and due >= d["stop_ns"]:
             break
+        wait = (waiting, clock()) if route else None
         target, ticket = route.select(i, due) if route else (service, None)
         sent = clock()
-        if journal:
-            who,begin,end,done,correct = receive(target,i,get,meter,ticket)
+        if meter:
+            who,begin,end,done,correct = receive(target,i,get,meter,ticket,wait)
         else:
             who,begin,end,correct = get(service.decode.remote(i))
             done = clock()
@@ -268,8 +285,6 @@ def traffic(service, d, started, finish, journal=None, route=None):
         if i >= 3000:
             raise TimeoutError("traffic limit")
     d["window"] = [start,d["stop_ns"]]
-    if journal:
-        d["inference"] = meter.close()
 
 
 def alive(pid):
