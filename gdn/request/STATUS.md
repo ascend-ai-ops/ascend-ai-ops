@@ -1,0 +1,47 @@
+# 鲲鹏与昇腾的候选筛选
+
+当前优先把同步 V2 的输入准备交给真实消费者。历史场景为 Qwen3.5-4B，单卡、单请求，
+64 个提示 token，首个读出后继续解码 15 次，最多四个请求，独立的解码图尺寸为 1/2/4。
+全部新增实验只在 GitHub 托管 CPU 上进行，权重与请求为合成数据。
+这里的“读出”指递推向量与反馈通道，不能视为真实词表生成。
+
+## 优先级
+
+| 方向 | 已观察到的结果 | 保留条件 |
+| --- | --- | --- |
+| [主机长度和图边界](README.md) | [单请求双架构](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52472625683)的输入准备线程时间配对下降 30.80% 和 30.93% | 两端 21/21 组下降。主机计时使用预先构造的描述符、CPU 复制替身，排除设备提交、图捕获与模型 |
+| [Triton 状态搬运](../state/README.md) | 两行 gather 或 scatter 的逻辑程序数各从 1024 降到 128，冷行不读旧状态 | 仅预填充调用，必须保留未选页、页间填充和后继解码语义。总状态字节未变 |
+| [C++ 冷分支变换](../state/sink/README.md) | 在真实适配器 IR 上把零填充放回冷分支，两个精度路径均通过 MLIR 验证 | 只验证了独立构建的 C++ 变换。需检查完整后端会否重新提升或消去相同操作 |
+| [TileLang 多块历史](../history/first/README.md) | 1024 token、两头，合并历史写回节省 448 KiB。满足正零等条件再少 256 KiB 和两个矩阵乘 | 长提示专用。短提示 64 行不计该节省，无法认证输入值域时只保留单写 |
+| [两条 DSL 的配对投影](../gemv/README.md) | 省 792 KiB 逻辑访问，仅约 0.85%，每步仍需读取 90 MiB 权重 | 暂不作为租机理由。TileLang 生成代码和 Triton 解释器的舍入证据分开看 |
+| [Arm SIMD 直接替换](../gemv/kunpeng.md) | [oneDNN 分派](../gemv/evidence/dispatch/aarch64/diagnose.json)后激活及下游误差超过 0.001 | 拒绝直接替换。原生 SIMD 自对照中的收益不能转述成默认库收益 |
+
+## 补丁交接
+
+- 基础源码和许可证分别见[版本清单](../sources.json)、[vLLM](../LICENSE.vllm)、
+  [Triton](../LICENSE.triton)、[TileLang](../LICENSE.tilelang)。主机补丁锁定 Ascend
+  `5275f4bf`，其父类与输入 Triton 内核另锁 vLLM `82b18633`。这是接口快照组合，
+  没有在真实 NPU 安装包中验证版本兼容性。
+- 在 Ascend 源码根按顺序应用 [lengths.patch](../lengths/lengths.patch) 和
+  [graph.patch](../lengths/graph/graph.patch)。按[构建说明](../lengths/README.md)用目标环境的
+  CPython 与 NumPy 头文件编译 [长度扩展](../lengths/lengths.cc) 和[图边界扩展](../lengths/graph/graph.cc)。
+  移除两个扩展并重启 worker 可退回原计算。先核对生产入口实际执行本地输入准备、同步解码
+  和分离的解码图，检查图描述符是否带每请求 token 数。普通 FULL 配置不能自动视为满足。
+- [状态索引补丁](../state/state-index.patch)独立作用于 Ascend 插件。
+  [编译器补丁](../state/sink/cold-fill.patch)作用于 Triton-Ascend，默认关闭。
+  [历史单写](../history/history.patch)和[首块跳过](../history/first/first.patch)需依次应用于
+  TileLang-Ascend 示例，不能把示例路径当成服务的默认实现。
+- 每个结果目录保留任务链接、提交、压缩包摘要及两端机器信息。数值比较以相同进程的配对为准。
+  [预填充读出跨机差异](../history/first/README.md#跨机器读出差异)和
+  [Arm 库对照失败](../gemv/evidence/library/aarch64/failed.md)都保留。
+
+## 进入设备阶段的门槛
+
+当前建议继续使用 CPU。后续只有在用户安排目标设备后才执行上机验证。
+
+1. 先确认服务版本、批次、图模式和目标函数实际命中。记录各次调用的调度和张量元信息，
+   不收集客户提示词。未命中则结束该方向。
+2. 使用相同模型、输入、采样配置和图预热，先核对每步输入、位置、长度、状态页与生成结果。
+   任一硬性不变量异常，关闭对应候选，单独定位。
+3. 分别测主机 CPU 时间、设备提交与执行耗时、TTFT、逐 token 延迟和吞吐。
+   同一设备交替次序，单独揭示图重编译、冷启动和主机空闲。保留原版回退，不把不同基线的节省相加。

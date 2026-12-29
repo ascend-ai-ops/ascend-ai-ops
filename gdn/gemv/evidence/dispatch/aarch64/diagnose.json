@@ -1,0 +1,97 @@
+{
+  "arch": "aarch64",
+  "torch": "2.10.0+cpu",
+  "weight_sha256": "6c67641f41e2f7b2b1d09490e477ad9b9bf07f4b469f183f31d5b9275b09d991",
+  "capabilities": "DEFAULT",
+  "mkldnn": {
+    "available": true,
+    "enabled": true,
+    "acl": true
+  },
+  "disabled_vs_exact_rne": {
+    "different": 0,
+    "max_abs": 0.0,
+    "more_than_one_ulp": 0,
+    "max_ulps": 0,
+    "relative_l2": 0.0
+  },
+  "disabled_vs_truncated": {
+    "different": 8381,
+    "max_abs": 0.0078125,
+    "more_than_one_ulp": 0,
+    "max_ulps": 1,
+    "relative_l2": 0.0040381900034844875
+  },
+  "disabled_vs_direct": {
+    "different": 7508,
+    "max_abs": 0.00390625,
+    "more_than_one_ulp": 2017,
+    "max_ulps": 29456,
+    "relative_l2": 0.002962634665891528
+  },
+  "disabled_activation_vs_reference": {
+    "different": 0,
+    "max_abs": 0.0,
+    "more_than_one_ulp": 0,
+    "max_ulps": 0,
+    "relative_l2": 0.0
+  },
+  "integer_reference_matches_float": true,
+  "direct_vs_exact_rne": {
+    "different": 7508,
+    "max_abs": 0.00390625,
+    "more_than_one_ulp": 2017,
+    "max_ulps": 29456,
+    "relative_l2": 0.0029626633040606976
+  },
+  "direct_vs_exact_truncated": {
+    "different": 10720,
+    "max_abs": 0.0078125,
+    "more_than_one_ulp": 2281,
+    "max_ulps": 29456,
+    "relative_l2": 0.004314425867050886
+  },
+  "same_values_m2_vs_rne": {
+    "different": 7508,
+    "max_abs": 0.00390625,
+    "more_than_one_ulp": 2017,
+    "max_ulps": 29456,
+    "relative_l2": 0.0029626633040606976
+  },
+  "m2_vs_m1": {
+    "different": 0,
+    "max_abs": 0.0,
+    "more_than_one_ulp": 0,
+    "max_ulps": 0,
+    "relative_l2": 0.0
+  },
+  "direct_activation_vs_reference": {
+    "different": 5283,
+    "max_abs": 0.001953125,
+    "more_than_one_ulp": 2387,
+    "max_ulps": 28190,
+    "relative_l2": 0.004478317219763994
+  },
+  "native_vs_integer_rne": {
+    "different": 0,
+    "max_abs": 0.0,
+    "more_than_one_ulp": 0,
+    "max_ulps": 0,
+    "relative_l2": 0.0
+  },
+  "native_activation_vs_reference": {
+    "different": 0,
+    "max_abs": 0.0,
+    "more_than_one_ulp": 0,
+    "max_ulps": 0,
+    "relative_l2": 0.0
+  },
+  "direct_down_vs_native": {
+    "different": 1873,
+    "max_abs": 0.0009765625,
+    "more_than_one_ulp": 1129,
+    "max_ulps": 29049,
+    "relative_l2": 0.007199084851890802
+  },
+  "exact_replacement": false
+}

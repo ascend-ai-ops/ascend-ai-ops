@@ -1,0 +1,200 @@
+diff --git a/vllm_ascend/worker/v2/model_runner.py b/vllm_ascend/worker/v2/model_runner.py
+--- a/vllm_ascend/worker/v2/model_runner.py
++++ b/vllm_ascend/worker/v2/model_runner.py
+@@ -19,6 +19,7 @@
+
+ import inspect
+ import logging
++import os
+ from collections.abc import Mapping
+ from contextlib import AbstractContextManager, contextmanager, nullcontext
+ from copy import deepcopy
+@@ -175,6 +176,10 @@
+         raise
+     _graph_query_start_loc = None
+
++_single_decode = None
++if os.getenv("VLLM_ASCEND_SINGLE_DECODE", "0") == "1":
++    from vllm_ascend.worker.v2.single_decode import _prepare_single_decode as _single_decode
++
+ if TYPE_CHECKING:
+     from vllm.v1.worker.utils import AttentionGroup
+
+@@ -1180,34 +1185,6 @@
+             kv_cache_config=self.kv_cache_config,
+         )
+
+-        if num_draft_tokens_per_req is None:
+-            # No draft token scheduled (common case).
+-            total_num_draft_tokens = 0
+-            total_num_logits = num_reqs
+-            cu_num_logits_np: npt.NDArray[np.int32] = np.arange(num_reqs + 1, dtype=np.int32)
+-            cu_num_logits = torch.arange(num_reqs + 1, device=self.device, dtype=torch.int32)
+-            expanded_idx_mapping = idx_mapping
+-            expanded_local_pos = torch.zeros(num_reqs, dtype=torch.int32, device=self.device)
+-        else:
+-            num_bonus_tokens = self.model_state.num_new_sampled_tokens_per_step
+-            total_num_draft_tokens = int(num_draft_tokens_per_req.sum())
+-            total_num_logits = num_reqs * num_bonus_tokens + total_num_draft_tokens
+-            num_logits = num_draft_tokens_per_req + num_bonus_tokens
+-            cu_num_logits_np = np.empty(num_reqs + 1, dtype=np.int32)
+-            cu_num_logits_np[0] = 0
+-            np.cumsum(num_logits, out=cu_num_logits_np[1:])
+-            cu_num_logits = async_copy_to_gpu(cu_num_logits_np, device=self.device)
+-
+-        adaptive_verification_manager = self.adaptive_verification
+-        adaptive_verification_active = (
+-            adaptive_verification_manager is not None and num_draft_tokens_per_req is not None
+-        )
+-        num_scheduled_tokens_upper_bound = num_scheduled_tokens_np
+-        num_admitted_draft_tokens = None
+-        if adaptive_verification_active:
+-            num_scheduled_tokens_np, cu_num_logits_np = adaptive_verification_manager.compact_batch(
+-                num_draft_tokens_per_req, num_scheduled_tokens_np, cu_num_logits_np
+-            )
+         # Get query_start_loc.
+         # NOTE: For FULL mode we change +1 to +2 to reserve extra space for padding.
+         # See _pad_query_start_loc_for_fia.
+@@ -1231,6 +1208,46 @@
+             query_start_loc_np = _graph_query_start_loc(
+                 num_scheduled_tokens_np, num_reqs, num_reqs_padded, self.max_num_reqs
+             )
++        single_decode = (
++            _single_decode is not None
++            and query_start_loc_np is not None
++            and self.max_num_reqs == 4
++            and num_reqs == num_reqs_padded == 1
++            and self.model_state.num_new_sampled_tokens_per_step == 1
++        )
++
++        if num_draft_tokens_per_req is None:
++            # No draft token scheduled (common case).
++            total_num_draft_tokens = 0
++            total_num_logits = num_reqs
++            cu_num_logits_np: npt.NDArray[np.int32] = np.arange(num_reqs + 1, dtype=np.int32)
++            expanded_idx_mapping = idx_mapping
++            if single_decode:
++                cu_num_logits = torch.empty(2, device=self.device, dtype=torch.int32)
++                expanded_local_pos = torch.empty(1, device=self.device, dtype=torch.int32)
++            else:
++                cu_num_logits = torch.arange(num_reqs + 1, device=self.device, dtype=torch.int32)
++                expanded_local_pos = torch.zeros(num_reqs, dtype=torch.int32, device=self.device)
++        else:
++            num_bonus_tokens = self.model_state.num_new_sampled_tokens_per_step
++            total_num_draft_tokens = int(num_draft_tokens_per_req.sum())
++            total_num_logits = num_reqs * num_bonus_tokens + total_num_draft_tokens
++            num_logits = num_draft_tokens_per_req + num_bonus_tokens
++            cu_num_logits_np = np.empty(num_reqs + 1, dtype=np.int32)
++            cu_num_logits_np[0] = 0
++            np.cumsum(num_logits, out=cu_num_logits_np[1:])
++            cu_num_logits = async_copy_to_gpu(cu_num_logits_np, device=self.device)
++
++        adaptive_verification_manager = self.adaptive_verification
++        adaptive_verification_active = (
++            adaptive_verification_manager is not None and num_draft_tokens_per_req is not None
++        )
++        num_scheduled_tokens_upper_bound = num_scheduled_tokens_np
++        num_admitted_draft_tokens = None
++        if adaptive_verification_active:
++            num_scheduled_tokens_np, cu_num_logits_np = adaptive_verification_manager.compact_batch(
++                num_draft_tokens_per_req, num_scheduled_tokens_np, cu_num_logits_np
++            )
+         if query_start_loc_np is None:
+             query_start_loc_np = np.empty(self.max_num_reqs + 2, dtype=np.int32)
+             query_start_loc_np[0] = 0
+@@ -1252,7 +1269,8 @@
+                 )
+
+         query_start_loc = self.input_buffers.query_start_loc
+-        async_copy_to_gpu(query_start_loc_np, out=query_start_loc)
++        if not single_decode:
++            async_copy_to_gpu(query_start_loc_np, out=query_start_loc)
+
+         if adaptive_verification_active:
+             num_scheduled_draft_tokens = total_num_draft_tokens
+@@ -1316,14 +1334,32 @@
+                 self.req_states.num_computed_tokens.gpu,
+             )
+
+-        # Prepare positions and seq_lens.
+-        prepare_pos_seq_lens(
+-            idx_mapping,
+-            query_start_loc,
+-            self.req_states.num_computed_tokens.gpu,
+-            self.input_buffers.positions,
+-            self.input_buffers.seq_lens,
+-        )
++        if single_decode:
++            # Write the complete graph buffers, including the unsliced tails.
++            logits_indices = torch.empty(1, dtype=torch.int64, device=self.device)
++            _single_decode[(1,)](
++                idx_mapping,
++                self.req_states.num_computed_tokens.gpu,
++                self.req_states.prefill_len.gpu,
++                self.req_states.last_sampled_tokens,
++                self.input_buffers.positions,
++                self.input_buffers.seq_lens,
++                self.input_buffers.query_start_loc,
++                self.input_buffers.input_ids,
++                cu_num_logits,
++                expanded_local_pos,
++                logits_indices,
++                self.input_buffers.is_padding,
++            )
++        else:
++            # Prepare positions and seq_lens.
++            prepare_pos_seq_lens(
++                idx_mapping,
++                query_start_loc,
++                self.req_states.num_computed_tokens.gpu,
++                self.input_buffers.positions,
++                self.input_buffers.seq_lens,
++            )
+         seq_lens = self.input_buffers.seq_lens[:num_reqs_padded]
+         if adaptive_verification_active and self.use_fia:
+             self.input_buffers.seq_lens_np[:num_reqs] = seq_lens[:num_reqs].cpu().numpy()
+@@ -1337,18 +1373,19 @@
+
+         # Some input token ids are directly read from the last sampled tokens
+         # and draft tokens. Also, get the logits indices to sample tokens from.
+-        logits_indices = combine_sampled_and_draft_tokens(
+-            self.input_buffers.input_ids,
+-            idx_mapping,
+-            self.req_states.last_sampled_tokens,
+-            query_start_loc,
+-            seq_lens,
+-            self.req_states.prefill_len.gpu,
+-            self.req_states.draft_tokens,
+-            cu_num_logits,
+-            total_num_logits,
+-            self.model_state.num_new_sampled_tokens_per_step,
+-        )
++        if not single_decode:
++            logits_indices = combine_sampled_and_draft_tokens(
++                self.input_buffers.input_ids,
++                idx_mapping,
++                self.req_states.last_sampled_tokens,
++                query_start_loc,
++                seq_lens,
++                self.req_states.prefill_len.gpu,
++                self.req_states.draft_tokens,
++                cu_num_logits,
++                total_num_logits,
++                self.model_state.num_new_sampled_tokens_per_step,
++            )
+
+         # CPU upper bound on seq_lens (num_computed_tokens + num_scheduled_tokens).
+         # Added by vLLM PR #40654 to avoid GPU->CPU sync for seq_lens.
+@@ -1402,7 +1439,11 @@
+             max_seq_len_np=batch_req_state.max_seq_len_np,
+             input_ids=self.input_buffers.input_ids[:num_tokens_after_padding],
+             positions=self.input_buffers.positions[:num_tokens_after_padding],
+-            is_padding=self.prepare_padding_mask(num_tokens, num_tokens_after_padding),
++            is_padding=(
++                self.input_buffers.is_padding[:1]
++                if single_decode
++                else self.prepare_padding_mask(num_tokens, num_tokens_after_padding)
++            ),
+             logits_indices=logits_indices,
+             cu_num_logits=cu_num_logits,
+             cu_num_logits_np=cu_num_logits_np,

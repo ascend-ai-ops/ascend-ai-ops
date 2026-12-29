@@ -59,3 +59,11 @@ PyTorch 2.10.0 的直接 BF16 投影有 7508/18432 项不同于最近偶数舍�
 下一步只改变本次投影的 oneDNN 开关，保持权重、线程和舍入参考不变。
 用库的原始执行记录确认命中的 primitive，按 BF16 表示间隔核查差异。
 开关没有使结果恢复时，保留对其他分派的疑问。此步骤不更换性能基线。
+
+[单项开关结果](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52475907768)在
+Neoverse-N2 上复现。[oneDNN 执行记录](evidence/dispatch/aarch64/dispatch.txt)显示先对 BF16
+权重重排，再以 `gemm:acl` 执行 1×2560 乘 2560×18432，目标为 BF16。
+[逐项对照](evidence/dispatch/aarch64/diagnose.json)中，默认路径的 7508 个差异里有
+2017 个超过一个 BF16 表示间隔。只在这次投影关闭 oneDNN，投影和激活差异都变为零。
+这定位到了分派路径，尚未定位 ACL 内部的确切指令。保留默认配置的否决结果。
+不建议因此在应用中全局禁用 oneDNN。带执行记录的单次耗时不参与排名。

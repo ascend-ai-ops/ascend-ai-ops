@@ -1,0 +1,12 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52475907768",
+  "artifacts": [
+    {
+      "id": 18125901277,
+      "name": "gdn-gemv-rounding-aarch64",
+      "digest": "sha256:09c758028c0ea021dd5f4c1e0aaef07b0e291b251efa320b7a464fd15c8a1219",
+      "size_in_bytes": 6882,
+      "sha": "f3bfe49af98556314379878de10edb1fddd0e77e"
+    }
+  ]
+}
