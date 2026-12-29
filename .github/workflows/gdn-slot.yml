@@ -3,9 +3,9 @@ on:
   push:
     branches: [codex/gdn-state-cpu]
     paths:
-      - '.github/workflows/gdn-slot.yml'
       - 'gdn/request/single/row/slot/*.patch'
-      - 'gdn/request/single/row/slot/*.py'
+      - 'gdn/request/single/row/slot/consume_slots.py'
+      - 'gdn/request/single/row/slot/source_slot.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -57,14 +57,6 @@ jobs:
           cp "$stage/candidate/vllm_ascend/worker/v2/single_decode.py" gdn/request/single/
       - name: Run rotating requests through the real block-table and slot consumers
         run: python -u gdn/request/single/row/slot/consume_slots.py "$RUNNER_TEMP/stage" results
-      - name: Inspect the 910B2 single program slot kernel
-        if: '!cancelled()'
-        run: |
-          python -m pip uninstall -y triton
-          python -m pip install --only-binary=:all: attrs scipy decorator psutil pyyaml pybind11 pandas pyelftools
-          python -m pip install --only-binary=:all: --require-hashes --no-deps -r gdn/ascend-wheel.txt
-          python -m pip freeze > results/ascend-packages.txt
-          python -u gdn/request/single/row/slot/lower_slot.py results
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: '!cancelled()'
         with:

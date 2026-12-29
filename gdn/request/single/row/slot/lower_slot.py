@@ -3,12 +3,14 @@ from collections import Counter
 import hashlib
 import importlib.metadata
 import json
+import os
 from pathlib import Path
 import platform
 import sys
 import tempfile
 from unittest.mock import patch
 
+os.environ["TRITON_INTERPRET"] = "0"
 import source_slot
 import torch
 from triton._C.libtriton import ir
