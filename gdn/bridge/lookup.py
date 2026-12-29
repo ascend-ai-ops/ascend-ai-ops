@@ -64,6 +64,45 @@ def window(invoke, cases, initial, cycles):
     return elapsed, outputs
 
 
+def paired(stub, io, cases, base, candidate, label):
+    for field in ("checks", "launches"):
+        assert base.info[field] == candidate.info[field]
+    expected = [x["result_sha256"] for x in base.info["checks"]]
+    counters = (ct.c_uint64 * 4)()
+
+    def launch(x, y, z, stream, function, packed, metadata, enter, leave, *values):
+        args = io.unpack(*values)
+        if stub.replay(*args[2:6], *args[:2], args[8], counters):
+            raise RuntimeError("A2 CPU replay failed")
+
+    stub.run = launch
+    initial = torch.full((32, 128, 128), 1. / 128, dtype=torch.float64)
+    paths = {"prefix": base.invoke, label: candidate.invoke}
+    assert sys.getprofile() is None and base.backend is not candidate.backend
+    for invoke in paths.values():
+        window(invoke, cases, initial, 1)
+    pairs = []
+    cycles = 4
+    final = {}
+    for i in range(12):
+        order = list(paths) if i % 2 == 0 else list(reversed(paths))
+        sample = {"order": order}
+        for name in order:
+            sample[name], outputs = window(paths[name], cases, initial, cycles)
+            if i == 11:
+                final[name] = outputs
+            del outputs
+        pairs.append(sample)
+    for outputs in final.values():
+        assert [digest(*out) for out in outputs] == expected
+    inputs = {t.untyped_storage().data_ptr() for args in cases for t in args}
+    storage = {t.untyped_storage().data_ptr() for outputs in final.values() for out in outputs for t in out[:2]}
+    assert len(storage) == 16 and storage.isdisjoint(inputs)
+    return {"prefix": base.info, label: candidate.info, "cycles": cycles, "pairs": pairs,
+            "columns": ["gate_ns", "total_ns", "wall_ns"], "result_sha256": expected,
+            "independent_outputs": len(storage)}
+
+
 def compare(work, path, native, io, replay, cases):
     # Both installations share the target and its current stream. The first
     # closure has already bound prefix.py before the second policy is installed.
@@ -71,39 +110,9 @@ def compare(work, path, native, io, replay, cases):
     setup = (work, path, native, stub, cases, True)
     with (prepared(*setup, policy_file="prefix.py") as base,
           prepared(*setup, guard=guard) as candidate):
-        for field in ("checks", "launches"):
-            assert base.info[field] == candidate.info[field]
-        expected = [x["result_sha256"] for x in base.info["checks"]]
-        counters = (ct.c_uint64 * 4)()
-
-        def launch(x, y, z, stream, function, packed, metadata, enter, leave, *values):
-            args = io.unpack(*values)
-            if stub.replay(*args[2:6], *args[:2], args[8], counters):
-                raise RuntimeError("A2 CPU replay failed")
-
-        stub.run = launch
-        initial = torch.full((32, 128, 128), 1. / 128, dtype=torch.float64)
-        paths = {"prefix": base.invoke, "ordered": candidate.invoke}
-        assert sys.getprofile() is None and base.backend is not candidate.backend
-        for invoke in paths.values():
-            window(invoke, cases, initial, 1)
-        pairs = []
-        cycles = 4
-        final = {}
-        for i in range(12):
-            order = list(paths) if i % 2 == 0 else list(reversed(paths))
-            sample = {"order": order}
-            for name in order:
-                sample[name], outputs = window(paths[name], cases, initial, cycles)
-                if i == 11:
-                    final[name] = outputs
-                del outputs
-            pairs.append(sample)
-        for outputs in final.values():
-            assert [digest(*out) for out in outputs] == expected
-        return dict(prefix=base.info, ordered=candidate.info, cycles=cycles, pairs=pairs,
-                    patch_sha256=hashlib.sha256((HERE / "triton-lookup.patch").read_bytes()).hexdigest(),
-                    columns=["gate_ns", "total_ns", "wall_ns"], result_sha256=expected)
+        result = paired(stub, io, cases, base, candidate, "ordered")
+        result["patch_sha256"] = hashlib.sha256((HERE / "triton-lookup.patch").read_bytes()).hexdigest()
+        return result
 
 
 if __name__ == "__main__":

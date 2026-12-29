@@ -1,0 +1,22 @@
+--- a/vllm_ascend/ops/triton/fused_gdn_gating.py
++++ b/vllm_ascend/ops/triton/fused_gdn_gating.py
+@@ -102,6 +102,16 @@
+     output_shape = (1, batch, num_heads)
+-    g = torch.empty(output_shape, dtype=torch.float32, device=a.device)
+-    beta_output = torch.empty(output_shape, dtype=b.dtype, device=b.device)
+-
++    if (
++        short_32
++        and type(a) is type(b) is torch.Tensor
++        and a.dtype is b.dtype is torch.bfloat16
++        and a.layout is b.layout is torch.strided
++        and a.is_contiguous() and b.is_contiguous()
++    ):
++        g = a.new_empty(output_shape, dtype=torch.float32)
++        beta_output = b.new_empty(output_shape)
++    else:
++        g = torch.empty(output_shape, dtype=torch.float32, device=a.device)
++        beta_output = torch.empty(output_shape, dtype=b.dtype, device=b.device)
++
+     grid = (progs, seq_len)
+     fused_gdn_gating_kernel[grid](

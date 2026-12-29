@@ -20,6 +20,11 @@ if not all_paths:
     changed = set(subprocess.check_output(["git", "diff", "--name-only", before, "HEAD", "--", "gdn/"],
                                           text=True).splitlines())
     files = {p[4:] for p in changed}
+    allocation = {"bridge/allocation.py", "bridge/vllm-new-empty.patch"}
+    if files & allocation and files <= allocation | {
+            "affected.py", "README.md", "bridge/lookup.py", "bridge/frontend.py"}:
+        print("bridge=allocation")
+        raise SystemExit
     if "bridge/frontend.py" in files and files <= {
             "bridge/frontend.py", "bridge/join.py", "bridge/timing.py", "bridge/packet.cc",
             "affected.py", "README.md"}:

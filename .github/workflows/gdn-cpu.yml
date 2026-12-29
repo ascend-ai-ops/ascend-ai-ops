@@ -104,6 +104,9 @@ jobs:
           source "$RUNNER_TEMP/ascend/bin/activate"
           if [ "${{ steps.affected.outputs.bridge }}" = lookup ]; then
             python gdn/bridge/lookup.py "$RUNNER_TEMP/ir" results/lookup.json
+          elif [ "${{ steps.affected.outputs.bridge }}" = allocation ]; then
+            python gdn/build.py "$RUNNER_TEMP/ir" triton
+            python gdn/bridge/allocation.py "$RUNNER_TEMP/ir" results/allocation.json
           elif [ "${{ steps.affected.outputs.bridge }}" = frontend ]; then
             python gdn/build.py "$RUNNER_TEMP/ir" triton
             python gdn/bridge/frontend.py "$RUNNER_TEMP/ir" results/frontend.json

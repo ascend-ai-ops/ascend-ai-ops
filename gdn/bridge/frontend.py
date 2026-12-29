@@ -9,10 +9,12 @@ from timing import measure
 
 
 class Frontend:
-    def __init__(self, io, run):
+    def __init__(self, io, run=None):
         self.clock = io.FrontClock(sys.monitoring.DISABLE)
         self.events = {}
         self.sites = {}
+        if run is None:
+            return
         # Each site ends one interval. Resolve lines in the actual installed
         # release rather than replacing torch.empty, the driver or the JIT.
         self.add("invoke", run.wrapper)
