@@ -386,22 +386,61 @@ APPROVED_HISTORY = {
 }
 
 
-def checked_history(folder, *, expected_manifest=None):
-    """Verify the exact approved bytes with their original reviewer, never today's scoring rules."""
-    from tempfile import TemporaryDirectory
-
+def history_files(folder, *, expected_manifest=None):
+    """Read the four approved files once. No historical code runs at this boundary."""
     raw = (folder / "verified.json").read_bytes()
     checksum = sha256(raw).hexdigest()
     require(expected_manifest is None or expected_manifest == checksum, "opinion for another manifest")
     approved = APPROVED_HISTORY.get(checksum)
     require(approved is not None, "unapproved operator receipt manifest")
-    revision, run, has_trajectory = approved
+    revision, run, _ = approved
     manifest = json.loads(raw, object_pairs_hook=unique)
     require((manifest["revision"], manifest["run"]) == (revision, run), "wrong historical release")
     files = {name: (folder / (name + ".json")).read_bytes()
              for name in ("admission", "order", "delivery", "decision")}
     hashes = {name: sha256(data).hexdigest() for name, data in files.items()}
     require({k+".json": v for k, v in hashes.items()} == manifest["sha256"], "mixed or changed order")
+    return approved, files, hashes
+
+
+def checkpoint_path():
+    """Join the independently accepted handoff to its order, without replaying the verifier."""
+    from order_path import review
+
+    examples = Path(__file__).resolve().parent / "examples"
+    folder = examples / "handoff-52468640903"
+    raw = (folder / "verified.json").read_bytes()
+    pin = "339789466d2ec67b6f4c28e6c60c2a5233eb8b365eb049484a7a6a7e79d89b0d"
+    require(sha256(raw).hexdigest() == pin, "unapproved duty manifest")
+    manifest = json.loads(raw, object_pairs_hook=unique)
+    name = "order-history.json"
+    raw = (folder / name).read_bytes()
+    checksum = sha256(raw).hexdigest()
+    require(checksum == manifest["sha256"][name] and len(raw) == manifest["bytes"][name],
+            "changed duty receipt")
+    handoff = json.loads(raw, object_pairs_hook=unique)
+    expected = manifest["order"]
+    approved, files, hashes = history_files(examples / "order-52459599721",
+                                            expected_manifest=expected["manifest_sha256"])
+    binding = handoff["review"]["binding"]
+    require((handoff["handoff_run"], handoff["handoff_revision"]) == (manifest["run"], manifest["revision"])
+            and (expected["revision"], expected["run"], True) == approved
+            and all(binding[k] == v for k, v in expected.items())
+            and handoff["original_sha256"] == {k + ".json": v for k, v in hashes.items()}
+            and handoff["history_only"] is handoff["original_recomputed"] is True, "unrelated duty receipt")
+    records = {k: json.loads(data, object_pairs_hook=unique) for k, data in files.items()}
+    source = dict(order=expected, files_sha256=hashes, handoff_run=manifest["run"],
+                  handoff_revision=manifest["revision"], handoff_sha256=checksum, handoff_manifest_sha256=pin)
+    result = review(handoff=handoff, **records)
+    print(json.dumps(dict(**result, evidence=source), ensure_ascii=False, allow_nan=False, indent=2))
+
+
+def checked_history(folder, *, expected_manifest=None):
+    """Verify the exact approved bytes with their original reviewer, never today's scoring rules."""
+    from tempfile import TemporaryDirectory
+
+    approved, files, hashes = history_files(folder, expected_manifest=expected_manifest)
+    revision, run, has_trajectory = approved
 
     # Keep the verifier and its recipe together. Only the four checked files enter its working directory.
     with TemporaryDirectory() as tmp:
@@ -664,9 +703,14 @@ if __name__ == "__main__":
         sys.exit(snapshot(*sys.argv[2:]))
     if len(sys.argv) == 3 and sys.argv[1] == "opinion":
         sys.exit(opinion(sys.argv[2]))
+    if sys.argv[1:] == ["checkpoint-path"]:
+        try:
+            sys.exit(checkpoint_path())
+        except (OSError, KeyError, TypeError, ValueError) as error:
+            raise SystemExit("检查点路径拒收，缺少同单原件或交接证据不一致。") from error
     if sys.argv[1:] not in ([], ["run"], ["review"], ["serial"], ["first"], ["legacy"], ["decision"], ["closeout"]):
         raise SystemExit("usage: operator_entry.py [run|review|verify SHA RUN-ATTEMPT|snapshot ARCHIVE TEXTFILE_DIR"
-                         "|opinion ARCHIVE < OPINION.json|serial|first|legacy|decision|closeout]")
+                         "|opinion ARCHIVE < OPINION.json|checkpoint-path|serial|first|legacy|decision|closeout]")
     commands = {"run": collect, "review": review, "legacy": replay, "decision": decision, "closeout": closeout,
                 "serial": lambda: retained("52092437509"),
                 "first": lambda: retained("52090489318"), "replay": retained}
