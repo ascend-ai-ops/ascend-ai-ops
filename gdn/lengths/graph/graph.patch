@@ -1,0 +1,84 @@
+diff --git a/vllm_ascend/worker/v2/model_runner.py b/vllm_ascend/worker/v2/model_runner.py
+--- a/vllm_ascend/worker/v2/model_runner.py
++++ b/vllm_ascend/worker/v2/model_runner.py
+@@ -74,5 +74,5 @@
+     set_mc2_tokens_capacity,
+ )
+-from vllm_ascend.attention.attention_v1 import AscendAttentionBackend
++from vllm_ascend.attention.attention_v1 import AscendAttentionBackend, AscendAttentionState
+ from vllm_ascend.attention.backend_selector import QWEN_FA3_TARGETS
+ from vllm_ascend.attention.fa_v1 import AscendFlashAttentionBackend
+@@ -169,4 +169,11 @@
+     _pack_gdn_lengths = None
+-
++
++try:
++    from _gdn_graph import query_start_loc as _graph_query_start_loc
++except ModuleNotFoundError as exc:
++    if exc.name != "_gdn_graph":
++        raise
++    _graph_query_start_loc = None
++
+ if TYPE_CHECKING:
+     from vllm.v1.worker.utils import AttentionGroup
+@@ -1207,22 +1214,41 @@
+         # Inputs are still global here; eager PCP descriptors carry local counts.
+         num_reqs_padded = max(num_reqs, graph_num_reqs or 0)
+-        query_start_loc_np: npt.NDArray[np.int32] = np.empty(self.max_num_reqs + 2, dtype=np.int32)
+-        query_start_loc_np[0] = 0
+-        np.cumsum(num_scheduled_tokens_np, out=query_start_loc_np[1 : num_reqs + 1])
+-        # Pad for full CUDA graph mode.
+-        # Some attention backends like FA3 require query_start_loc to be non-decreasing.
+-        query_start_loc_np[num_reqs + 1 :] = num_tokens
+-
+-        if batch_desc.cg_mode == CUDAGraphMode.FULL and not adaptive_verification_manager:
+-            # This is only required for vllm-ascend.
+-            query_start_loc_np, num_reqs_padded = self._pad_query_start_loc_for_fia(
+-                num_tokens_after_padding,
+-                num_reqs_padded,
+-                num_reqs,
+-                query_start_loc_np,
+-                batch_desc.cg_mode,
+-                graph_num_reqs,
+-                uniform_query_len=batch_desc.uniform_token_count,
+-            )
++        query_start_loc_np: npt.NDArray[np.int32] | None = None
++        # Keep the stage-one guards. A one-token prompt tail can also use a
++        # decode graph, so check actual prefill progress as well as eligibility.
++        if (
++            _graph_query_start_loc is not None
++            and packed_lengths is not None
++            and batch_desc.cg_mode == CUDAGraphMode.FULL
++            and batch_desc.uniform_token_count == 1
++            and self.model_config.runner_type == "generate"
++            and attn_state == AscendAttentionState.DecodeOnly
++            and batch_req_state.decode_graph_eligible
++            and not batch_req_state.has_prefill
++            and num_tokens == num_reqs
++            and graph_num_reqs == num_reqs_padded == num_tokens_after_padding == batch_desc.num_tokens
++        ):
++            query_start_loc_np = _graph_query_start_loc(
++                num_scheduled_tokens_np, num_reqs, num_reqs_padded, self.max_num_reqs
++            )
++        if query_start_loc_np is None:
++            query_start_loc_np = np.empty(self.max_num_reqs + 2, dtype=np.int32)
++            query_start_loc_np[0] = 0
++            np.cumsum(num_scheduled_tokens_np, out=query_start_loc_np[1 : num_reqs + 1])
++            # Pad for full CUDA graph mode.
++            # Some attention backends like FA3 require query_start_loc to be non-decreasing.
++            query_start_loc_np[num_reqs + 1 :] = num_tokens
++
++            if batch_desc.cg_mode == CUDAGraphMode.FULL and not adaptive_verification_manager:
++                # This is only required for vllm-ascend.
++                query_start_loc_np, num_reqs_padded = self._pad_query_start_loc_for_fia(
++                    num_tokens_after_padding,
++                    num_reqs_padded,
++                    num_reqs,
++                    query_start_loc_np,
++                    batch_desc.cg_mode,
++                    graph_num_reqs,
++                    uniform_query_len=batch_desc.uniform_token_count,
++                )
+-
++
+         query_start_loc = self.input_buffers.query_start_loc
