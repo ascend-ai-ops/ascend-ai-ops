@@ -1,0 +1,75 @@
+diff --git a/vllm_ascend/worker/v2/model_runner.py b/vllm_ascend/worker/v2/model_runner.py
+--- a/vllm_ascend/worker/v2/model_runner.py
++++ b/vllm_ascend/worker/v2/model_runner.py
+@@ -161,5 +161,12 @@
+     torch_cuda_wrapper,
+ )
+-
++
++try:
++    from _gdn_lengths import pack as _pack_gdn_lengths
++except ModuleNotFoundError as exc:
++    if exc.name != "_gdn_lengths":
++        raise
++    _pack_gdn_lengths = None
++
+ if TYPE_CHECKING:
+     from vllm.v1.worker.utils import AttentionGroup
+@@ -1122,6 +1129,29 @@
+         req_ids = batch_req_state.req_ids
+-
++
+-        self._update_seq_lens_cpu(scheduler_output, batch_req_state)
++        # The synchronous path owns the host counters until this batch is built.
++        # Keep D2H corrections, adaptive compaction and parallel partitioning intact.
++        packed_lengths = None
++        if (
++            _pack_gdn_lengths is not None
++            and self.pcp_manager is None
++            and self.speculator is None
++            and not self.sync_spec_pp_cpu_counts
++            and self.adaptive_verification is None
++            and batch_req_state.num_draft_tokens_np is None
++            and not self.use_pp
++            and self.parallel_config.decode_context_parallel_size == 1
++            and not self.vllm_config.scheduler_config.async_scheduling
++        ):
++            packed_lengths = _pack_gdn_lengths(
++                self.req_states.num_computed_tokens_np,
++                batch_req_state.idx_mapping_np,
++                batch_req_state.num_scheduled_tokens,
++                self.input_buffers.seq_lens_np,
++                len(req_ids),
++                max(len(req_ids), graph_num_reqs or 0),
++            )
++        if packed_lengths is None:
++            self._update_seq_lens_cpu(scheduler_output, batch_req_state)
+-
++
+         num_scheduled_tokens_np = batch_req_state.num_scheduled_tokens
+         idx_mapping_np = batch_req_state.idx_mapping_np
+@@ -1297,12 +1327,16 @@
+         # CPU upper bound on seq_lens (num_computed_tokens + num_scheduled_tokens).
+         # Added by vLLM PR #40654 to avoid GPU->CPU sync for seq_lens.
+-        num_computed_tokens_np = self.req_states.num_computed_tokens_np[idx_mapping_np]
+-        seq_lens_cpu_upper_bound_np: npt.NDArray[np.int32] = np.zeros(num_reqs_padded, dtype=np.int32)
+-        np.add(
+-            num_computed_tokens_np,
+-            num_scheduled_tokens_upper_bound,
+-            out=seq_lens_cpu_upper_bound_np[:num_reqs],
+-        )
++        # FIA may have appended a dummy request or changed the graph extent.
++        if packed_lengths is not None and len(packed_lengths[1]) == num_reqs_padded:
++            num_computed_tokens_np, seq_lens_cpu_upper_bound_np = packed_lengths
++        else:
++            num_computed_tokens_np = self.req_states.num_computed_tokens_np[idx_mapping_np]
++            seq_lens_cpu_upper_bound_np: npt.NDArray[np.int32] = np.zeros(num_reqs_padded, dtype=np.int32)
++            np.add(
++                num_computed_tokens_np,
++                num_scheduled_tokens_upper_bound,
++                out=seq_lens_cpu_upper_bound_np[:num_reqs],
++            )
+         seq_lens_cpu_upper_bound = torch.from_numpy(seq_lens_cpu_upper_bound_np)
+-
++
+         prompt_lens = None
