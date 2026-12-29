@@ -7,6 +7,7 @@ from compute_charges import lease_basis, online_delivery
 from fallback_dispatch import review as review_fallback
 from inference_receipt import review_execution
 from order_planning import confirmed_after_return
+from order_work import LAYOUTS, control_work, transfer_screen
 from placement_handoff import replacement_plan, review as review_candidate, training_return
 from pool_review import LIMIT, RESOURCES
 from site_probe import dispatch_boundary
@@ -136,19 +137,36 @@ def pool_snapshot(site, order, load, schedule, boundary=None):
                 lease_until=None, healthy=None, authorized=None, isolated=None)
 
 
-def throughput(point, usage, profile):
+def throughput(point, usage, profile, *, control=None):
     """Only a measured, consistently scoped profile may supply the hardware roof."""
     # The pool workload string alone omits batch shape and the receiving endpoint.
     demand = ("model", "scope", "batches", "commands", "input_tokens", "output_tokens", "synthetic_deadline_ms")
-    bound = bool(usage and point.deployment and isinstance(profile, dict)
-                 and all(profile.get(k) == usage[k] for k in demand)
-                 and profile.get("deployment") == point.deployment
-                 and profile.get("workload") == point.workload and profile.get("unit") == "output_token")
+    expected = dict(deployment=point.deployment, workload=point.workload, unit="output_token")
+    if usage:
+        expected.update({k: usage[k] for k in demand})
+    if control is not None:
+        # The CPU receipt identifies a decoder and runtime, but does not attest arithmetic
+        # precision. A self-declared dtype in model_profile cannot supply that missing evidence.
+        target = control["target"]
+        expected.update(run=control["run"], revision=control["revision"], boot=target["boot"],
+                        chip=point.chip, topology=point.topology, pool=point.pool,
+                        engine=control["path"], torch=target["torch"], batch=target["batch"],
+                        decoder_sha256=control["decoder_sha256"], endpoint=target["endpoint"],
+                        precision=control["precision"])
+    unverified = [k for k, v in expected.items() if v is None or v == ""]
+    mismatches = []
+    if isinstance(profile, dict):
+        mismatches = [k for k, v in expected.items() if v is not None and profile.get(k) != v]
+    bound = bool(usage and isinstance(profile, dict) and not unverified and not mismatches)
     fields = ("flops_s", "memory_Bps", "flops", "memory_bytes", "link_bytes", "measured")
     inputs = {k: profile.get(k) if bound else None for k in fields}
     inputs["link_gbps"] = point.link_gbps
     missing = [k for k, v in inputs.items() if v is None]
     result = dict(profile_bound=bound, unit="output_token", missing_inputs=missing, ceiling=None)
+    if control is not None:
+        result.update(unverified_identity=unverified, profile_mismatches=mismatches)
+    if control is not None and profile is not None and not bound:
+        return dict(result, status="unbound")
     if missing:
         return dict(result, status="incomplete")
     try:
@@ -158,12 +176,12 @@ def throughput(point, usage, profile):
     return dict(result, status="computed", inputs=inputs)
 
 
-def trial_review(point, load, profile, *, history=()):
+def trial_review(point, load, profile, *, history=(), control=None):
     limits = Trial()
     observations = (*history, point)
     gate = admit(observations, point.at, limits)
     usage = load["inference"]
-    hardware = throughput(point, usage, profile)
+    hardware = throughput(point, usage, profile, control=control)
     # Coverage is independent of permission and of the length of the order.
     # admit() separately checks stability, reservations and eligibility.
     covered = (point.pool and all(p.pool == point.pool for p in history)
@@ -238,6 +256,70 @@ def dispatch_decision(order, resources, boundary):
                 trial_slots=gate["slots"], applied=placement["applied"], **binding)
 
 
+# Labels describe the cited public scope, never an engine installed on the order's host.
+ENGINE_EVIDENCE = {
+    "DeepSeek-R1-0528-W8A8": {
+        "vLLM Ascend": ("0.21.0rc_A3_nightly_list", "verify_successful_0528_build"),
+        "SGLang Ascend": ("sgl-npu_A2_A3_support_table", "verify_quantized_checkpoint_identity"),
+    },
+    "MiniCPM-o-4_5": {
+        "vLLM Ascend": ("generic_vllm_text_output_only", "verify_ascend_image_to_text"),
+        "SGLang Ascend": ("generic_author_claim_ascend_table_2_6", "verify_ascend_4_5_support"),
+    },
+}
+
+
+def capacity_review(resources, boundary):
+    """Select evidence to review. No order traffic, leases or performance are assigned to these cells."""
+    work = resources["work_bounds"]
+    margin = work["min_delivery_margin_ns"]
+    trial = resources["trial"]
+    hardware = trial["hardware"]
+    action = resources["next_action"]
+    defer = None
+    if action != "retain_existing_service":
+        defer = action
+    elif margin <= 0 or work["required_flop_per_s_if_outside_unchanged"] is None:
+        defer = "review_deadline_headroom"
+    elif hardware["status"] in ("inconsistent", "unbound"):
+        defer = "review_profile_attribution"
+
+    scenarios, cells, checks = {}, [], {}
+    for model, engines in ENGINE_EVIDENCE.items():
+        screen = transfer_screen(LAYOUTS[model], margin)
+        scenarios[model] = screen
+        # An ideal link can rule out an extra serial copy. It can never authorize a move.
+        fits = screen["added_to_slowest_request"]["link_floor_fits"]
+        placement = "verify_transfer_path" if fits else "review_local_kv_residency"
+        if not defer:
+            checks[model] = placement
+        for engine, (evidence, prerequisite) in engines.items():
+            cells.append(dict(model=model, engine=engine, public_evidence=evidence,
+                              project_measurement="unverified", comparable=False,
+                              review_actions=[] if defer else [prerequisite, placement]))
+
+    first = defer or ("verify_transfer_path" if "verify_transfer_path" in checks.values()
+                      else "review_local_kv_residency")
+    summary = dict(run=work["run"], order_sha256=resources["source"]["sha256"]["order"],
+                   service_action=action, review_first=first,
+                   placement_checks=checks, control_model=work["model"], control_path=work["path"],
+                   required_flop_per_s=work["dense_estimate"]["required_flop_per_s"],
+                   required_flop_per_s_if_outside_unchanged=work["required_flop_per_s_if_outside_unchanged"],
+                   actor_budget_ns=work["tightest_observed"]["actor_budget_ns"],
+                   min_delivery_margin_ns=margin, hardware_status=hardware["status"],
+                   spare_cpu_slots=boundary["spare_cpu_slots"], comparable_cells=sum(c["comparable"] for c in cells),
+                   read_only=True, migration_allowed=False, trial_slots=trial["admission"]["slots"])
+    return dict(summary=summary, references_as_of="2026-12-29", cells=cells, conditional_kv=scenarios,
+                excluded_benchmarks={"vllm_ascend_0.13.0_128k_pd": "R1_revision_0528_unconfirmed",
+                                     "OpenBMB_4_5_BF16": "no_matching_ascend_configuration"},
+                missing_for_comparison=["weights_sha256", "quantization_recipe", "tokenizer", "template",
+                                        "kv_dtype_and_layout", "engine_build", "license", "device_and_topology",
+                                        "traffic_mix_and_cache", "quality_and_client_slo", "same_scope_benchmark"],
+                stages={"prefill": "request", "decode": "output_token", "training": "effective_step"},
+                missing_per_stage=["precision", "flops_s", "flops_per_unit", "memory_Bps", "memory_bytes_per_unit",
+                                   "usable_link_gbps", "critical_link_bytes_per_unit", "qualified_units_per_s"])
+
+
 def assess(site, order, report, hashes, evidence, *, include_history=False, closeout_evidence=None):
     """Join audited inputs. Only frozen receipt replay may consult other drills."""
     require(include_history or closeout_evidence is None, "supplemental evidence requires archive review")
@@ -250,7 +332,8 @@ def assess(site, order, report, hashes, evidence, *, include_history=False, clos
     load = workload(order, report, training, fallback)
     boundary = None if include_history else review_site(site, hashes["admission"], order, schedule)
     point = pool_snapshot(site, order, load, schedule, boundary)
-    trial = trial_review(point, load, order["state_audit"]["machine"].get("model_profile"))
+    control = None if include_history else control_work(order, report)
+    trial = trial_review(point, load, order["state_audit"]["machine"].get("model_profile"), control=control)
     missing = [name for name, present in trial["evidence"].items() if not present]
     mode = "hold" if missing else trial["admission"]["mode"]
     contract = order["order"]["contract"]
@@ -279,6 +362,9 @@ def assess(site, order, report, hashes, evidence, *, include_history=False, clos
     result = dict(resources=resources, engine_trial=mode, missing=missing)
     if not include_history:
         result["dispatch"] = dispatch_decision(order, resources, boundary)
+        resources["work_bounds"] = control
+        resources["engine_review"] = capacity_review(resources, boundary)
+        result["dispatch"]["capacity_review"] = resources["engine_review"]["summary"]
         result["training_feedback"] = review_feedback(order, report, training)
         # The two inputs carry neither provider receipts nor a customer ledger.
         result["business_closeout"] = dict(decision="hold", provider=closeout["status"],

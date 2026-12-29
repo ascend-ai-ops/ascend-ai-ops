@@ -6,6 +6,7 @@ from alarm_review import require
 from engine_archive import PATH_RUN
 from engine_path import CELLS, MODELS
 from engine_review import compare
+from order_work import client_target
 from slot_archive import archived
 
 
@@ -42,21 +43,8 @@ def reference():
 
 def order_outputs(order, report, width):
     """Transpose the two client frames into command order without padding or replay."""
-    usage, ledger = report["inference"], order["inference"]
-    require(ledger["scope"] == order["dispatch"]["scope"] and ledger["scope"][-1] == report["run"],
-            "unrelated engine workload")
-    events = ledger["events"]
-    batch, = {len(frame[5]) for frames in events for frame in frames}
-    returns, = {len(frames) for frames in events}
-    inputs, remainder = divmod(usage["input_tokens"], usage["commands"])
-    require(not remainder and len(events) == usage["batches"] and len(events)*batch == usage["commands"]
-            and usage["output_tokens"] == usage["commands"]*returns
-            and all(frame[1] == usage["model"] for frames in events for frame in frames),
-            "unbound engine workload shape")
-    machine = order["state_audit"]["machine"]
-    profile = dict(run=report["run"], model=usage["model"], torch=machine["torch"], boot=machine["boot"],
-                   batch=batch, input_tokens=inputs, output_tokens=returns, returns_per_batch=returns,
-                   deadline_ms=usage["synthetic_deadline_ms"], endpoint="client_last_token")
+    profile = client_target(order, report)
+    events = order["inference"]["events"]
     commands = [bytes(tokens) for frames in events for tokens in zip(*(f[5] for f in frames))]
     groups, tail = divmod(len(commands), width)
     hashes = [sha256(b"".join(commands[i:i+width])).hexdigest() for i in range(0, groups*width, width)]

@@ -2,6 +2,8 @@
 
 2026 年 12 月 27 日 · Ascend AI Ops · 技术评审版
 
+**12 月 29 日补充**　[两模型两引擎的证据与条件容量](engine-lab.md#新单跨引擎容量评审)区分文本主干 KV、一次整份传输与实测每单位搬运量，并说明如何按同单客户端余量筛选评审动作。下列 PDF 和离线 HTML 仍为 12 月 27 日版。
+
 [下载八页 PDF](https://github.com/ascend-ai-ops/ascend-ai-ops/raw/refs/heads/codex/platform/docs/inference-frontier.pdf)　·　[下载含容量计算器的离线 HTML](https://github.com/ascend-ai-ops/ascend-ai-ops/raw/refs/heads/codex/platform/docs/inference-frontier.html)　·　[查看数据与原始日志](inference-frontier.csv)
 
 离线版在浏览器中打开，点顶部「容量计算器」可替换输入输出长度、峰值流量、合格率、租用价格和备用规模。参数留在当前页面，算例不会改写第七页的原始假设。

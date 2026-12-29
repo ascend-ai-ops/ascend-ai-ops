@@ -132,10 +132,13 @@ def review_order(revision, run):
     assessment = assess(site, order, report, report["sha256"], evidence)
     dispatch = assessment["dispatch"]
     report["execution"] = dispatch["execution"]
+    capacity = dispatch["capacity_review"]
+    report["capacity_review"] = capacity
     delays = proposal(order, report, live=True)
     require(delays["late_commands"] == report["lanes"]["ordinary_late"]
             and (not (delays["late_commands"] or report["late"])
-                 or dispatch["next_action"] == "review_dispatch_delays"), "missing delay handoff")
+                 or (dispatch["next_action"] == capacity["review_first"] == "review_dispatch_delays"
+                     and not capacity["placement_checks"])), "missing delay handoff")
     dispatch["delays"] = dict(delays, next_action=dispatch["next_action"])
     report["dispatch_delays"] = {k: v for k, v in dispatch["delays"].items() if k != "late_batches"}
     dispatch["metering"] = report["metering"]
@@ -230,6 +233,16 @@ def write_review(revision, run, summary):
               f"专项 {result['engine_trial']}，分配 {dispatch['trial_slots']} 槽。"
               f"候选 {report['placement_candidates']}，部署 {dispatch['applied']}，禁止发布。", file=f)
         print(f"\n专项缺少 `{', '.join(result['missing'])}`。历史演练未在本单核实。", file=f)
+        capacity = report["capacity_review"]
+        print(f"\nCPU 工具策略按到达节奏估算需 {capacity['required_flop_per_s']:,} FLOP/s，"
+              f"最紧 actor 预算 {capacity['actor_budget_ns']/1e6:.6f} ms，"
+              f"最少交付余量 {capacity['min_delivery_margin_ns']/1e6:.6f} ms。"
+              f"优先复核 `{capacity['review_first']}`。四个候选组合均无同条件实测，禁止据此迁移。", file=f)
+        for model, screen in resources["engine_review"]["conditional_kv"].items():
+            check = capacity["placement_checks"].get(model, "deferred")
+            print(f"- {model} 假设整份 8K 文本缓存额外串行传输一次，"
+                  f"按 {screen['link_gbps_assumed']} Gbit/s 至少需 {screen['link_floor_ns']/1e6:.3f} ms。"
+                  f"只读评审 `{check}`。", file=f)
         print(f"\n提交 `{report['revision']}`，启动摘要 `{resources['source']['boot']}`。\n", file=f)
         for name, digest in report["sha256"].items():
             print(f"- {name}.json SHA-256 `{digest}`", file=f)

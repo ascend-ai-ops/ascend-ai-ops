@@ -82,15 +82,27 @@ def admit(history, now, trial, active=False):
     return result("schedule", "insufficient_stability")
 
 
-def ceiling(flops_s, memory_Bps, link_gbps, flops, memory_bytes, link_bytes, measured):
-    """Optimistic roof per task assuming full overlap, consistent precision and scope."""
-    if not all(type(x) in (int, float) and isfinite(x) and x > 0 for x in
-               (flops_s, memory_Bps, flops, memory_bytes, measured)) or not all(
-               type(x) in (int, float) and isfinite(x) and x >= 0 for x in (link_bytes, link_gbps)):
-        raise ValueError("invalid roof inputs")
-    rates = {"compute": flops_s / flops, "memory": memory_Bps / memory_bytes}
-    if link_bytes:
-        rates["fabric"] = link_gbps * 1e9 / 8 / link_bytes
+def ceiling(flops_s, memory_Bps, link_gbps, flops, memory_bytes, link_bytes, measured, *, components_only=False):
+    """Full overlap for a measured task, or isolated limits without a utilization claim."""
+    def valid(x, allow_zero=False):
+        return type(x) in (int, float) and isfinite(x) and (x >= 0 if allow_zero else x > 0)
+
+    rates = {}
+    for axis, capacity, work, scale in (("compute", flops_s, flops, 1), ("memory", memory_Bps, memory_bytes, 1),
+                                        ("fabric", link_gbps, link_bytes, 1e9 / 8)):
+        if any(not valid(x, axis == "fabric") for x in (capacity, work)
+               if x is not None or not components_only):
+            raise ValueError("invalid roof inputs")
+        if work is None or capacity is None:
+            rates[axis] = None
+        elif work:
+            rates[axis] = capacity * scale / work
+    if components_only:
+        if measured is not None:
+            raise ValueError("partial limits cannot establish attainment")
+        return rates
+    if not valid(measured):
+        raise ValueError("invalid measured rate")
     bound = min(rates.values())
     if measured > bound or not isfinite(bound):
         raise ValueError("inconsistent rates or units")

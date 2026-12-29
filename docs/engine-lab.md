@@ -1,5 +1,35 @@
 # 资源调度与训推引擎专项优化
 
+## 新单跨引擎容量评审
+
+[单订单入口](operator-entry.md#订单-52438731757-的宿主收件证据)在 `review` 和 `verify` 中从同单输入重建 `resources.work_bounds`、`resources.trial.hardware` 和 `resources.engine_review`。交付与调度共用 `capacity_review` 摘要。实际在线动作仍由原 actor 的执行回执证明。下列筛选发生在交付审核时，只决定接下来查什么。
+
+**同单控制路径**　CPU 工具策略 C 按实际批次、两次完整前缀调用（长度 4、5）和客户端末帧核账。[工作量计算](../order_work.py)按一次稠密乘加折两次浮点运算，排除归一化、激活、框架及调度开销。每批估算量除以到达周期得到持续算力需求。逐批从时限扣除该批两段 actor 区间外的全部时间，最小值用于计算其余开销不变时的算力要求。另用时限减去最慢端到端耗时，得到增加串行工作可用的最少余量。两项可能来自不同批次。非正预算不给有限需求率。任何告警或普通命令迟到都先交接 `review_dispatch_delays`，暂停候选评审。账本未交付也先冻结结算。
+
+**候选与来源边界**　以下公开资料核对日为 2026-12-29。`main` 与 `latest` 仅代表该日所见。四个组合均无项目实测，同名不保证权重、量化配方、分词器和模板一致。
+
+| 候选 | vLLM Ascend | SGLang Ascend |
+| --- | --- | --- |
+| A · DeepSeek-R1-0528 W8A8 | [0.21.0rc A3 夜测清单](https://docs.vllm.ai/projects/ascend/en/v0.21.0rc/developer_guide/contribution/nightly_ci_test.html)列出 `deepseek-r1-0528-w8a8`。缺同构建通过记录。 | [昇腾支持表](https://docs.sglang.io/docs/hardware-platforms/ascend-npus/reference/support_models)列出 `sgl-npu/DeepSeek-R1-0528-W8A8`，标记 A2、A3。待核量化权重身份。 |
+| B · MiniCPM-o 4.5 | [通用模型表](https://docs.vllm.ai/en/latest/models/supported_models/)列出 `openbmb/MiniCPM-o-4_5` 文本输出。待核昇腾构建的图文输入和输出。 | [OpenBMB](https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md)说明可用两引擎。上述昇腾表可见 2.6，4.5 的特定 NPU 支持未证实。 |
+
+SGLang 的 [A 组表项源码](https://github.com/sgl-project/sglang/blob/main/docs/docs/hardware-platforms/ascend-npus/reference/support_models.mdx#L53-L56)按 Git blob `a0de5257cd4bb604712206a8afe6dcd030af4ef9` 第 53–56 行定位。两引擎出现同版本名称是选择 A 进一步核查的理由。
+
+**条件推导**　按[缓存布局说明](https://docs.vllm.ai/en/v0.35.0/api/vllm/v1/metrics/perf/)区分压缩 MLA 和标准 GQA。该文档版本只用于解释布局。单序列已有 8,192 个文本 token，假设每元素 2 字节，W8A8 不决定 KV 位宽。只计主干逻辑缓存，无共享、副本或对齐，排除权重、附加预测层、多模态编码器、工作区和分片冗余。
+
+| 主干假设与配置依据 | 每个已缓存位置的字节数 | 整份缓存 | 有效 100 Gbit/s 纯传输下限 | 仅给传输 50 ms 所需有效带宽 |
+| --- | ---: | ---: | ---: | ---: |
+| [A 基础配置](https://huggingface.co/deepseek-ai/DeepSeek-R1-0528/blob/main/config.json)，压缩 MLA | 61 × (512 + 64) × 2 = 70,272 | 549 MiB | 46.05 ms | 92.11 Gbit/s |
+| [B 文本配置](https://huggingface.co/openbmb/MiniCPM-o-4_5/blob/main/config.json)，GQA | 36 × 2 × 8 × 128 × 2 = 147,456 | 1,152 MiB | 96.64 ms | 193.27 Gbit/s |
+
+假设整份 S 字节恰好跨同一条链路一次，不能与原工作重叠。在预算 t 秒内要求有效链路至少 8S/t bit/s，源读和目的写各至少 S/t B/s。上表给传输独占 50 ms。调度审核另算把这次传输**追加到原请求**的条件，使用同单最少余量和假设链路最多可传的缓存位置数。即使理想链路也装不下时只查本地驻留条件，能装下才查传输路径。两者都需补实测，不能改路或迁移。这些值不能充当每输出 token 的通信量、显存带宽或候选响应时间。
+
+**可比性与硬件归因**　预填充按请求、解码按输出 token、训练按生效步分开核对。每单位需同精度运算量 F、实搬字节 M、关键链路字节 N。对应设备算力 P、内存或显存带宽 B、可用链路 L（Gbit/s）的乐观上界为 `min(P/F, B/M, L×10⁹/(8N))`。只有确认 N 为零才能略去该项。[上界函数](../campaign.py)允许单独算一次传输的链路上界，缺项不合成达成率。硬件画像须独立绑定本单版本、启动、模型、运行时、精度、批形、接收端、资源池、设备、部署与物理拓扑。当前 CPU 回执不能补齐这些条件，画像自报或历史归档均不能替代。需同许可范围、相同工作负载、并行和缓存策略、质量阈值及客户端时限再比较合格吞吐。
+
+**外部参照只在各自条件内解释**　[vLLM Ascend 0.13.0](https://docs.vllm.ai/projects/ascend/en/v0.13.0/user_guide/feature_guide/context_parallel.html)在 64 × 910C 64G A3、预填充与解码分离、128k 输入时改变预填充并行，首字从 73.2 s 到 46.0 s，TPOT 从 82 ms 到 83 ms。示例 DeepSeek-R1-W8A8 未确认是 0528。[OpenBMB 的 BF16 示例](https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md)列 154.3 tokens/s、首字 0.6 s 和 GPU 占用 19.0 GB。占用量不能换算带宽，且缺同条件昇腾结果。两条都不计入四格实测。
+
+## 历史 CPU 订单与独立演练
+
 [分组订单决策](operator-entry.md#订单-52215406551-的调度交接)使用已签入的两份 CPU 回执区分全项按时、恢复期间并行交付与可归因增益。运行 `python3 -B operator_entry.py decision` 查看 `resources.trial`。末次观测扣除占用和保底后余 1 个逻辑槽，低于演示门槛 2 槽。两帧恢复读数只用于复核部署候选，未计入 30 分钟稳定池历史。原始模型指纹和命令时钟可核对负载，仍缺同部署的计算、访存和通信画像。试验保持暂停。
 
 [归还后的容量复核](operator-entry.md#训练槽何时归还资源能否关单)按决策时刻区分账面余量 `spare` 与确认后可供评审的 `reviewable_slots`。本单在确认进程退出和收到首帧时都只有账面余量。第二帧确认后，准入模块仅计入一个逻辑槽，未将同一进程归还的 training 配额再折算成 CPU。

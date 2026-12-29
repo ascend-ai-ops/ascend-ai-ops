@@ -21,6 +21,31 @@ git archive "$rev" -- '*.py' | tar -x -C "$code"
 (cd examples/order-52438731757 && python3 -B "$code/operator_entry.py" verify "$rev" 52438731757-1)
 ```
 
+### 用同一输入派生容量审核
+
+以下是 12 月 29 日新增审核代码对该单的**一次离线复核**。原制品没有这些字段。原交付字段和在线执行回执保持一致，未执行模型或重新发单。按引入本节的提交，在仓根只读复算，运行版本仍传原订单的 `b3fd3da`。
+
+```sh
+python3 -B - <<'PY'
+from hashlib import sha256
+from pathlib import Path
+import os, sys
+sys.path.insert(0, str(Path.cwd()))
+from operator_entry import review_order
+os.chdir("examples/order-52438731757")
+report, decision, outputs = review_order("b3fd3dac42a6735e330de042ee38b69e8f3e3f81", "52438731757-1")
+assert report["capacity_review"] == decision["dispatch"]["capacity_review"]
+print(report["capacity_review"])
+print({name: sha256(data).hexdigest() for name, data in outputs.items()})
+PY
+```
+
+派生交付 SHA-256 为 `9cb7f3cf48afc5e71f5cff9031f90afe36f6da69c2961855e704bcf0b729d274`，派生决策为 `ff86c33def66020649eb915aaee4ec1fb0793e600ec3b014acc1fdee2df3b89b`。只在内存生成，原制品摘要仍以归档的 `verified.json` 为准。
+
+208 批合计 3,328 个输入、1,664 个输出 token。工具策略每批估算 620,032 FLOP，累计 128,966,656 FLOP。按到达节奏需 12,400,640 FLOP/s。第 147 批的 actor 外耗时最长，给 actor 留下 46.458268 ms，保持外部开销不变需 13,346,000 FLOP/s。第 187 批端到端最慢，额外串行工作只剩 **44.927335 ms**。
+
+在[一次整份缓存传输的假设](engine-lab.md#新单跨引擎容量评审)下，A 在独占 50 ms 时可以容纳，追加到本单最慢请求则超出 1.126123 ms。B 追加时超出 51.709430 ms。两个模型分别最多容纳 7,991 和 3,808 个缓存位置，均不足 8,192。四格下一步都只复核本地驻留条件和各自的版本支持，`review_first=review_local_kv_residency`。实机画像不完整，达成率未计算。此次只用了通过单，未重新验证迟到分支。
+
 ## 订单 52435826737 的拒收证据
 
 [GitHub CPU 合成订单 52435826737-1](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52435826737) 在 `cac9f64` 完成执行，审核与复算一致拒收。8/8 条告警按时，最长 91.830321 ms。普通命令 908/932 按时，其中决定生效后的批次 229–232 全部 16 条按时。全单仍有 24 条迟到，下一步保持 `review_dispatch_delays`。
@@ -79,6 +104,10 @@ git archive "$rev" -- '*.py' | tar -x -C "$code"
 [单订单工作流](../.github/workflows/operator-entry.yml) 的 `order` 作业执行 `python3 -B operator_entry.py run`，只跑一笔 GitHub CPU 合成订单。`review` 作业下载同次 `order-inputs` 中的 `admission.json` 和 `order.json`，由 `python3 -B operator_entry.py review` 独立审核，用同一份审核结果生成 `delivery.json` 与 `decision.json`，一起交付到 `delivery` 制品。摘要列出验收结论、调度动作、关单限制和文件摘要。
 
 最小验收要求总控与依赖版本、运行号及尝试、启动摘要、输入与交付件 SHA-256 一致。保护告警须在 250 ms 内取得回执，普通命令须在 50 ms 内完整返回。撤权、防重、人工接管与回退、接替续训、四步净计量和租约归还均须核实。迟到拒收，计量缺失或跨单混拼不得通过。另一进程须从两份原始输入复算并逐字节核对两份交付件。
+
+**跨引擎容量交接**　新单 `review` 从同单两次返回、账本、固定解码实现和客户端时钟复核 CPU 工具策略的工作量与时间预算。调度审核用剩余时限筛选额外整份 KV 移交的条件算例，分别列出两款候选在两套引擎上尚需的证据。只交付下一项只读评审工作，原服务、保底、试验、发布和客户关单权限不变。
+
+**最小容量验收**　核对每批工作量、全单总量、最紧执行预算和最少交付余量。条件推导必须分开记录缓存容量、一次传输和每单位推理实际搬运量。缺同部署模型、精度、硬件、拓扑或可比负载时不得计算实机达成率，不引入历史多引擎成绩。告警或命令迟到优先复核派发延迟，仍须交付拒收回执。详见[引擎评审口径](engine-lab.md#新单跨引擎容量评审)。
 
 **普通计量存储交付**　`operator_entry.py run` 在一次性 GitHub runner 的工作盘预留隔离目录和空文件，准入绑定本单。只有普通推理计量直接写入该挂载，告警、训练与控制账本沿用原位置。写入者关账并在容器内回读，移除写入容器后，宿主独立只读核对原文件，收件证明随 `order.json` 交给 `review` 和 `verify`。只交付必要摘要与时钟，不上传数据库或本机路径。
 
