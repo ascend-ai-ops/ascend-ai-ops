@@ -35,3 +35,27 @@
 
 补丁只作用于启用单写的 FP16、FP32 累加、两头 1024-token 示例和固定分块。
 它不改变单请求解码的 GM 写回。保留 [Tile-AI MIT 许可](../../LICENSE.tilelang)。
+
+## 实际生成与消费
+
+[GitHub 52480742956](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52480742956)
+生成的 [TIR](evidence/candidate.tir) 和 [A2 向量段](evidence/candidate.cc#L108-L128)
+在两架构均相同。发行版生成器确实在每组首部插入一次全流水线屏障，接着先读取四个
+局部 FP32 标量，再按行执行乘法。循环外代码相同，未增加工作区和拷贝。
+[Arm 源码检查](evidence/aarch64/coeff.json)与 [x86 源码检查](evidence/x86_64/coeff.json)
+记录两段 UB 的实际起止位置。
+
+| 一次两头 1024 token 的调用 | 单写基线 | 系数分组 |
+| --- | ---: | ---: |
+| 系数循环 PIPE_ALL | 2048 | 512 |
+| 全部 PIPE_ALL | 2080 | 544 |
+| PIPE_V | 64 | 64 |
+| 128 元素行乘法 | 2048 | 2048 |
+| 跨核事件组 | 64 | 64 |
+
+[回放入口](verify_coeff.py)只在 CPU 接口模型中添加计数，设备函数体不改写。
+[Neoverse-N2](evidence/aarch64/verified.json) 与 [Xeon 6975P-C](evidence/x86_64/verified.json)
+各自同一进程执行两版，每头一个矩阵线程和两个向量线程。
+历史页、V、最后状态及上游 chunk_o 读出的四份摘要在同机两版间一致。
+每次少经历 1536 次显式全流水线屏障调用。未模拟向量队列的硬件并发和屏障周期，
+也未测量新增局部变量对寄存器分配的影响。

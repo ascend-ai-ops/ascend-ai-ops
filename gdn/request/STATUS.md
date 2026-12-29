@@ -10,11 +10,16 @@
 | 方向 | 已观察到的结果 | 保留条件 |
 | --- | --- | --- |
 | [主机长度和图边界](README.md) | [单请求双架构](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52472625683)的输入准备线程时间配对下降 30.80% 和 30.93% | 两端 21/21 组下降。主机计时使用预先构造的描述符、CPU 复制替身，排除设备提交、图捕获与模型 |
+| [单行输入合并](single/README.md) | 上游分派选中 15 次一行解码图，位置与采样从 30 次调用变为 15 次，少 15 次查询边界复制 | 容量四，启用 FULL_DECODE_ONLY 且实际捕获一行图。CPU 只模拟捕获完成标志 |
+| [C++ 连续写回](single/coalesce/README.md) | 在上条内核的真实 910B2 适配器 IR 上，17 处写回合并为 8 处。两版 IR 各自编译为本机代码并复现 15 份完整输入摘要 | 编译器选项单独启用。保留 73 字节的热行写入，仍需验证 UB 对齐和物理指令 |
 | [Triton 状态搬运](../state/README.md) | 两行 gather 或 scatter 的逻辑程序数各从 1024 降到 128，冷行不读旧状态 | 仅预填充调用，必须保留未选页、页间填充和后继解码语义。总状态字节未变 |
 | [C++ 冷分支变换](../state/sink/README.md) | 在真实适配器 IR 上把零填充放回冷分支，两个精度路径均通过 MLIR 验证 | 只验证了独立构建的 C++ 变换。需检查完整后端会否重新提升或消去相同操作 |
 | [TileLang 多块历史](../history/first/README.md) | 1024 token、两头，合并历史写回节省 448 KiB。满足正零等条件再少 256 KiB 和两个矩阵乘 | 长提示专用。短提示 64 行不计该节省，无法认证输入值域时只保留单写 |
+| [TileLang 系数分组](../history/coeff/README.md) | 在单写版之上整核显式 PIPE_ALL 从 2080 次降至 544 次。其他事件和下游输出不变 | 同一个 1024-token 示例。独立于首块跳过，未验证二者叠加或真实吞吐 |
+| [Triton 末态保留](recurrent/README.md) | 真实非原地递推的预填充状态分配和写入各从 128 MiB 降至 2 MiB，所有 79 个读出同机逐位一致 | 仅供没有回滚与中间检查点的固定调用，不能计入默认 fla_npu 的收益 |
 | [两条 DSL 的配对投影](../gemv/README.md) | 省 792 KiB 逻辑访问，仅约 0.85%，每步仍需读取 90 MiB 权重 | 暂不作为租机理由。TileLang 生成代码和 Triton 解释器的舍入证据分开看 |
-| [Arm SIMD 直接替换](../gemv/kunpeng.md) | [oneDNN 分派](../gemv/evidence/dispatch/aarch64/diagnose.json)后激活及下游误差超过 0.001 | 拒绝直接替换。原生 SIMD 自对照中的收益不能转述成默认库收益 |
+| [Arm SIMD 直接替换](../gemv/kunpeng.md) | [oneDNN 分派](../gemv/evidence/dispatch/aarch64/diagnose.json)后激活及下游误差超过 0.001 | 拒绝统一末次舍入。[源码推导的每 640 列舍入](../gemv/acl/README.md)逐位复现当前样本 |
+| [NEON 分段舍入](../gemv/acl/paired.md) | Neoverse-N2 直接 CPU 库对照 34.92 → 23.57 ms，配对下降 32.59%，x86 默认库位差使该策略失效 | 单线程、未预打包、固定离散输入。生产判断要先核对 [vLLM 热态处理器](../gemv/acl/prepack/README.md)及 eager 激活 |
 
 ## 补丁交接
 
@@ -27,6 +32,9 @@
   CPython 与 NumPy 头文件编译 [长度扩展](../lengths/lengths.cc) 和[图边界扩展](../lengths/graph/graph.cc)。
   移除两个扩展并重启 worker 可退回原计算。先核对生产入口实际执行本地输入准备、同步解码
   和分离的解码图，检查图描述符是否带每请求 token 数。普通 FULL 配置不能自动视为满足。
+  在此基础上才应用[单行补丁](single/single.patch)并放置[内核文件](single/single_decode.py)。
+  打开 `VLLM_ASCEND_SINGLE_DECODE=1` 后才启用。若继续试验[编译器写回变换](single/coalesce/backend.patch)，
+  须加上[头文件](single/coalesce/SingleDecodeStores.h)并重新构建对应后端。
 - [状态索引补丁](../state/state-index.patch)独立作用于 Ascend 插件。
   [编译器补丁](../state/sink/cold-fill.patch)作用于 Triton-Ascend，默认关闭。
   [历史单写](../history/history.patch)和[首块跳过](../history/first/first.patch)需依次应用于

@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52480742956",
+  "artifacts": [
+    {
+      "id": 18127641583,
+      "name": "gdn-coeff-aarch64",
+      "digest": "sha256:333e9f51e54cbea64eb7c0126a6fb42583c23ac0f268ce8adfeef4c0a692a18f",
+      "size_in_bytes": 8202,
+      "sha": "f70e14159de3c7c11f7278ad80ea26564ada4506"
+    },
+    {
+      "id": 18126369727,
+      "name": "gdn-coeff-x86_64",
+      "digest": "sha256:681b83dbaf2293e38c1671425f5a411c27bbf1d3486dff710fe6523e98e15e73",
+      "size_in_bytes": 8736,
+      "sha": "f70e14159de3c7c11f7278ad80ea26564ada4506"
+    }
+  ]
+}

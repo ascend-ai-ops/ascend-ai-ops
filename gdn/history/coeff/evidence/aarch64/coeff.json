@@ -1,0 +1,194 @@
+{
+  "arch": "aarch64",
+  "repo": "tile-ai/tilelang-ascend",
+  "rev": "d1c87a487f6075b1299dcbc7c4864b23ef76630e",
+  "version": "0.1.4+ubuntu.24.3.cann910",
+  "platform": "A2",
+  "device_compile": false,
+  "raw_sha256": {
+    "examples/linear_attention_and_rnn/opt_gdn/opt_gdn_chunk_h.py": "23a596f862ce70e5b590d6668dd915fe11c6f90fbc04dc0d7a95e8fce24e55bf",
+    "examples/linear_attention_and_rnn/opt_gdn_full.py": "970940e446222225a7ad6c8ba53358e8ac9cafa94da9c8e655bd0e27997774e7"
+  },
+  "history_patch_sha256": "9d67567d661eab650baaf603ccdae80d9e2708cb28e0fb17b6c128403e806dae",
+  "patch_sha256": "f048dd6879014f56502f1a6489bc1955843f45c0a780bc527e78dbea6796896c",
+  "patched_sha256": {
+    "examples/linear_attention_and_rnn/opt_gdn/opt_gdn_chunk_h.py": "2841215e4d92671bf2f696e974911e86f3e75fcb2c05c7aa57dd7161512516c6",
+    "examples/linear_attention_and_rnn/opt_gdn_full.py": "3f09aaeab6509956c57bf14c7143907ae81136dea6b472f72433cbcebb844993"
+  },
+  "baseline_sha256": "ce33d4a0ce41c4a89951ca0d3219d7ace50ec1610e75b4206af62b40a200b897",
+  "baseline_tir_sha256": "f83a7032bdadd328cb895fdbb3490796b80c4e31fd386a979e3e9a7b13759ecf",
+  "candidate": {
+    "sha256": "d11e88bc514810a26a95006c8aeb580570f6ea96470fc3206be1a8c03c05bbd3",
+    "tir_sha256": "b7044e7bb289fcd90472d32345ca0f676b81534a7c18321e01fee733676e558e",
+    "shape": {
+      "B": 1,
+      "H": 2,
+      "L": 1024,
+      "DK": 128,
+      "DV": 128,
+      "C": 128,
+      "BK": 128,
+      "BV": 128
+    },
+    "options": {
+      "single_history": true
+    },
+    "launch": "2",
+    "copy_sites": [
+      "tl::ascend::copy_gm_to_l1<half, 128, 128>(s_l1[0], S[((cid * 131072) + (i * 16384))], 128, 128, 128, true);",
+      "tl::ascend::copy_gm_to_l1<half, 128, 128>(w_l1[0], W[((cid * 131072) + (i * 16384))], 128, 128, 128, true);",
+      "tl::ascend::copy_gm_to_l1<half, 128, 128>(k_l1[0], workspace_2[(cid * 16384)], 128, 128, 128, true);",
+      "tl::ascend::copy_gm_to_l1<half, 128, 128>(v_l1[0], V[((cid * 131072) + (i * 16384))], 128, 128, 128, true);",
+      "tl::ascend::copy_ub_to_gm<half, 128, 64>(V[(((cid * 131072) + (i_1 * 16384)) + (vid * 8192))], u_ub_half[0], 128, 64, 128);",
+      "tl::ascend::copy_ub_to_gm<half, 128, 64>(workspace_2[((cid * 16384) + (vid * 8192))], k_ub_half[0], 128, 64, 128);",
+      "tl::ascend::copy_ub_to_gm<half, 128, 64>(S[((((cid * 131072) + (i_1 * 16384)) + (vid * 8192)) + 16384)], s_ub_half[0], 128, 64, 128);",
+      "tl::ascend::copy_ub_to_gm<half, 128, 64>(FS[((cid * 16384) + (vid * 8192))], s_ub_half[0], 128, 64, 128);"
+    ],
+    "cross_core_sites": [
+      "AscendC::CrossCoreSetFlag<0x2, PIPE_FIX>(0);",
+      "AscendC::CrossCoreWaitFlag(1);",
+      "AscendC::CrossCoreSetFlag<0x2, PIPE_FIX>(2);",
+      "AscendC::CrossCoreWaitFlag(3);",
+      "AscendC::CrossCoreWaitFlag(0);",
+      "AscendC::CrossCoreSetFlag<0x2, PIPE_MTE3>(1);",
+      "AscendC::CrossCoreWaitFlag(2);",
+      "AscendC::CrossCoreSetFlag<0x2, PIPE_MTE3>(3);"
+    ],
+    "ratio_1_2": true
+  },
+  "ub_byte_intervals": {
+    "coeff_ub": [
+      99328,
+      99584
+    ],
+    "k_ub": [
+      66304,
+      99072
+    ]
+  },
+  "barrier_counts": {
+    "baseline": {
+      "per_group": 4,
+      "per_chunk_per_aiv": 64,
+      "total": 2048
+    },
+    "candidate": {
+      "per_group": 1,
+      "per_chunk_per_aiv": 16,
+      "total": 512
+    }
+  },
+  "group_iterations": 512,
+  "baseline_operations": {
+    "order": [
+      "barrier",
+      "read",
+      "mul",
+      "barrier",
+      "read",
+      "mul",
+      "barrier",
+      "read",
+      "mul",
+      "barrier",
+      "read",
+      "mul"
+    ],
+    "reads": [
+      [
+        "coeff_ub_scalar",
+        "(i_2 * 4)"
+      ],
+      [
+        "coeff_ub_scalar",
+        "((i_2 * 4) + 1)"
+      ],
+      [
+        "coeff_ub_scalar",
+        "((i_2 * 4) + 2)"
+      ],
+      [
+        "coeff_ub_scalar",
+        "((i_2 * 4) + 3)"
+      ]
+    ],
+    "rows": [
+      [
+        "coeff_ub_scalar",
+        "(i_2 * 512)"
+      ],
+      [
+        "coeff_ub_scalar",
+        "((i_2 * 512) + 128)"
+      ],
+      [
+        "coeff_ub_scalar",
+        "((i_2 * 512) + 256)"
+      ],
+      [
+        "coeff_ub_scalar",
+        "((i_2 * 512) + 384)"
+      ]
+    ],
+    "locals": 1
+  },
+  "candidate_operations": {
+    "order": [
+      "barrier",
+      "read",
+      "read",
+      "read",
+      "read",
+      "mul",
+      "mul",
+      "mul",
+      "mul"
+    ],
+    "reads": [
+      [
+        "c0",
+        "(i_2 * 4)"
+      ],
+      [
+        "c1",
+        "((i_2 * 4) + 1)"
+      ],
+      [
+        "c2",
+        "((i_2 * 4) + 2)"
+      ],
+      [
+        "c3",
+        "((i_2 * 4) + 3)"
+      ]
+    ],
+    "rows": [
+      [
+        "c0",
+        "(i_2 * 512)"
+      ],
+      [
+        "c1",
+        "((i_2 * 512) + 128)"
+      ],
+      [
+        "c2",
+        "((i_2 * 512) + 256)"
+      ],
+      [
+        "c3",
+        "((i_2 * 512) + 384)"
+      ]
+    ],
+    "locals": 4
+  },
+  "checks": {
+    "coefficient_schedule": true,
+    "tir_explicit_barrier": true,
+    "tir_muls": true,
+    "outside_group_unchanged": true,
+    "same_ub_ranges": true,
+    "same_copies_and_events": true,
+    "fewer_barriers": true
+  }
+}
