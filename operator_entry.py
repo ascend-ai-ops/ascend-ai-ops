@@ -659,6 +659,7 @@ def decision():
                     network_charges=item["resources"]["resource_closeout"]["network_review"]["decision"],
                     volume_charges=item["resources"]["resource_closeout"]["volume_review"]["decision"],
                     compute_charges=item["resources"]["resource_closeout"]["compute_review"]["decision"],
+                    sender_ack_history=consistency["sender"]["decision"] if consistency else "defer",
                     business_closeout=consistency["decision"] if consistency else "defer",
                     checkpoint_retention=item["resources"].get("checkpoint_retention", {}).get("decision", "defer"),
                     checkpoint_route=routes["order"]["decision"] if routes else "defer",

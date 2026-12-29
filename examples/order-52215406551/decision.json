@@ -17,6 +17,7 @@
     "network_charges": "hold",
     "volume_charges": "hold",
     "compute_charges": "hold",
+    "sender_ack_history": "defer",
     "business_closeout": "defer",
     "checkpoint_retention": "hold",
     "checkpoint_route": "defer",
@@ -73,6 +74,7 @@
     "network_charges": "hold",
     "volume_charges": "hold",
     "compute_charges": "hold",
+    "sender_ack_history": "hold",
     "business_closeout": "hold",
     "checkpoint_retention": "hold",
     "checkpoint_route": "hold",
@@ -109,7 +111,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_sender_ack_history"
+    "next_action": "review_external_invoice_basis"
   },
   "matched_conditions": {
     "model": true,
@@ -1262,6 +1264,19 @@
             "requires_receipt": null
           }
         },
+        "sender": {
+          "decision": "hold",
+          "interruption": null,
+          "replacement_returned": null,
+          "reply_only_net": null,
+          "confirmation_gap": null,
+          "missing": [
+            "matched_recipient_history",
+            "independent_sender_head",
+            "sender_replies"
+          ],
+          "conflicts": []
+        },
         "blockers": [
           "provider_reconciliation",
           "recipient_history",
@@ -1269,7 +1284,7 @@
           "external_invoice",
           "unresolved_work_order"
         ],
-        "next_action": "review_sender_ack_history",
+        "next_action": "review_external_invoice_basis",
         "decision": "hold",
         "resend_allowed": false,
         "release": false
@@ -1484,7 +1499,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_sender_ack_history",
+    "next_action": "review_external_invoice_basis",
     "read_only": true,
     "engine_comparison": {
       "order": {

@@ -47,16 +47,74 @@ def packet_for(resources, entries, network_due=0):
 
 
 class BusinessCloseout(unittest.TestCase):
+    def closeout(self, packet):
+        run = subprocess.run([sys.executable, "-B", str(ROOT / "operator_entry.py"), "closeout"],
+                             input=json.dumps(packet), capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        return json.loads(run.stdout)
+
+    def test_sender_ack_history(self):
+        order = json.loads((ORDER / "order.json").read_bytes())
+        resources = json.loads((ORDER / "decision.json").read_bytes())["resources"]
+        packet = packet_for(resources, order["order"]["meter"][:6])
+        independent, receipts = packet["independent"], packet["receipts"]
+        originals = receipts["recipient"]
+
+        def attempt(phase, delivery, delta):
+            pos = min(delivery, 6)
+            row = originals[pos-1]
+            reply = None if delta is None else dict(receipt_id=row["receipt_id"], position=pos,
+                                                   result="inserted" if delta else "duplicate", delta=delta)
+            return dict(run=order["order"]["run"], phase=phase, event=row["entry"]["line"]["event"],
+                        delivery=delivery, reply=reply)
+
+        for expected, frozen, first, retry in (("before_commit", 4, None, 1), ("reply_lost", 5, None, 0),
+                                               ("confirmed_before_rollback", 5, 1, 0)):
+            history = [attempt("before", 5, first), attempt("after", 5, retry),
+                       attempt("after", 6, -1), attempt("after", 7, 0)]
+            receipts["sender"] = history
+            independent["sender"] = dict(independent["recipient"], head=head(history), recipient_head=head(originals),
+                                         sender_before=head(originals[:5 if first else 4]),
+                                         sender_restored=head(originals[:4]), recipient_at_freeze=head(originals[:frozen]))
+            result = self.closeout(packet) if expected == "reply_lost" else review(order, resources, packet)
+            sender = result["sender"]
+            self.assertEqual(sender["interruption"], expected)
+            self.assertEqual(result["recipient"]["recipient_net"], 4)
+            self.assertEqual(result["decision"], "hold")
+            self.assertFalse(result["resend_allowed"] or result["release"])
+            if expected == "reply_lost":
+                self.assertEqual((sender["replacement_returned"], sender["reply_only_net"], sender["confirmation_gap"]),
+                                 (0, 3, 1))
+                self.assertEqual(result["next_action"], "resolve_sender_ack_gap")
+            else:
+                self.assertEqual((sender["replacement_returned"], sender["reply_only_net"]), (1, 4))
+                self.assertEqual(result["blockers"], ["external_invoice", "unresolved_work_order"])
+
+        independent["sender"]["sender_before"] = head(originals[:4])
+        conflict = review(order, resources, packet)
+        self.assertEqual(conflict["sender"]["conflicts"], ["sender_witness"])
+        independent["sender"]["sender_before"] = head(originals[:5])
+        # Even a freshly witnessed transcript cannot move or re-credit an original receipt.
+        original, retry, credit, again = history
+        for rows in ([dict(original, run="52092437509-1"), retry, credit, again],
+                     [original, attempt("after", 5, 1), credit, again],
+                     [original, retry, credit, dict(again, reply=dict(again["reply"], receipt_id="original-5"))],
+                     [original, retry, credit, attempt("after", 7, -1)],
+                     [original, retry, again, credit], [retry, credit, again]):
+            receipts["sender"] = rows
+            independent["sender"]["head"] = head(rows)
+            disputed = review(order, resources, packet)
+            self.assertEqual(disputed["next_action"], "resolve_sender_dispute")
+            self.assertIsNone(disputed["sender"]["replacement_returned"])
+            self.assertEqual(disputed["recipient"]["recipient_net"], 4)
+
     def test_provider_and_recipient(self):
         order = json.loads((ORDER / "order.json").read_bytes())
         resources = json.loads((ORDER / "decision.json").read_bytes())["resources"]
         meter = order["order"]["meter"]
         # Same net amount, but original step 3 is still attributed to the interrupted trainer.
         packet = packet_for(resources, meter[:4])
-        run = subprocess.run([sys.executable, "-B", str(ROOT / "operator_entry.py"), "closeout"],
-                             input=json.dumps(packet), capture_output=True, text=True)
-        self.assertEqual(run.returncode, 0, run.stderr)
-        short = json.loads(run.stdout)
+        short = self.closeout(packet)
         self.assertIs(short["provider"]["zero_balance"], True)
         self.assertEqual(short["recipient"]["recipient_net"], 4)
         self.assertEqual(short["recipient"]["pending_events"], ["replacement", "cancel"])

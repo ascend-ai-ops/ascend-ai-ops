@@ -354,6 +354,7 @@ git archive "$rev" -- '*.py' | tar -x -C "$code"
 | 发布目录与回读 → 合同卷费用核对 | 末步与对象身份、卷和挂载、文件系统、保留时段、存量及账单引用的回执 | 同额错卷、错时段和已清理的重试不能入账，保留已核实的训练进度 |
 | 两代训练租约 → 计算停费核对 | 按代次核销有效步和冲正，按提供方分配核对训练计量、停费及已结金额 | 零额缺凭据、遗漏旧执行器或混入在线保底时挂起关单 |
 | 提供方对账 → 客户业务关单 | 同一运行的归还依据、四项资源核对、接收端独立账头和逐笔原回执 | 保留已核平的分项。缺补记或冲正、应答历史不清、外部账单或工单未决时禁止结清 |
+| 接收端原账 → 发送端应答 | 对照回退前后的位置、接收端冻结位置、两份原回执与逐次应答 | 丢应答时保留原账并单列差额。未核实应答历史、应答错配或重复确认时禁止重发和结清 |
 
 ## 一笔订单怎样交给调度员
 
@@ -1278,12 +1279,37 @@ git archive "$rev" -- '*.py' | tar -x -C "$code"
 |---|---|---|
 | `assignment`、`network`、`volume`、`compute` | `device`、`storage`、`billing` | 沿用以上四项[分项核对](../tenant_drill.py)。`provider.status=matched` 表示金额一致，有未付网络费或存储费时 `zero_balance` 仍为假 |
 | `recipient` | `recipient` | 独立见证包含本单 `consistency.scope` 的全部字段，另加 `head`。后者为[冻结明细的条数和摘要](../fork_journal.py)。回执列表按首次入账顺序，每项包含唯一 `receipt_id` 与完整原始计量行 `entry`，含计算代次 |
+| `sender` | `sender` | 用独立保存的回退前后位置和应答摘要，核对补记及冲正的[逐次应答](#接收端已经入账时发送端确认了多少) |
 
 [联合复核](../order_closeout.py)仅支持本单从第 4 条快照到第 6 条原回执的连续前缀。早于快照、跨运行、跳过补记或把重送列为新入账都转人工核对。摘要只用于绑定内容，程序不认证签发人。输出 `evidence_sha256` 可供审核方按[规范化 JSON](../cut_review.py)复核输入，不更新归档或授予写入权。
 
 **模拟验收。** 运行 `python3 -B -m unittest test_order_closeout.BusinessCloseout.test_provider_and_recipient`。用原订单配模拟凭据，提供方零余额时，接收端前 4 条净计 4，旧执行器第 3 步尚未冲回。核齐 6 条仍净计 4，训练归属才匹配。此时仍有三项业务阻塞。另给网络费 1 个模拟单位，金额核对通过，转查未付费用。这些补证只存在于[测试](../test_order_closeout.py)。
 
-**下一项独立工作**　`review_sender_ack_history` 将回退前的发送端应答按运行号、原回执编号和投递位置接入同一离线入口。区分已入账却丢应答、首次确认与重复应答。缺独立应答历史时不得从接收端净额推算已对外确认的金额。
+## 接收端已经入账时发送端确认了多少
+
+订单 `52215406551-1` 沿用 `python3 -B operator_entry.py closeout` 的离线补证入口。先核对接收端的 6 条原回执，再按冻结记录和发送端回退前后的应答复核第 5 至 7 次投递。查看 `sender` 的补记确认、冲正与应答差额。原单缺件见 `decision` 的 `resources.resource_closeout.consistency`。
+
+最小验收要求区分未提交、已提交却丢应答、已确认后回退。重复应答新增量只能为零。缺独立凭据时确认额未知，错单、错位或多次确认同一金额时保留接收端原账，停止自动处理。
+
+**本单继续挂起。** [归档决策](../examples/order-52215406551/decision.json)缺核平的接收端原账、独立发送端见证和应答明细。`replacement_returned`、`reply_only_net` 与 `confirmation_gap` 都为空。第 5 次投递的原回执仍先查，不能用其他订单的应答补空。只读核对不会发送请求、恢复写入或重开账单。
+
+**离线输入。** 沿用上节两组记录。签发人、证据独立性及采集顺序须由审核方另行核实。当前只支持恢复至第 4 条、冻结在第 4 或第 5 条、最终接收 6 条原账的交接。
+
+- `independent.sender` 包含本单 `consistency.scope` 的全部字段，以及五组由 [head](../fork_journal.py) 计算的条数与摘要。`sender_before`、`sender_restored`、`recipient_at_freeze`、`recipient_head` 分别绑定发送端回退前、回退后、接收端冻结时和最终持有的原回执前缀。`head` 绑定完整应答明细。
+- `receipts.sender` 依次记录回退前第 5 次投递、恢复后对第 5 次投递的再次核对、第 6 次冲正、第 7 次重送。前两项都指向同一补记。每项字段为 `run`、`phase`（首项 `before`，其余 `after`）、`event`、`delivery`、`reply`。
+- `reply` 记录原回执编号 `receipt_id`、原账位置 `position`、结果 `result` 和本次确认增量 `delta`。首次入账为 `inserted`，重复为 `duplicate`。第 6、7 次共用位置 6，增量依次为 −1、0。只有首项可明确记录 `reply=null`，须有独立见证。缺一项明细不能据此认定丢应答。
+
+**最小复核。** [入口](../order_closeout.py)与[既有跨机归档](../order_remote_post.py)共用应答核算规则。运行 `python3 -B -m unittest test_order_closeout.BusinessCloseout.test_sender_ack_history`，用本单原始流水配[模拟补证](../test_order_closeout.py)。下表均为合成训练单位。
+
+| 模拟中断点 | 首次确认 | 恢复后确认 | 从第 4 条起按应答推算 | 接收端净计 | 处理 |
+|---|---:|---:|---:|---:|---|
+| 提交前退出 | 未收到 | +1 | 4 | 4 | 应答匹配 |
+| 已提交但未收到应答 | 未收到 | 0 | 3 | 4 | 差额 1，转 `resolve_sender_ack_gap` |
+| 确认后回退 | +1 | 0 | 4 | 4 | 应答匹配 |
+
+原账未变。差额用于查证，不能追加扣费。错运行、回退前的账头不符、错回执、错序或重复确认金额转 `resolve_sender_dispute`。即使应答核平，外部账单与旧工单仍阻止结清。
+
+**下一项独立工作**　`review_external_invoice_basis` 核对客户账单的计量口径与来源，分别关联训练原回执、已确认增量和在线服务的客户验收依据。缺件时只列查证项，禁止从提供方费用、响应条数或合成单位直接生成应收账。
 
 用 `python3 -B operator_entry.py decision | diff -u examples/order-52215406551/decision.json -` 比对归档，完全一致时没有差异输出。
 

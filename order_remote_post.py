@@ -62,6 +62,27 @@ def sender_position(snapshot):
     return position[0]
 
 
+def ack_totals(first, retry, credit, repeat, *, opening, posted, reversed_units, restored, before, frozen):
+    """Count observed confirmations across a rollback without changing the recipient's ledger."""
+    position = restored + 1
+    require(frozen in (restored, position) and before == restored + int(first is not None)
+            and before <= frozen and posted == 1 and reversed_units == -1, "sender_progress")
+
+    def check(reply, index, delta):
+        expected = ["inserted" if delta else "duplicate", index, delta]
+        require(type(reply) is dict and same([reply.get(k) for k in ("result", "position", "delta")], expected),
+                "sender_reply")
+
+    if first is not None:
+        check(first, position, posted)
+    check(retry, position, 0 if frozen == position else posted)
+    check(credit, position + 1, reversed_units)
+    check(repeat, position + 1, 0)
+    returned = (first["delta"] if first is not None else 0) + retry["delta"]
+    return dict(replacement_returned=returned, reply_only_net=opening + returned + credit["delta"],
+                recipient_net=opening + posted + reversed_units)
+
+
 def reconcile_case(messages, case, plan, audited):
     exchange = {step: msg["body"][case] for step, msg in messages.items()}
     window, alive, take = exchange["window"], exchange["alive"], exchange["take"]
@@ -82,20 +103,20 @@ def reconcile_case(messages, case, plan, audited):
             and reversal == credit["position"] == repeat["position"] == final
             and same(head(rows), exchange["report"]["copy"]["head"]), "unreconciled remote positions")
 
-    # A duplicate response carries zero new units even if the sender never saw the first one.
-    returned = (first["delta"] if first else 0) + retry["delta"]
+    before = sender_position(alive["seen"])
     posted = rows[position-1][2]["units"]
     opening = sum(m["units"] for _, _, m, _ in rows[:restored])
-    net = opening + posted + rows[reversal-1][2]["units"]
-    require(returned == audited["positive_returned"] and 0 <= returned <= posted
-            and credit["delta"] == rows[reversal-1][2]["units"] and repeat["delta"] == 0
-            and net == audited["total"], "inconsistent external acknowledgements")
-    return dict(sender_before=sender_position(alive["seen"]), sender_restored=restored,
+    totals = ack_totals(first, retry, credit, repeat, opening=opening, posted=posted,
+                        reversed_units=rows[reversal-1][2]["units"], restored=restored,
+                        before=before, frozen=check["confirmed"])
+    require(totals["replacement_returned"] == audited["positive_returned"]
+            and totals["recipient_net"] == audited["total"], "inconsistent external acknowledgements")
+    return dict(sender_before=before, sender_restored=restored,
                 recipient_at_freeze=check["confirmed"], replacement_action=check["replacement"],
                 first_reply_delta=first["delta"] if first else None, retry_delta=retry["delta"],
-                replacement_posted=posted, replacement_returned=returned, replacement_position=position,
+                replacement_posted=posted, replacement_returned=totals["replacement_returned"], replacement_position=position,
                 reversal_position=reversal, reversal_delta=credit["delta"], duplicate_delta=repeat["delta"],
-                reply_only_net=opening + returned + credit["delta"], recipient_net=net,
+                reply_only_net=totals["reply_only_net"], recipient_net=totals["recipient_net"],
                 sender_final=final, live_writer_refusal=exchange["hold"]["denial"],
                 sender_exit=take["exit"]["code"], offline_refusal=take["offline"],
                 writer_epochs=[held["epoch"], issued["grant"]["epoch"]],

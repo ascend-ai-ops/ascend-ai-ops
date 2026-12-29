@@ -64,6 +64,74 @@ def recipient_summary(order, scope, queries, witness, rows):
     return result
 
 
+def sender_summary(scope, queries, recipient, rows, witness, history):
+    """Bind both sides of the rollback to the same independently checked original receipts."""
+    result = dict(decision="hold", interruption=None, replacement_returned=None, reply_only_net=None,
+                  confirmation_gap=None, missing=[], conflicts=[])
+    if recipient["decision"] != "matched":
+        result["missing"].append("matched_recipient_history")
+    if witness is None:
+        result["missing"].append("independent_sender_head")
+    if history is None:
+        result["missing"].append("sender_replies")
+    if result["missing"]:
+        return result
+
+    from order_remote_post import ack_totals
+
+    charge, reversal = queries
+    position, = charge["deliveries"]
+    credit_at, repeat_at = reversal["deliveries"]
+    restored = position - 1
+    require(credit_at == position + 1 == len(rows) and repeat_at == credit_at + 1, "unexpected correction plan")
+    attempts = [("before", charge, position), ("after", charge, position),
+                ("after", reversal, credit_at), ("after", reversal, repeat_at)]
+    try:
+        require(type(history) is list and len(history) == len(attempts), "incomplete_sender_history")
+        replies = []
+        for row, (phase, query, delivery) in zip(history, attempts):
+            expected = dict(run=scope["run"], phase=phase, event=query["event"], delivery=delivery)
+            require(type(row) is dict and "reply" in row and same(row, dict(expected, reply=row["reply"])),
+                    "sender_attempt")
+            reply = row["reply"]
+            # An explicit, witnessed absence is different from an omitted record.
+            if phase != "before" or reply is not None:
+                require(type(reply) is dict and set(reply) == {"receipt_id", "result", "position", "delta"}
+                        and reply["receipt_id"] == recipient["original_receipts"][query["event"]], "sender_receipt")
+            replies.append(reply)
+        first, retry, credit, repeat = replies
+        before = position if first is not None else restored
+        # The independently frozen recipient prefix, not the absence of a reply, proves commitment.
+        require(type(witness) is dict, "sender_witness")
+        prefix = witness.get("recipient_at_freeze")
+        require(type(prefix) is list and len(prefix) == 2 and type(prefix[0]) is int
+                and prefix[0] in (restored, position), "sender_freeze")
+        frozen = prefix[0]
+        require(same(witness, dict(scope, head=head(history), recipient_head=recipient["head"],
+                                   recipient_at_freeze=head(rows[:frozen]), sender_before=head(rows[:before]),
+                                   sender_restored=head(rows[:restored]))), "sender_witness")
+        totals = ack_totals(first, retry, credit, repeat, restored=restored, before=before, frozen=frozen,
+                            opening=sum(r["entry"]["line"]["units"] for r in rows[:restored]),
+                            posted=rows[position-1]["entry"]["line"]["units"],
+                            reversed_units=rows[credit_at-1]["entry"]["line"]["units"])
+        require(totals["recipient_net"] == recipient["recipient_net"], "recipient_total")
+    except ValueError as error:
+        result["conflicts"].append(str(error))
+        return result
+
+    gap = totals["recipient_net"] - totals["reply_only_net"]
+    if frozen == restored:
+        interruption = "before_commit"
+    else:
+        interruption = "reply_lost" if first is None else "confirmed_before_rollback"
+    result.update(**totals, head=witness["head"], interruption=interruption,
+                  sender_before=before, sender_restored=restored, recipient_at_freeze=frozen,
+                  first_reply_delta=first["delta"] if first is not None else None,
+                  retry_delta=retry["delta"], reversal_delta=credit["delta"], duplicate_delta=repeat["delta"],
+                  confirmation_gap=gap, decision="hold" if gap else "matched")
+    return result
+
+
 def review(order, resources, packet=None):
     """Preserve the original decision. Supplemental records only affect this offline comparison."""
     archived = resources["resource_closeout"]
@@ -82,20 +150,22 @@ def review(order, resources, packet=None):
             and queries[1]["requires_receipt"] == queries[0]["event"]
             and queries[1]["deliveries"] == basis["reversal_deliveries"], "unbound closeout")
 
-    result, witness, rows = archived, None, None
+    result, independent, receipts = archived, {}, {}
     if packet is not None:
         require(type(packet) is dict and set(packet) == {"independent", "receipts"}, "closeout packet")
         independent, receipts = packet["independent"], packet["receipts"]
         require(type(independent) is dict and type(receipts) is dict
-                and set(independent) <= {"assignment", "network", "volume", "compute", "recipient"}
-                and set(receipts) <= {"device", "storage", "billing", "recipient"}, "unexpected evidence")
-        witness, rows = independent.get("recipient"), receipts.get("recipient")
-        records = {k: v for group in (independent, receipts) for k, v in group.items() if k != "recipient"}
+                and set(independent) <= {"assignment", "network", "volume", "compute", "recipient", "sender"}
+                and set(receipts) <= {"device", "storage", "billing", "recipient", "sender"}, "unexpected evidence")
+        records = {k: v for group in (independent, receipts) for k, v in group.items()
+                   if k not in ("recipient", "sender")}
         result = reconcile_return(target, basis, **records)
     provider = provider_summary(result)
-    recipient = recipient_summary(order, scope, queries, witness, rows)
+    rows = receipts.get("recipient")
+    recipient = recipient_summary(order, scope, queries, independent.get("recipient"), rows)
     recipient["next_query"] = None if recipient["conflicts"] else next(
         (q for q in queries if q["event"] in recipient["pending_events"]), None)
+    sender = sender_summary(scope, queries, recipient, rows, independent.get("sender"), receipts.get("sender"))
     blockers = []
     if provider["status"] != "matched" or provider["zero_balance"] is None:
         blockers.append("provider_reconciliation")
@@ -103,7 +173,9 @@ def review(order, resources, packet=None):
         blockers.append("outstanding_charges")
     if recipient["decision"] != "matched":
         blockers.append("recipient_history")
-    if bill["replacement_returned"] is None:
+    if sender["confirmation_gap"]:
+        blockers.append("sender_ack_gap")
+    elif sender["decision"] != "matched":
         blockers.append("sender_ack_history")
     if bill["decision"] != "matched" or bill["external_billable_units"] is None:
         blockers.append("external_invoice")
@@ -114,12 +186,16 @@ def review(order, resources, packet=None):
         action = "resolve_provider_dispute"
     elif recipient["conflicts"]:
         action = "resolve_recipient_dispute"
+    elif sender["conflicts"]:
+        action = "resolve_sender_dispute"
+    elif sender["confirmation_gap"]:
+        action = "resolve_sender_ack_gap"
     elif provider["outstanding"]:
         action = "review_outstanding_charges"
-    elif "sender_ack_history" in blockers:
-        action = "review_sender_ack_history"
+    elif "external_invoice" in blockers:
+        action = "review_external_invoice_basis"
     else:
         action = "await_site_receipts" if blockers else "review_business_closeout"
     return dict(scope=scope, evidence_sha256=fingerprint(packet) if packet is not None else None,
-                provider=provider, recipient=recipient, blockers=blockers, next_action=action,
+                provider=provider, recipient=recipient, sender=sender, blockers=blockers, next_action=action,
                 decision="hold" if blockers else "review", resend_allowed=False, release=False)
