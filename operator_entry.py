@@ -369,6 +369,69 @@ def verify(revision, run):
     require(report["lab_accepted"], "recomputed rejection: service, checkpoint delivery or table task failure")
 
 
+def checked_history(folder):
+    """Verify the exact approved bytes with their original reviewer, never today's scoring rules."""
+    from tempfile import TemporaryDirectory
+
+    raw = (folder / "verified.json").read_bytes()
+    require(sha256(raw).hexdigest() == "903e8092dd929ceb836e99bd95c16773475403fecbaca9dde9108f34c105c38b",
+            "unapproved operator receipt manifest")
+    manifest = json.loads(raw, object_pairs_hook=unique)
+    revision, run = manifest["revision"], manifest["run"]
+    files = {name: (folder / (name + ".json")).read_bytes()
+             for name in ("admission", "order", "delivery", "decision")}
+    hashes = {name: sha256(data).hexdigest() for name, data in files.items()}
+    require({k+".json": v for k, v in hashes.items()} == manifest["sha256"], "mixed or changed order")
+
+    # Keep the verifier and its recipe together. Only the four checked files enter its working directory.
+    with TemporaryDirectory() as tmp:
+        code = Path(tmp).resolve()
+        inputs = code / "inputs"
+        inputs.mkdir()
+        for name, data in files.items():
+            (inputs / (name + ".json")).write_bytes(data)
+        archive = subprocess.check_output(
+            ["git", "--no-replace-objects", "archive", revision, "--", "*.py", "table_guest.Dockerfile"],
+            cwd=Path(__file__).resolve().parent, env=dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL=""))
+        subprocess.run(["tar", "-x", "-C", str(code)], input=archive, check=True)
+        receipt = subprocess.check_output(
+            [sys.executable, "-E", "-s", "-B", str(code / "operator_entry.py"), "verify", revision, run],
+            cwd=inputs)
+    proof = json.loads(receipt, object_pairs_hook=unique)
+    report, decision = (json.loads(files[k], object_pairs_hook=unique) for k in ("delivery", "decision"))
+    require(proof["recomputed"] is True and proof["lab_accepted"] is report["lab_accepted"]
+            is decision["lab_accepted"] is True and proof["live_authority"] is decision["live_authority"] is False
+            and proof["run"] == report["run"] == decision["run"] == run
+            and proof["revision"] == report["revision"] == decision["revision"] == revision
+            and proof["sha256"] == {k: hashes[k] for k in ("delivery", "decision")}
+            and decision["receipt_sha256"] == hashes["delivery"]
+            and proof["review_task"] == report["review_task"] == decision["dispatch"]["review_task"],
+            "unverified historical delivery")
+    return report, decision
+
+
+def snapshot(source, directory):
+    """One reserved node_exporter textfile. Withdraw it even if reading the next bundle fails."""
+    from tempfile import TemporaryDirectory
+
+    require(directory and Path(directory).is_dir(), "supply an existing local textfile directory")
+    target = Path(directory) / "ascend_ops_order_history.prom"
+    target.unlink(missing_ok=True)
+    report, decision = checked_history(Path(source))
+    from handoff_metrics import order_text
+    data = order_text(report, decision)
+    with TemporaryDirectory(dir=target.parent) as staging:
+        pending = Path(staging) / "snapshot.tmp"
+        with pending.open("xb") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fchmod(stream.fileno(), 0o640)
+            os.fsync(stream.fileno())
+        os.replace(pending, target)
+    print(json.dumps(dict(history_only=True, run=report["run"], revision=report["revision"],
+                          action=report["review_task"]["action"], live_authority=decision["live_authority"])))
+
+
 def verified(run, *, closeout_evidence=None):
     """Use the exact independent receipt, never treat local replay as fresh site authority."""
     from order_resources import assess
@@ -558,8 +621,11 @@ def replay():
 if __name__ == "__main__":
     if len(sys.argv) == 4 and sys.argv[1] == "verify":
         sys.exit(verify(*sys.argv[2:]))
+    if len(sys.argv) == 4 and sys.argv[1] == "snapshot":
+        sys.exit(snapshot(*sys.argv[2:]))
     if sys.argv[1:] not in ([], ["run"], ["review"], ["serial"], ["first"], ["legacy"], ["decision"], ["closeout"]):
-        raise SystemExit("usage: operator_entry.py [run|review|verify SHA RUN-ATTEMPT|serial|first|legacy|decision|closeout]")
+        raise SystemExit("usage: operator_entry.py [run|review|verify SHA RUN-ATTEMPT|snapshot ARCHIVE TEXTFILE_DIR"
+                         "|serial|first|legacy|decision|closeout]")
     commands = {"run": collect, "review": review, "legacy": replay, "decision": decision, "closeout": closeout,
                 "serial": lambda: retained("52092437509"),
                 "first": lambda: retained("52090489318"), "replay": retained}

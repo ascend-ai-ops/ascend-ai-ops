@@ -1,0 +1,218 @@
+{
+  "uid": "ascend-ops-order-history",
+  "title": "运营商交付 · GitHub CPU 合成订单历史快照",
+  "description": "已核验的单笔历史交付，只读。抓取时间不表示业务发生时间或当前现场状态。采集失败、来源不唯一或快照不完整时显示未知。",
+  "schemaVersion": 39,
+  "editable": false,
+  "refresh": "5s",
+  "timepicker": {"hidden":true},
+  "panels": [
+    {
+      "id": 1, "title": "合成验收 · 历史", "type": "stat",
+      "description": "原服务和整单分别审核，整单还包括检查点交付及开发任务。验收结果不代表客户 SLA。",
+      "gridPos": {"x":0,"y":0,"w":8,"h":5},
+      "datasource": {"type":"prometheus","uid":"ops-prom"},
+      "targets": [{"refId":"A","expr":"(ascend_ops_order_history_accepted and on(job,instance) (up == 1) and on(job,instance) (node_textfile_scrape_error == 0) and on(job,instance) (count by(job,instance) ({__name__=~\"ascend_ops_order_history_.+\"}) == on(job,instance) ascend_ops_order_history_verified_series) and on() (count(ascend_ops_order_history_verified_series) == 1)) or on() vector(-1)","instant":true,"range":false,"legendFormat":"{{kind}}"}],
+      "fieldConfig": {
+        "defaults": {"color":{"mode":"fixed","fixedColor":"blue"},"unit":"none","decimals":0,"noValue":"未知","mappings":[{"type":"value","options":{"0":{"text":"未通过"},"1":{"text":"通过"},"-1":{"text":"未知"}}}]},
+        "overrides": [
+          {"matcher":{"id":"byName","options":"service"},"properties":[{"id":"displayName","value":"原服务"}]},
+          {"matcher":{"id":"byName","options":"order"},"properties":[{"id":"displayName","value":"整单"}]},
+          {"matcher":{"id":"byName","options":"retained"},"properties":[{"id":"displayName","value":"保留原服务"}]},
+          {"matcher":{"id":"byName","options":"ledger"},"properties":[{"id":"displayName","value":"宿主收账"}]}
+        ]
+      },
+      "options": {"reduceOptions":{"values":false,"calcs":["last"],"fields":""},"colorMode":"none","graphMode":"none","textMode":"value_and_name","justifyMode":"center"}
+    },
+    {
+      "id": 2, "title": "待处理 · 战略审核与业务工单", "type": "stat",
+      "description": "战略否决优先。业务与接收方核对未决工具工单，禁止自动重发。未核实项仅指战略审核门。",
+      "gridPos": {"x":8,"y":0,"w":7,"h":5},
+      "datasource": {"type":"prometheus","uid":"ops-prom"},
+      "targets": [{"refId":"A","expr":"(ascend_ops_order_history_review and on(job,instance) (up == 1) and on(job,instance) (node_textfile_scrape_error == 0) and on(job,instance) (count by(job,instance) ({__name__=~\"ascend_ops_order_history_.+\"}) == on(job,instance) ascend_ops_order_history_verified_series) and on() (count(ascend_ops_order_history_verified_series) == 1)) or on() vector(-1)","instant":true,"range":false,"legendFormat":"{{kind}}"}],
+      "fieldConfig": {
+        "defaults": {"color":{"mode":"fixed","fixedColor":"blue"},"unit":"none","decimals":0,"noValue":"未知","mappings":[{"type":"value","options":{"-1":{"text":"未知"}}}]},
+        "overrides": [
+          {"matcher":{"id":"byName","options":"vetoes"},"properties":[{"id":"displayName","value":"战略否决"}]},
+          {"matcher":{"id":"byName","options":"unverified"},"properties":[{"id":"displayName","value":"未核实项"}]},
+          {"matcher":{"id":"byName","options":"pending_tools"},"properties":[{"id":"displayName","value":"未决工具单"}]}
+        ]
+      },
+      "options": {"reduceOptions":{"values":false,"calcs":["last"],"fields":""},"colorMode":"none","graphMode":"none","textMode":"value_and_name","justifyMode":"center"}
+    },
+    {
+      "id": 3, "title": "下一项只读复核 · 平台与计量", "type": "stat",
+      "description": "由原审核任务指定。核对原单就绪至开始复制间的审核、退出与宿主等待，原因未明。",
+      "gridPos": {"x":15,"y":0,"w":9,"h":5},
+      "datasource": {"type":"prometheus","uid":"ops-prom"},
+      "targets": [{"refId":"A","expr":"(ascend_ops_order_history_review_action and on(job,instance) (up == 1) and on(job,instance) (node_textfile_scrape_error == 0) and on(job,instance) (count by(job,instance) ({__name__=~\"ascend_ops_order_history_.+\"}) == on(job,instance) ascend_ops_order_history_verified_series) and on() (count(ascend_ops_order_history_verified_series) == 1)) or on() vector(-1)","instant":true,"range":false,"legendFormat":"{{action}} · {{domain}}"}],
+      "fieldConfig": {
+        "defaults": {"color":{"mode":"fixed","fixedColor":"blue"},"unit":"none","decimals":0,"noValue":"未知","mappings":[{"type":"value","options":{"1":{"text":"只读核对"},"-1":{"text":"未知"}}}]},
+        "overrides": []
+      },
+      "options": {"reduceOptions":{"values":false,"calcs":["last"],"fields":""},"colorMode":"none","graphMode":"none","textMode":"value_and_name","justifyMode":"center"}
+    },
+    {
+      "id": 4, "title": "客户业务 · 按时交付与宿主收件", "type": "stat",
+      "description": "备用计入受保护告警，决定生效后到达的普通命令计入普通总数。最后一项按账本批次计。",
+      "gridPos": {"x":0,"y":5,"w":12,"h":5},
+      "datasource": {"type":"prometheus","uid":"ops-prom"},
+      "targets": [{"refId":"A","expr":"(ascend_ops_order_history_delivery and on(job,instance) (up == 1) and on(job,instance) (node_textfile_scrape_error == 0) and on(job,instance) (count by(job,instance) ({__name__=~\"ascend_ops_order_history_.+\"}) == on(job,instance) ascend_ops_order_history_verified_series) and on() (count(ascend_ops_order_history_verified_series) == 1)) or on() vector(-1)","instant":true,"range":false,"legendFormat":"{{kind}}"}],
+      "fieldConfig": {
+        "defaults": {"color":{"mode":"fixed","fixedColor":"blue"},"unit":"none","decimals":0,"noValue":"未知","mappings":[{"type":"value","options":{"-1":{"text":"未知"}}}]},
+        "overrides": [
+          {"matcher":{"id":"byName","options":"protected"},"properties":[{"id":"displayName","value":"受保护告警"}]},
+          {"matcher":{"id":"byName","options":"fallback"},"properties":[{"id":"displayName","value":"其中备用"}]},
+          {"matcher":{"id":"byName","options":"ordinary"},"properties":[{"id":"displayName","value":"普通命令"}]},
+          {"matcher":{"id":"byName","options":"after_decision"},"properties":[{"id":"displayName","value":"其中决定后"}]},
+          {"matcher":{"id":"byName","options":"batches"},"properties":[{"id":"displayName","value":"宿主收件批次"}]}
+        ]
+      },
+      "options": {"reduceOptions":{"values":false,"calcs":["last"],"fields":""},"colorMode":"none","graphMode":"none","textMode":"value_and_name","justifyMode":"center"}
+    },
+    {
+      "id": 5, "title": "CPU 表格 Harness · 开销与有效进度", "type": "stat",
+      "description": "尝试含撤权和对照。仅已入账步计入有效进度。任务奖励不衡量模型改进或递归收益。",
+      "gridPos": {"x":12,"y":5,"w":12,"h":5},
+      "datasource": {"type":"prometheus","uid":"ops-prom"},
+      "targets": [{"refId":"A","expr":"(ascend_ops_order_history_training and on(job,instance) (up == 1) and on(job,instance) (node_textfile_scrape_error == 0) and on(job,instance) (count by(job,instance) ({__name__=~\"ascend_ops_order_history_.+\"}) == on(job,instance) ascend_ops_order_history_verified_series) and on() (count(ascend_ops_order_history_verified_series) == 1)) or on() vector(-1)","instant":true,"range":false,"legendFormat":"{{kind}}"}],
+      "fieldConfig": {
+        "defaults": {"color":{"mode":"fixed","fixedColor":"blue"},"unit":"none","decimals":0,"noValue":"未知","mappings":[{"type":"value","options":{"-1":{"text":"未知"}}}]},
+        "overrides": [
+          {"matcher":{"id":"byName","options":"attempts"},"properties":[{"id":"displayName","value":"尝试次数"}]},
+          {"matcher":{"id":"byName","options":"steps"},"properties":[{"id":"displayName","value":"生效步数"}]},
+          {"matcher":{"id":"byName","options":"samples"},"properties":[{"id":"displayName","value":"尝试样本"}]},
+          {"matcher":{"id":"byName","options":"effective_samples"},"properties":[{"id":"displayName","value":"有效样本"}]},
+          {"matcher":{"id":"byName","options":"effective_reward"},"properties":[{"id":"displayName","value":"有效任务奖励"}]}
+        ]
+      },
+      "options": {"reduceOptions":{"values":false,"calcs":["last"],"fields":""},"colorMode":"none","graphMode":"none","textMode":"value_and_name","justifyMode":"center"}
+    },
+    {
+      "id": 6, "title": "关窗至宿主收件 · 八段耗时（秒）", "type": "stat",
+      "description": "按原单单调时钟分段。原单就绪后的等待和宿主读账核对分别计时，未设额外时限。",
+      "gridPos": {"x":0,"y":10,"w":24,"h":6},
+      "datasource": {"type":"prometheus","uid":"ops-prom"},
+      "targets": [{"refId":"A","expr":"(ascend_ops_order_history_usage_seconds and on(job,instance) (up == 1) and on(job,instance) (node_textfile_scrape_error == 0) and on(job,instance) (count by(job,instance) ({__name__=~\"ascend_ops_order_history_.+\"}) == on(job,instance) ascend_ops_order_history_verified_series) and on() (count(ascend_ops_order_history_verified_series) == 1)) or on() vector(-1)","instant":true,"range":false,"legendFormat":"{{kind}}"}],
+      "fieldConfig": {
+        "defaults": {"color":{"mode":"fixed","fixedColor":"blue"},"unit":"none","decimals":9,"noValue":"未知","mappings":[{"type":"value","options":{"-1":{"text":"未知"}}}]},
+        "overrides": [
+          {"matcher":{"id":"byName","options":"writer"},"properties":[{"id":"displayName","value":"账本收尾"}]},
+          {"matcher":{"id":"byName","options":"prepare_order"},"properties":[{"id":"displayName","value":"准备原单"}]},
+          {"matcher":{"id":"byName","options":"writer_exit_and_wait"},"properties":[{"id":"displayName","value":"原单就绪至开始复制"}]},
+          {"matcher":{"id":"byName","options":"copy_order"},"properties":[{"id":"displayName","value":"复制原单"}]},
+          {"matcher":{"id":"byName","options":"remove_sidecars"},"properties":[{"id":"displayName","value":"移除辅助容器"}]},
+          {"matcher":{"id":"byName","options":"remove_writer"},"properties":[{"id":"displayName","value":"移除写容器"}]},
+          {"matcher":{"id":"byName","options":"to_host_read"},"properties":[{"id":"displayName","value":"至开始核账"}]},
+          {"matcher":{"id":"byName","options":"host_read"},"properties":[{"id":"displayName","value":"宿主读取核对"}]}
+        ]
+      },
+      "options": {"reduceOptions":{"values":false,"calcs":["last"],"fields":""},"colorMode":"none","graphMode":"none","textMode":"value_and_name","justifyMode":"center"}
+    },
+    {
+      "id": 7, "title": "末步取件、模型加载与客体工具", "type": "stat",
+      "description": "宿主收件后的隔离开发任务。串口返回、结果复核和 Linux 关机分别留证。",
+      "gridPos": {"x":0,"y":16,"w":12,"h":6},
+      "datasource": {"type":"prometheus","uid":"ops-prom"},
+      "targets": [{"refId":"A","expr":"(ascend_ops_order_history_handoff and on(job,instance) (up == 1) and on(job,instance) (node_textfile_scrape_error == 0) and on(job,instance) (count by(job,instance) ({__name__=~\"ascend_ops_order_history_.+\"}) == on(job,instance) ascend_ops_order_history_verified_series) and on() (count(ascend_ops_order_history_verified_series) == 1)) or on() vector(-1)","instant":true,"range":false,"legendFormat":"{{kind}}"}],
+      "fieldConfig": {
+        "defaults": {"color":{"mode":"fixed","fixedColor":"blue"},"unit":"none","decimals":0,"noValue":"未知","mappings":[{"type":"value","options":{"0":{"text":"未确认"},"1":{"text":"已核实"},"-1":{"text":"未知"}}}]},
+        "overrides": [
+          {"matcher":{"id":"byName","options":"checkpoint"},"properties":[{"id":"displayName","value":"末步取件"}]},
+          {"matcher":{"id":"byName","options":"loaded"},"properties":[{"id":"displayName","value":"加载模型"}]},
+          {"matcher":{"id":"byName","options":"prediction"},"properties":[{"id":"displayName","value":"生成命令"}]},
+          {"matcher":{"id":"byName","options":"boot"},"properties":[{"id":"displayName","value":"客体启动"}]},
+          {"matcher":{"id":"byName","options":"serial"},"properties":[{"id":"displayName","value":"工具返回"}]},
+          {"matcher":{"id":"byName","options":"harness"},"properties":[{"id":"displayName","value":"结果复核"}]},
+          {"matcher":{"id":"byName","options":"shutdown"},"properties":[{"id":"displayName","value":"客体关机"}]}
+        ]
+      },
+      "options": {"reduceOptions":{"values":false,"calcs":["last"],"fields":""},"colorMode":"none","graphMode":"none","textMode":"value_and_name","justifyMode":"center"}
+    },
+    {
+      "id": 8, "title": "训练租约、进程退出与宿主回收", "type": "stat",
+      "description": "退出和资源移除分别核对。镜像标签移除不能证明清空磁盘。",
+      "gridPos": {"x":12,"y":16,"w":12,"h":6},
+      "datasource": {"type":"prometheus","uid":"ops-prom"},
+      "targets": [{"refId":"A","expr":"(ascend_ops_order_history_reclaimed and on(job,instance) (up == 1) and on(job,instance) (node_textfile_scrape_error == 0) and on(job,instance) (count by(job,instance) ({__name__=~\"ascend_ops_order_history_.+\"}) == on(job,instance) ascend_ops_order_history_verified_series) and on() (count(ascend_ops_order_history_verified_series) == 1)) or on() vector(-1)","instant":true,"range":false,"legendFormat":"{{kind}}"}],
+      "fieldConfig": {
+        "defaults": {"color":{"mode":"fixed","fixedColor":"blue"},"unit":"none","decimals":0,"noValue":"未知","mappings":[{"type":"value","options":{"0":{"text":"未确认"},"1":{"text":"已核实"},"-1":{"text":"未知"}}}]},
+        "overrides": [
+          {"matcher":{"id":"byName","options":"training"},"properties":[{"id":"displayName","value":"训练租约归还"}]},
+          {"matcher":{"id":"byName","options":"emulator_exit"},"properties":[{"id":"displayName","value":"仿真器退出"}]},
+          {"matcher":{"id":"byName","options":"model_exit"},"properties":[{"id":"displayName","value":"模型容器退出"}]},
+          {"matcher":{"id":"byName","options":"guest_exit"},"properties":[{"id":"displayName","value":"工具容器退出"}]},
+          {"matcher":{"id":"byName","options":"model_removed"},"properties":[{"id":"displayName","value":"移除模型容器"}]},
+          {"matcher":{"id":"byName","options":"guest_removed"},"properties":[{"id":"displayName","value":"移除工具容器"}]},
+          {"matcher":{"id":"byName","options":"tag_removed"},"properties":[{"id":"displayName","value":"移除镜像标签"}]}
+        ]
+      },
+      "options": {"reduceOptions":{"values":false,"calcs":["last"],"fields":""},"colorMode":"none","graphMode":"none","textMode":"value_and_name","justifyMode":"center"}
+    },
+    {
+      "id": 9, "title": "取件与工具结果", "type": "stat",
+      "description": "合成任务收到的字节数及客体实际计算值。",
+      "gridPos": {"x":0,"y":22,"w":5,"h":5},
+      "datasource": {"type":"prometheus","uid":"ops-prom"},
+      "targets": [{"refId":"A","expr":"(ascend_ops_order_history_payload and on(job,instance) (up == 1) and on(job,instance) (node_textfile_scrape_error == 0) and on(job,instance) (count by(job,instance) ({__name__=~\"ascend_ops_order_history_.+\"}) == on(job,instance) ascend_ops_order_history_verified_series) and on() (count(ascend_ops_order_history_verified_series) == 1)) or on() vector(-1)","instant":true,"range":false,"legendFormat":"{{kind}}"}],
+      "fieldConfig": {
+        "defaults": {"color":{"mode":"fixed","fixedColor":"blue"},"unit":"none","decimals":0,"noValue":"未知","mappings":[{"type":"value","options":{"-1":{"text":"未知"}}}]},
+        "overrides": [
+          {"matcher":{"id":"byName","options":"bytes"},"properties":[{"id":"displayName","value":"收到字节"}]},
+          {"matcher":{"id":"byName","options":"result"},"properties":[{"id":"displayName","value":"工具结果"}]}
+        ]
+      },
+      "options": {"reduceOptions":{"values":false,"calcs":["last"],"fields":""},"colorMode":"none","graphMode":"none","textMode":"value_and_name","justifyMode":"center"}
+    },
+    {
+      "id": 10, "title": "收件后的任务（秒）", "type": "stat",
+      "description": "应用读取区间不能推断链路上限。开发任务包含构建，另计于原服务窗口之外。",
+      "gridPos": {"x":5,"y":22,"w":7,"h":5},
+      "datasource": {"type":"prometheus","uid":"ops-prom"},
+      "targets": [{"refId":"A","expr":"(ascend_ops_order_history_task_seconds and on(job,instance) (up == 1) and on(job,instance) (node_textfile_scrape_error == 0) and on(job,instance) (count by(job,instance) ({__name__=~\"ascend_ops_order_history_.+\"}) == on(job,instance) ascend_ops_order_history_verified_series) and on() (count(ascend_ops_order_history_verified_series) == 1)) or on() vector(-1)","instant":true,"range":false,"legendFormat":"{{kind}}"}],
+      "fieldConfig": {
+        "defaults": {"color":{"mode":"fixed","fixedColor":"blue"},"unit":"none","decimals":9,"noValue":"未知","mappings":[{"type":"value","options":{"-1":{"text":"未知"}}}]},
+        "overrides": [
+          {"matcher":{"id":"byName","options":"read"},"properties":[{"id":"displayName","value":"应用读回"}]},
+          {"matcher":{"id":"byName","options":"development"},"properties":[{"id":"displayName","value":"开发任务含构建"}]}
+        ]
+      },
+      "options": {"reduceOptions":{"values":false,"calcs":["last"],"fields":""},"colorMode":"none","graphMode":"none","textMode":"value_and_name","justifyMode":"center"}
+    },
+    {
+      "id": 11, "title": "权限边界 · 只读", "type": "stat",
+      "description": "权限取自原审核，面板无授权或执行能力。",
+      "gridPos": {"x":12,"y":22,"w":6,"h":5},
+      "datasource": {"type":"prometheus","uid":"ops-prom"},
+      "targets": [{"refId":"A","expr":"(ascend_ops_order_history_permission and on(job,instance) (up == 1) and on(job,instance) (node_textfile_scrape_error == 0) and on(job,instance) (count by(job,instance) ({__name__=~\"ascend_ops_order_history_.+\"}) == on(job,instance) ascend_ops_order_history_verified_series) and on() (count(ascend_ops_order_history_verified_series) == 1)) or on() vector(-1)","instant":true,"range":false,"legendFormat":"{{kind}}"}],
+      "fieldConfig": {
+        "defaults": {"color":{"mode":"fixed","fixedColor":"blue"},"unit":"none","decimals":0,"noValue":"未知","mappings":[{"type":"value","options":{"0":{"text":"未授权"},"-1":{"text":"未知"}}}]},
+        "overrides": [
+          {"matcher":{"id":"byName","options":"customer"},"properties":[{"id":"displayName","value":"客户授权"}]},
+          {"matcher":{"id":"byName","options":"external_write"},"properties":[{"id":"displayName","value":"外部写入"}]},
+          {"matcher":{"id":"byName","options":"publish"},"properties":[{"id":"displayName","value":"发布"}]},
+          {"matcher":{"id":"byName","options":"experiment"},"properties":[{"id":"displayName","value":"试验"}]},
+          {"matcher":{"id":"byName","options":"resend"},"properties":[{"id":"displayName","value":"重发"}]}
+        ]
+      },
+      "options": {"reduceOptions":{"values":false,"calcs":["last"],"fields":""},"colorMode":"none","graphMode":"none","textMode":"value_and_name","justifyMode":"center"}
+    },
+    {
+      "id": 12, "title": "业务关单 · 客户侧证据", "type": "stat",
+      "description": "宿主收件独立于客户接收、外部账单和业务关单。缺少凭据时状态未知。",
+      "gridPos": {"x":18,"y":22,"w":6,"h":5},
+      "datasource": {"type":"prometheus","uid":"ops-prom"},
+      "targets": [{"refId":"A","expr":"(ascend_ops_order_history_customer and on(job,instance) (up == 1) and on(job,instance) (node_textfile_scrape_error == 0) and on(job,instance) (count by(job,instance) ({__name__=~\"ascend_ops_order_history_.+\"}) == on(job,instance) ascend_ops_order_history_verified_series) and on() (count(ascend_ops_order_history_verified_series) == 1)) or on() vector(-1)","instant":true,"range":false,"legendFormat":"{{kind}}"}],
+      "fieldConfig": {
+        "defaults": {"color":{"mode":"fixed","fixedColor":"blue"},"unit":"none","decimals":0,"noValue":"未知","mappings":[{"type":"value","options":{"0":{"text":"挂起"},"2":{"text":"待核对"},"-1":{"text":"未知"}}}]},
+        "overrides": [
+          {"matcher":{"id":"byName","options":"decision"},"properties":[{"id":"displayName","value":"关单"}]},
+          {"matcher":{"id":"byName","options":"provider"},"properties":[{"id":"displayName","value":"提供方"}]},
+          {"matcher":{"id":"byName","options":"recipient"},"properties":[{"id":"displayName","value":"接收方"}]},
+          {"matcher":{"id":"byName","options":"external_invoice"},"properties":[{"id":"displayName","value":"外部账单"}]}
+        ]
+      },
+      "options": {"reduceOptions":{"values":false,"calcs":["last"],"fields":""},"colorMode":"none","graphMode":"none","textMode":"value_and_name","justifyMode":"center"}
+    }
+  ]
+}
