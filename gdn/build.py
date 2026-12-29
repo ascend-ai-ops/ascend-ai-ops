@@ -30,7 +30,7 @@ def fetch(root, name):
         list(pool.map(download, source["sha256"].items()))
 
 
-def build(root):
+def build(root, *, lookup=False):
     src = root / "triton"
     backend = src / "third_party/ascend/backend"
     launcher = backend / "launcher_src"
@@ -40,6 +40,9 @@ def build(root):
                    cwd=src, check=True)
     shutil.copy(backend / "block_batching.py", backend / "baseline.py")
     subprocess.run(["git", "apply", HERE / "triton-prefix.patch"], cwd=src, check=True)
+    if lookup:
+        shutil.copy(backend / "block_batching.py", backend / "prefix.py")
+        subprocess.run(["git", "apply", HERE / "bridge/triton-lookup.patch"], cwd=src, check=True)
     # The rest of this translation unit links to CANN. Use the release's
     # conversion functions verbatim with its own argument layout headers.
     runtime = (launcher / "launcher_runtime.cpp").read_text()

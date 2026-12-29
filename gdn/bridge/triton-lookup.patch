@@ -1,0 +1,98 @@
+--- a/python/src/specialize.cc
++++ b/python/src/specialize.cc
+@@ -615,7 +615,59 @@
+   Py_RETURN_TRUE;
+ }
+-
++
++// Ordered warm binding: use the original tensor rules, validate only exact
++// non-specializing positional scalars, and require identical keyword objects.
++// The caller can then append its immutable bound keyword tail to current args.
++PyObject *match_ordered(PyObject *self, PyObject *const *args, Py_ssize_t n) {
++  if (n != 7 || !PyTuple_CheckExact(args[1]) || !PyTuple_CheckExact(args[2]) ||
++      !PyTuple_CheckExact(args[3]) || !PyDict_CheckExact(args[4]) ||
++      !PyTuple_CheckExact(args[5]) || !PyTuple_CheckExact(args[6]))
++    Py_RETURN_FALSE;
++  const auto prefix = PyTuple_GET_SIZE(args[2]);
++  const auto count = PyTuple_GET_SIZE(args[3]);
++  const auto fields = PyTuple_GET_SIZE(args[5]);
++  if (PyTuple_GET_SIZE(args[1]) != prefix + count ||
++      PyDict_GET_SIZE(args[4]) != fields || PyTuple_GET_SIZE(args[6]) != fields)
++    Py_RETURN_FALSE;
++
++  auto hit = from_new_ref(match_tensor_prefix(self, args, 3));
++  if (!hit || hit.ptr() != Py_True)
++    return hit.release().ptr();
++
++  for (Py_ssize_t i = 0; i < count; ++i) {
++    PyObject *value = PyTuple_GET_ITEM(args[1], prefix + i);
++    PyObject *expected = PyTuple_GET_ITEM(args[3], i);
++    if ((!PyLong_CheckExact(value) && !PyFloat_CheckExact(value)) ||
++        !PyTuple_CheckExact(expected) || PyTuple_GET_SIZE(expected) != 2)
++      Py_RETURN_FALSE;
++    // Keep the native i32/i64/u64 boundaries and integer overflow errors.
++    auto [type, key] = specialize_arg(args[0], value, false, false, false);
++    if (!type || !key) {
++      if (PyErr_Occurred())
++        return nullptr;
++      Py_RETURN_FALSE;
++    }
++    if (type.ptr() != PyTuple_GET_ITEM(expected, 0) ||
++        key.ptr() != PyTuple_GET_ITEM(expected, 1))
++      Py_RETURN_FALSE;
++  }
++
++  // data_ptr() above may run Python. Recheck the live dictionary afterwards.
++  Py_ssize_t pos = 0;
++  PyObject *name, *value;
++  for (Py_ssize_t i = 0; i < fields; ++i) {
++    if (!PyDict_Next(args[4], &pos, &name, &value) ||
++        name != PyTuple_GET_ITEM(args[5], i) ||
++        value != PyTuple_GET_ITEM(args[6], i))
++      Py_RETURN_FALSE;
++  }
++  if (PyDict_GET_SIZE(args[4]) != fields)
++    Py_RETURN_FALSE;
++  Py_RETURN_TRUE;
++}
++
+ static PyMethodDef module_methods[] = {
++    {"native_match_ordered", (PyCFunction)match_ordered, METH_FASTCALL, nullptr},
+     {"native_match_tensor_prefix", (PyCFunction)match_tensor_prefix,
+      METH_FASTCALL, nullptr},
+     {"native_specialize_impl", (PyCFunction)specialize_impl, METH_FASTCALL,
+--- a/third_party/ascend/backend/block_batching.py
++++ b/third_party/ascend/backend/block_batching.py
+@@ -358,6 +358,31 @@
+     default_mode = NPUOptions.compile_mode
+     warned = utils._DEPRECATED_NPU_OPTIONS.intersection(n for n in fields if n not in params and n not in options)
+-
++
++    # Only bind a contiguous positional prefix with a literal keyword tail.
++    # An identity miss goes through the normal binder, never a stale value.
++    ordered_match = getattr(libtriton, "native_match_ordered", None)
++    positional = rules[:nargs - len(prefix)]
++    if (ordered_match is not None and prefix and ordered and not defaults and not warned
++            and nargs <= len(bound) and len(rules) == len(positional) + len(fields)
++            and all(kind in (int, float) and flags is not None and not any(flags)
++                    for kind, _, flags, _ in positional)
++            and all(type(v) in literals for v in kwargs.values())):
++        scalar_keys = tuple(rule[3] for rule in positional)
++        keywords = tuple(kwargs.values())
++        tail = keywords[:len(bound) - nargs]
++
++        def ordered_lookup(args, kwargs, kernels):
++            if (NPUOptions.compile_mode is not default_mode
++                    or getattr(backend, "supports_native_tensor_specialization", False) is not True
++                    or not ordered_match(backend, args, prefix, scalar_keys, kwargs, fields, keywords)):
++                return None
++            kernel = kernels.get(memory_key)
++            if kernel is None:
++                return None
++            return kernel, args + tail
++
++        return ordered_lookup
++
+     def lookup(args, kwargs, kernels):
+         if (len(args) != nargs or tuple(kwargs) != fields or NPUOptions.compile_mode is not default_mode
+                 or warned and not warned.issubset(utils._WARNED_DEPRECATED_NPU_OPTIONS)):

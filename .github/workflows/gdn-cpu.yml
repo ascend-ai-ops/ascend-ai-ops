@@ -102,8 +102,12 @@ jobs:
         if: steps.affected.outputs.bridge
         run: |
           source "$RUNNER_TEMP/ascend/bin/activate"
-          python gdn/build.py "$RUNNER_TEMP/ir" triton
-          python gdn/bridge/join.py "$RUNNER_TEMP/ir" results/join.json
+          if [ "${{ steps.affected.outputs.bridge }}" = lookup ]; then
+            python gdn/bridge/lookup.py "$RUNNER_TEMP/ir" results/lookup.json
+          else
+            python gdn/build.py "$RUNNER_TEMP/ir" triton
+            python gdn/bridge/join.py "$RUNNER_TEMP/ir" results/join.json
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: '!cancelled()'
         with:

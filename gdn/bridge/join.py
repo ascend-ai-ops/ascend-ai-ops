@@ -1,5 +1,5 @@
 """Run the released Ascend JIT and C++ argument packet into the A2 CPU model."""
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 import cProfile
 import ctypes as ct
 import hashlib
@@ -89,9 +89,9 @@ class Target:
                                   tilelang_blocks=self.replay.blocks(n), counters=list(counters)))
 
 
-def check(work, candidate, native, io, replay, cases, change):
+@contextmanager
+def prepared(work, candidate, native, stub, cases, change, *, policy_file="block_batching.py", guard=None):
     start = perf_counter_ns()
-    stub = Target(io.unpack, replay)
     fake_driver = NS(active=NS(get_current_device=lambda: 0, get_current_stream=lambda dev: stub.stream,
                                get_current_target=lambda: GPUTarget("npu", "Ascend910B2", 0)))
     with ExitStack() as stack:
@@ -100,9 +100,17 @@ def check(work, candidate, native, io, replay, cases, change):
         stack.enter_context(patch.object(torch, "npu", NS(is_current_stream_capturing=lambda: False), create=True))
         stack.enter_context(patch.object(triton.compiler, "CompiledKernel", Target))
         if change:
-            policy = load("triton.backends.ascend.gdn_policy",
-                          work / "triton/third_party/ascend/backend/block_batching.py")
-            stack.enter_context(patch.object(block_batching, "_make_warm_binding", policy._make_warm_binding))
+            policy = load("triton.backends.ascend.gdn_" + Path(policy_file).stem,
+                          work / "triton/third_party/ascend/backend" / policy_file)
+            binding = policy._make_warm_binding
+            if guard is not None:
+                stack.enter_context(patch.object(libtriton, "native_match_ordered",
+                                                 native.native_match_ordered, create=True))
+                def binding(*args):
+                    plan = policy._make_warm_binding(*args)
+                    guard(plan, *args)
+                    return plan
+            stack.enter_context(patch.object(block_batching, "_make_warm_binding", binding))
             stack.enter_context(patch.object(libtriton, "native_match_tensor_prefix",
                                              native.native_match_tensor_prefix, create=True))
             for module in (jit, libtriton):
@@ -138,11 +146,12 @@ def check(work, candidate, native, io, replay, cases, change):
         profiler.enable()
         outputs = [invoke(args, stream) for args, stream in zip(cases, STREAMS)]
         profiler.disable()
+        matcher = "native_match_ordered" if guard is not None else "native_match_tensor_prefix"
         counts = {key: sum(e.callcount for e in profiler.getstats() if key in
                           (e.code if isinstance(e.code, str) else e.code.co_name))
-                  for key in ("native_match_tensor_prefix", "compute_cache_key")}
+                  for key in (matcher, "compute_cache_key")}
         print(dict(patched=change, counts=counts, launches=stub.launches), flush=True)
-        assert counts["native_match_tensor_prefix"] == (4 if change else 0)
+        assert counts[matcher] == (4 if change else 0)
         assert counts["compute_cache_key"] == (0 if change else 4)
         assert len(kernels) == 1 and len(stub.launches) == 4
         checks = []
@@ -158,13 +167,14 @@ def check(work, candidate, native, io, replay, cases, change):
             for got, want in ((g[0].double(), ref[0]), (readout, expected), (state, reference)):
                 torch.testing.assert_close(got, want, atol=3e-6, rtol=3e-6)
             checks.append(dict(input_sha256=digest(*args), result_sha256=digest(g[0], beta[0], readout, state)))
-        hot = measure(stub, io, invoke, cases, STREAMS, checks, backend, binder, change)
+        info = dict(profile=counts, launches=stub.launches, checks=checks, cache_entries=len(kernels),
+                    cold_wall_ns=cold)
+        stub.launches = []
+        yield NS(invoke=invoke, info=info, backend=backend, binder=binder)
         assert len(kernels) == 1
-        return dict(profile=counts, launches=stub.launches, checks=checks, cache_entries=len(kernels),
-                    cold_wall_ns=cold, hot=hot)
 
 
-def main(work, output):
+def main(work, output, compare=None):
     start = perf_counter_ns()
     torch.set_num_threads(1)
     arch = platform.machine()
@@ -192,10 +202,17 @@ def main(work, output):
         replay = build(HERE / arch, Path(tmp), "live", manifest["live"])
         result["cold_wall_ns"] = dict(init_and_native_load=loaded - start, packet_build_load=packed - loaded,
                                       fixture=ready - packed, replay_build_load=perf_counter_ns() - ready)
-        for name in ("stock", "prefix"):
-            result[name] = check(work, path, native, io, replay, cases, name == "prefix")
-    for field in ("checks", "launches"):
-        assert result["stock"][field] == result["prefix"][field]
+        if compare is not None:
+            result.update(compare(work, path, native, io, replay, cases))
+        else:
+            for name in ("stock", "prefix"):
+                stub = Target(io.unpack, replay)
+                with prepared(work, path, native, stub, cases, name == "prefix") as run:
+                    result[name] = run.info
+                    run.info["hot"] = measure(stub, io, run.invoke, cases, STREAMS, run.info["checks"],
+                                              run.backend, run.binder, name == "prefix")
+            for field in ("checks", "launches"):
+                assert result["stock"][field] == result["prefix"][field]
     output.write_text(json.dumps(result, indent=2) + "\n")
 
 

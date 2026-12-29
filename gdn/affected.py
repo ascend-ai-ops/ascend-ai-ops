@@ -20,6 +20,12 @@ if not all_paths:
     changed = set(subprocess.check_output(["git", "diff", "--name-only", before, "HEAD", "--", "gdn/"],
                                           text=True).splitlines())
     files = {p[4:] for p in changed}
+    # Only this opt-in experiment needs the extra specialization patch.
+    # Keep the original dispatch and shared-source coverage for other edits.
+    lookup = {"bridge/lookup.py", "bridge/triton-lookup.patch"}
+    if files & lookup and files <= lookup | {"affected.py", "build.py", "bridge/join.py", "README.md"}:
+        print("bridge=lookup")
+        raise SystemExit
     all_paths = not files or bool(files - set.union(*paths.values()) - {"affected.py", "README.md"})
 for name, sources in paths.items():
     if all_paths or sources & files:
