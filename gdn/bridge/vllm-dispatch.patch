@@ -1,0 +1,44 @@
+--- a/vllm_ascend/ops/triton/fused_gdn_gating.py
++++ b/vllm_ascend/ops/triton/fused_gdn_gating.py
+@@ -8,6 +8,12 @@
+ from vllm_ascend.ops.triton.triton_utils import get_vectorcore_num
+-
++
+ UNIFIED_BUFFER_SIZE = 1572864
++# Limit direct dispatch to the pinned interface. Interpreter kernels and
++# replacements of __getitem__ must retain their own launch semantics.
++_GDN_JIT = None
++if getattr(triton, "__version__", None) in ("3.6.0", "3.6.0.post3"):
++    _GDN_JIT = getattr(triton, "JITFunction", None)
++_GDN_GRID = getattr(getattr(triton, "KernelInterface", None), "__getitem__", None)
+-
++
+-
++
+ @triton.jit(do_not_specialize=["seq_len", "NUM_HEADS", "NUM_BATCHES", "beta", "threshold", "ROW_ITER"])
+@@ -112,5 +118,25 @@
+     grid = (progs, seq_len)
++    kernel = fused_gdn_gating_kernel
++    if (
++        short_32
++        and type(kernel) is _GDN_JIT
++        and _GDN_GRID is not None
++        and _GDN_JIT.__getitem__ is _GDN_GRID
++        and not torch.compiler.is_compiling()
++        and (capturing := getattr(getattr(torch, "npu", None), "is_current_stream_capturing", None)) is not None
++        and not capturing()
++    ):
++        kernel.run(
++            g, beta_output, A_log, a, b, dt_bias, seq_len, num_heads, batch, beta, threshold,
++            grid=grid, warmup=False,
++            OUTPUT_RAW_BETA=output_raw_beta,
++            BLK_HEADS=BLK_HEADS,
++            BLK_BATCHES=BLK_BATCHES,
++            ROW_ITER=ROW_ITER,
++            SHORT_32=short_32,
++        )
++        return g, beta_output
+     fused_gdn_gating_kernel[grid](
+         g,
+         beta_output,
+         A_log,

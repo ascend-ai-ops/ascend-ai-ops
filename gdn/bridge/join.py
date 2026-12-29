@@ -90,7 +90,8 @@ class Target:
 
 
 @contextmanager
-def prepared(work, candidate, native, stub, cases, change, *, policy_file="block_batching.py", guard=None):
+def prepared(work, candidate, native, stub, cases, change, *, policy_file="block_batching.py", guard=None,
+             count_dispatch=False):
     start = perf_counter_ns()
     fake_driver = NS(active=NS(get_current_device=lambda: 0, get_current_stream=lambda dev: stub.stream,
                                get_current_target=lambda: GPUTarget("npu", "Ascend910B2", 0)))
@@ -150,6 +151,10 @@ def prepared(work, candidate, native, stub, cases, change, *, policy_file="block
         counts = {key: sum(e.callcount for e in profiler.getstats() if key in
                           (e.code if isinstance(e.code, str) else e.code.co_name))
                   for key in (matcher, "compute_cache_key")}
+        if count_dispatch:
+            for name in ("__getitem__", "run"):
+                code = getattr(fn, name).__code__
+                counts[name] = sum(e.callcount for e in profiler.getstats() if e.code is code)
         print(dict(patched=change, counts=counts, launches=stub.launches), flush=True)
         assert counts[matcher] == (4 if change else 0)
         assert counts["compute_cache_key"] == (0 if change else 4)
