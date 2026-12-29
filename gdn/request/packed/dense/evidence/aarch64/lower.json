@@ -1,0 +1,102 @@
+{
+  "arch": "aarch64",
+  "ascend": "5275f4bf77327d27259ec55a613039cce1b95772",
+  "backend": "3.6.0.post3",
+  "device_compile": false,
+  "target": "Ascend910B2",
+  "assumed_cann_version": "9.2.1",
+  "baseline_manifest": "daa9d541ff4da21b42cd1c771c7e3198b7425e6dbdf93f29a8f75399197b2706",
+  "variants": {
+    "original": {
+      "grid": [
+        32,
+        1
+      ],
+      "programs": 32,
+      "route": "ascend_fused_gdn_prepare",
+      "qkv_stride": [
+        8192,
+        1
+      ],
+      "z_stride": [
+        12288,
+        128,
+        1
+      ],
+      "qkv_is_view": false,
+      "allocated_bytes": 1581056,
+      "qkv_copy_bytes": 1048576,
+      "signature": {
+        "mixed_qkv_ptr": "*bf16",
+        "b_ptr": "*bf16",
+        "a_ptr": "*bf16",
+        "core_attn_out_ptr": "*bf16",
+        "mixed_qkvz_ptr": "*bf16",
+        "mixed_ba_ptr": "*bf16",
+        "num_tokens": "i32",
+        "QKVZ_ROW_STRIDE": "constexpr",
+        "BA_ROW_STRIDE": "constexpr",
+        "QKV_WIDTH": "constexpr",
+        "BA_WIDTH": "constexpr",
+        "CORE_WIDTH": "constexpr",
+        "BLOCK_ROWS": "constexpr",
+        "BLOCK_COLS": "constexpr",
+        "BLOCK_CORE": "constexpr",
+        "BLOCK_HEADS": "constexpr"
+      },
+      "ttir": {
+        "arith.constant": 19,
+        "tt.get_program_id": 2,
+        "arith.extsi": 3,
+        "arith.muli": 12,
+        "tt.make_range": 4,
+        "tt.splat": 10,
+        "arith.addi": 2,
+        "tt.expand_dims": 4,
+        "arith.subi": 1,
+        "arith.cmpi": 5,
+        "tt.broadcast": 16,
+        "arith.andi": 4,
+        "tt.addptr": 20,
+        "tt.load": 3,
+        "masked": 7,
+        "tt.store": 4,
+        "tt.return": 1,
+        "tt.func": 1,
+        "builtin.module": 1
+      },
+      "adapter_tensor_kinds": {
+        "1": 4,
+        "0": 2
+      },
+      "writes": [
+        "bufferization.materialize_in_destination %extracted_slice in writable %subview_2 : (tensor<?x?xbf16>, memref<?x?xbf16, strided<[8192, 1], offset: ?>>) -> ()",
+        "bufferization.materialize_in_destination %extracted_slice_4 in writable %subview_5 : (tensor<?x?xbf16>, memref<?x?xbf16, strided<[4096, 1], offset: ?>>) -> ()",
+        "bufferization.materialize_in_destination %extracted_slice_11 in writable %subview_12 : (tensor<?x?xbf16>, memref<?x?xbf16, strided<[32, 1], offset: ?>>) -> ()",
+        "bufferization.materialize_in_destination %extracted_slice_18 in writable %subview_19 : (tensor<?x?xbf16>, memref<?x?xbf16, strided<[32, 1], offset: ?>>) -> ()"
+      ],
+      "ttir_sha256": "b2f431dd079e01283c2ab34c1f213c981143671b5d9e1b8f6984672df7ce514e",
+      "adapter_sha256": "84ddf101c70b62017d7bd3d4d7c22298763d9cb56db26191f594dad07f334dcc"
+    },
+    "candidate": {
+      "signature": {
+        "qkv": "*bf16",
+        "b": "*bf16",
+        "a": "*bf16",
+        "mixed_qkvz": "*bf16",
+        "mixed_ba": "*bf16"
+      },
+      "ttir": {
+        "tt.load": 3,
+        "tt.store": 3
+      },
+      "masked": 0,
+      "grid": [
+        32
+      ],
+      "core_parameter": false,
+      "ttir_sha256": "cffb66fc7ce8bca456e68f43112209a87f6f6697fa739583291924cbb96182f8",
+      "adapter_sha256": "2bea70d06cf6272e8bed8f48e18c5777e6223cbfcce501468d2a3e19e2ac5820"
+    }
+  }
+}

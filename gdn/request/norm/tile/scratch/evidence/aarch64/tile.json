@@ -1,0 +1,299 @@
+{
+  "arch": "aarch64",
+  "repo": "tile-ai/tilelang-ascend",
+  "rev": "d1c87a487f6075b1299dcbc7c4864b23ef76630e",
+  "release": "89a9364e47a341fffdd65ed94786b1d4f9b6a78c",
+  "version": "0.1.4+ubuntu.24.3.cann910",
+  "platform": "A2",
+  "example_blobs": {
+    "examples/normalization/rms_norm.py": "89f9148650f79f59f5208950e4a3932ccf4d8905",
+    "examples/activation/silu.py": "20d375c6cc6bb6fb269de2ae5c3d7e78debc12f7"
+  },
+  "kernel_sha256": "0fdebea19627a6e23bf6e2eed8e6969ad573837b5ddd5cfc314289d770e15133",
+  "dtype": "bfloat16",
+  "accumulator": "float32",
+  "eps": 1e-06,
+  "norm_before_gate": true,
+  "activation": "silu",
+  "emitter_sha256": "f481ef2d232e21315ed752362088a13c2c8ded2c478b740f6ce96ebf2522b5ec",
+  "baseline_manifest_sha256": "580c9cee576e98535952e2a72e5773d7ff7acfa4197686070de7cefa465abc3b",
+  "device_compile": false,
+  "host_codegen": false,
+  "wheel_template_blob": "bb5c485db9081462a4e31fd606558dcd78565d8a",
+  "template_blob": "bb5c485db9081462a4e31fd606558dcd78565d8a",
+  "template_original_sha256": "23b75296c6204d1c00c680e82a0472082af5372dedd79beae15a664c7300c184",
+  "template_sha256": "05bcce271ab2c6c717db336b4e6dee6098182def3b5593277b24018fc01d31d4",
+  "scale_sha256": "6e47ad66a82ecd9dce71f9a86ac5a6211b049939d1a69ea30ac09bc559d9caed",
+  "template_patch_sha256": "f865d70a3052a47020fa32f3ae87a8d63fd0d1a2eea82b2256e00ab59e397049",
+  "license_sha256": "bfd7d57808112905dce724b04e7b3bebb823d3e74737d5d83e9194464015017b",
+  "patch_sha256": "1c06c0c4868b73b982291c98985c13ff597fbc487c4284bc573633b1ed458248",
+  "patched_kernel_sha256": "600e0bcb6865f0832082041d95ba889408dbe8dce98e7490fde72e985fdf82f0",
+  "prefill": {
+    "sha256": "61b6688e21517b332a9200cd08f01e602957d0ed21b889c61894241e46619710",
+    "tir_sha256": "faabb6a1946b3c44bdddcff22f3a7fd9456bcb2b72e2291d875d8c32f10e7bc2",
+    "tokens": 64,
+    "pitch": 12288,
+    "launch": "64",
+    "ratio_1_2": true,
+    "heads_per_subblock": 16,
+    "shapes": [
+      [
+        2048,
+        128
+      ],
+      [
+        6080,
+        128
+      ],
+      [
+        128
+      ],
+      [
+        2048,
+        128
+      ]
+    ],
+    "gm_handles": [
+      "x_handle",
+      "z_handle",
+      "weight_handle",
+      "out_handle"
+    ],
+    "auto_gm_indices": [],
+    "tir_params": 4,
+    "copy_sites": [
+      "tl::ascend::copy_gm_to_ub<bfloat16_t, 128, 16>(x_ub[0], x[((cid * 4096) + (vid * 2048))], 128, 16, 128, bfloat16_t(0.000000e+00f));",
+      "tl::ascend::copy_gm_to_ub<bfloat16_t, 128, 16>(z_ub[0], z[((cid * 12288) + (vid * 2048))], 128, 16, 128, bfloat16_t(0.000000e+00f));",
+      "tl::ascend::copy_gm_to_ub<bfloat16_t, 128, 1>(w_ub[0], weight[0], 128, 1, 128, bfloat16_t(0.000000e+00f));",
+      "tl::ascend::copy_ub_to_gm<bfloat16_t, 128, 16>(out[((cid * 4096) + (vid * 2048))], result[0], 128, 16, 128);"
+    ],
+    "scratch_sites": [
+      "tl::ascend::reduce_sum<float,  16,  128,  -1>(norm[0], square[0], tmp_ub[0], true);"
+    ],
+    "ub_bytes": 58304,
+    "ub_capacity": 196352,
+    "ub_layout": [
+      {
+        "dtype": "bfloat16_t",
+        "elements": 2048,
+        "offset": 0
+      },
+      {
+        "dtype": "bfloat16_t",
+        "elements": 2048,
+        "offset": 4096
+      },
+      {
+        "dtype": "bfloat16_t",
+        "elements": 128,
+        "offset": 8192
+      },
+      {
+        "dtype": "float",
+        "elements": 2048,
+        "offset": 8448
+      },
+      {
+        "dtype": "float",
+        "elements": 2048,
+        "offset": 16640
+      },
+      {
+        "dtype": "float",
+        "elements": 128,
+        "offset": 24832
+      },
+      {
+        "dtype": "float",
+        "elements": 2048,
+        "offset": 25344
+      },
+      {
+        "dtype": "float",
+        "elements": 16,
+        "offset": 33536
+      },
+      {
+        "dtype": "uint8_t",
+        "elements": 4096,
+        "offset": 33600
+      },
+      {
+        "dtype": "float",
+        "elements": 16,
+        "offset": 37696
+      },
+      {
+        "dtype": "float",
+        "elements": 16,
+        "offset": 37760
+      },
+      {
+        "dtype": "float",
+        "elements": 2048,
+        "offset": 37824
+      },
+      {
+        "dtype": "float",
+        "elements": 2048,
+        "offset": 46016
+      },
+      {
+        "dtype": "bfloat16_t",
+        "elements": 2048,
+        "offset": 54208
+      }
+    ],
+    "rint_sites": 1,
+    "baseline_sha256": "65d7843f4879335428113bc0f5447a39c903130157b0b6f00d4eb5eb1b880bf9",
+    "repeat_sites": [
+      "AscendC::Mul(x[0], x[0], weight[0], uint64_t(64), uint8_t(Rows), col);",
+      "AscendC::Mul(x[64], x[64], weight[64], uint64_t(64), uint8_t(Rows), col);"
+    ],
+    "pipe_v_sites": 15,
+    "removed_ub_bytes_per_task": 8704,
+    "brcb_sites": [
+      "brcb<float>(work, inverse, uint8_t(Rows / 8), uint16_t(1), uint16_t(8));"
+    ],
+    "row_sites": [
+      "AscendC::Mul(x[0], x[0], work[0], uint64_t(64), uint8_t(Rows), row);",
+      "AscendC::Mul(x[64], x[64], work[0], uint64_t(64), uint8_t(Rows), row);"
+    ],
+    "helper_site": "tl::ascend::scale_rows_columns<16, 128>(x32[0], inv[0], w32[0], square[0]);",
+    "inline_pipe_v_sites": 3
+  },
+  "decode": {
+    "sha256": "9e66ac473ac24ef4d7dc97f7e6a8236726a534c1cb34683e35090aca8f891856",
+    "tir_sha256": "440c0577b9928fbb20abcefd8c57ef3111529f924ce7a3b71ed83e8ad0d87cec",
+    "tokens": 1,
+    "pitch": 4096,
+    "launch": "1",
+    "ratio_1_2": true,
+    "heads_per_subblock": 16,
+    "shapes": [
+      [
+        32,
+        128
+      ],
+      [
+        32,
+        128
+      ],
+      [
+        128
+      ],
+      [
+        32,
+        128
+      ]
+    ],
+    "gm_handles": [
+      "x_handle",
+      "z_handle",
+      "weight_handle",
+      "out_handle"
+    ],
+    "auto_gm_indices": [],
+    "tir_params": 4,
+    "copy_sites": [
+      "tl::ascend::copy_gm_to_ub<bfloat16_t, 128, 16>(x_ub[0], x[(vid * 2048)], 128, 16, 128, bfloat16_t(0.000000e+00f));",
+      "tl::ascend::copy_gm_to_ub<bfloat16_t, 128, 16>(z_ub[0], z[(vid * 2048)], 128, 16, 128, bfloat16_t(0.000000e+00f));",
+      "tl::ascend::copy_gm_to_ub<bfloat16_t, 128, 1>(w_ub[0], weight[0], 128, 1, 128, bfloat16_t(0.000000e+00f));",
+      "tl::ascend::copy_ub_to_gm<bfloat16_t, 128, 16>(out[(vid * 2048)], result[0], 128, 16, 128);"
+    ],
+    "scratch_sites": [
+      "tl::ascend::reduce_sum<float,  16,  128,  -1>(norm[0], square[0], tmp_ub[0], true);"
+    ],
+    "ub_bytes": 58304,
+    "ub_capacity": 196352,
+    "ub_layout": [
+      {
+        "dtype": "bfloat16_t",
+        "elements": 2048,
+        "offset": 0
+      },
+      {
+        "dtype": "bfloat16_t",
+        "elements": 2048,
+        "offset": 4096
+      },
+      {
+        "dtype": "bfloat16_t",
+        "elements": 128,
+        "offset": 8192
+      },
+      {
+        "dtype": "float",
+        "elements": 2048,
+        "offset": 8448
+      },
+      {
+        "dtype": "float",
+        "elements": 2048,
+        "offset": 16640
+      },
+      {
+        "dtype": "float",
+        "elements": 128,
+        "offset": 24832
+      },
+      {
+        "dtype": "float",
+        "elements": 2048,
+        "offset": 25344
+      },
+      {
+        "dtype": "float",
+        "elements": 16,
+        "offset": 33536
+      },
+      {
+        "dtype": "uint8_t",
+        "elements": 4096,
+        "offset": 33600
+      },
+      {
+        "dtype": "float",
+        "elements": 16,
+        "offset": 37696
+      },
+      {
+        "dtype": "float",
+        "elements": 16,
+        "offset": 37760
+      },
+      {
+        "dtype": "float",
+        "elements": 2048,
+        "offset": 37824
+      },
+      {
+        "dtype": "float",
+        "elements": 2048,
+        "offset": 46016
+      },
+      {
+        "dtype": "bfloat16_t",
+        "elements": 2048,
+        "offset": 54208
+      }
+    ],
+    "rint_sites": 1,
+    "baseline_sha256": "98f8c0f72336a1f99ea65a3a2f4226f9a61c0d611b77111f096a9332de89f645",
+    "repeat_sites": [
+      "AscendC::Mul(x[0], x[0], weight[0], uint64_t(64), uint8_t(Rows), col);",
+      "AscendC::Mul(x[64], x[64], weight[64], uint64_t(64), uint8_t(Rows), col);"
+    ],
+    "pipe_v_sites": 15,
+    "removed_ub_bytes_per_task": 8704,
+    "brcb_sites": [
+      "brcb<float>(work, inverse, uint8_t(Rows / 8), uint16_t(1), uint16_t(8));"
+    ],
+    "row_sites": [
+      "AscendC::Mul(x[0], x[0], work[0], uint64_t(64), uint8_t(Rows), row);",
+      "AscendC::Mul(x[64], x[64], work[0], uint64_t(64), uint8_t(Rows), row);"
+    ],
+    "helper_site": "tl::ascend::scale_rows_columns<16, 128>(x32[0], inv[0], w32[0], square[0]);",
+    "inline_pipe_v_sites": 3
+  }
+}

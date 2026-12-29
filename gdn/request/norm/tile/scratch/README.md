@@ -46,3 +46,19 @@
 再编译未改写的真实核体。[回放头](replay.h)提供 LocalTensor、向量指令和管线的 CPU 语义。
 没有编译完整的 Catlass、CANN 或其他设备头文件，也没有验证设备调度、物理占用和耗时。
 模板补丁与摘取源码保留 [Tile-AI MIT 许可](../../../../LICENSE.tilelang)，Copyright (c) Tile-AI。
+
+## 结果
+
+[GitHub 52491418417](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52491418417)
+两端的 wheel 都含固定模板 `bb5c485d`。编译真实头文件中提取的函数与
+[生成的预填充](evidence/prefill.cc)和[单行解码](evidence/decode.cc)核体后，
+[Arm](evidence/aarch64/scratch.json) 与 [x86](evidence/x86_64/scratch.json)
+各自的两版都通过 16 次全量比较，21 项计数均不变。
+每任务 UB 的最高使用字节从 67008 降至 58304。相对最初 82880 少 24576 B，
+管线仍预留 196352 B。保留所有事件、屏障和 GM 读写。
+
+跨两次运行时，Arm 的 16 个投影摘要均复现。x86 在位置 0、66、67、73、77 的投影
+与上次不同，但全部归一化输出和选择的通道相同。虽然两台机器均标为 EPYC 9V74，
+[此前虚拟机](../compact/evidence/x86_64/runner.txt)可见 AVX512F 和 AVX512_BF16，
+[本次虚拟机](evidence/x86_64/runner.txt)均不可见。特征差异只能说明运行条件不同，
+两次未同时记录投影原语，不能断言差异来自哪段指令。

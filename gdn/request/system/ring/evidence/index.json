@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52491531677",
+  "artifacts": [
+    {
+      "id": 18132207941,
+      "name": "gdn-ring-aarch64",
+      "digest": "sha256:833df4f33006ab5b079de0660d9ab3853abd385d6d125d8c5ca960d2c960b35d",
+      "size_in_bytes": 13328,
+      "sha": "352aa0c26f5ea822add5e2a29a3f870f24e78b6f"
+    },
+    {
+      "id": 18130759543,
+      "name": "gdn-ring-x86_64",
+      "digest": "sha256:4ee5fb2dbb744812ca48c622a5bde34726baabded434fcee5605d599def334ea",
+      "size_in_bytes": 13874,
+      "sha": "352aa0c26f5ea822add5e2a29a3f870f24e78b6f"
+    }
+  ]
+}

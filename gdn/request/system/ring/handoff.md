@@ -88,3 +88,20 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+## 结果
+
+[GitHub 52491531677](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52491531677)
+将固定版 FLA 的五份头文件和 [CPU 事件模型](ring.cc)一起编译。两版使用同一个
+单行 worker、连续预填充 QKV、原始非原地替代递推和特化归一化。
+[Neoverse-N2](evidence/aarch64/ring.json) 与 [Xeon 6975P-C](evidence/x86_64/ring.json)
+各自的 16 次输入、卷积、缓存、投影和反馈一致，未选择的三页未被写入。
+两端反馈首项 1727，最后一项 2428。相对[前一版 CPU 卷积](../README.md)，
+两端的卷积、历史、递推读出和反馈全部复现。x86 运行换机后五次投影摘要有差异。
+
+每个解码步 16 个任务，共核对 32768 个环元素。每步的 SetFlag 和 WaitFlag 均由
+112 次降至 96 次，其中 MTE2→V 各从 48 降至 32 次。当前输入的等待额外放行
+48 个历史槽，15 步少 240 对事件。GM 仍读取 16384 B 输入、65536 B 权重、
+49152 B 历史。读写 DMA 各为 128 和 64 次。计算模型使用未收缩的 FP32 乘加和
+主机 SiLU，不能证明设备舍入、队列并发、事件覆盖或延迟。宏关闭及其他设备路径
+没有单独执行，开启前需复核实际编译产物。

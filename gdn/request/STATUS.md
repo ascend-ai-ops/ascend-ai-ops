@@ -26,10 +26,13 @@
 | [TileLang 系数分组](../history/coeff/README.md) | 在单写版之上整核显式 PIPE_ALL 从 2080 次降至 544 次。其他事件和下游输出不变 | 同一个 1024-token 示例。独立于首块跳过，未验证二者叠加或真实吞吐 |
 | [Triton 末态保留](recurrent/README.md) | 真实非原地递推的预填充状态分配和写入各从 128 MiB 降至 2 MiB，所有 79 个读出同机逐位一致 | 仅供 32 个等量 Q/K/V 头、没有回滚与中间检查点的固定调用，不能计入默认 fla_npu 的收益 |
 | [QKV 视图直达卷积](packed/README.md) | 每层 64 行预填充少 1 MiB 临时分配，少各 1 MiB 逻辑读写，两步状态和投影不变 | 需核实安装的 FLA 可读行距，固定镜像版本偏旧，保持关闭 |
+| [连续 QKV 与直接写满输出](packed/dense/README.md) | 64 行准备时少写 512 KiB，掩码访问从七处变为零。保留连续 QKV，双端验证 262144 个输出 | 与视图方案互斥。仅全量有效、非捕获的确定性写满场景，单独启用 |
+| [FLA 单行卷积等待合并](system/ring/handoff.md) | 默认解码的真实 UPDATE C++ 路径，每步 112 对显式事件降至 96 对，15 步保留全部状态和输出 | 固定的独立 FLA 源码和 Arch22。需核对部署版本、设备队列顺序与目标 SKU |
 | [分组递推直读卷积输出](packed/heads/README.md) | 16 个 Q/K 头和 32 个 V 头。省去递推前另一份 1 MiB 连续化，状态分配及有效写入各从 128 MiB 降到 2 MiB | 只适用不读取中间状态的替代递推。和等头数末态方案互斥 |
 | [分组递推的门控归一化](norm/README.md) | 16 个 Q/K 头与 32 个 V 头。Triton 去掉 10112 字节统计写入，解码 5 个掩码访存点降至 0，双架构各自保留全部投影输出 | 仅推理 out= 分支。TileLang 对照的第 73 号位置出现通道分歧，不能跨实现直接替换 |
 | [TileLang 权重重复](norm/tile/repeat/README.md) | 两条 AscendC Mul 替代一次权重展开与乘法。每个向量任务的 UB 最高使用字节少 8192，全部输出逐位相同 | InitBuffer 预留、GM、显式屏障不变。需核实设备编译后的指令与收益 |
 | [TileLang 倒数压缩](norm/tile/compact/README.md) | 在权重重复基础上，Brcb 每行只展开 8 项，UB 最高使用字节再少 7680，79 行全部输出不变 | 仍预留 196352 字节，设备需核对步长、同步和实际驻留 |
+| [TileLang C++ 模板和缓冲复用](norm/tile/scratch/README.md) | 平方、倒数和分母共用工作区，UB 最高使用字节降至 58304，比最初少 24 KiB | 不变更预留大小与 GM 访存。单独模板补丁，未接入默认插件 |
 | [Triton 广播折叠](norm/fold/README.md) | 原生 MLIR 验证 16/16 反馈相同，未减少栈分配站点 | HFusion 对通用算子有合法性限制，HIVM 已有对应广播内联。否决额外设备补丁 |
 | [两条 DSL 的配对投影](../gemv/README.md) | 省 792 KiB 逻辑访问，仅约 0.85%，每步仍需读取 90 MiB 权重 | 暂不作为租机理由。TileLang 生成代码和 Triton 解释器的舍入证据分开看 |
 | [Arm SIMD 直接替换](../gemv/kunpeng.md) | [oneDNN 分派](../gemv/evidence/dispatch/aarch64/diagnose.json)后激活及下游误差超过 0.001 | 拒绝统一末次舍入。[源码推导的每 640 列舍入](../gemv/acl/README.md)逐位复现当前样本 |
