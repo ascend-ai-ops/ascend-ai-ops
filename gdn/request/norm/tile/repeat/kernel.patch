@@ -1,0 +1,11 @@
+--- a/kernel.py
++++ b/kernel.py
+@@ -48 +48 @@
+-def build(tokens):
++def build(tokens, weight_mul):
+@@ -76 +75,0 @@
+-            weights = T.alloc_ub(tile, "float32")
+@@ -99,2 +98 @@
+-            T.tile.broadcast(weights, w32, axis=0)
+-            T.tile.mul(x32, x32, weights)
++            T._src_code(weight_mul, x32.access_ptr("rw"), w32.access_ptr("r"))
