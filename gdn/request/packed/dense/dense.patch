@@ -1,0 +1,128 @@
+diff --git a/vllm_ascend/attention/gdn.py b/vllm_ascend/attention/gdn.py
+--- a/vllm_ascend/attention/gdn.py
++++ b/vllm_ascend/attention/gdn.py
+@@ -15,6 +15,7 @@
+ # limitations under the License.
+ #
+
++import os
+ from functools import lru_cache, partial, wraps
+ from inspect import signature
+
+@@ -68,6 +69,12 @@
+
+ _PACKED_CONV_WEIGHT_NAME = "ascend_conv1d_weight"
+ _GDN_BA_STREAM: torch.npu.Stream | None = None
++
++# Eager only. Keep the original preparation for profile, capture and padding.
++if os.environ.get("VLLM_ASCEND_GDN_DENSE_PREFILL") == "1":
++    from vllm_ascend.ops.triton.fla import gdn_prepare_dense as _gdn_dense
++else:
++    _gdn_dense = None
+
+
+ def _gdn_ba_stream() -> torch.npu.Stream:
+@@ -641,9 +648,22 @@
+                     and mixed_qkvz.dtype == hidden_states.dtype
+                     and supports_gdn_prepare(mixed_qkvz, ba, qkv_size, local_v_heads, self.head_v_dim)
+                 ):
+-                    mixed_qkv, z, b, a, core_attn_out = fla_fused_gdn_prepare(
+-                        mixed_qkvz, ba, qkv_size, local_v_heads, self.head_v_dim
+-                    )
++                    if (
++                        _gdn_dense is not None
++                        and not torch.compiler.is_compiling()
++                        and not torch.is_grad_enabled()
++                        and pcp_group is None
++                        and _gdn_dense.supports_dense(self, metadata, mixed_qkvz, ba)
++                        and get_pcp_group().world_size == 1
++                        and getattr(get_forward_context().cudagraph_runtime_mode, "name", None) == "NONE"
++                        and not getattr(get_forward_context(), "capturing", False)
++                        and not torch.npu.is_current_stream_capturing()
++                    ):
++                        mixed_qkv, z, b, a, core_attn_out = _gdn_dense.prepare_dense(mixed_qkvz, ba)
++                    else:
++                        mixed_qkv, z, b, a, core_attn_out = fla_fused_gdn_prepare(
++                            mixed_qkvz, ba, qkv_size, local_v_heads, self.head_v_dim
++                        )
+                 else:
+                     mixed_qkv, z = mixed_qkvz.split([qkv_size, z_size], dim=-1)
+                     z = z.reshape(num_tokens, -1, self.head_v_dim)
+diff --git a/vllm_ascend/ops/triton/fla/gdn_prepare_dense.py b/vllm_ascend/ops/triton/fla/gdn_prepare_dense.py
+new file mode 100644
+--- /dev/null
++++ b/vllm_ascend/ops/triton/fla/gdn_prepare_dense.py
+@@ -0,0 +1,73 @@
++# SPDX-License-Identifier: Apache-2.0
++"""Qwen3.5 TP1 eager prefill with fully overwritten core output."""
++
++import torch
++from vllm.triton_utils import tl, triton
++
++
++def _dense_bf16(x, shape):
++    return (
++        x.shape == shape
++        and x.dtype == torch.bfloat16
++        and x.is_contiguous()
++        and x.storage_offset() % 16 == 0
++    )
++
++
++def _matches_inputs(mixed_qkvz, mixed_ba):
++    return (
++        _dense_bf16(mixed_qkvz, (64, 12288))
++        and _dense_bf16(mixed_ba, (64, 64))
++        and mixed_qkvz.device == mixed_ba.device
++    )
++
++
++def supports_dense(layer, metadata, mixed_qkvz, mixed_ba):
++    # Stay out of profiles, padded or mixed batches and checkpoint export.
++    return (
++        metadata is not None
++        and metadata.num_prefills == 1
++        and metadata.num_prefill_tokens == metadata.num_actual_tokens == 64
++        and metadata.num_decodes == metadata.num_decode_tokens == 0
++        and metadata.num_spec_decodes == metadata.num_spec_decode_tokens == 0
++        and getattr(metadata, "checkpoint", None) is None
++        and getattr(metadata, "non_spec_prefill_metadata", None) is not None
++        and metadata.non_spec_query_start_loc is not None
++        and metadata.non_spec_query_start_loc.numel() == 2
++        and not getattr(layer, "_ascend_internal_checkpoint_enabled", False)
++        and layer.tp_size == 1
++        and layer.num_spec == 0
++        and layer.num_k_heads == 16
++        and layer.num_v_heads == 32
++        and layer.head_k_dim == layer.head_v_dim == 128
++        and layer.conv_kernel_size == 4
++        and layer.conv1d.bias is None
++        and _matches_inputs(mixed_qkvz, mixed_ba)
++    )
++
++
++@triton.jit
++def _pack_live(qkv, b, a, mixed_qkvz, mixed_ba):
++    rows = 2 * tl.program_id(0) + tl.arange(0, 2)
++    cols = tl.arange(0, 8192)
++    heads = tl.arange(0, 32)
++    src = rows[:, None] * 12288 + cols[None, :]
++    dst = rows[:, None] * 8192 + cols[None, :]
++    tl.store(qkv + dst, tl.load(mixed_qkvz + src))
++    ba_idx = rows[:, None] * 64 + heads[None, :]
++    out_idx = rows[:, None] * 32 + heads[None, :]
++    tl.store(b + out_idx, tl.load(mixed_ba + ba_idx))
++    tl.store(a + out_idx, tl.load(mixed_ba + ba_idx + 32))
++
++
++def prepare_dense(mixed_qkvz, mixed_ba):
++    if not _matches_inputs(mixed_qkvz, mixed_ba):
++        raise ValueError("Expected dense BF16 QKVZ[64,12288] and BA[64,64]")
++    qkv = mixed_qkvz.new_empty((64, 8192))
++    b = mixed_ba.new_empty((64, 32))
++    a = mixed_ba.new_empty((64, 32))
++    _pack_live[(32,)](qkv, b, a, mixed_qkvz, mixed_ba)
++    z = mixed_qkvz[:, 8192:].reshape(64, 32, 128)
++    # All 64 rows go to forward_oot(out=...). Never use this for a padded graph.
++    core = mixed_qkvz.new_empty((64, 32, 128))
++    return qkv, z, b, a, core
