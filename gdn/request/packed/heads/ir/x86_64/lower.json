@@ -1,0 +1,251 @@
+{
+  "arch": "x86_64",
+  "vllm": "82b186332050086d6d5abc711168eef352d83d9a",
+  "ascend": "5275f4bf77327d27259ec55a613039cce1b95772",
+  "backend": "3.6.0.post3",
+  "target": "Ascend910B2",
+  "upstream_sha256": "0e9da0158383f5c15526e42e752e9b1f2d1c7e3a0d06cfd73bfa070936d1a9e2",
+  "candidate_sha256": "49f95e3bb96ae1c20ac23564d61b3ef97936e642810e9d831080446a6231a7a6",
+  "assumed_cann_version": "9.2.1",
+  "last_stage": "ttadapter",
+  "variants": {
+    "original": {
+      "grid": [
+        1,
+        4,
+        32
+      ],
+      "allocated_bytes": 134217728,
+      "readout_bytes": 524288,
+      "recurrence_layout_copy_bytes": 1048576,
+      "strides": {
+        "q": [
+          131072,
+          2048,
+          128,
+          1
+        ],
+        "k": [
+          131072,
+          2048,
+          128,
+          1
+        ],
+        "v": [
+          262144,
+          4096,
+          128,
+          1
+        ]
+      },
+      "storage_offsets": {
+        "q": 0,
+        "k": 0,
+        "v": 0
+      },
+      "signature": {
+        "q": "*bf16",
+        "k": "*bf16",
+        "v": "*bf16",
+        "g": "*fp32",
+        "beta": "*bf16",
+        "o": "*bf16",
+        "h0": "*fp32",
+        "ht": "*fp32",
+        "cu_seqlens": "constexpr",
+        "ssm_state_indices": "constexpr",
+        "num_accepted_tokens": "constexpr",
+        "scale": "fp32",
+        "N": "i64",
+        "T": "i64",
+        "B": "constexpr",
+        "H": "constexpr",
+        "HV": "constexpr",
+        "K": "constexpr",
+        "V": "constexpr",
+        "BK": "constexpr",
+        "BV": "constexpr",
+        "stride_init_state_token": "constexpr",
+        "stride_final_state_token": "constexpr",
+        "stride_indices_seq": "constexpr",
+        "stride_indices_tok": "constexpr",
+        "USE_INITIAL_STATE": "constexpr",
+        "INPLACE_FINAL_STATE": "constexpr",
+        "IS_BETA_HEADWISE": "constexpr",
+        "USE_QK_L2NORM_IN_KERNEL": "constexpr",
+        "IS_VARLEN": "constexpr",
+        "IS_CONTINUOUS_BATCHING": "constexpr",
+        "IS_SPEC_DECODING": "constexpr",
+        "IS_KDA": "constexpr"
+      },
+      "ttir_stores": [
+        {
+          "kind": "output",
+          "inside_loop": true,
+          "operation": "tt.store %p_o_60, %8, %mask_v : tensor<32x!tt.ptr<bf16>> loc(#loc94)"
+        },
+        {
+          "kind": "state",
+          "inside_loop": true,
+          "operation": "tt.store %p_ht_105, %b_h_95, %mask_h_41 : tensor<32x128x!tt.ptr<f32>> loc(#loc101)"
+        }
+      ],
+      "adapter_stores": [
+        {
+          "kind": "output",
+          "inside_loop": true,
+          "operation": "bufferization.materialize_in_destination %extracted_slice in writable %subview_33 : (tensor<?xbf16>, memref<?xbf16, strided<[1], offset: ?>>) -> ()"
+        },
+        {
+          "kind": "state",
+          "inside_loop": true,
+          "operation": "bufferization.materialize_in_destination %extracted_slice_35 in writable %subview_36 : (tensor<?x?xf32>, memref<?x?xf32, strided<[128, 1], offset: ?>>) -> ()"
+        }
+      ],
+      "vector_steps": [
+        [
+          "load",
+          32,
+          4096
+        ],
+        [
+          "load",
+          128,
+          2048
+        ],
+        [
+          "load",
+          128,
+          2048
+        ],
+        [
+          "store",
+          32,
+          4096
+        ]
+      ],
+      "ttir_sha256": "502e1c7c41f125af43f8ebc2bef0b1af6a4a328593e6a89390773ee298147c16",
+      "adapter_sha256": "e413aa58b76674624ca0fb30182be858b2437f6a627b73f62b4f517e09a60053"
+    },
+    "candidate": {
+      "grid": [
+        1,
+        4,
+        32
+      ],
+      "allocated_bytes": 2097152,
+      "readout_bytes": 524288,
+      "recurrence_layout_copy_bytes": 0,
+      "strides": {
+        "q": [
+          8192,
+          128,
+          8192,
+          1
+        ],
+        "k": [
+          8192,
+          128,
+          8192,
+          1
+        ],
+        "v": [
+          8192,
+          128,
+          8192,
+          1
+        ]
+      },
+      "storage_offsets": {
+        "q": 32,
+        "k": 131104,
+        "v": 262176
+      },
+      "signature": {
+        "q": "*bf16",
+        "k": "*bf16",
+        "v": "*bf16",
+        "g": "*fp32",
+        "beta": "*bf16",
+        "o": "*bf16",
+        "h0": "*fp32",
+        "ht": "*fp32",
+        "cu_seqlens": "constexpr",
+        "ssm_state_indices": "constexpr",
+        "num_accepted_tokens": "constexpr",
+        "scale": "fp32",
+        "N": "i64",
+        "T": "i64",
+        "B": "constexpr",
+        "H": "constexpr",
+        "HV": "constexpr",
+        "K": "constexpr",
+        "V": "constexpr",
+        "BK": "constexpr",
+        "BV": "constexpr",
+        "stride_init_state_token": "constexpr",
+        "stride_final_state_token": "constexpr",
+        "stride_indices_seq": "constexpr",
+        "stride_indices_tok": "constexpr",
+        "USE_INITIAL_STATE": "constexpr",
+        "INPLACE_FINAL_STATE": "constexpr",
+        "IS_BETA_HEADWISE": "constexpr",
+        "USE_QK_L2NORM_IN_KERNEL": "constexpr",
+        "IS_VARLEN": "constexpr",
+        "IS_CONTINUOUS_BATCHING": "constexpr",
+        "IS_SPEC_DECODING": "constexpr",
+        "IS_KDA": "constexpr",
+        "GROUPED_FINAL": "constexpr"
+      },
+      "ttir_stores": [
+        {
+          "kind": "output",
+          "inside_loop": true,
+          "operation": "tt.store %p_o_62, %8, %mask_v : tensor<32x!tt.ptr<bf16>> loc(#loc93)"
+        },
+        {
+          "kind": "state",
+          "inside_loop": false,
+          "operation": "tt.store %p_ht_56, %b_h_52#6, %mask_h_39 : tensor<32x128x!tt.ptr<f32>> loc(#loc104)"
+        }
+      ],
+      "adapter_stores": [
+        {
+          "kind": "output",
+          "inside_loop": true,
+          "operation": "bufferization.materialize_in_destination %extracted_slice_35 in writable %subview_36 : (tensor<?xbf16>, memref<?xbf16, strided<[1], offset: ?>>) -> ()"
+        },
+        {
+          "kind": "state",
+          "inside_loop": false,
+          "operation": "bufferization.materialize_in_destination %extracted_slice in writable %subview_4 : (tensor<?x?xf32>, memref<?x?xf32, strided<[128, 1], offset: ?>>) -> ()"
+        }
+      ],
+      "vector_steps": [
+        [
+          "load",
+          32,
+          128
+        ],
+        [
+          "load",
+          128,
+          128
+        ],
+        [
+          "load",
+          128,
+          128
+        ],
+        [
+          "store",
+          32,
+          4096
+        ]
+      ],
+      "ttir_sha256": "1b547a311f28f5413cf038d0f1b9f0d0765fb8b4b850c8f56b40bfa76a47609c",
+      "adapter_sha256": "46a649e1ca63d7691ce079b2121ce39ed2ae568a53593d59f17f091de67600e7"
+    }
+  },
+  "device_compile": false
+}

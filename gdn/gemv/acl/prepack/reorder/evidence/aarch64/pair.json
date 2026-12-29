@@ -1,0 +1,33 @@
+{
+  "arch": "aarch64",
+  "sources": {
+    "vllm-project/vllm": "82b186332050086d6d5abc711168eef352d83d9a",
+    "uxlfoundation/oneDNN": "9c5be1cc59e368aebf0909e6cf20f981ea61462a",
+    "ARM-software/ComputeLibrary": "007264fa740de5723ebddef16b7bb3657692c088"
+  },
+  "torch": "2.10.0+cpu",
+  "acl": {
+    "version": "v52.6.0",
+    "commit": "007264fa740de5723ebddef16b7bb3657692c088",
+    "version_matches": true,
+    "commit_matches": true
+  },
+  "candidate_flag": "-DVLLM_ARM_BF16_BLOCKED_REORDER=1",
+  "isolated_loads": true,
+  "sha256": {
+    "blocked.patch": "6d33aa1d5222d04b289b9b250bc44bfd08e558f7affdbe8791dee88d4ea7d8d5",
+    "driver.cc": "d6aa5cca6cbb83c8134ee29a5252d15231970bfd548abf2362249d009ddd453b",
+    "probe-driver.o": "2daad84e8777d870a97ce9ff608051f7ed0e0cf316692a3b42ad0db65e44d9a1",
+    "scratch.o": "8012cab6fe02143752df7661f7dd16ffa3f81b5524b7404abec5632a2e95728b",
+    "libdnnl.a": "4942d6277df2b63a5dbbeb34a3829ca70bc3a6fb6b49316163072d8e2accc79d",
+    "libarm_compute.so": "b9bf8e21c07011990d5f14eb0bca66afeedef34286f52b08393b35c20438c0f0",
+    "dnnl_helper.cpp": "f8fe9d9d7dc3b1537aa05ee582ace40b4a0b0b25720b7cb97f8b7a0a0fec0525",
+    "candidate.cpp": "e7c986827ae5126cbd4ecd91b122d5e121927d7d4675ae814956b1dbf4be39a3",
+    "original.o": "67ec7d7ee701de6ec2e21c63022dfa91a2ff2e37dfb451358c64b3ce055a7d54",
+    "liboriginal.so": "a41083bbce349ea5d4f455f90a527997e857ebc96e5d9baaa8761df43f1e5de3",
+    "candidate.o": "b4941248f7c88efede47640e6d94b6df12aedc6a457dafee6a680e225cfcd004",
+    "libcandidate.so": "6885981499e3604ae72b72d635cb701f462e7e6a911e637fa9c365a99510c22f",
+    "ArmBlockedReorder.h": "66de09a97299fded464b04015a0f41ea6ab21461ce70245e6cc5bfce8ee0585f",
+    "build_mixed.py": "a4f3990ed20a5d1002bbe82491767d624abdb62d1be5d7c6d3a86fca4ca2c62e"
+  }
+}

@@ -45,3 +45,21 @@ CPU 生成不调用设备编译器。静态接口依据和回放不能证明目�
 
 继承[Tile-AI MIT 许可](../../../../LICENSE.tilelang)，Copyright (c) Tile-AI。
 Ascend 接口和硬件步长按上述公开源码单独核对。
+
+## 结果
+
+[GitHub 52488695567](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52488695567)
+生成了[预填充](evidence/prefill.cc)和[解码](evidence/decode.cc)两份 A2 核体。
+[Arm](evidence/aarch64/compact.json) 与 [x86](evidence/x86_64/compact.json)
+各自的 323584 项 BF16 输出、投影和反馈全部通过同机逐位比较。
+
+| 79 行合计 | 初版 | 重复权重 | 再压缩倒数 |
+| --- | ---: | ---: | ---: |
+| 每任务 UB 最高使用字节 | 82880 | 74688 | 67008 |
+| 普通 Broadcast 调用 | 316 | 158 | 0 |
+| Brcb 调用 | 0 | 0 | 158 |
+| 相对初版少写的 UB 展开字节 | 0 | 1294336 | 2507776 |
+
+每任务的使用范围比初版少 15872 B。相对权重复用版再减少 1213440 B 的逻辑展开写入。
+仍有 316 次事件设置和 2370 次屏障。权重读取 40448 B，全局读写和
+`InitBuffer` 的 196352 B 预留均未下降。无法由此推断能同时驻留更多任务。

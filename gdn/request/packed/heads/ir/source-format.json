@@ -1,0 +1,28 @@
+{
+  "candidate.mlir": {
+    "raw_sha256": "46a649e1ca63d7691ce079b2121ce39ed2ae568a53593d59f17f091de67600e7",
+    "stored_sha256": "23bd701101f7989bb402b890d429945abbcc266c83e928775307ccab36151f6e",
+    "trailing_spaces_by_line": {
+      "138": " ",
+      "155": " ",
+      "177": " ",
+      "181": " ",
+      "192": " ",
+      "195": " ",
+      "197": " "
+    }
+  },
+  "original.mlir": {
+    "raw_sha256": "e413aa58b76674624ca0fb30182be858b2437f6a627b73f62b4f517e09a60053",
+    "stored_sha256": "5d99f027df2c1ce6d862b2d55efa56038695a006ea97ea2e06b13ffdbd358b03",
+    "trailing_spaces_by_line": {
+      "141": " ",
+      "158": " ",
+      "180": " ",
+      "184": " ",
+      "195": " ",
+      "198": " ",
+      "200": " "
+    }
+  }
+}

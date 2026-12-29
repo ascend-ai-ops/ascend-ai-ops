@@ -47,3 +47,20 @@ Q、K 形状为 `[1,64,16,128]`，V 为 `[1,64,32,128]`。后三维的元素步�
 修改范围为输入寻址、受限前向参数、末态分配和写回。
 [Apache-2.0](../../../LICENSE.vllm) 与原文件所含
 [flash-linear-attention 的 MIT 声明全文](../../recurrent/README.md#许可) 一同保留。
+
+## 结果
+
+[GitHub 52487776024](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52487776024)
+核对了 [Arm](evidence/aarch64/heads.json) 与 [x86](evidence/x86_64/heads.json) 上的
+128 个程序。每端同机逐位通过，预填充和下一步反馈分别为 1991 和 989。
+跨运行复用上一步的归档时，x86 更换机型后只有预填充投影摘要不同。
+消除了进入递推前的 1048576 B 连续化，状态分配和有效写入各从
+134217728 B 降到 2097152 B，读出写入保留 524288 B。
+卷积之前的视图节省另计，二者作用在不同的缓冲。
+
+[GitHub 52487952827](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52487952827)
+在相同调用签名下核对 [TTIR](ir/candidate.ttir) 和
+[910B2 适配器](ir/candidate.mlir)。Q/K 的时间步长从 2048 降到 128，
+V 从 4096 降到 128，输出仍为 4096。状态只在循环之后写一次。
+两端的适配器源码一致，TTIR 分架构归档。[空白还原信息](ir/source-format.json)
+保留原始摘要。更长的 15 步反馈见[组合请求](../../system/README.md)。

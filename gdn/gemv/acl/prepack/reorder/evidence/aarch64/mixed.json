@@ -1,0 +1,462 @@
+{
+  "arch": "aarch64",
+  "cpu": 0,
+  "sizes": [
+    64,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    64
+  ],
+  "checks": {
+    "inputs_match": true,
+    "outputs_match": true,
+    "storage_match": true,
+    "storage_reference": true,
+    "target_matmuls": true,
+    "matmuls_match": true,
+    "original_reorders": true,
+    "candidate_reorders": true
+  },
+  "status": "verified",
+  "reorders": {
+    "original": {
+      "create": 2,
+      "0": 0,
+      "1": 2,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0,
+      "8": 0,
+      "9": 0,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16": 2
+    },
+    "candidate": {
+      "create": 2,
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0,
+      "8": 0,
+      "9": 0,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16": 0
+    }
+  },
+  "timing": {
+    "pairs": [
+      {
+        "original": {
+          "thread_ns": {
+            "prefill": 54293136,
+            "first_decode": 76169680,
+            "steady_decode": 106899848,
+            "return_prefill": 155798240,
+            "total": 393160904
+          },
+          "wall_ns": {
+            "prefill": 54316644,
+            "first_decode": 76178157,
+            "steady_decode": 106916278,
+            "return_prefill": 155819101,
+            "total": 393230180
+          }
+        },
+        "candidate": {
+          "thread_ns": {
+            "prefill": 54377664,
+            "first_decode": 59333888,
+            "steady_decode": 113432960,
+            "return_prefill": 103524240,
+            "total": 330668752
+          },
+          "wall_ns": {
+            "prefill": 54410735,
+            "first_decode": 59341912,
+            "steady_decode": 113425147,
+            "return_prefill": 103518184,
+            "total": 330695978
+          }
+        }
+      },
+      {
+        "candidate": {
+          "thread_ns": {
+            "prefill": 53246888,
+            "first_decode": 59938104,
+            "steady_decode": 116986848,
+            "return_prefill": 102827440,
+            "total": 332999280
+          },
+          "wall_ns": {
+            "prefill": 53359581,
+            "first_decode": 59935877,
+            "steady_decode": 116990014,
+            "return_prefill": 102844905,
+            "total": 333130377
+          }
+        },
+        "original": {
+          "thread_ns": {
+            "prefill": 54691816,
+            "first_decode": 76929752,
+            "steady_decode": 104322000,
+            "return_prefill": 152856448,
+            "total": 388800016
+          },
+          "wall_ns": {
+            "prefill": 54713364,
+            "first_decode": 76927041,
+            "steady_decode": 104315145,
+            "return_prefill": 152846918,
+            "total": 388802468
+          }
+        }
+      },
+      {
+        "original": {
+          "thread_ns": {
+            "prefill": 54017096,
+            "first_decode": 76443152,
+            "steady_decode": 108094048,
+            "return_prefill": 148802080,
+            "total": 387356376
+          },
+          "wall_ns": {
+            "prefill": 54013934,
+            "first_decode": 76440006,
+            "steady_decode": 108086417,
+            "return_prefill": 148909760,
+            "total": 387450117
+          }
+        },
+        "candidate": {
+          "thread_ns": {
+            "prefill": 54754248,
+            "first_decode": 58901952,
+            "steady_decode": 110987312,
+            "return_prefill": 102955272,
+            "total": 327598784
+          },
+          "wall_ns": {
+            "prefill": 54775664,
+            "first_decode": 58899411,
+            "steady_decode": 110979780,
+            "return_prefill": 102960770,
+            "total": 327615625
+          }
+        }
+      },
+      {
+        "candidate": {
+          "thread_ns": {
+            "prefill": 52632720,
+            "first_decode": 58594816,
+            "steady_decode": 109929280,
+            "return_prefill": 102800272,
+            "total": 323957088
+          },
+          "wall_ns": {
+            "prefill": 52642968,
+            "first_decode": 58593133,
+            "steady_decode": 109934515,
+            "return_prefill": 102804699,
+            "total": 323975315
+          }
+        },
+        "original": {
+          "thread_ns": {
+            "prefill": 54855368,
+            "first_decode": 78346424,
+            "steady_decode": 113647376,
+            "return_prefill": 150570064,
+            "total": 397419232
+          },
+          "wall_ns": {
+            "prefill": 54877427,
+            "first_decode": 78343772,
+            "steady_decode": 113652741,
+            "return_prefill": 150562382,
+            "total": 397436322
+          }
+        }
+      },
+      {
+        "original": {
+          "thread_ns": {
+            "prefill": 53497728,
+            "first_decode": 76609856,
+            "steady_decode": 107247696,
+            "return_prefill": 146287616,
+            "total": 383642896
+          },
+          "wall_ns": {
+            "prefill": 53508020,
+            "first_decode": 76607220,
+            "steady_decode": 107240259,
+            "return_prefill": 146280437,
+            "total": 383635936
+          }
+        },
+        "candidate": {
+          "thread_ns": {
+            "prefill": 54884952,
+            "first_decode": 59745784,
+            "steady_decode": 107440032,
+            "return_prefill": 103322112,
+            "total": 325392880
+          },
+          "wall_ns": {
+            "prefill": 54931376,
+            "first_decode": 59754455,
+            "steady_decode": 107432792,
+            "return_prefill": 103315812,
+            "total": 325434435
+          }
+        }
+      },
+      {
+        "candidate": {
+          "thread_ns": {
+            "prefill": 53205584,
+            "first_decode": 59927072,
+            "steady_decode": 110530920,
+            "return_prefill": 103977672,
+            "total": 327641248
+          },
+          "wall_ns": {
+            "prefill": 53203711,
+            "first_decode": 60075845,
+            "steady_decode": 110523895,
+            "return_prefill": 103981973,
+            "total": 327785424
+          }
+        },
+        "original": {
+          "thread_ns": {
+            "prefill": 54352600,
+            "first_decode": 76651944,
+            "steady_decode": 115379016,
+            "return_prefill": 154986200,
+            "total": 401369760
+          },
+          "wall_ns": {
+            "prefill": 54381704,
+            "first_decode": 76649233,
+            "steady_decode": 115399877,
+            "return_prefill": 155002445,
+            "total": 401433259
+          }
+        }
+      },
+      {
+        "original": {
+          "thread_ns": {
+            "prefill": 54859680,
+            "first_decode": 79183256,
+            "steady_decode": 119231096,
+            "return_prefill": 152375176,
+            "total": 405649208
+          },
+          "wall_ns": {
+            "prefill": 54857380,
+            "first_decode": 79180595,
+            "steady_decode": 119366376,
+            "return_prefill": 152366858,
+            "total": 405771209
+          }
+        },
+        "candidate": {
+          "thread_ns": {
+            "prefill": 54846616,
+            "first_decode": 59416336,
+            "steady_decode": 113222976,
+            "return_prefill": 103582784,
+            "total": 331068712
+          },
+          "wall_ns": {
+            "prefill": 54872827,
+            "first_decode": 59429739,
+            "steady_decode": 113232798,
+            "return_prefill": 103577149,
+            "total": 331112513
+          }
+        }
+      },
+      {
+        "candidate": {
+          "thread_ns": {
+            "prefill": 53352232,
+            "first_decode": 59869864,
+            "steady_decode": 113605600,
+            "return_prefill": 104477256,
+            "total": 331304952
+          },
+          "wall_ns": {
+            "prefill": 53349613,
+            "first_decode": 59868745,
+            "steady_decode": 113597417,
+            "return_prefill": 104482871,
+            "total": 331298646
+          }
+        },
+        "original": {
+          "thread_ns": {
+            "prefill": 54759264,
+            "first_decode": 77625280,
+            "steady_decode": 113461848,
+            "return_prefill": 150798560,
+            "total": 396644952
+          },
+          "wall_ns": {
+            "prefill": 54781264,
+            "first_decode": 77621159,
+            "steady_decode": 113580346,
+            "return_prefill": 150791632,
+            "total": 396774401
+          }
+        }
+      },
+      {
+        "original": {
+          "thread_ns": {
+            "prefill": 53737528,
+            "first_decode": 77839128,
+            "steady_decode": 107668456,
+            "return_prefill": 151435856,
+            "total": 390680968
+          },
+          "wall_ns": {
+            "prefill": 53735790,
+            "first_decode": 77845019,
+            "steady_decode": 107673825,
+            "return_prefill": 151450025,
+            "total": 390704659
+          }
+        },
+        "candidate": {
+          "thread_ns": {
+            "prefill": 54764592,
+            "first_decode": 60887656,
+            "steady_decode": 120827408,
+            "return_prefill": 104088984,
+            "total": 340568640
+          },
+          "wall_ns": {
+            "prefill": 54802687,
+            "first_decode": 60884749,
+            "steady_decode": 120830169,
+            "return_prefill": 104083855,
+            "total": 340601460
+          }
+        }
+      }
+    ],
+    "summary": {
+      "thread_ns": {
+        "prefill": {
+          "original": 54352600,
+          "candidate": 54377664,
+          "paired_saved": 13064,
+          "faster_pairs": 5,
+          "paired_pct": 0.023813481959792694
+        },
+        "first_decode": {
+          "original": 76929752,
+          "candidate": 59745784,
+          "paired_saved": 16991648,
+          "faster_pairs": 9,
+          "paired_pct": 22.103010016584026
+        },
+        "steady_decode": {
+          "original": 108094048,
+          "candidate": 113222976,
+          "paired_saved": -192336,
+          "faster_pairs": 3,
+          "paired_pct": -0.17933811836852886
+        },
+        "return_prefill": {
+          "original": 151435856,
+          "candidate": 103524240,
+          "paired_saved": 47769792,
+          "faster_pairs": 9,
+          "paired_pct": 31.725955831432735
+        },
+        "total": {
+          "original": 393160904,
+          "candidate": 330668752,
+          "paired_saved": 62492152,
+          "faster_pairs": 9,
+          "paired_pct": 15.894803212681595
+        }
+      },
+      "wall_ns": {
+        "prefill": {
+          "original": 54381704,
+          "candidate": 54410735,
+          "paired_saved": -15447,
+          "faster_pairs": 4,
+          "paired_pct": -0.028158472023271982
+        },
+        "first_decode": {
+          "original": 76927041,
+          "candidate": 59754455,
+          "paired_saved": 16991164,
+          "faster_pairs": 9,
+          "paired_pct": 22.101145082835227
+        },
+        "steady_decode": {
+          "original": 108086417,
+          "candidate": 113232798,
+          "paired_saved": -192533,
+          "faster_pairs": 3,
+          "paired_pct": -0.17953425494804148
+        },
+        "return_prefill": {
+          "original": 151450025,
+          "candidate": 103518184,
+          "paired_saved": 47757683,
+          "faster_pairs": 9,
+          "paired_pct": 31.719532040878576
+        },
+        "total": {
+          "original": 393230180,
+          "candidate": 330695978,
+          "paired_saved": 62534202,
+          "faster_pairs": 9,
+          "paired_pct": 15.902696481740033
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "arch": "aarch64",
+  "torch": "2.10.0+cpu",
+  "sources": {
+    "vllm-project/vllm": "82b186332050086d6d5abc711168eef352d83d9a",
+    "uxlfoundation/oneDNN": "9c5be1cc59e368aebf0909e6cf20f981ea61462a",
+    "ARM-software/ComputeLibrary": "007264fa740de5723ebddef16b7bb3657692c088"
+  },
+  "acl": {
+    "version": "v52.6.0",
+    "commit": "007264fa740de5723ebddef16b7bb3657692c088",
+    "version_matches": true,
+    "commit_matches": true
+  },
+  "acl_link": "torch wheel shared",
+  "openmp": "libgomp.so.1",
+  "onednn_link": "static",
+  "parallel": 2,
+  "sha256": {
+    "dnnl_helper.cpp": "f8fe9d9d7dc3b1537aa05ee582ace40b4a0b0b25720b7cb97f8b7a0a0fec0525",
+    "dnnl_helper.h": "1c908b7faa8bf23bf9fb95f95b75a5854d6618eb64a980095b78874b37d24262",
+    "libarm_compute.so": "b9bf8e21c07011990d5f14eb0bca66afeedef34286f52b08393b35c20438c0f0",
+    "driver.cc": "cfcfa0fe8b69bce33654ce444030e862cfa703dfd9029b2cb976bf52ceb5187f",
+    "libdnnl.a": "4942d6277df2b63a5dbbeb34a3829ca70bc3a6fb6b49316163072d8e2accc79d",
+    "libprepack.so": "58b192f66fbc39e1fdd2d639dbf7b220920a78d408515ac5294124a3a5058039"
+  }
+}

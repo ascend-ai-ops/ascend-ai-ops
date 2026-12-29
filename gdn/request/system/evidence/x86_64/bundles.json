@@ -1,0 +1,53 @@
+{
+  "arch": "x86_64",
+  "stages": {
+    "host": {
+      "sha256": "a7f602815ad298bef36937967bd42e479db88a53217b46b5b691b70ffa63a26f",
+      "files": {
+        "combined.patch": "dc5cb2c0c9830e42a1c5088e14c17c0af9057e240a53c98a27b7b12e2fb0d99f",
+        "manifest.json": "04eaa7b8f107b1d36498b2c8338e84e7c1dcea59c14e4e5285c28b787c4c1882",
+        "build_host.py": "25ff493e26fb983e1cc8d8cabc45437e8a166b38f87fc11378d0f617181ab886",
+        "native/lengths.cc": "ca3183d039b83fda9d274e4fe52e4f63ac33cb521c4ca519f7bfcaf38f5dd688",
+        "native/graph.cc": "00e921f11e672134f9c5bfd62ad5c09abb99abdb5391dae7bc112587e04b3d1c",
+        "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "README.md": "c13d3d1bf8436894adcbe592b01d5dfe7ec7a2d345a4467bebc529d74ffff307"
+      }
+    },
+    "single": {
+      "sha256": "968e96c7329a81f8446fb57b18d9f69a01bb96b9f6613196a28145da44407e1a",
+      "files": {
+        "combined.patch": "2ee81742d445da1afa8622fe69ae60620ddd230284d6bb692d5cecf538898e8f",
+        "manifest.json": "2e015743c47a60f7bbdb12ce90d1a43b4bc45bfffa04397e48c0b3c405b0ebae",
+        "build_host.py": "25ff493e26fb983e1cc8d8cabc45437e8a166b38f87fc11378d0f617181ab886",
+        "native/lengths.cc": "ca3183d039b83fda9d274e4fe52e4f63ac33cb521c4ca519f7bfcaf38f5dd688",
+        "native/graph.cc": "00e921f11e672134f9c5bfd62ad5c09abb99abdb5391dae7bc112587e04b3d1c",
+        "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "README.md": "c13d3d1bf8436894adcbe592b01d5dfe7ec7a2d345a4467bebc529d74ffff307"
+      }
+    },
+    "norm": {
+      "sha256": "ac66e4116e76e8cd1a7f5a04d3ff1fcb827e3e453fcfb7c7cd1490d95f613fb8",
+      "files": {
+        "combined.patch": "df34f5652978a4d01012cfd1824bc0ef19fee2ea3855d6b314d886f22d5bd4de",
+        "manifest.json": "910a9ffa54de3a0ff1bdfe916ee779c1aff9d5b48e5d12adcb7756d09b2ff7fc",
+        "build_host.py": "25ff493e26fb983e1cc8d8cabc45437e8a166b38f87fc11378d0f617181ab886",
+        "native/lengths.cc": "ca3183d039b83fda9d274e4fe52e4f63ac33cb521c4ca519f7bfcaf38f5dd688",
+        "native/graph.cc": "00e921f11e672134f9c5bfd62ad5c09abb99abdb5391dae7bc112587e04b3d1c",
+        "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "README.md": "c13d3d1bf8436894adcbe592b01d5dfe7ec7a2d345a4467bebc529d74ffff307"
+      }
+    },
+    "view": {
+      "sha256": "74a34ba0a9fbdf1be3cf06bef9ea378fc3ddabd14de1636a83685b36c65ea78f",
+      "files": {
+        "combined.patch": "c150f1a3acf8e35fee1b4ef94da13da2a1a08b275dbd94e6beae4cf95f4c3e63",
+        "manifest.json": "580bd81df93b02bb8966e5d09a2006e14524822d4b4f9687f624c9abdbca6a21",
+        "build_host.py": "25ff493e26fb983e1cc8d8cabc45437e8a166b38f87fc11378d0f617181ab886",
+        "native/lengths.cc": "ca3183d039b83fda9d274e4fe52e4f63ac33cb521c4ca519f7bfcaf38f5dd688",
+        "native/graph.cc": "00e921f11e672134f9c5bfd62ad5c09abb99abdb5391dae7bc112587e04b3d1c",
+        "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "README.md": "c13d3d1bf8436894adcbe592b01d5dfe7ec7a2d345a4467bebc529d74ffff307"
+      }
+    }
+  }
+}
