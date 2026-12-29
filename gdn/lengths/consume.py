@@ -124,7 +124,7 @@ def exercise(obj, native):
             pool.num_computed_tokens_np[rows] = lengths
             pool.num_computed_tokens.gpu.copy_(torch.from_numpy(pool.num_computed_tokens_np))
             pool.last_sampled_tokens.add_(3)
-    obj.input_buffers.seq_lens_np.fill_(-1)
+    obj.input_buffers.seq_lens_np.fill(-1)
     for actual, expected, upper, frozen in snapshots:
         assert np.array_equal(actual, expected) and np.array_equal(upper, frozen)
     return receipts
