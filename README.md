@@ -12,9 +12,9 @@
 
 </div>
 
-**[一笔订单的三类交付与复算](docs/operator-entry.md)**　[GitHub CPU 合成订单 52459599721-1](examples/order-52459599721/verified.json) 通过独立审核。8/8 条保护告警、964/964 条普通命令按时。第 4 步使用 Agent Lightning 管理的 384 条轨迹，Ray-Ascend 完成更新。收件端加载原件，Linux 客体完成表格任务并回收。
+**[值班交接单 · 运营商自用、企业应用、租赁算力](docs/duty-handoff.md)**　保留原服务，第 1 代 `repair` 继续停发，客户关单与结算挂起。按角色查看只读核实事项、所缺现场材料和停止条件。
 
-保留原服务，平台与计量负责人只读核查原单就绪至复制开始的等待。[离线模型提案](docs/operator-entry.md#给值班长的离线复核意见)待人审。客户关单挂起，未授权生产变更或发布。[历史快照](observability/README.md#单订单交付历史快照) · [现场接入条件](docs/operator-scope.md) · [验收索引](VALIDATION.md#单订单验收索引)
+[GitHub CPU 合成订单 52459599721-1](docs/operator-entry.md) 的 8 条保护告警、964 条普通命令均按时交付。[历史监控交接 52468640903-1](observability/README.md#单笔值班交接与独立复查)通过，Grafana 后台 16 个面板共 65 条业务读数相符。浏览器渲染、现场接入与客户签收仍待验证。[验收索引](VALIDATION.md#单订单验收索引)
 
 **[推理性能前沿与运营商容量决策](docs/inference-frontier.md)**　·　[八页 PDF](docs/inference-frontier.pdf)　·　[离线容量计算器](https://github.com/ascend-ai-ops/ascend-ai-ops/raw/refs/heads/codex/platform/docs/inference-frontier.html)
 
@@ -41,7 +41,7 @@
 
 [跨仓实验](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/outage.yml) · [早期双容器观测](examples/peer-candidate.json) · [总控回归](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/contract.yml)
 
-合成订单只验证了进程内轨迹管理。完整外部训练后端、昇腾实机性能和客户现场仍待验证。
+[末步训练](docs/operator-entry.md#第-4-步的-cpu-轨迹交接)由 Agent Lightning 管理进程内轨迹，Ray-Ascend 执行更新，独立收件端加载第 5 版。完整外部训练后端、昇腾实机性能和客户现场仍待验证。
 
 <!-- repository-map -->
 ## 全部仓库

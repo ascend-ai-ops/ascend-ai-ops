@@ -2,7 +2,35 @@
 
 ## 单订单交付历史快照
 
-窗口采集结束后，值班员从仓根读取[已核验的合成订单](../docs/operator-entry.md#按原版本复算-52459599721)。默认示例用 `52459599721-1`。如需查看 [52450972517-1](../docs/operator-entry.md#按原版本复算-52450972517)，只将来源目录换为 `examples/order-52450972517`。同一目录一次只发布一张历史快照。接入已有节点时，第一行改用已获准、可写的专用 textfile 目录。
+**[值班交接单](../docs/duty-handoff.md)**　[历史监控交接 52468640903-1](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52468640903) 已通过。只核对[合成订单 52459599721-1](../docs/operator-entry.md#订单-52459599721-的三类交付)，未重训或新增计费。查询时间只代表后台取数时刻。未验浏览器渲染、现场监控或客户签收。
+
+### 单笔值班交接与独立复查
+
+[作业 162314698962](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52468640903/job/162314698962) 使用[提交 95849dc](https://github.com/ascend-ai-ops/ascend-ai-ops/commit/95849dcfa387ff38c2e9c7ee042d09c62c7ca554) 的[手动工作流](../.github/workflows/order-history.yml)。以下是该次实测的交接顺序。
+
+1. [入口](../order_history.py)按[清单](../examples/order-52459599721/verified.json)核对四份原件，由 `5e70cd3` 的 `verify` 复算一次。同一结果交给[意见核对](../examples/opinion-52459599721.json)与 textfile 生成。
+2. [隔离服务](order-history.sh)仅用回环地址。node_exporter 1.9.1 按写入者 UID/GID 只读挂载专目录（目录 `0700`，文件 `0640`）。[Prometheus 3.5.0](order-history.yml) 抓取唯一目标 `archive-52459599721-1`，`up=1`、`node_textfile_scrape_error=0`。66 条快照序列含 1 条数量声明。
+3. [查询程序](order_history_live.py)从 Grafana 12.1.0 回读导入的[看板](order-history.json)，经 `ops-prom` 代理按同一时间执行 16 条面板查询。65 条业务读数的来源、标签、数值与 Prometheus 及本单固定事实一致。
+
+**制品归属**　总控已独立核验 ZIP、JSON 与复算结果。[来源清单](../examples/handoff-52468640903/verified.json)记录制品 `duty-52459599721-1`（ID `18121578645`）的 ZIP 摘要及文件摘要。制品只保留 1 天，仓内单独保存 [7,796 字节的原始 JSON](../examples/handoff-52468640903/order-history.json)。在仓根核对文件即可，无需切换版本、重跑原单或启动服务。
+
+```sh
+shasum -a 256 examples/handoff-52468640903/order-history.json
+```
+
+文件 SHA-256 应为 `b9e8107c182e56dc4a64347b99cf537d45618325d317e50319d16228cf89062a`。与 Actions 摘要核对后，按以下字段追溯。
+
+| 归档字段 | 如何解读 |
+| --- | --- |
+| `handoff_run`、`handoff_revision` | 历史交接的运行与提交。原单版本和清单摘要另见 `review.binding`，四份原件摘要见 `original_sha256`。 |
+| `opinion_file_sha256`、`review.opinion_sha256` | 分别核对意见文件原字节和规范化 JSON，均不认证作者。 |
+| `monitoring.scrape.readings_sha256` | 直接读取 Prometheus 后计算。按 `monitoring.panels` 的指标名映射到读数，按键排序、紧凑 JSON 编码后可核对同一摘要。第 3 面板的动作、责任域属于同一条只读序列。 |
+| `review.closeout`、`provider_due` | 第 12 面板中接收方、外部账单均为 `-1`（未知），提供方待核。三类应付额均为 `null`。缺项、重复、串单或读数不符均拒收。 |
+
+<details>
+<summary>单独生成历史快照的技术说明</summary>
+
+默认来源为 `52459599721-1`。早期 [52450972517-1](../docs/operator-entry.md#按原版本复算-52450972517) 使用 `examples/order-52450972517`，仅有 54 条序列，未采集轨迹。完整旧快照的轨迹面板显示“未采集”（`-2`）。本次后台交接仅覆盖新单。历史快照不可跨抓取累加。
 
 ```sh
 TEXTFILE_DIR=$(mktemp -d)
@@ -16,30 +44,7 @@ python3 -B operator_entry.py snapshot examples/order-52459599721 "$TEXTFILE_DIR"
 
 面板即时查询要求唯一的 `ascend_ops_order_history_verified_series`、同一目标的序列数与快照声明相符、`up=1` 且 `node_textfile_scrape_error=0`。撤下文件在下次抓取反映，缺失或不完整时显示未知（`-1`），数据源错误须另查。采集时间不代表现场时钟。
 
-- 值班员分看原服务、整单、取件、模型加载、工具返回、关机和宿主回收。各值都是单笔快照，禁止跨抓取累加。备用属于告警，决定后命令属于普通总数。训练尝试含无效开销，只有入账步计入进度。
-- 训练负责人查看末步的四个轨迹面板。新单消费 384 条轨迹、1,152 个事件，核对 768 个 token。采样 logits 复算最大误差约 `2.85e-7`，更新时执行者报告误差 0。交换用时 0.152560856 秒。奖励 252 已含在有效总额 924 内，新增训练计费 0 单位。来源步 3、输入版本 4、计费步 4 和收件加载版本 5 由原始摘要和加载事件关联。
-- 平台与计量负责人按 `review_task` 只读复核 `trace_usage_writer_exit_and_wait`。新单就绪至开始复制为 2.156038858 秒，宿主核账为 0.011563346 秒。两段分开核算，原因未明。
-- 业务与接收方核对未决工具单和客户回执。关单挂起，外部账单未知。标签限固定类别、复核动作和责任域。看板不发放权限，不证明现场接入、客户达标或模型提升。
-
-新单导出 66 条序列，对应 16 个面板。旧单保留原 54 条，不生成轨迹指标。只有完整快照缺少该类采集时，新增面板才显示“未采集”（查询值 `-2`），不能据此认定零成本或已验证。离线核对限于原版复算、快照与模板字段，尚未验收在线抓取、PromQL 执行和渲染。
-
-### 单笔值班交接与独立复查
-
-[专用工作流](../.github/workflows/order-history.yml)仅供公开总控仓 `codex/platform` 手动触发。首次执行限 6 分钟，无订单参数。它不调用旧演练。待审核后单独决定是否运行。当前尚无服务实测结果。
-
-1. [入口](../order_history.py)锁定清单、已发布的[意见](../examples/opinion-52459599721.json)与看板文件。取完整 Git 历史，原版仅核验一次。用同一份结果核对意见并生成唯一的 textfile，写完才挂载。
-2. [隔离服务](order-history.sh)在无外网的共享网络命名空间使用回环地址，不发布端口。node_exporter 1.9.1 按写入者的 UID/GID 只读挂载专目录（目录 `0700`，文件 `0640`），只开启 textfile 采集器。[Prometheus 3.5.0](order-history.yml)只保留快照和采集错误标志，自动产生的 `up` 用于核对目标。结束时移除容器、匿名卷和临时目录。
-3. [查询程序](order_history_live.py)从 Prometheus 读取一次完整快照，再从 Grafana 12.1.0 取回看板。使用回读的 16 条即时表达式，经 `ops-prom` 数据源代理按同一时间查询。逐条比对目标、指标、标签与数值，并用原单固定事实复核。查询时刻只标识本次后台取数。
-
-交接成功后，在该次 Actions 运行下载 `duty-52459599721-1`（保留 1 天）。将证据文件解压到仓外，使用**交接运行对应提交**的仓根执行下列命令。此步骤只读归档，既不重复调用原版入口，也不启动监控服务。
-
-```sh
-python3 -B order_history.py check < /path/to/order-history.json
-```
-
-将输出的交接运行号和文件 SHA-256 与 Actions 页面及摘要独立核对。内容相符本身不认证运行来源。按 `review.binding` 查原运行、提交、清单、目标、策略和任务证据，按 `original_sha256` 查四份原件。`opinion_file_sha256` 核对原文件，`review.opinion_sha256` 核对规范化 JSON。两者均不证明作者身份。
-
-`monitoring.scrape.readings_sha256` 在直接读取 Prometheus 后计算。用 `monitoring.panels` 的指标名和读数构成同一映射，按键排序、紧凑 JSON 编码后复核摘要。第 3 面板的动作、责任域属于同一条只读序列。第 12 面板接收方和外部账单为 `-1`，提供方待核，三类应付额均为 `null`。其他缺失、重复、串单或值不符均拒收。[值班判断与操作限制](../docs/operator-entry.md#值班长如何复核历史交接)不随查询刷新而改变。
+</details>
 
 ## 共享 CPU 下的候选复核
 

@@ -2,7 +2,9 @@
 
 ## 单订单验收索引
 
-先看[三类业务交付与原版复算](docs/operator-entry.md)。结论只对当次提交、运行和尝试有效。两笔业务拒收应复算一致、输出 `lab_accepted=false` 并非零退出。未生成原单的中断不计入业务验收。不同宿主和窗口不能直接比较提速。
+**[值班交接单](docs/duty-handoff.md)**　[历史交接 52468640903-1](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52468640903) 在 `95849dc` 通过，仅复用订单 `52459599721-1`。单来源 66 条序列，Grafana 后台 16 个面板的 65 条业务读数相符。未新增订单或计费，未验浏览器渲染、现场监控和客户签收。[归档原件](examples/handoff-52468640903/order-history.json) · [作业与制品摘要](examples/handoff-52468640903/verified.json) · [核对方法](observability/README.md#单笔值班交接与独立复查)
+
+[原版复算](docs/operator-entry.md)只对当次提交、运行和尝试有效。两笔业务拒收应复算一致、输出 `lab_accepted=false` 并非零退出。缺原单的中断不计入业务验收。不同宿主和窗口不能直接比较提速。
 
 | GitHub CPU 订单 | 版本与结论 | 证据范围 |
 | --- | --- | --- |
