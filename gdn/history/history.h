@@ -1,4 +1,4 @@
-// CPU model for the two generated TileLang A2 chunk_h kernels only.
+// CPU model for the generated TileLang A2 chunk_h kernels only.
 // Tile-AI example and generated source are covered by ../LICENSE.tilelang.
 // One AIC and two AIV workers per head. Local operations are synchronous.
 // Each cross-core set/wait rendezvous is stronger than a device notification.
@@ -65,11 +65,13 @@ struct Team {
     void** gm;
     int head;
     bool candidate;
+    bool zero_first;
     std::mutex lock;
     std::condition_variable ready;
     int completed = 0, arrived = 0;
     bool failed = false;
     uint64_t bytes[3][4]{};
+    uint64_t w_reads = 0, products = 0, ws1_bytes[3]{};
 
     void cancel(const char* reason) {
         std::lock_guard guard(lock);
@@ -115,7 +117,10 @@ struct Core {
         }
         switch (event % 4) {
         case 0: return bit(U) | (i == 0 ? bit(K) | bit(G) : 0);
-        case 1: return bit(WS1) | bit(V) | bit(WS2);
+        case 1:
+            if (event == 1 && team.zero_first)
+                return bit(U) | bit(G) | bit(K) | bit(V) | bit(WS2);
+            return bit(WS1) | bit(V) | bit(WS2);
         case 2: return i + 1 < chunks ? bit(K) | bit(G) : 0;
         default: return bit(WS4) | (i + 1 == chunks ? 0 :
                          bit(S) | (team.candidate ? 0 : bit(WS3)));
@@ -140,6 +145,8 @@ struct Core {
                 offset == gm.offset && gm.data == static_cast<std::byte*>(team.gm[s]) + offset * sizeof(T),
                 "incorrect GM span for head, chunk or vector worker");
         seen |= bit(s);
+        if (s == W) team.w_reads += count * sizeof(T);
+        if (s == WS1) team.ws1_bytes[worker] += count * sizeof(T);
         if (s == WS3 || s == S || s == FS) {
             const int metric = !write ? 3 : s == WS3 ? 0 : s == S ? 1 : 2;
             team.bytes[worker][metric] += count * sizeof(T);
@@ -285,6 +292,7 @@ void gemm_v0(View<In> a, View<In> b, View<Out> dst,
     static_assert(std::is_same_v<In, half> && std::is_same_v<Out, float>);
     require(core->matrix() && init && k == K && a.size == M*K && b.size == K*N &&
             dst.size == M*N && core->event % 4 == (TA ? 2 : 0), "unexpected GEMM");
+    if (!TA) ++core->team.products;
     std::array<float, K*N> rhs;
     for (int i = 0; i < K*N; ++i) rhs[i] = float(b.GetValue(i));
     for (int row = 0; row < M; ++row) {
@@ -301,6 +309,7 @@ void gemm_v0(View<In> a, View<In> b, View<Out> dst,
 namespace history {
 inline void run_worker(Team& team, int worker) {
     Core local{team, worker};
+    local.event = int(team.zero_first);
     core = &local;
     try {
         auto gm = team.gm;
@@ -318,14 +327,15 @@ inline void run_worker(Team& team, int worker) {
 // Call with the 11 contiguous, distinct tensors from opt_gdn_full.py.
 // Return byte counts for WS3/S/FS stores and state loads, then the number
 // of completed (head, chunk, flag) rendezvous, not individual flag calls.
+// The final three counters report W reads, WS1 read+write bytes and W*S GEMMs.
 extern "C" int replay(void* k, void* w, void* u, void* g, void* ws1, void* ws2,
                       void* ws3, void* ws4, void* s, void* v, void* fs,
                       int candidate, uint64_t* metrics) {
     using namespace history;
     try {
         void* gm[slots] = {k, w, u, g, ws1, ws2, ws3, ws4, s, v, fs};
-        require(metrics && (candidate == 0 || candidate == 1), "invalid replay arguments");
-        for (int i = 0; i < 5; ++i) metrics[i] = 0;
+        require(metrics && candidate >= 0 && candidate <= 2, "invalid replay arguments");
+        for (int i = 0; i < 8; ++i) metrics[i] = 0;
         for (int i = 0; i < slots; ++i) {
             require(gm[i], "null GM slot");
             for (int j = 0; j < i; ++j) {
@@ -336,7 +346,8 @@ extern "C" int replay(void* k, void* w, void* u, void* g, void* ws1, void* ws2,
             }
         }
         for (int h = 0; h < heads; ++h) {
-            Team team{gm, h, bool(candidate)};
+            Team team{gm, h, bool(candidate), candidate == 2};
+            team.completed = int(team.zero_first); // no epoch 0 rendezvous in this mode
             std::array<std::jthread, 3> workers;
             try {
                 for (int i = 0; i < 3; ++i)
@@ -349,7 +360,10 @@ extern "C" int replay(void* k, void* w, void* u, void* g, void* ws1, void* ws2,
             if (team.failed || team.completed != 4*chunks) return 1;
             for (const auto& counts : team.bytes)
                 for (int i = 0; i < 4; ++i) metrics[i] += counts[i];
-            metrics[4] += team.completed;
+            metrics[4] += team.completed - int(team.zero_first);
+            metrics[5] += team.w_reads;
+            for (auto n : team.ws1_bytes) metrics[6] += n;
+            metrics[7] += team.products;
         }
         return 0;
     } catch (const std::exception& e) {

@@ -14,7 +14,8 @@ import torch
 HERE = Path(__file__).resolve().parent
 GENERATED = HERE / "generated"
 ARCH = platform.machine()
-COUNTERS = ("scratch_write_bytes", "history_write_bytes", "final_write_bytes", "state_read_bytes", "events")
+COUNTERS = ("scratch_write_bytes", "history_write_bytes", "final_write_bytes", "state_read_bytes", "events",
+            "w_read_bytes", "ws1_read_write_bytes", "ws_products")
 
 
 def digest(data):
@@ -41,8 +42,8 @@ def reference(item, part, sha):
     return env[name]
 
 
-def compile_kernel(tmp, item, name):
-    code = (GENERATED / (name + ".cc")).read_text()
+def compile_kernel(tmp, item, name, folder=GENERATED):
+    code = (folder / (name + ".cc")).read_text()
     assert digest(code.encode()) == item["sha256"] and item["ratio_1_2"] and item["launch"] == "2"
     kernel = code[code.index('extern "C" __global__'):code.index("void main_kernel_tiling()")]
     src = tmp / (name + ".cpp")
@@ -91,9 +92,9 @@ def main(output):
             v, fs = torch.full_like(v_ref, torch.nan), torch.full_like(fs_ref, torch.nan)
             args = (k, w, u, g, *work, s, v, fs)
             assert all(t.is_contiguous() and t.device.type == "cpu" for t in args)
-            metrics = (ct.c_uint64 * 5)()
+            metrics = (ct.c_uint64 * len(COUNTERS))()
             assert call(*(t.data_ptr() for t in args), index, metrics) == 0
-            assert list(metrics) == [0 if index else 458752, 458752, 65536, 524288, 64]
+            assert list(metrics) == [0 if index else 458752, 458752, 65536, 524288, 64, 524288, 1048576, 16]
             if index:
                 assert work[2].count_nonzero() == 0
             else:

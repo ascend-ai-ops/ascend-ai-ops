@@ -1,0 +1,239 @@
+{
+  "arch": "x86_64",
+  "baseline": "lengths",
+  "candidate": "lengths+graph",
+  "original": {
+    "receipts": [
+      {
+        "phase": "PrefillNoCache",
+        "rows": [
+          19,
+          3
+        ],
+        "native": true,
+        "snapshot": [
+          64,
+          17,
+          0
+        ],
+        "computed": [
+          0,
+          0
+        ],
+        "output_sha256": "3033a29ac90860f56e690ced0fa2ae8d42e214d38b3ecd9225be4ba6a19586ba"
+      },
+      {
+        "phase": "DecodeOnly",
+        "rows": [
+          3,
+          19
+        ],
+        "native": true,
+        "snapshot": [
+          18,
+          65,
+          0,
+          0
+        ],
+        "computed": [
+          17,
+          64
+        ],
+        "output_sha256": "e44c5658eaa9863bf95c6d69f0e0c586e52d9acff7c476b0ec46c1ad85aee481"
+      },
+      {
+        "phase": "DecodeOnly",
+        "rows": [
+          19,
+          3
+        ],
+        "native": false,
+        "snapshot": [
+          66,
+          19,
+          0,
+          0
+        ],
+        "computed": [
+          65,
+          18
+        ],
+        "output_sha256": "a3f29caa456fb24d5bf83b46bb4b1587b4d05958f3daa425fda288e3e90caf8f"
+      }
+    ],
+    "full_buffers": [
+      "c36fda57325ad377721b760b6779cc59ee6a955d0b22346d3de3bcaa1289bff3",
+      "eb5507d52aba206ca99cb337ec598d38a46e2c052c1f47d9882e1a7aaca0eb88",
+      "eb5507d52aba206ca99cb337ec598d38a46e2c052c1f47d9882e1a7aaca0eb88",
+      "eb5507d52aba206ca99cb337ec598d38a46e2c052c1f47d9882e1a7aaca0eb88"
+    ],
+    "native_calls": 0,
+    "prompt_tail_input": 1887
+  },
+  "optimized": {
+    "receipts": [
+      {
+        "phase": "PrefillNoCache",
+        "rows": [
+          19,
+          3
+        ],
+        "native": true,
+        "snapshot": [
+          64,
+          17,
+          0
+        ],
+        "computed": [
+          0,
+          0
+        ],
+        "output_sha256": "3033a29ac90860f56e690ced0fa2ae8d42e214d38b3ecd9225be4ba6a19586ba"
+      },
+      {
+        "phase": "DecodeOnly",
+        "rows": [
+          3,
+          19
+        ],
+        "native": true,
+        "snapshot": [
+          18,
+          65,
+          0,
+          0
+        ],
+        "computed": [
+          17,
+          64
+        ],
+        "output_sha256": "e44c5658eaa9863bf95c6d69f0e0c586e52d9acff7c476b0ec46c1ad85aee481"
+      },
+      {
+        "phase": "DecodeOnly",
+        "rows": [
+          19,
+          3
+        ],
+        "native": false,
+        "snapshot": [
+          66,
+          19,
+          0,
+          0
+        ],
+        "computed": [
+          65,
+          18
+        ],
+        "output_sha256": "a3f29caa456fb24d5bf83b46bb4b1587b4d05958f3daa425fda288e3e90caf8f"
+      }
+    ],
+    "full_buffers": [
+      "c36fda57325ad377721b760b6779cc59ee6a955d0b22346d3de3bcaa1289bff3",
+      "eb5507d52aba206ca99cb337ec598d38a46e2c052c1f47d9882e1a7aaca0eb88",
+      "eb5507d52aba206ca99cb337ec598d38a46e2c052c1f47d9882e1a7aaca0eb88",
+      "eb5507d52aba206ca99cb337ec598d38a46e2c052c1f47d9882e1a7aaca0eb88"
+    ],
+    "native_calls": 1,
+    "prompt_tail_input": 1887
+  },
+  "timing": {
+    "scope": "host prepare_inputs_impl, 2 decode rows padded to 4, no device launches",
+    "clock": "thread_time_ns",
+    "calls_per_sample": 400,
+    "pairs": [
+      {
+        "original": 123913.94,
+        "candidate": 90956.41
+      },
+      {
+        "candidate": 84835.79,
+        "original": 122209.3825
+      },
+      {
+        "original": 121778.8075,
+        "candidate": 85787.3625
+      },
+      {
+        "candidate": 86002.1925,
+        "original": 122262.4825
+      },
+      {
+        "original": 121211.745,
+        "candidate": 85380.6825
+      },
+      {
+        "candidate": 85259.63,
+        "original": 122888.375
+      },
+      {
+        "original": 128420.45,
+        "candidate": 86068.615
+      },
+      {
+        "candidate": 85818.5725,
+        "original": 121940.205
+      },
+      {
+        "original": 122385.735,
+        "candidate": 85202.6725
+      },
+      {
+        "candidate": 84270.585,
+        "original": 121258.71
+      },
+      {
+        "original": 121335.7275,
+        "candidate": 85189.45
+      },
+      {
+        "candidate": 85540.805,
+        "original": 122013.9925
+      },
+      {
+        "original": 121376.38,
+        "candidate": 94674.3
+      },
+      {
+        "candidate": 85163.8475,
+        "original": 121403.7
+      },
+      {
+        "original": 120863.7725,
+        "candidate": 85849.255
+      },
+      {
+        "candidate": 85511.1225,
+        "original": 121726.7825
+      },
+      {
+        "original": 120803.81,
+        "candidate": 85543.985
+      },
+      {
+        "candidate": 85452.865,
+        "original": 122352.775
+      },
+      {
+        "original": 121362.45,
+        "candidate": 85710.2475
+      },
+      {
+        "candidate": 84808.74,
+        "original": 121425.395
+      },
+      {
+        "original": 121811.94,
+        "candidate": 85221.26
+      }
+    ],
+    "saved_ns": 36239.85249999999,
+    "faster_pairs": 21,
+    "paired_percent": 29.79030022299079,
+    "median_ns": {
+      "original": 121778.8075,
+      "candidate": 85511.1225
+    }
+  }
+}
