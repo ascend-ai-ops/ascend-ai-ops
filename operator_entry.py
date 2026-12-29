@@ -97,6 +97,7 @@ def review_order(revision, run):
     report["lanes"] = review_lanes(order, report)
     report["sha256"] = {k: sha256(v).hexdigest() for k, v in inputs.items()}
     assessment = assess(site, order, report, report["sha256"], evidence)
+    report["execution"] = assessment["dispatch"]["execution"]
     resources = assessment["resources"]
     training = resources["training_review"]
     usage = report["inference"]
@@ -105,7 +106,7 @@ def review_order(revision, run):
     # Frozen receipts keep their original alarm-only flag. New orders require both deadlines.
     report["lab_accepted"] = report["lab_accepted"] and report["lanes"]["ordinary_late"] == 0 and matched
     receipt = encode(report)
-    result = dict(schema="operator-decision-v1", order=report["order"], run=run, revision=revision,
+    result = dict(schema="operator-decision-v2", order=report["order"], run=run, revision=revision,
                   receipt_sha256=sha256(receipt).hexdigest(), lab_accepted=report["lab_accepted"],
                   protected_in_budget=report["late"] == 0, ordinary_on_time=usage["on_time_commands"],
                   commands=usage["commands"], metering_matched=matched,
@@ -143,8 +144,11 @@ def write_review(revision, run, summary):
         print(f"\n接替续训从第 {result['verified_direct_step']} 步开始，第 {result['rollback_step']} 步回退，"
               f"合成对账 {training['status']}，净计 {training['net_units']} 步。"
               f"租约已归还，客户关单 {result['business_closeout']['decision']}，外部账单未核实。", file=f)
-        print(f"\n候选形成后，原服务新到命令按时 {dispatch['on_time']}/{dispatch['commands']}，"
-              f"连续交付 {dispatch['retained_service']}。", file=f)
+        execution = dispatch["execution"]
+        print(f"\n第 {dispatch['epoch']} 代在线决定 `{execution['action']}` 已由原 actor "
+              f"{execution['actor']} 执行。生效后新到批次 {execution['batches']}，"
+              f"按时 {execution['on_time']}/{execution['commands']} 条。"
+              f"决定 SHA-256 `{execution['decision_sha256']}`。", file=f)
         print(f"\n下一步 `{dispatch['next_action']}`，保留原服务。逻辑 CPU 空闲 {dispatch['free']}，"
               f"保底 {dispatch['protected_cpu_slots']}，可评审 {dispatch['reviewable_slots']}，"
               f"专项 {result['engine_trial']}，分配 {dispatch['trial_slots']} 槽。"
@@ -163,9 +167,10 @@ def verify(revision, run):
     report, _, outputs = review_order(revision, run)
     for name, expected in outputs.items():
         require(Path(name + ".json").read_bytes() == expected, name + " differs from recomputation")
-    require(report["lab_accepted"], "deadline or metering failure")
-    print(json.dumps(dict(run=run, revision=revision, recomputed=True, live_authority=False,
+    print(json.dumps(dict(run=run, revision=revision, recomputed=True, lab_accepted=report["lab_accepted"],
+                          live_authority=False,
                           sha256={k: sha256(v).hexdigest() for k, v in outputs.items()})))
+    require(report["lab_accepted"], "recomputed rejection: deadline or metering failure")
 
 
 def verified(run, *, closeout_evidence=None):

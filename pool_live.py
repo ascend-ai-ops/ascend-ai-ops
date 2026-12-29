@@ -57,6 +57,8 @@ class Service:
         self.completion_lock = Lock()
         self.token_calls = []
         self.guarded_calls = []
+        self.route = None
+        self.effective_ns = None
         self.pending = None
         self.model.generate(self.examples,greedy=True)
 
@@ -71,12 +73,39 @@ class Service:
         correct = int(score(rows,self.model.generate(rows,greedy=True)).sum())
         return self.identity,begin,clock(),correct
 
-    def next_token(self, seq, part):
+    def install_route(self, decision):
+        from inference_receipt import digest
+        if (not SPLIT or not self.dispatch or decision["scope"] != self.dispatch.scope
+                or decision["actor"] != self.identity or decision["revision"] != os.environ["GITHUB_SHA"]
+                or decision["action"] != "retain_existing_service" or decision["additional_slots"] != 0
+                or decision["deployment"] != "hold" or self.route is not None):
+            raise PermissionError("unbound service decision")
+        with self.completion_lock:
+            self.route = dict(actor=self.identity, decision_sha256=digest(decision),
+                              installed_ns=clock(), completed=self.count)
+            return self.route
+
+    def next_token(self, seq, part, ticket=None):
         import torch
         from cpu_sequence import fingerprint
         start = clock()
         if seq != self.count or part not in (0,1):
             raise ValueError("request sequence mismatch")
+        if ticket is None:
+            if self.effective_ns is not None:
+                raise PermissionError("missing active dispatch")
+        else:
+            from inference_receipt import digest
+            key, effective, batch, due, selected = ticket
+            if (not self.route or key != self.route["decision_sha256"] or batch != seq
+                    or self.effective_ns not in (None, effective)
+                    or not self.route["installed_ns"] < effective < due <= selected <= start):
+                raise PermissionError("invalid routed request")
+            self.effective_ns = effective
+        if part == 0:
+            self.batch_ticket = ticket
+        elif self.batch_ticket != ticket:
+            raise ValueError("route changed within request")
         if not hasattr(self, "model_id"):
             self.model_id = fingerprint(self.model)
         rows = self.examples[seq%8*4:seq%8*4+4]
@@ -95,16 +124,22 @@ class Service:
             if part:
                 self.count += 1
             ready = clock()
-            if SPLIT:
-                self.token_calls.append([seq, part, get_native_id(), start, ready])
-        return self.identity, self.model_id, start, ready, token.flatten().tolist(), matches
+        result = self.identity, self.model_id, start, ready, token.flatten().tolist(), matches
+        if ticket is not None:
+            result += (digest([ticket, part, *result]),)
+        if SPLIT:
+            self.token_calls.append([seq, part, get_native_id(), start, ready, *result[6:]])
+        return result
 
     if SPLIT:
         next_token = ray.method(concurrency_group="tokens")(next_token)
 
     def lane_trace(self):
         # The caller has drained both queues before collecting these records.
-        return dict(owner=self.identity, tokens=self.token_calls, protected=self.guarded_calls)
+        trace = dict(owner=self.identity, tokens=self.token_calls, protected=self.guarded_calls)
+        if self.route is not None:
+            trace["route"] = self.route
+        return trace
 
     def probe(self, phase, nonce):
         with self.completion_lock:
@@ -203,7 +238,7 @@ def get(task):
     return ray.get(task,timeout=60)
 
 
-def traffic(service, d, started, finish, journal=None):
+def traffic(service, d, started, finish, journal=None, route=None):
     if journal:
         from inference_receipt import Meter, receive
         meter = Meter(*journal)
@@ -213,9 +248,10 @@ def traffic(service, d, started, finish, journal=None):
         due = start + i*PERIOD
         if finish.wait(max(0,(due-clock())/1e9)) and due >= d["stop_ns"]:
             break
+        target, ticket = route.select(i, due) if route else (service, None)
         sent = clock()
         if journal:
-            who,begin,end,done,correct = receive(service,i,get,meter)
+            who,begin,end,done,correct = receive(target,i,get,meter,ticket)
         else:
             who,begin,end,correct = get(service.decode.remote(i))
             done = clock()
@@ -285,7 +321,11 @@ def exercise(root, desk, monitor=None, order=None):
         stream = None
         if order and os.environ.get("OPS_STREAM") == "1":
             stream = (root/"inference.db", [*SCOPE, order.run])
-        live = pool.submit(traffic,service,d,started,finish,stream)
+        route = None
+        if stream and SPLIT:
+            from inference_receipt import OnlineRoute
+            route = OnlineRoute(owners[0], service)
+        live = pool.submit(traffic,service,d,started,finish,stream,route)
         try:
             if not started.wait(10):
                 raise TimeoutError("API failed to start")
@@ -358,11 +398,19 @@ def exercise(root, desk, monitor=None, order=None):
             ledger.close(fresh,new)
             if order:
                 order.drained(desk,monitor)
-            time.sleep(.2)
+            if route:
+                # The acknowledgement and dispatches share the original 200 ms observation window.
+                until = clock() + 200_000_000
+                route.install(order.retain_service(desk, ledger, d), get)
+                time.sleep(max(0, (until-clock())/1e9))
+            else:
+                time.sleep(.2)
         finally:
             d["stop_ns"] = clock()
             finish.set()
         live.result()
+        if route:
+            d["routing"] = route.trace
     d["steps"] = ledger.receipts()
     d["leases"] = ledger.db.execute("SELECT owner,epoch,closed FROM leases ORDER BY rowid").fetchall()
     if order:

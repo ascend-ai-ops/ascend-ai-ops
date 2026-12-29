@@ -105,6 +105,37 @@ class LiveOrder(OrderFlow):
             from reentry_live import exercise
             self.reentry = exercise(self,desk,monitor)
 
+    def retain_service(self, desk, ledger, data):
+        """Decide while the client is still sending, using only the returned lease and current policy."""
+        from planning_review import identity
+
+        released, _, frame = self.track[-3:]
+        plan = frame["plans"]["deploy"]
+        version, mode, epoch = desk.current(SCOPE)
+        state = data["states"][-1]
+        step, owner, generation, closed, checkpoint = ledger.db.execute("""
+            SELECT step,owner,epoch,closed,digest FROM progress JOIN leases USING(token)
+            ORDER BY step DESC LIMIT 1""").fetchone()
+        reserve = self.site["reserve"]
+        free = int(frame["free"][0])
+        if not (released["name"] == "released" and state["owner"] == owner and not state["alive"]
+                and state["service_alive"] and state["free"] == frame["free"]
+                and (step, generation, closed) == (4, epoch, "released")
+                and mode == "auto" and frame["policy"] == (version, 1, mode, epoch, 0)
+                and frame["steady"] and frame["returning"] == 0 and free >= reserve > 0
+                and confirmed_after_return(self.readings, monotonic_ns(), released["end"], frame["free"])
+                and isinstance(plan, dict) and plan["tenant"] == SCOPE[0]
+                and plan["epoch"] == epoch and plan["auto_apply"] is False):
+            raise PermissionError("unconfirmed plan, policy or training return")
+        return dict(scope=[*SCOPE, self.run], revision=data["commit"], epoch=epoch,
+                    action="retain_existing_service", actor=data["owners"][0], additional_slots=0,
+                    frame=frame["name"], planned_ns=frame["end"], plan_sha256=identity(plan),
+                    protected_cpu_slots=reserve, free=free, returning=frame["returning"],
+                    reviewable_slots=free-reserve, deployment="hold",
+                    returned=dict(step=step, owner=owner, epoch=generation, lease=closed,
+                                  checkpoint_sha256=checkpoint, exit_and_free_observed_ns=state["at"]),
+                    issued_ns=monotonic_ns())
+
     def finish(self,desk,d):
         super().finish(desk,d)
         if hasattr(self,"reentry"):

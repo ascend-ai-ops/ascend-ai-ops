@@ -5,6 +5,7 @@ from alarm_review import require
 from campaign import Pool, Trial, admit, ceiling
 from compute_charges import lease_basis, online_delivery
 from fallback_dispatch import review as review_fallback
+from inference_receipt import review_execution
 from order_planning import confirmed_after_return
 from placement_handoff import replacement_plan, review as review_candidate, training_return
 from pool_review import LIMIT, RESOURCES
@@ -178,24 +179,29 @@ def trial_review(point, load, profile, *, history=()):
                 slot_deficit=limits.slot_deficit(point), admission=gate, evidence=checks, hardware=hardware)
 
 
-def dispatch_decision(resources):
-    """Keep the observed actor and its reservation. A reviewed plan conveys no write authority."""
+def dispatch_decision(order, resources):
+    """Rebuild the live instruction from the audited lease, plan and reservations."""
     placement = resources["placement"]
     plan, = placement["candidates"]
     frame = placement["decisions"][plan["at"]]
-    feedback = plan["retained_delivery"]
+    returned = placement["training_return"]
     gate = resources["trial"]["admission"]
     require(gate["mode"] == "hold" and gate["slots"] == 0
             and plan["dependencies"]["deployment"] == "hold" and not plan["auto_apply"],
             "unexpected lab authority")
-    return dict(next_action=resources["next_action"], service="retain_existing_service",
-                actor=resources["training_service"]["actor"], epoch=plan["epoch"], frame=plan["at"],
-                retained_service=plan["retained_service"], commands=feedback["commands"] if feedback else None,
-                on_time=feedback["on_time"] if feedback else None,
-                protected_cpu_slots=placement["protected_cpu_slots"], free=frame["free"],
-                returning=frame["returning"], reviewable_slots=frame["reviewable_slots"],
-                trial_slots=gate["slots"], additional_slots=0, deployment=plan["dependencies"]["deployment"],
-                plan_sha256=plan["plan_sha256"], applied=placement["applied"])
+    binding = dict(actor=resources["training_service"]["actor"], epoch=plan["epoch"], frame=plan["at"],
+                   protected_cpu_slots=placement["protected_cpu_slots"], free=frame["free"],
+                   returning=frame["returning"], reviewable_slots=frame["reviewable_slots"],
+                   additional_slots=0, deployment=plan["dependencies"]["deployment"], plan_sha256=plan["plan_sha256"])
+    expected = dict(scope=order["dispatch"]["scope"], revision=resources["source"]["revision"],
+                    action="retain_existing_service", planned_ns=plan["decided_ns"],
+                    returned={k: returned[k] for k in ("step", "owner", "epoch", "lease",
+                                                       "checkpoint_sha256", "exit_and_free_observed_ns")}, **binding)
+    execution = review_execution(order, expected)
+    status = "on_time" if execution["commands"] == execution["on_time"] else "late"
+    return dict(next_action=resources["next_action"], service=execution["action"], execution=execution,
+                retained_service=status, commands=execution["commands"], on_time=execution["on_time"],
+                trial_slots=gate["slots"], applied=placement["applied"], **binding)
 
 
 def assess(site, order, report, hashes, evidence, *, include_history=False, closeout_evidence=None):
@@ -235,7 +241,7 @@ def assess(site, order, report, hashes, evidence, *, include_history=False, clos
                      next_action=action, read_only=True)
     result = dict(resources=resources, engine_trial=mode, missing=missing)
     if not include_history:
-        result["dispatch"] = dispatch_decision(resources)
+        result["dispatch"] = dispatch_decision(order, resources)
         # The two inputs carry neither provider receipts nor a customer ledger.
         result["business_closeout"] = dict(decision="hold", provider=closeout["status"],
                                            recipient="unverified", external_invoice="unverified",

@@ -4,6 +4,7 @@ import json
 from math import ceil
 import re
 import sqlite3
+from threading import Lock
 from time import monotonic_ns
 
 from alarm_review import require, same
@@ -11,7 +12,39 @@ from pool_review import PERIOD
 
 
 def digest(parts):
-    return sha256(json.dumps(parts, separators=(",", ":")).encode()).hexdigest()
+    return sha256(json.dumps(parts, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+
+
+class OnlineRoute:
+    """One handoff from planning to the existing traffic thread. Never provision a new target."""
+
+    def __init__(self, owner, service):
+        self.original = service
+        self.targets = {owner: service}
+        self.lock = Lock()
+        self.trace = None
+
+    def install(self, decision, get):
+        require(decision["action"] == "retain_existing_service" and decision["additional_slots"] == 0
+                and decision["deployment"] == "hold" and self.trace is None, "unsupported dispatch")
+        target = self.targets[decision["actor"]]
+        # Do not block the traffic thread on the actor acknowledgement.
+        acknowledgement = get(target.install_route.remote(decision))
+        key = digest(decision)
+        require(acknowledgement["actor"] == decision["actor"] and acknowledgement["decision_sha256"] == key,
+                "different actor or decision")
+        with self.lock:
+            self.trace = dict(decision=decision, decision_sha256=key, effective_ns=monotonic_ns(), selections=[])
+
+    def select(self, seq, due):
+        with self.lock:
+            route = self.trace
+            if route is None or due <= route["effective_ns"]:
+                return self.original, None
+            target = self.targets[route["decision"]["actor"]]
+            ticket = [route["decision_sha256"], route["effective_ns"], seq, due, monotonic_ns()]
+            route["selections"].append(ticket)
+            return target, ticket
 
 
 class Meter:
@@ -29,7 +62,7 @@ class Meter:
                 require(old == (identity,), "conflicting inference replay")
                 return "duplicate"
             self.db.execute("INSERT INTO usage VALUES (?,?,?,?)",
-                            (seq, identity, 4*len(frames[0][-1]), sum(len(f[-1]) for f in frames)))
+                            (seq, identity, 4*len(frames[0][5]), sum(len(f[5]) for f in frames)))
         self.events.append(frames)
         return "charged"
 
@@ -43,11 +76,15 @@ class Meter:
             self.db.close()
 
 
-def receive(service, seq, get, meter):
+def receive(service, seq, get, meter, ticket=None):
     frames = []
     for part in (0, 1):
-        actor, model, start, ready, tokens, correct = get(service.next_token.remote(seq, part))
-        frames.append([actor, model, start, ready, monotonic_ns(), tokens])
+        call = service.next_token
+        task = call.remote(seq, part) if ticket is None else call.remote(seq, part, ticket)
+        actor, model, start, ready, tokens, correct, *proof = get(task)
+        received = monotonic_ns()
+        require(len(proof) == int(ticket is not None), "missing or unsolicited route receipt")
+        frames.append([actor, model, start, ready, received, tokens, *proof])
     require(meter.record(seq, frames) == "charged", "reused request")
     return (frames[0][0], frames[0][2], frames[1][3], frames[1][4], correct)
 
@@ -134,7 +171,8 @@ def review_lanes(data, report):
     for i, row in enumerate(calls):
         seq, part = divmod(i, 2)
         frame = data["inference"]["events"][seq][part]
-        require(same(row, [seq, part, token_tid, frame[2], frame[3]]), "token lane does not match client")
+        require(len(frame) in (6, 7) and same(row, [seq, part, token_tid, frame[2], frame[3], *frame[6:]]),
+                "token lane does not match client")
     overlap = {}
     for protected, alarm in zip(guarded, data["alarms"]):
         phase, tid, claimed, returned = protected
@@ -163,6 +201,45 @@ def batch_usage(data, rows):
                 on_time=sum(r[7] for r in rows if r[6]-r[2] <= PERIOD),
                 input_tokens=sum(b[2] for b in bills), output_tokens=sum(b[3] for b in bills),
                 max_latency_ns=max((r[6]-r[2] for r in rows), default=None))
+
+
+def review_execution(data, expected):
+    """After lane and client audits, account for every arrival across the publication boundary."""
+    route = data.get("routing")
+    ack = data["lanes"].get("route")
+    require(type(route) is dict and type(ack) is dict, "missing online decision or actor acknowledgement")
+    issued = route["decision"]["issued_ns"]
+    installed, effective = ack["installed_ns"], route["effective_ns"]
+    require(all(type(t) is int for t in (issued, installed, effective))
+            and expected["planned_ns"] < issued < installed < effective < data["stop_ns"]
+            and effective - data["planning"]["readings"][-1]["at"] < 1_000_000_000,
+            "late or out-of-order service decision")
+    decision = dict(expected, issued_ns=issued)
+    key = digest(decision)
+    # Count completed second tokens at the actor, including any answer still in transit.
+    completed = sum(part[1] == 1 and part[4] < installed for part in data["lanes"]["tokens"])
+    require(same(route["decision"], decision) and route["decision_sha256"] == key
+            and same(ack, dict(actor=expected["actor"], decision_sha256=key,
+                               installed_ns=installed, completed=completed)), "unbound service decision")
+    rows = [r for r in data["api"] if r[2] > effective]
+    require(rows, "no new request after service decision")
+    require(len(route["selections"]) == len(rows), "incomplete dispatch coverage")
+    events = data["inference"]["events"]
+    require(all(len(f) == 6 for pair in events[:rows[0][0]] for f in pair), "pre-decision request attributed")
+    for ticket, row in zip(route["selections"], rows):
+        seq, actor, due, sent, _, _, _, matches = row
+        selected = ticket[-1]
+        require(type(selected) is int and due <= selected <= sent and actor == expected["actor"]
+                and (not seq or data["api"][seq-1][6] <= selected)
+                and same(ticket, [key, effective, seq, due, selected]), "wrong dispatch or arrival")
+        for part, frame in enumerate(events[seq]):
+            # Rebuild the actor's return from what the client actually received and paid for.
+            proof = digest([ticket, part, actor, frame[1], frame[2], frame[3], frame[5], matches if part else None])
+            require(frame[6:] == [proof], "unbound actor response")
+    return dict(decision_sha256=key, actor=expected["actor"], action=decision["action"],
+                issued_ns=issued, installed_ns=installed, effective_ns=effective,
+                first_due_ns=rows[0][2], batches=[r[0] for r in rows],
+                last_receipt_ns=rows[-1][6], **batch_usage(data, rows))
 
 
 def complete_batches(rows, start, end):
