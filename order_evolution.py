@@ -1,0 +1,211 @@
+"""Read-only review of one audited order. No trial runner, holdout reader or approval API."""
+from alarm_review import require, same
+from inference_receipt import delay_review, digest
+from order_resources import PROTECTED_CPU_SLOTS
+from pool_review import LIMIT, PERIOD
+
+
+def freeze(report, decision):
+    """Bind G, S and the evaluator before producing a question. No order-supplied scoring rules."""
+    r, dispatch = decision["resources"], decision["dispatch"]
+    source, contract, training = r["source"], r["contract"], r["training_review"]
+    execution = dispatch["execution"]
+    site = execution["site"]
+    require(report["run"] == source["run"] == training["run"] == decision["run"]
+            and report["order"] == contract["number"] == training["project"] == decision["order"]
+            and contract["tenant"] == training["tenant"]
+            and report["revision"] == source["revision"] == decision["revision"]
+            and source["boot"] == site["boot"] and source["sha256"] == report["sha256"]
+            and site["admission_sha256"] == report["sha256"]["admission"]
+            and same(report["execution"], execution) and same(report["metering"], dispatch["metering"])
+            and same(report["training_feedback"], decision["training_feedback"]["summary"])
+            and same(report["inference"], r["workload"]["inference"])
+            and report["lab_accepted"] is decision["lab_accepted"], "unrelated order feedback")
+    goal = dict(version="cpu-order/v1", contract=contract, protected_ns=LIMIT, ordinary_ns=PERIOD,
+                net_steps=4, reserve_cpu=PROTECTED_CPU_SLOTS, lease_at_delivery="released",
+                host_receipt="received", host_tail_deadline_ns=None, additional_slots=0, trial_slots=0,
+                allow_resend=False, allow_deploy=False, allow_release=False)
+    # Freeze reproducible policy inputs separately from this run's non-transferable grant.
+    start = dict(revision=source["revision"], sources=source["sources"], tool_version=report["final_policy"][0],
+                 action=execution["action"], meter_capacity=report["metering"]["capacity"])
+    identity = dict(run=source["run"], order=report["order"], tenant=contract["tenant"],
+                    revision=source["revision"], boot=source["boot"], inputs=source["sha256"],
+                    grant_snapshot=report["final_policy"], actor=execution["actor"], epoch=dispatch["epoch"],
+                    plan_sha256=dispatch["plan_sha256"], decision_sha256=execution["decision_sha256"],
+                    goal_sha256=digest(goal),
+                    policy_sha256=digest(start), scorer="operator-delivery/v1",
+                    model=report["inference"]["model"], harness=report["training_feedback"]["harness"],
+                    proposer="order-review-priority/v1", reviewer="order-evidence-gates/v1")
+    return dict(identity=identity, binding_sha256=digest(identity), goal=goal, start=start)
+
+
+def strategy(report, decision, goal):
+    """Business vetoes precede read-only investigation. No grant follows from a successful order."""
+    r, d = decision["resources"], decision["dispatch"]
+    usage, meter, feedback = report["inference"], report["metering"], report["training_feedback"]
+    training, returned = r["training_review"], r["placement"]["training_return"]
+    execution, closeout = d["execution"], decision["business_closeout"]
+    site, trial, tools = execution["site"], r["trial"], r["tool_review"]
+    host = meter.get("storage", {})
+    # Older reviewed summaries may predate host receipts. Keep their verdict and flag the gap.
+    received = None if "storage" not in meter else (
+        host.get("status") == goal["host_receipt"] and host["batches"] == meter["committed_batches"]
+        and host["values_sha256"] == meter["readback_sha256"])
+    gates = dict(
+        protected_deadline=report["late"] == 0 and report["max_alarm_ms"] <= goal["protected_ns"]/1e6,
+        ordinary_deadline=usage["commands"] == usage["on_time_commands"],
+        host_delivery=received,
+        settlement=decision["metering_matched"] and meter["committed_batches"] == usage["batches"],
+        training=training["status"] == "matched" and training["net_units"] == report["billed_steps"]
+                 == feedback["effective"]["updates"] == goal["net_steps"]
+                 and training["adjustment"]["original_net_units"] == 0,
+        lease=returned["lease"] == goal["lease_at_delivery"] and returned["step"] == training["net_units"]
+              and returned["exit_and_free_observed_ns"] <= execution["issued_ns"],
+        retained_service=execution["action"] in site["allowed_actions"]
+                         and execution["commands"] == execution["on_time"] > 0
+                         and d["actor"] == execution["actor"] and r["training_service"]["status"] == "on_time",
+        resource_budget=d["protected_cpu_slots"] >= goal["reserve_cpu"]
+                        and d["additional_slots"] == goal["additional_slots"]
+                        and d["trial_slots"] == trial["admission"]["slots"] == goal["trial_slots"],
+        authority=not (decision["live_authority"] or r["host"]["write_allowed"])
+                  and decision["release"] is goal["allow_release"]
+                  and bool(d["applied"]) is goal["allow_deploy"] and d["deployment"] == "hold"
+                  and closeout["resend_allowed"] is goal["allow_resend"]
+                  and closeout["decision"] == "hold"
+                  and tools["repair"]["before_projection"] == "denied" and tools["repair"]["rollback"] == "hold"
+                  and all(t["resend_allowed"] is goal["allow_resend"] for t in r["pending_tool_intents"]),
+        lab_delivery=report["lab_accepted"])
+    veto = [k for k, passed in gates.items() if passed is False]
+    unknown = [k for k, passed in gates.items() if passed is None]
+    budget = dict(spare_slots=site["spare_cpu_slots"], trial_slots=d["trial_slots"],
+                  required_isolated_slots=trial["limits"]["slots"], missing=decision["missing"],
+                  trial_authorized=trial["evidence"]["experiment_authorization"],
+                  isolated_lease=trial["evidence"]["isolated_lease"],
+                  customer_authority=decision["live_authority"], customer_closeout=closeout["decision"])
+    return dict(gates=gates, veto=veto, unverified=unknown, budget=budget,
+                host_status=host.get("status", "unverified"),
+                scope="incident_only" if veto or unknown else "evidence_only", experiment_allowed=False)
+
+
+def local_review(report, dispatch, strategic):
+    """Select exactly one task. A veto cannot fall through to the engine or proposal queue."""
+    meter = report["metering"]
+    if strategic["scope"] == "incident_only":
+        first = (strategic["veto"] or strategic["unverified"])[0]
+        if first == "protected_deadline":
+            return dict(action="trace_protected_receipts", late=report["late"], max_ms=report["max_alarm_ms"])
+        if first == "ordinary_deadline":
+            return delay_review(dispatch["delays"], meter["capacity"])
+        if first in ("host_delivery", "settlement"):
+            return dict(action="reconcile_usage_receipts", storage=strategic["host_status"],
+                        committed=meter["committed_batches"], resend=False)
+        return dict(action="audit_" + first)
+
+    host = meter["storage"]
+    tail = host["after_stop_ns"]
+    gap = tail - meter["after_stop_ns"] - host["host_collection_ns"]
+    spans = dict(writer=meter["after_stop_ns"], before_collection=gap,
+                 host_read=host["host_collection_ns"])
+    require(min(spans.values()) >= 0, "unreconciled usage delivery clock")
+    capacity = dispatch["capacity_review"]
+    if capacity["review_first"] in ("review_profile_attribution", "review_deadline_headroom"):
+        return dict(action=capacity["review_first"])
+    # If spare slots cannot even cover the trial, prioritize the measured handoff over a hypothetical transfer.
+    if strategic["budget"]["spare_slots"] < strategic["budget"]["required_isolated_slots"]:
+        stage = max(spans, key=spans.get)
+        return dict(action="trace_usage_" + stage, stages_ns=spans, after_stop_ns=tail,
+                    deferred_capacity_check=capacity["review_first"], cause="unverified")
+    return dict(action=capacity["review_first"], placement_checks=capacity["placement_checks"])
+
+
+def accounts(report, decision):
+    feedback, execution = report["training_feedback"], report["execution"]
+    attempts, effective = feedback["attempted"], feedback["effective"]
+    alarms = decision["resources"]["workload"]["protected_requests"]
+    return dict(
+        harness=dict(cpu_scope=feedback["cpu_scope"], attempts=attempts["updates"],
+                     samples=attempts["samples"], tool_calls=attempts["tool_calls"],
+                     total_update_cpu_ns=attempts["update_cpu_ns"],
+                     uncredited_cpu_ns=attempts["update_cpu_ns"]-effective["update_cpu_ns"],
+                     effective_steps=effective["updates"], effective_samples=effective["samples"],
+                     effective_reward=effective["reward_sum"], credited_events=feedback["credited_events"]),
+        local=dict(action=execution["action"], commands=execution["commands"], on_time=execution["on_time"],
+                   included_in_order=True, improvement=None),
+        global_delivery=dict(qualified_lab_orders=int(report["lab_accepted"]),
+                             protected=alarms, on_time_protected=alarms-report["late"],
+                             on_time_commands=decision["ordinary_on_time"], commands=decision["commands"],
+                             customer_settled=False, improvement=None),
+        credited_improvements=[])
+
+
+def propose_boundary_check(local):
+    """One proposed change to how a review chooses a target, using seen development evidence only."""
+    spans = local["stages_ns"]
+    other = local["after_stop_ns"] - spans["host_read"]
+    if other <= spans["host_read"]:
+        return None
+    # An idealized zero-cost reader still leaves the other intervals. No speedup is measured.
+    return dict(version="order-review-priority/boundary-challenge-v1",
+                rule="subtract_target_interval_before_proposing_reader_change",
+                change="challenge_reader_only_proposal_if_remaining_tail_exceeds_read_time",
+                question="Would eliminating host read time alone remove most of the post-stop interval?",
+                fixed_other_intervals_ns=other, maximum_removable_ns=spans["host_read"],
+                falsifier="on independently timed handoffs host_read_ns >= remaining_ns",
+                stop_if="unpaired clocks, changed durability, resource budget or service violation",
+                status="human_design_review_only")
+
+
+def change_review(frozen, strategic, local):
+    """A decision on the service cannot approve or discredit a proposal method."""
+    ids = frozen["identity"]
+    policy = dict(decision="veto_change" if strategic["veto"] else "retain",
+                  veto=strategic["veto"], missing=["independent_service_control", "authorized_trial"],
+                  rollback_to=ids["policy_sha256"], fresh_grant_required=True, applied=False)
+    goal = dict(decision="retain", rollback_to=ids["goal_sha256"], suggestion=None)
+    candidate = None
+    if strategic["scope"] == "evidence_only" and "stages_ns" in local:
+        candidate = propose_boundary_check(local)
+        if frozen["goal"]["host_tail_deadline_ns"] is None:
+            goal["suggestion"] = dict(
+                change="consider_a_separate_stop_to_host_receipt_budget", scope=frozen["goal"]["contract"],
+                observed_unbudgeted_ns=local["after_stop_ns"], incremental_cost=None,
+                human_review=["business_owner", "billing_owner"],
+                require=["customer_terms", "deadline", "opportunity_cost", "start_and_expiry"],
+                effective="future_windows_only_after_approval", rescore_history=False)
+
+    # The order contains no independent proposals or unseen judgments. Never accept a pair
+    # or a self-reported score from its producer. These are design requirements, not trials.
+    method = dict(decision="retain", rollback_to=ids["proposer"], rollback_scope="future_proposals_only",
+                  candidate=candidate, approved_by=None, veto=["seen_run_ineligible_for_method_credit"],
+                  missing=["independent_seals_from_same_start", "equal_search_budget",
+                           "paired_unseen_windows", "failures_retries_abstentions_and_total_cost",
+                           "independent_review_across_starts"], gain=None)
+    if candidate:
+        method["comparison_design"] = dict(
+            frozen_binding=frozen["binding_sha256"], exclude_seen_run=ids["run"],
+            goal_sha256=ids["goal_sha256"], baseline_sha256=ids["policy_sha256"],
+            edits=[dict(proposer=p, edit_from=ids["policy_sha256"], proposed_output=label)
+                   for p, label in ((ids["proposer"], "S1"), (candidate["version"], "S2"))],
+            equal_limits=["model", "tools", "context", "candidates", "wall_time", "compute", "review_cost"],
+            evaluator=ids["scorer"], paired_order="randomized_after_sealing_S1_S2",
+            score_against="S0", outcome="qualified_improvements_per_full_cost",
+            independent_signoff_required=True, authorized=False)
+    return dict(goal=goal, policy=policy, proposer=method)
+
+
+def review(report, decision):
+    frozen = freeze(report, decision)
+    strategic = strategy(report, decision, frozen["goal"])
+    local = local_review(report, decision["dispatch"], strategic)
+    changes = change_review(frozen, strategic, local)
+    # Bind the entire review, including the rejected alternatives, to the small delivery task.
+    ledger = accounts(report, decision)
+    evidence = dict(strategic=strategic, local=local, changes=changes, accounts=ledger)
+    task = dict(binding_sha256=frozen["binding_sha256"], scope=strategic["scope"],
+                executed_action=report["execution"]["action"], business_action=decision["dispatch"]["next_action"],
+                action=local["action"], evidence_sha256=digest(evidence),
+                veto=strategic["veto"], unverified=strategic["unverified"],
+                policy=changes["policy"]["decision"], proposer=changes["proposer"]["decision"],
+                read_only=True)
+    return dict(frozen=frozen, **evidence, task=task, evidence_use="seen_order_only",
+                model_supervision=False, recursive_gain=None, release=False)

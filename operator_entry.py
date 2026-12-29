@@ -111,6 +111,7 @@ def review_order(revision, run):
     """Derive both files from one input snapshot, without consulting a retained order."""
     from inference_receipt import proposal, review as review_inference, review_lanes, review_persistence
     from inference_store import review as review_store
+    from order_evolution import review as review_evolution
     from order_resources import assess
 
     inputs = {k: Path(k + ".json").read_bytes() for k in ("order", "admission")}
@@ -152,13 +153,18 @@ def review_order(revision, run):
                and storage["status"] == "received")
     # Frozen receipts keep their original alarm-only flag. New orders require both deadlines.
     report["lab_accepted"] = report["lab_accepted"] and report["lanes"]["ordinary_late"] == 0 and matched
-    receipt = encode(report)
     result = dict(schema="operator-decision-v2", order=report["order"], run=run, revision=revision,
-                  receipt_sha256=sha256(receipt).hexdigest(), lab_accepted=report["lab_accepted"],
+                  receipt_sha256=None, lab_accepted=report["lab_accepted"],
                   protected_in_budget=report["late"] == 0, ordinary_on_time=usage["on_time_commands"],
                   commands=usage["commands"], metering_matched=matched,
                   verified_direct_step=evidence["verified_direct_step"], rollback_step=evidence["rollback_step"],
                   live_authority=False, release=False, **assessment)
+    # The verified service keeps its own decision. Only the read-only follow-up is routed here.
+    evolution = review_evolution(report, result)
+    result["evolution"] = evolution
+    dispatch["review_task"] = report["review_task"] = evolution["task"]
+    receipt = encode(report)
+    result["receipt_sha256"] = sha256(receipt).hexdigest()
     return report, result, {"delivery": receipt, "decision": encode(result)}
 
 
@@ -233,13 +239,27 @@ def write_review(revision, run, summary):
               f"专项 {result['engine_trial']}，分配 {dispatch['trial_slots']} 槽。"
               f"候选 {report['placement_candidates']}，部署 {dispatch['applied']}，禁止发布。", file=f)
         print(f"\n专项缺少 `{', '.join(result['missing'])}`。历史演练未在本单核实。", file=f)
+        task = dispatch["review_task"]
+        local = result["evolution"]["local"]
+        print(f"\n本单只读复核 `{task['action']}`，范围 `{task['scope']}`。"
+              f"否决项 `{', '.join(task['veto']) or '无'}`。执行策略 `{task['policy']}`，"
+              f"提案方法 `{task['proposer']}`。未开展独立留出，无递归收益证据。", file=f)
+        if "starts" in local:
+            pairs = [(s["batch"], s["commit_batch"]) for s in local["starts"]]
+            print(f"迟到批次与重叠写入批次 {pairs}，主要等待前批回执的批次 "
+                  f"{local['waiting_for_previous']}。仅复核时钟，不推断原因。", file=f)
+        elif "stages_ns" in local:
+            spans = local["stages_ns"]
+            print(f"容器计量完成至宿主开始收件 {spans['before_collection']/1e6:.6f} ms，"
+                  f"宿主读取核对 {spans['host_read']/1e6:.6f} ms。"
+                  "尚无这段交付时间的独立时限，目标调整须另行人审。", file=f)
         capacity = report["capacity_review"]
         print(f"\nCPU 工具策略按到达节奏估算需 {capacity['required_flop_per_s']:,} FLOP/s，"
               f"最紧 actor 预算 {capacity['actor_budget_ns']/1e6:.6f} ms，"
               f"最少交付余量 {capacity['min_delivery_margin_ns']/1e6:.6f} ms。"
-              f"优先复核 `{capacity['review_first']}`。四个候选组合均无同条件实测，禁止据此迁移。", file=f)
+              f"容量筛选结果 `{capacity['review_first']}`。四个候选组合均无同条件实测，禁止据此迁移。", file=f)
         for model, screen in resources["engine_review"]["conditional_kv"].items():
-            check = capacity["placement_checks"].get(model, "deferred")
+            check = local.get("placement_checks", {}).get(model, "deferred")
             print(f"- {model} 假设整份 8K 文本缓存额外串行传输一次，"
                   f"按 {screen['link_gbps_assumed']} Gbit/s 至少需 {screen['link_floor_ns']/1e6:.3f} ms。"
                   f"只读评审 `{check}`。", file=f)
@@ -257,7 +277,7 @@ def verify(revision, run):
     for name, expected in outputs.items():
         require(Path(name + ".json").read_bytes() == expected, name + " differs from recomputation")
     print(json.dumps(dict(run=run, revision=revision, recomputed=True, lab_accepted=report["lab_accepted"],
-                          live_authority=False,
+                          review_task=report["review_task"], live_authority=False,
                           sha256={k: sha256(v).hexdigest() for k, v in outputs.items()})))
     require(report["lab_accepted"], "recomputed rejection: deadline or metering failure")
 

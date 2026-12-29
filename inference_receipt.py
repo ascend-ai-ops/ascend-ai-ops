@@ -323,6 +323,33 @@ def proposal(data, receipt, *, live=False):
     return result
 
 
+def delay_review(delays, capacity):
+    """Narrow a deadline veto using only audited spans. Overlap is not a cause."""
+    starts, followers = [], []
+    rows = delays["late_batches"]
+    for row in rows:
+        if row["dominant"] != "before_send":
+            continue
+        sender = row["sender_ns"]
+        longest = max(sender, key=sender.get)
+        if longest == "previous_response":
+            followers.append(row["batch"])
+        overlap = row["capacity_overlap_ns"]
+        if longest == "capacity_check" and row["previous_received_by_due"] and overlap > 0:
+            batch = row["batch"]
+            require(batch > capacity and overlap <= sender["capacity_check"], "unbound capacity wait")
+            # The handoff of batch i-1 waits for the commit of i-1-capacity.
+            starts.append(dict(batch=batch, commit_batch=batch-1-capacity, overlap_ns=overlap,
+                               residual_ns=sum(row["spans_ns"].values())-overlap))
+    if starts:
+        return dict(action="trace_meter_capacity_wait", starts=starts, waiting_for_previous=followers,
+                    still_late_without_overlap=[s["batch"] for s in starts if s["residual_ns"] > PERIOD],
+                    cause="unverified")
+    return dict(action="trace_client_stage", stage=delays["investigate"],
+                batches=[r["batch"] for r in rows if r["dominant"] == delays["investigate"]],
+                waiting_for_previous=followers, cause="unverified")
+
+
 def review_lanes(data, report):
     """Join the actor clock to independent dispatch records and the client, on one host."""
     lanes = data["lanes"]
