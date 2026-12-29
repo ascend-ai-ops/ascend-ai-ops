@@ -1,0 +1,22 @@
+{
+  "arch": "aarch64",
+  "first_code": "95c4bf7a17307b2de5d9e39d4817f20678751b2ad96cd449caefd0e5f9145d8b",
+  "single_write_code": "ce33d4a0ce41c4a89951ca0d3219d7ace50ec1610e75b4206af62b40a200b897",
+  "events_and_bytes": {
+    "scratch_write_bytes": 0,
+    "history_write_bytes": 458752,
+    "final_write_bytes": 65536,
+    "state_read_bytes": 458752,
+    "events": 62,
+    "w_read_bytes": 458752,
+    "ws1_read_write_bytes": 917504,
+    "ws_products": 14
+  },
+  "hashes": {
+    "history": "42eb6f46f3c0c4c4f15e530d590c2b00e8368f4b859f213b66a9fc5c80af3a0d",
+    "new_v": "473ea2b7257722ff2303fea1a63957d983cc10b16a795479bb2f01b846ee0cd8",
+    "final": "e761474ff4f3304f7c4e0a1e694ff4032320d7e9ffdecc438966b17bdab7f3e0",
+    "output": "543e7bba4d48cf351241a20ddf485369980852ebf1b6ac63c88b9d2acfa79bcf"
+  },
+  "matches_single_write": true
+}

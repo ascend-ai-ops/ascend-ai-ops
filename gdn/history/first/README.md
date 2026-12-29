@@ -35,3 +35,26 @@ workspace_1 少写和少读各 64 KiB，总计减少 256 KiB 逻辑 GM 搬运。
 应与本架构单写基线逐位相同。仅编译或同步回放无法确认设备时序、数值模式和延迟收益。
 
 上游示例及其生成源码保留 [Tile-AI MIT 许可](../../LICENSE.tilelang)。
+
+## 使用生成内核核实
+
+[基线计数](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52471951374)和
+[首块回放](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52471951404)来自同一提交。
+[矩阵核](evidence/first.cc)与两个向量线程执行真实的生成函数体，
+每次搬运均检查所在头、块、半页、读写方向和事件阶段。
+[Arm](evidence/aarch64/checked.json) 和 [x86](evidence/x86_64/checked.json)
+分别与本机单写版本四个输出摘要一致，在 S[0]、W 和 U 满足上文约束时得到下表。
+
+| 两头共 16 个块 | 原始 | 历史单写 | 单写并跳过首块乘法 |
+| --- | ---: | ---: | ---: |
+| W × S 次数 | 16 | 16 | 14 |
+| 跨核同步点 | 64 | 64 | 62 |
+| 读取 S 或临时状态 | 512 KiB | 512 KiB | 448 KiB |
+| 读取 W | 512 KiB | 512 KiB | 448 KiB |
+| workspace_1 读写合计 | 1024 KiB | 1024 KiB | 896 KiB |
+| workspace_3 写回 | 448 KiB | 0 | 0 |
+| S 与 FS 写回 | 512 KiB | 512 KiB | 512 KiB |
+
+两项合计少搬运 704 KiB。这里只列相关操作，不能按表中比例推算整核提速。
+如果上游不能保证首块值域，仍可只用单写版本。该工作负载为 1024 token，
+与线上短提示的形状不同。
