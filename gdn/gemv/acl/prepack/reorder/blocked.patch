@@ -1,0 +1,39 @@
+diff --git a/csrc/cpu/dnnl_helper.cpp b/csrc/cpu/dnnl_helper.cpp
+--- a/csrc/cpu/dnnl_helper.cpp
++++ b/csrc/cpu/dnnl_helper.cpp
+@@ -7,5 +7,8 @@
+ #include "cpu/utils.hpp"
+ #include "cpu/dnnl_helper.h"
++#if defined(VLLM_ARM_BF16_BLOCKED_REORDER) && VLLM_ARM_BF16_BLOCKED_REORDER == 1
++#include "ArmBlockedReorder.h"
++#endif
+-
++
+ static dnnl::engine& default_engine() {
+   static dnnl::engine engine(dnnl::engine::kind::cpu, 0);
+@@ -123,12 +126,24 @@
+ void DNNLMatMulPrimitiveHandler::prepack_weight(
+     void* original_b_ptr, dnnl::memory::desc original_b_md,
+     dnnl::memory::desc b_target_mem_desc) {
+   dnnl::memory original_weight(original_b_md, default_engine(), original_b_ptr);
+   dnnl::memory packed_weight(b_target_mem_desc, default_engine());
+-  {
++  bool converted = false;
++#ifdef VLLM_ARM_BLOCKED_REORDER_AVAILABLE
++  // Only convert an existing packed weight. Leave the initial ba load alone.
++  if (b_type_ == dnnl::memory::data_type::bf16 &&
++      c_type_ == dnnl::memory::data_type::bf16 &&
++      b_k_stride_ == 1 && b_n_stride_ == b_k_size_ &&
++      memory_cache_.count(DNNL_ARG_WEIGHTS) != 0) {
++    converted = vllm_arm_reorder::try_reorder(
++        original_b_md, b_target_mem_desc, original_b_ptr,
++        packed_weight.get_data_handle());
++  }
++#endif
++  if (!converted) {
+     dnnl::reorder(original_weight, packed_weight)
+         .execute(default_stream(), original_weight, packed_weight);
+     default_stream().wait();
+   }
+   memory_cache_[DNNL_ARG_WEIGHTS] = packed_weight;
+   b_target_mem_desc_ = b_target_mem_desc;
