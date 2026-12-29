@@ -23,7 +23,11 @@ def review(arch, index):
     assert data["ordered"]["profile"] == dict(native_match_ordered=4, compute_cache_key=0)
     assert data["result_sha256"] == [x["result_sha256"] for x in data["prefix"]["checks"]]
 
-    paths = ["prefix", "ordered"]
+    return decision(arch, job, data, "ordered")
+
+
+def decision(arch, job, data, candidate):
+    paths = ["prefix", candidate]
     pairs = data["pairs"]
     assert len(pairs) == 12 and data["cycles"] == 4
     assert data["columns"] == ["gate_ns", "total_ns", "wall_ns"]
