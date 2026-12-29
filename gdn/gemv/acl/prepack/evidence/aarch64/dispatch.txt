@@ -1,0 +1,6 @@
+BEGIN hot
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,6.52905
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.93701
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,6.64795
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,3.08618
+END hot

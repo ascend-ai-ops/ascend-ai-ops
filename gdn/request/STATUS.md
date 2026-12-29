@@ -19,7 +19,7 @@
 | [Triton 末态保留](recurrent/README.md) | 真实非原地递推的预填充状态分配和写入各从 128 MiB 降至 2 MiB，所有 79 个读出同机逐位一致 | 仅供没有回滚与中间检查点的固定调用，不能计入默认 fla_npu 的收益 |
 | [两条 DSL 的配对投影](../gemv/README.md) | 省 792 KiB 逻辑访问，仅约 0.85%，每步仍需读取 90 MiB 权重 | 暂不作为租机理由。TileLang 生成代码和 Triton 解释器的舍入证据分开看 |
 | [Arm SIMD 直接替换](../gemv/kunpeng.md) | [oneDNN 分派](../gemv/evidence/dispatch/aarch64/diagnose.json)后激活及下游误差超过 0.001 | 拒绝统一末次舍入。[源码推导的每 640 列舍入](../gemv/acl/README.md)逐位复现当前样本 |
-| [NEON 分段舍入](../gemv/acl/paired.md) | Neoverse-N2 直接 CPU 库对照 34.92 → 23.57 ms，配对下降 32.59%，x86 默认库位差使该策略失效 | 单线程、未预打包、固定离散输入。生产判断要先核对 [vLLM 热态处理器](../gemv/acl/prepack/README.md)及 eager 激活 |
+| [NEON 分段舍入](../gemv/acl/paired.md) | Neoverse-N2 直接 CPU 库对照 34.92 → 23.57 ms，配对下降 32.59%，x86 默认库位差使该策略失效 | 单线程、未预打包、固定离散输入。[vLLM 热态处理器](../gemv/acl/prepack/README.md)实际选中 brg:sve_128，最终 1770 项位差，否决直接替换 |
 
 ## 补丁交接
 

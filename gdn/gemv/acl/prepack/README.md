@@ -69,3 +69,18 @@ python gdn/gemv/acl/prepack/build.py "$RUNNER_TEMP/prepack"
 构建只从三个固定 GitHub 上游获取指定提交，不安装额外软件、不拉取子模块。
 成功生成的 `build.json` 记录来源和二进制摘要。缺少依赖、版本不符或链接失败均中止，
 不切换为其他线性层。构建记录本身不代表业务链路已经通过。
+
+## 热态结论
+
+[GitHub 52480705487](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52480705487)
+在 [Neoverse-N2](evidence/aarch64/runner.txt) 构建了[同一版处理器](evidence/aarch64/build.json)。
+即使二进制启用 ACL，四次[热态矩阵乘](evidence/aarch64/dispatch.txt)实际均选择
+`brg:sve_128`，使用 `BA16a32b2a` 布局。两层首次 M=1 都更换了存储地址，
+之后地址稳定，连续两次调用未看到任何 oneDNN reorder。权重字节数没有变化，
+但无法直接按原始行序读取。
+
+[逐位对照](evidence/aarch64/hot.json)否决分段舍入 NEON 的直接替换。
+GateUp 的 18432 项中有 7508 项不同，eager 激活的 9216 项中有 5197 项不同，
+Down 的 2560 项中还有 1770 项不同。没有计时。旧结果只适用于未预打包的
+PyTorch 直接调用。这里的首次切换只由地址变化提示，需要使用包含构造和首次执行的日志，
+才能量化重排与尝试改变探测形状。

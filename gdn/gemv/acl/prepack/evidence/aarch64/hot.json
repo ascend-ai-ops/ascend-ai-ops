@@ -1,0 +1,83 @@
+{
+  "arch": "aarch64",
+  "torch": "2.10.0+cpu",
+  "flags": [
+    "-march=armv8.2-a",
+    "-mtune=tsv110"
+  ],
+  "gate_weight_sha256": "6c67641f41e2f7b2b1d09490e477ad9b9bf07f4b469f183f31d5b9275b09d991",
+  "output_sha256": "eb9ef872be54fdf12d77c307f8d2926dc6c833e20625361b4b5394925c014017",
+  "original_bytes": {
+    "gate": 94371840,
+    "down": 47185920
+  },
+  "layout": {
+    "gate": {
+      "initial": {
+        "bytes": 94371840,
+        "original_order": false
+      },
+      "warm": {
+        "bytes": 94371840,
+        "original_order": false
+      },
+      "retained_on_first_use": false
+    },
+    "down": {
+      "initial": {
+        "bytes": 47185920,
+        "original_order": false
+      },
+      "warm": {
+        "bytes": 47185920,
+        "original_order": false
+      },
+      "retained_on_first_use": false
+    }
+  },
+  "stable": true,
+  "two_hot_calls_matmuls": 4,
+  "acl_matmuls": false,
+  "hot_reorders": 0,
+  "comparisons": {
+    "projection": {
+      "elements": 18432,
+      "bitwise_different": 7508,
+      "different": 7508,
+      "first_difference": {
+        "index": 1,
+        "actual_bits": 16005,
+        "reference_bits": 16004
+      },
+      "max_abs": 0.00390625,
+      "relative_l2": 0.0029626633040606976
+    },
+    "activation": {
+      "elements": 9216,
+      "bitwise_different": 5197,
+      "different": 5197,
+      "first_difference": {
+        "index": 0,
+        "actual_bits": 15625,
+        "reference_bits": 15624
+      },
+      "max_abs": 0.0029296875,
+      "relative_l2": 0.004724589642137289
+    },
+    "down": {
+      "elements": 2560,
+      "bitwise_different": 1770,
+      "different": 1770,
+      "first_difference": {
+        "index": 2,
+        "actual_bits": 15551,
+        "reference_bits": 15552
+      },
+      "max_abs": 0.00048828125,
+      "relative_l2": 0.005240869242697954
+    }
+  },
+  "exact": false,
+  "direct_nd_reuse": false,
+  "timing": null
+}

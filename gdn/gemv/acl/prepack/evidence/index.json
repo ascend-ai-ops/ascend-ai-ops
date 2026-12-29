@@ -1,0 +1,12 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52480705487",
+  "artifacts": [
+    {
+      "id": 18127739680,
+      "name": "gdn-prepack-aarch64",
+      "digest": "sha256:d85c1960eccd368c60b4291b1201e5a359ffc03d6918ff9f4ddb71729d4d97f2",
+      "size_in_bytes": 3093,
+      "sha": "a63779aeaa0dd1501669b6260e9473929fd6260d"
+    }
+  ]
+}
