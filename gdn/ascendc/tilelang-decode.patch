@@ -1,0 +1,104 @@
+--- a/examples/xllm_kernels/fused_gdn_gating.py
++++ b/examples/xllm_kernels/fused_gdn_gating.py
+@@ -141,6 +141,29 @@
+     task_num = cubecore_block_num * VEC_NUM
+     compare_select_mask_bytes = (ub_tensor_dim + 7) // 8
+     multi_count = rows_per_iter * ub_tensor_dim
++
++    # Keep one arithmetic sequence. A prefix of whole contiguous rows
++    # determines all vector lengths, including the compare/select pair.
++    @T.macro
++    def gate_rows(nr, a_buf, b_buf, bias, neg_exp, x, bx, mag, tmp, out, mask, scale, threshold):
++        T.tile.cast(x, a_buf, "CAST_NONE", nr * ub_tensor_dim)
++        T.tile.axpy(x[:nr, :], bias[:nr, :], 1.0)
++        T.tile.mul(bx[:nr, :], x[:nr, :], scale)
++        T.tile.abs(mag[:nr, :], bx[:nr, :])
++        T.tile.mul(tmp[:nr, :], mag[:nr, :], -1.0)
++        T.tile.exp(out[:nr, :], tmp[:nr, :])
++        T.tile.add(out[:nr, :], out[:nr, :], 1.0)
++        T.tile.ln(tmp[:nr, :], out[:nr, :])
++        T.tile.compare(mask, bx[:nr, :], threshold, "GT")
++        T.tile.add(bx[:nr, :], bx[:nr, :], mag[:nr, :])
++        T.tile.mul(bx[:nr, :], bx[:nr, :], 0.5 / scale)
++        T.tile.axpy(bx[:nr, :], tmp[:nr, :], 1.0 / scale)
++        # Select requires a full buffer for src1. Its count comes from src0.
++        T.tile.select(bx[:nr, :], mask, x[:nr, :], bx, "VSEL_TENSOR_TENSOR_MODE")
++        T.tile.cast(x, b_buf, "CAST_NONE", nr * ub_tensor_dim)
++        T.tile.sigmoid(out[:nr, :], x[:nr, :])
++        T.tile.mul(x[:nr, :], neg_exp[:nr, :], bx[:nr, :])
++        T.tile.cast(b_buf, out, "CAST_RINT", nr * ub_tensor_dim)
+-
++
+     @T.prim_func
+     def fused_gdn_gating_kernel(
+@@ -245,43 +268,31 @@
+                                         b_half_ub[r, :num_heads],
+                                     )
+-
++
+-                        T.tile.cast(x_ub, a_half_ub, "CAST_NONE", multi_count)
+-                        T.tile.axpy(x_ub, dt_bias_ub, 1.0)
+-                        T.tile.mul(beta_x_ub, x_ub, softplus_beta)
+-                        T.tile.abs(softplus_abs_ub, beta_x_ub)
+-                        T.tile.mul(softplus_tmp_ub, softplus_abs_ub, -1.0)
+-                        T.tile.exp(beta_fp32_ub, softplus_tmp_ub)
+-                        T.tile.add(beta_fp32_ub, beta_fp32_ub, 1.0)
+-                        T.tile.ln(softplus_tmp_ub, beta_fp32_ub)
+-                        T.tile.compare(
+-                            softplus_cmp_mask_ub,
+-                            beta_x_ub,
+-                            softplus_threshold,
+-                            "GT",
+-                        )
+-                        T.tile.add(beta_x_ub, beta_x_ub, softplus_abs_ub)
+-                        T.tile.mul(beta_x_ub, beta_x_ub, 0.5 / softplus_beta)
+-                        T.tile.axpy(
+-                            beta_x_ub,
+-                            softplus_tmp_ub,
+-                            1.0 / softplus_beta,
+-                        )
+-                        T.tile.select(
+-                            beta_x_ub,
+-                            softplus_cmp_mask_ub,
+-                            x_ub,
+-                            beta_x_ub,
+-                            "VSEL_TENSOR_TENSOR_MODE",
+-                        )
+-                        T.tile.cast(x_ub, b_half_ub, "CAST_NONE", multi_count)
+-                        T.tile.sigmoid(beta_fp32_ub, x_ub)
+-                        T.tile.mul(x_ub, neg_exp_A_ub, beta_x_ub)
+-                        T.tile.cast(
+-                            b_half_ub,
+-                            beta_fp32_ub,
+-                            "CAST_RINT",
+-                            multi_count,
+-                        )
++                        if batch_size == 64 and num_heads == 32 and rows_per_iter == 32:
++                            # Test the full request, never a one-row tail in a larger batch.
++                            with T.If(num_batches == 1):
++                                with T.Then():
++                                    # One FP32 vector spans two rows. Mirror the live
++                                    # row in UB without reading beyond either GM input.
++                                    T.copy(a_half_ub[0, :], a_half_ub[1, :])
++                                    T.copy(b_half_ub[0, :], b_half_ub[1, :])
++                                    gate_rows(
++                                        2, a_half_ub, b_half_ub, dt_bias_ub, neg_exp_A_ub,
++                                        x_ub, beta_x_ub, softplus_abs_ub, softplus_tmp_ub, beta_fp32_ub,
++                                        softplus_cmp_mask_ub, softplus_beta, softplus_threshold,
++                                    )
++                                with T.Else():
++                                    gate_rows(
++                                        rows_per_iter, a_half_ub, b_half_ub, dt_bias_ub, neg_exp_A_ub,
++                                        x_ub, beta_x_ub, softplus_abs_ub, softplus_tmp_ub, beta_fp32_ub,
++                                        softplus_cmp_mask_ub, softplus_beta, softplus_threshold,
++                                    )
++                        else:
++                            gate_rows(
++                                rows_per_iter, a_half_ub, b_half_ub, dt_bias_ub, neg_exp_A_ub,
++                                x_ub, beta_x_ub, softplus_abs_ub, softplus_tmp_ub, beta_fp32_ub,
++                                softplus_cmp_mask_ub, softplus_beta, softplus_threshold,
++                            )
+-
++
+                         with T.If(is_full_chunk):
+                             with T.Then():

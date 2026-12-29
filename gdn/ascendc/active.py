@@ -33,7 +33,9 @@ def boundary(paths):
         assert torch.equal(beta, ref[1])
         hashes.add(digest(g, beta))
         counts[name] = list(counters)
-        assert counters[1] == (100 if name == "prefix" else 98)
+        # A one-row tail of a large request must not take the decode branch.
+        assert counters[0] == 0
+        assert counters[1] == (98 if name == "active" else 100)
         assert counters[2] - counters[1] == 48
     assert len(hashes) == 1
     return dict(rows=n, blocks=25, counters=counts, result_sha256=hashes.pop())
@@ -48,17 +50,23 @@ def compare_replays(stub, io, run, cases, paths):
 
     # Retain Target.run's assertions for the new body as well. The reference
     # and the archived body were validated by prepared() on this same plan.
-    stub.replay = paths["active"]
+    variant, = paths.keys() - {"prefix"}
+    stub.replay = paths[variant]
     _, outputs = window(run.invoke, cases, initial, 1)
     check(outputs)
     del outputs
-    active = stub.launches
-    assert len(active) == 4
-    for before, after in zip(run.info["launches"], active, strict=True):
+    launches = stub.launches
+    assert len(launches) == 4
+    for before, after in zip(run.info["launches"], launches, strict=True):
         assert before == dict(after, counters=before["counters"])
         assert before["counters"][:3] == [0, 4, 4]
-        calls = 4 if after["rows"] == 64 else 2
-        assert after["counters"][:3] == [0, calls, calls]
+        if variant == "decode":
+            # Two on-chip row copies initialize the padded FP32 vector.
+            assert after["counters"][0] == (2 if after["rows"] == 1 else 0)
+            assert after["counters"][1] == 4
+        else:
+            calls = 4 if after["rows"] == 64 else 2
+            assert after["counters"][:3] == [0, calls, calls]
 
     counters = (ct.c_uint64 * 4)()
     diagnostic = {}
@@ -110,21 +118,25 @@ def compare_replays(stub, io, run, cases, paths):
     inputs = {t.untyped_storage().data_ptr() for args in cases for t in args}
     storage = {t.untyped_storage().data_ptr() for outputs in final.values() for out in outputs for t in out[:2]}
     assert len(storage) == 16 and storage.isdisjoint(inputs)
-    return dict(prefix=run.info, active_launches=active, diagnostic=diagnostic, cycles=cycles, pairs=pairs,
-                columns=["gate_ns", "total_ns", "wall_ns"], result_sha256=expected, independent_outputs=len(storage))
+    return dict(prefix=run.info, diagnostic=diagnostic, cycles=cycles, pairs=pairs,
+                columns=["gate_ns", "total_ns", "wall_ns"], result_sha256=expected, independent_outputs=len(storage),
+                **{variant + "_launches": launches})
 
 
 def compare(work, path, native, io, replay, cases):
     subprocess.run(["git", "apply", GRID], cwd=work / "vllm", check=True)
     folder = Path(sys.argv[2]).resolve().parent
-    item = json.loads((folder / "active-source.json").read_text())
+    variant = sys.argv[3] if len(sys.argv) > 3 else "active"
+    assert variant in ("active", "decode")
+    item = json.loads((folder / (variant + "-source.json")).read_text())
     stub = Target(io.unpack, replay)
     with tempfile.TemporaryDirectory() as tmp:
-        paths = dict(prefix=replay, active=build(folder, Path(tmp), "active", item))
+        paths = {"prefix": replay, variant: build(folder, Path(tmp), variant, item)}
         edge = boundary(paths)
         with prepared(work, path, native, stub, cases, True) as run:
             result = compare_replays(stub, io, run, cases, paths)
-            result.update(active=item, boundary=edge, grid_sha256=sha(GRID),
+            result[variant] = item
+            result.update(boundary=edge, grid_sha256=sha(GRID),
                           prefix_sha256=sha(HERE.parent / "triton-prefix.patch"))
             return result
 

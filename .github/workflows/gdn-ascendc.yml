@@ -45,10 +45,14 @@ jobs:
         run: |
           if [[ -n "$PREVIOUS" ]] && git cat-file -e "$PREVIOUS^{commit}" 2>/dev/null; then
             changed=$(git diff --name-only "$PREVIOUS" HEAD -- gdn/)
-            active='^gdn/ascendc/(emit_active\.py|active\.py|tilelang-active\.patch)$'
-            if grep -Eq "$active" <<< "$changed" && ! grep -Evq "$active|^gdn/README\.md$" <<< "$changed"; then
-              echo 'active=yes' >> "$GITHUB_OUTPUT"
-            fi
+            for mode in decode active; do
+              patch="^gdn/ascendc/tilelang-${mode}\.patch$"
+              shared='^gdn/ascendc/(emit_active|active)\.py$'
+              if grep -Eq "$patch" <<< "$changed" && ! grep -Evq "$patch|$shared|^gdn/README\.md$" <<< "$changed"; then
+                echo "mode=$mode" >> "$GITHUB_OUTPUT"
+                break
+              fi
+            done
           fi
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
@@ -69,22 +73,24 @@ jobs:
           python -m pip install --no-deps "$RUNNER_TEMP/$WHEEL"
           python -m pip freeze | grep -v 'file://' > results/packages.txt
       - name: Generate AscendC for a 64-row prefill through TVM and TileLang
-        if: steps.affected.outputs.active != 'yes'
+        if: steps.affected.outputs.mode == ''
         run: python gdn/ascendc/emit.py results
       - name: Replay the emitted control flow through BF16 prefill and the next token
-        if: steps.affected.outputs.active != 'yes'
+        if: steps.affected.outputs.mode == ''
         run: python gdn/ascendc/replay.py results
-      - name: Generate only the guarded A2 body and compare it behind the warm BF16 bridge
-        if: steps.affected.outputs.active == 'yes'
+      - name: Compare one emitted A2 body behind the warm BF16 bridge
+        if: steps.affected.outputs.mode
+        env:
+          MODE: ${{ steps.affected.outputs.mode }}
         run: |
-          python gdn/ascendc/emit_active.py results
+          python gdn/ascendc/emit_active.py results "$MODE"
           python -m venv --system-site-packages "$RUNNER_TEMP/ascend"
           source "$RUNNER_TEMP/ascend/bin/activate"
           python -m pip install --only-binary=:all: triton==3.6.0 numpy==2.2.6 pyelftools
           python -m pip install --only-binary=:all: --require-hashes --no-deps -r gdn/ascend-wheel.txt
           python -m pip freeze | grep -v 'file://' > results/ascend-packages.txt
           python gdn/build.py "$RUNNER_TEMP/ir" vllm triton
-          python gdn/ascendc/active.py "$RUNNER_TEMP/ir" results/active.json
+          python gdn/ascendc/active.py "$RUNNER_TEMP/ir" "results/$MODE.json" "$MODE"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: '!cancelled()'
         with:
