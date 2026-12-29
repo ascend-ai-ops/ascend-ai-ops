@@ -1,0 +1,94 @@
+--- a/examples/gemv/example_gemv_v.py
++++ b/examples/gemv/example_gemv_v.py
+@@ -9,8 +9,8 @@
+-@tl.jit(
+-    out_idx=[-1],
+-    pass_configs={
+-        tl.PassConfigKey.TIR_MERGE_STATIC_SMEM: True,
+-        tl.PassConfigKey.TL_ASCEND_AUTO_SYNC: True,
+-        tl.PassConfigKey.TL_ASCEND_AUTO_CV_COMBINE: True,
+-    },
+-)
++pass_configs = {
++    tl.PassConfigKey.TIR_MERGE_STATIC_SMEM: True,
++    tl.PassConfigKey.TL_ASCEND_AUTO_SYNC: True,
++    tl.PassConfigKey.TL_ASCEND_AUTO_CV_COMBINE: True,
++}
++
++
++@tl.jit(out_idx=[-1], pass_configs=pass_configs)
+@@ -21,0 +22 @@
++    output_mode = "CAST_RINT" if dtype == "bfloat16" else CAST_MODE
+@@ -78 +79 @@
+-            cast_or_copy(y_ub, y_total_32_ub, CAST_MODE, block_N)  # cast back
++            cast_or_copy(y_ub, y_total_32_ub, output_mode, block_N)
+@@ -83,0 +85,66 @@
++@tl.jit(out_idx=[-1], pass_configs=pass_configs)
++def paired_gemv():
++    """Single-token, bias-free ND BF16 projection followed by SwiGLU."""
++    N, K = 18432, 2560
++    half_n = N // 2
++    block_N, block_K = 64, 128
++    vec_num = 2
++    blocks = half_n // (block_N * vec_num)
++
++    @T.prim_func
++    def main(
++        x: T.Tensor((K,), "bfloat16"),
++        A: T.Tensor((N, K), "bfloat16"),
++        y: T.Tensor((half_n,), "bfloat16"),
++    ):
++        with T.Kernel(blocks, is_npu=True) as (cid, vid):
++            row = (cid * vec_num + vid) * block_N
++            x_ub = T.alloc_ub((1, block_K), "bfloat16")
++            x_32_ub = T.alloc_ub((1, block_K), "float32")
++            A_ub = T.alloc_ub((block_N, block_K), "bfloat16")
++            A_32_ub = T.alloc_ub((block_N, block_K), "float32")
++            partial = T.alloc_ub((block_N,), "float32")
++            gate = T.alloc_ub((block_N,), "float32")
++            up = T.alloc_ub((block_N,), "float32")
++            rounded = T.alloc_ub((block_N,), "bfloat16")
++            zero = T.alloc_ub((block_N,), "float32")
++            temp = T.alloc_ub((block_N,), "float32")
++
++            T.tile.fill(gate, 0.0)
++            T.tile.fill(up, 0.0)
++            for bk in T.serial(K // block_K):
++                T.copy(x[bk * block_K], x_ub)
++                T.tile.cast(x_32_ub, x_ub, "CAST_NONE", block_K)
++
++                T.copy(A[row, bk * block_K], A_ub)
++                T.tile.cast(A_32_ub, A_ub, "CAST_NONE", block_N * block_K)
++                for i in T.serial(block_N):
++                    T.tile.mul(A_32_ub[i, :], A_32_ub[i, :], x_32_ub)
++                T.reduce_sum(A_32_ub, partial, dim=-1)
++                T.tile.add(gate, gate, partial)
++
++                # Reuse the x slice and both matrix buffers for the other half.
++                T.copy(A[row + half_n, bk * block_K], A_ub)
++                T.tile.cast(A_32_ub, A_ub, "CAST_NONE", block_N * block_K)
++                for j in T.serial(block_N):
++                    T.tile.mul(A_32_ub[j, :], A_32_ub[j, :], x_32_ub)
++                T.reduce_sum(A_32_ub, partial, dim=-1)
++                T.tile.add(up, up, partial)
++
++            # Preserve both BF16 projection results locally before activation.
++            T.tile.cast(rounded, gate, "CAST_RINT", block_N)
++            T.tile.cast(gate, rounded, "CAST_NONE", block_N)
++            T.tile.cast(rounded, up, "CAST_RINT", block_N)
++            T.tile.cast(up, rounded, "CAST_NONE", block_N)
++            T.tile.fill(zero, 0.0)
++            T.tile.sub(temp, zero, gate)
++            T.tile.exp(temp, temp)
++            T.tile.add(temp, temp, 1.0)
++            T.tile.div(temp, gate, temp)
++            T.tile.mul(partial, temp, up)
++            T.tile.cast(rounded, partial, "CAST_RINT", block_N)
++            T.copy(rounded, y[row])
++
++    return main
++
++
+@@ -89 +156 @@
+-    torch_dtype_map = {"float16": torch.half, "float32": torch.float32, "float": torch.float32}
++    torch_dtype_map = {"float16": torch.half, "bfloat16": torch.bfloat16, "float32": torch.float32, "float": torch.float32}
