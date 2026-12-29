@@ -1,0 +1,25 @@
+diff --git a/csrc/cpu/dnnl_helper.cpp b/csrc/cpu/dnnl_helper.cpp
+--- a/csrc/cpu/dnnl_helper.cpp
++++ b/csrc/cpu/dnnl_helper.cpp
+@@ -412,7 +412,20 @@ MatMulPrimitiveHandler::MatMulPrimitiveHandler(const Args& args)
+   // dummy M size for prepacking weights
+   // Prepacking weights improves performance and avoid runtime reorders
++#if defined(VLLM_USE_ACL) && defined(__aarch64__) && \
++    defined(VLLM_ARM_BF16_DECODE_PROBE) && VLLM_ARM_BF16_DECODE_PROBE == 1
++  // Opt in only on dedicated decode workers. The contiguous [N,K] weight
++  // reaches the handler as a [K,N] transpose. Runtime layout checks stay on.
++  const bool decode_probe =
++      b_type_ == dnnl::memory::data_type::bf16 &&
++      c_type_ == dnnl::memory::data_type::bf16 &&
++      b_k_stride_ == 1 && b_n_stride_ == b_k_size_ &&
++      ((b_k_size_ == 2560 && b_n_size_ == 18432) ||
++       (b_k_size_ == 9216 && b_n_size_ == 2560));
++  const dnnl_dim_t kProbeM = decode_probe ? 1 : 128;
++#else
+   constexpr dnnl_dim_t kProbeM = 128;
++#endif
+-
++
+   prepack_weight(args.b_ptr, original_b_md,
+                  create_primitive_desc(
+                      MSizeCacheKey{// Use a concrete M so oneDNN's kernel
