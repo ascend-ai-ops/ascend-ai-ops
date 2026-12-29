@@ -1,0 +1,585 @@
+{
+  "arch": "x86_64",
+  "backend": "3.6.0.post3",
+  "commit": "4609537875401a117190deca6d91d3ab01e3867d",
+  "run": "52446693701",
+  "torch": "2.10.0+cpu",
+  "python": "3.12.16",
+  "tilelang": "0.1.4+linux.cann910",
+  "target": "Ascend910B2",
+  "device_compile": false,
+  "clocks": {
+    "cpu": "thread_time_ns",
+    "wall": "perf_counter_ns"
+  },
+  "live_sha256": "cb23e9649bac0e73c363dc02f98973f8e9d1f6851050b92b8a6c22d41a3fd3fc",
+  "device": false,
+  "simulated_streams": true,
+  "cold_wall_ns": {
+    "init_and_native_load": 552175,
+    "packet_build_load": 7659191657,
+    "fixture": 5348984,
+    "replay_build_load": 1124580980
+  },
+  "prefix": {
+    "profile": {
+      "native_match_tensor_prefix": 4,
+      "compute_cache_key": 0,
+      "native_specialize_impl": 3
+    },
+    "launches": [
+      {
+        "rows": 64,
+        "stream": 17,
+        "triton_programs": 8,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          50
+        ]
+      },
+      {
+        "rows": 1,
+        "stream": 23,
+        "triton_programs": 1,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          30
+        ]
+      },
+      {
+        "rows": 17,
+        "stream": 23,
+        "triton_programs": 3,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          62
+        ]
+      },
+      {
+        "rows": 1,
+        "stream": 17,
+        "triton_programs": 1,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          30
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "input_sha256": "57ef3cebf7adf86eeb5ba781870555f74b3e2b9522eca17f3fd8b2f9ca6dfcd1",
+        "result_sha256": "521ff2893cc5e49a29a47913dce0a6c5e45f40d01bc8d9f480dafff744504de4"
+      },
+      {
+        "input_sha256": "5663e1d441cc50472c5b0da5bb993830449a9cea478ac7475d541a577268c017",
+        "result_sha256": "6f1592c002bb210f3525b53dba5c14f62f911ebca24ae409d2b7d3ced55bbacd"
+      },
+      {
+        "input_sha256": "2c49cccf9c8c0239e8a528cf458f1eac3a4d74d327e4eeb39173a2458a0dd515",
+        "result_sha256": "9a7fa6bce4b636a0d233382ca3e752f063edf16aa1ecafae58a72a382b82933e"
+      },
+      {
+        "input_sha256": "5663e1d441cc50472c5b0da5bb993830449a9cea478ac7475d541a577268c017",
+        "result_sha256": "f2a17bc359ed5f1a40f10ec521dd1c9f371d67c13d6b30fce874151b3ef856ba"
+      }
+    ],
+    "cache_entries": 1,
+    "cold_wall_ns": {
+      "setup": 14672258,
+      "install_and_launch": 33632315,
+      "plan_and_launch": 398606
+    },
+    "hot": {
+      "diagnostic": {
+        "samples": [
+          {
+            "case": 0,
+            "gate_ns": 198430,
+            "total_ns": 372829463,
+            "wall_ns": 372864597,
+            "parts_ns": {
+              "before_lookup": 26759,
+              "guards": 2946,
+              "native": 4298,
+              "arguments": 4549,
+              "cache": 1302,
+              "result": 1773,
+              "after_lookup": 156803,
+              "consume": 372631033
+            }
+          },
+          {
+            "case": 1,
+            "gate_ns": 229719,
+            "total_ns": 2710744,
+            "wall_ns": 2713861,
+            "parts_ns": {
+              "before_lookup": 82304,
+              "guards": 5911,
+              "native": 10640,
+              "arguments": 11040,
+              "cache": 1553,
+              "result": 2805,
+              "after_lookup": 115466,
+              "consume": 2481025
+            }
+          },
+          {
+            "case": 2,
+            "gate_ns": 192739,
+            "total_ns": 99155444,
+            "wall_ns": 99159782,
+            "parts_ns": {
+              "before_lookup": 47749,
+              "guards": 5751,
+              "native": 8505,
+              "arguments": 9388,
+              "cache": 1533,
+              "result": 2415,
+              "after_lookup": 117398,
+              "consume": 98962705
+            }
+          },
+          {
+            "case": 3,
+            "gate_ns": 227915,
+            "total_ns": 5843523,
+            "wall_ns": 5846365,
+            "parts_ns": {
+              "before_lookup": 81011,
+              "guards": 6021,
+              "native": 10830,
+              "arguments": 11221,
+              "cache": 1603,
+              "result": 2876,
+              "after_lookup": 114353,
+              "consume": 5615608
+            }
+          },
+          {
+            "case": 0,
+            "gate_ns": 272227,
+            "total_ns": 370082955,
+            "wall_ns": 370098208,
+            "parts_ns": {
+              "before_lookup": 62426,
+              "guards": 5270,
+              "native": 8757,
+              "arguments": 6061,
+              "cache": 1513,
+              "result": 2464,
+              "after_lookup": 185736,
+              "consume": 369810728
+            }
+          },
+          {
+            "case": 1,
+            "gate_ns": 204270,
+            "total_ns": 2632396,
+            "wall_ns": 2634993,
+            "parts_ns": {
+              "before_lookup": 60622,
+              "guards": 5781,
+              "native": 9588,
+              "arguments": 9778,
+              "cache": 1553,
+              "result": 2795,
+              "after_lookup": 114153,
+              "consume": 2428126
+            }
+          },
+          {
+            "case": 2,
+            "gate_ns": 191137,
+            "total_ns": 97146069,
+            "wall_ns": 97160509,
+            "parts_ns": {
+              "before_lookup": 48421,
+              "guards": 5250,
+              "native": 8736,
+              "arguments": 8636,
+              "cache": 1423,
+              "result": 2534,
+              "after_lookup": 116137,
+              "consume": 96954932
+            }
+          },
+          {
+            "case": 3,
+            "gate_ns": 209480,
+            "total_ns": 4211330,
+            "wall_ns": 4214019,
+            "parts_ns": {
+              "before_lookup": 61294,
+              "guards": 5931,
+              "native": 10269,
+              "arguments": 11011,
+              "cache": 1543,
+              "result": 2705,
+              "after_lookup": 116727,
+              "consume": 4001850
+            }
+          },
+          {
+            "case": 0,
+            "gate_ns": 274652,
+            "total_ns": 372638147,
+            "wall_ns": 372671235,
+            "parts_ns": {
+              "before_lookup": 62086,
+              "guards": 4829,
+              "native": 9177,
+              "arguments": 6311,
+              "cache": 1513,
+              "result": 2575,
+              "after_lookup": 188161,
+              "consume": 372363495
+            }
+          },
+          {
+            "case": 1,
+            "gate_ns": 209721,
+            "total_ns": 2706475,
+            "wall_ns": 2709843,
+            "parts_ns": {
+              "before_lookup": 63448,
+              "guards": 5661,
+              "native": 10570,
+              "arguments": 10149,
+              "cache": 1623,
+              "result": 2755,
+              "after_lookup": 115515,
+              "consume": 2496754
+            }
+          },
+          {
+            "case": 2,
+            "gate_ns": 200424,
+            "total_ns": 88907251,
+            "wall_ns": 88920682,
+            "parts_ns": {
+              "before_lookup": 44764,
+              "guards": 4418,
+              "native": 8115,
+              "arguments": 8195,
+              "cache": 1503,
+              "result": 2595,
+              "after_lookup": 130834,
+              "consume": 88706827
+            }
+          },
+          {
+            "case": 3,
+            "gate_ns": 231051,
+            "total_ns": 4398439,
+            "wall_ns": 4400879,
+            "parts_ns": {
+              "before_lookup": 64851,
+              "guards": 6071,
+              "native": 11261,
+              "arguments": 10700,
+              "cache": 1633,
+              "result": 2775,
+              "after_lookup": 133760,
+              "consume": 4167388
+            }
+          },
+          {
+            "case": 0,
+            "gate_ns": 274371,
+            "total_ns": 362268127,
+            "wall_ns": 362291223,
+            "parts_ns": {
+              "before_lookup": 62526,
+              "guards": 5450,
+              "native": 8867,
+              "arguments": 6392,
+              "cache": 1463,
+              "result": 2614,
+              "after_lookup": 187059,
+              "consume": 361993756
+            }
+          },
+          {
+            "case": 1,
+            "gate_ns": 225891,
+            "total_ns": 2611648,
+            "wall_ns": 2614114,
+            "parts_ns": {
+              "before_lookup": 60182,
+              "guards": 5440,
+              "native": 10379,
+              "arguments": 28163,
+              "cache": 1763,
+              "result": 2805,
+              "after_lookup": 117159,
+              "consume": 2385757
+            }
+          },
+          {
+            "case": 2,
+            "gate_ns": 185435,
+            "total_ns": 97683760,
+            "wall_ns": 97687886,
+            "parts_ns": {
+              "before_lookup": 44953,
+              "guards": 5220,
+              "native": 7654,
+              "arguments": 8737,
+              "cache": 1432,
+              "result": 2856,
+              "after_lookup": 114583,
+              "consume": 97498325
+            }
+          },
+          {
+            "case": 3,
+            "gate_ns": 207578,
+            "total_ns": 5808608,
+            "wall_ns": 5811059,
+            "parts_ns": {
+              "before_lookup": 61856,
+              "guards": 5460,
+              "native": 10981,
+              "arguments": 10579,
+              "cache": 1533,
+              "result": 2855,
+              "after_lookup": 114314,
+              "consume": 5601030
+            }
+          },
+          {
+            "case": 0,
+            "gate_ns": 271657,
+            "total_ns": 376970864,
+            "wall_ns": 376995685,
+            "parts_ns": {
+              "before_lookup": 59682,
+              "guards": 4929,
+              "native": 8546,
+              "arguments": 6321,
+              "cache": 1423,
+              "result": 2685,
+              "after_lookup": 188071,
+              "consume": 376699207
+            }
+          },
+          {
+            "case": 1,
+            "gate_ns": 216433,
+            "total_ns": 2740509,
+            "wall_ns": 2742714,
+            "parts_ns": {
+              "before_lookup": 62126,
+              "guards": 6262,
+              "native": 10809,
+              "arguments": 11081,
+              "cache": 1513,
+              "result": 2886,
+              "after_lookup": 121756,
+              "consume": 2524076
+            }
+          },
+          {
+            "case": 2,
+            "gate_ns": 190144,
+            "total_ns": 94056017,
+            "wall_ns": 94068040,
+            "parts_ns": {
+              "before_lookup": 49652,
+              "guards": 4609,
+              "native": 8255,
+              "arguments": 9057,
+              "cache": 1403,
+              "result": 2414,
+              "after_lookup": 114754,
+              "consume": 93865873
+            }
+          },
+          {
+            "case": 3,
+            "gate_ns": 211023,
+            "total_ns": 4331043,
+            "wall_ns": 4333773,
+            "parts_ns": {
+              "before_lookup": 61855,
+              "guards": 6241,
+              "native": 11111,
+              "arguments": 10850,
+              "cache": 1553,
+              "result": 2726,
+              "after_lookup": 116687,
+              "consume": 4120020
+            }
+          }
+        ],
+        "result_sha256": [
+          "521ff2893cc5e49a29a47913dce0a6c5e45f40d01bc8d9f480dafff744504de4",
+          "6f1592c002bb210f3525b53dba5c14f62f911ebca24ae409d2b7d3ced55bbacd",
+          "9a7fa6bce4b636a0d233382ca3e752f063edf16aa1ecafae58a72a382b82933e",
+          "f2a17bc359ed5f1a40f10ec521dd1c9f371d67c13d6b30fce874151b3ef856ba"
+        ]
+      },
+      "unprobed": {
+        "samples": [
+          {
+            "case": 0,
+            "gate_ns": 179635,
+            "total_ns": 128759058,
+            "wall_ns": 128765526
+          },
+          {
+            "case": 1,
+            "gate_ns": 209851,
+            "total_ns": 2668013,
+            "wall_ns": 2670659
+          },
+          {
+            "case": 2,
+            "gate_ns": 177200,
+            "total_ns": 37840046,
+            "wall_ns": 37843685
+          },
+          {
+            "case": 3,
+            "gate_ns": 218357,
+            "total_ns": 5785855,
+            "wall_ns": 5788406
+          },
+          {
+            "case": 0,
+            "gate_ns": 291423,
+            "total_ns": 138240332,
+            "wall_ns": 138266402
+          },
+          {
+            "case": 1,
+            "gate_ns": 211043,
+            "total_ns": 2718627,
+            "wall_ns": 2720864
+          },
+          {
+            "case": 2,
+            "gate_ns": 184343,
+            "total_ns": 37134992,
+            "wall_ns": 37138675
+          },
+          {
+            "case": 3,
+            "gate_ns": 214510,
+            "total_ns": 4211420,
+            "wall_ns": 4213858
+          },
+          {
+            "case": 0,
+            "gate_ns": 264263,
+            "total_ns": 129009354,
+            "wall_ns": 129024671
+          },
+          {
+            "case": 1,
+            "gate_ns": 208368,
+            "total_ns": 2633008,
+            "wall_ns": 2635634
+          },
+          {
+            "case": 2,
+            "gate_ns": 196115,
+            "total_ns": 37656755,
+            "wall_ns": 37660222
+          },
+          {
+            "case": 3,
+            "gate_ns": 200424,
+            "total_ns": 4258008,
+            "wall_ns": 4259955
+          },
+          {
+            "case": 0,
+            "gate_ns": 255757,
+            "total_ns": 128565998,
+            "wall_ns": 128581021
+          },
+          {
+            "case": 1,
+            "gate_ns": 209490,
+            "total_ns": 4383501,
+            "wall_ns": 4385961
+          },
+          {
+            "case": 2,
+            "gate_ns": 187871,
+            "total_ns": 35777032,
+            "wall_ns": 35791434
+          },
+          {
+            "case": 3,
+            "gate_ns": 206565,
+            "total_ns": 4150326,
+            "wall_ns": 4152925
+          },
+          {
+            "case": 0,
+            "gate_ns": 273018,
+            "total_ns": 135616610,
+            "wall_ns": 135630638
+          },
+          {
+            "case": 1,
+            "gate_ns": 212656,
+            "total_ns": 2678573,
+            "wall_ns": 2681550
+          },
+          {
+            "case": 2,
+            "gate_ns": 185846,
+            "total_ns": 36258369,
+            "wall_ns": 36261914
+          },
+          {
+            "case": 3,
+            "gate_ns": 204842,
+            "total_ns": 4367071,
+            "wall_ns": 4369731
+          }
+        ],
+        "result_sha256": [
+          "521ff2893cc5e49a29a47913dce0a6c5e45f40d01bc8d9f480dafff744504de4",
+          "6f1592c002bb210f3525b53dba5c14f62f911ebca24ae409d2b7d3ced55bbacd",
+          "9a7fa6bce4b636a0d233382ca3e752f063edf16aa1ecafae58a72a382b82933e",
+          "f2a17bc359ed5f1a40f10ec521dd1c9f371d67c13d6b30fce874151b3ef856ba"
+        ]
+      }
+    }
+  },
+  "sites": {
+    "file": "block_batching.py",
+    "sha256": "4264de1a55ba81171afbabbb03808f929454dc48414c3ed9d9f5a749bed7ee2b",
+    "function": "_make_warm_binding.<locals>.lookup",
+    "first_line": 361,
+    "native": {
+      "line": 366,
+      "offset": 192,
+      "expression": "match(backend, args, prefix)"
+    },
+    "cache": {
+      "line": 383,
+      "offset": 520,
+      "expression": "kernels.get(memory_key)"
+    }
+  },
+  "grid_sha256": "9b65b8194c96e9740261977e8c796e662147bc1bee2f13b2cd91b0d8c0c1f699",
+  "prefix_sha256": "fda9dff454836bc7bc4760efdd3dc8dc1e44c0b864ac848536784af431cf8abf"
+}
