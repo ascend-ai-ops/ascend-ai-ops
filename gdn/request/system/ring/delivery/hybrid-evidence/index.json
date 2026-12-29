@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52498813492",
+  "artifacts": [
+    {
+      "id": 18134898120,
+      "name": "gdn-fla-export-x86_64",
+      "digest": "sha256:41eaa167b0286d596377c6035011ce85015d1b0aa7fb877642c1f3415d2b2eae",
+      "size_in_bytes": 20727,
+      "sha": "386ee1a5a37ea5bcf8ea99e1ef7fac6f384a5c4d"
+    },
+    {
+      "id": 18133739433,
+      "name": "gdn-fla-export-aarch64",
+      "digest": "sha256:8a7aa8c7a33caa9bec13335dd32117524ea47178ed9670046cdde2609cbf0b72",
+      "size_in_bytes": 20224,
+      "sha": "386ee1a5a37ea5bcf8ea99e1ef7fac6f384a5c4d"
+    }
+  ]
+}

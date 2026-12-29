@@ -16,11 +16,11 @@
 ## 续作入口
 
 - [FLA 源码交接](system/ring/delivery/README.md)独立于插件。
-  [打包验证](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52496321555)
-  在两台主机分别从干净的 FLA 56d1c7cb 恢复三档修改后的完整头文件，核对已有的双架构
-  消费记录。下载后两份压缩包逐字节相同，见 [Arm](system/ring/delivery/evidence/aarch64/delivery.json)
-  和 [x86](system/ring/delivery/evidence/x86_64/delivery.json) 清单。包内 events、rows、tile
-  三份补丁都是**从原版开始的累积补丁**，任选其一。源码目录中的分步补丁则须按顺序应用。
+  [打包验证](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52498813492)
+  在两台主机分别从干净的 FLA 56d1c7cb 恢复四档修改后的完整头文件，核对已有的双架构
+  消费记录。下载后两份压缩包逐字节相同，见 [Arm](system/ring/delivery/hybrid-evidence/aarch64/delivery.json)
+  和 [x86](system/ring/delivery/hybrid-evidence/x86_64/delivery.json) 清单。包内 events、rows、tile、hybrid
+  四份补丁都是**从原版开始的累积补丁**，任选其一。源码目录中的分步补丁则须按顺序应用。
 - 现有插件包是第一个组合验收的快照，后续的行号、槽位、连续 QKV 和设备编译器试验
   均各自独立。仅在实际配置命中时接受为候选。不同层、不同架构和不同实验的节省不能相加。
 - [V2 物理页距追踪](system/ring/layout.md)确认两条 Mamba 分配路径都可共用物理槽。
