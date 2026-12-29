@@ -178,8 +178,29 @@ def trial_review(point, load, profile, *, history=()):
                 slot_deficit=limits.slot_deficit(point), admission=gate, evidence=checks, hardware=hardware)
 
 
-def assess(site, order, report, hashes, evidence, *, closeout_evidence=None):
-    """Join only after the original receipt, site and order have passed audit."""
+def dispatch_decision(resources):
+    """Keep the observed actor and its reservation. A reviewed plan conveys no write authority."""
+    placement = resources["placement"]
+    plan, = placement["candidates"]
+    frame = placement["decisions"][plan["at"]]
+    feedback = plan["retained_delivery"]
+    gate = resources["trial"]["admission"]
+    require(gate["mode"] == "hold" and gate["slots"] == 0
+            and plan["dependencies"]["deployment"] == "hold" and not plan["auto_apply"],
+            "unexpected lab authority")
+    return dict(next_action=resources["next_action"], service="retain_existing_service",
+                actor=resources["training_service"]["actor"], epoch=plan["epoch"], frame=plan["at"],
+                retained_service=plan["retained_service"], commands=feedback["commands"] if feedback else None,
+                on_time=feedback["on_time"] if feedback else None,
+                protected_cpu_slots=placement["protected_cpu_slots"], free=frame["free"],
+                returning=frame["returning"], reviewable_slots=frame["reviewable_slots"],
+                trial_slots=gate["slots"], additional_slots=0, deployment=plan["dependencies"]["deployment"],
+                plan_sha256=plan["plan_sha256"], applied=placement["applied"])
+
+
+def assess(site, order, report, hashes, evidence, *, include_history=False, closeout_evidence=None):
+    """Join audited inputs. Only frozen receipt replay may consult other drills."""
+    require(include_history or closeout_evidence is None, "supplemental evidence requires archive review")
     fallback = review_fallback(order, report, evidence)
     schedule = placement(site, order, report, fallback["training"])
     candidate, = schedule["candidates"]
@@ -195,16 +216,38 @@ def assess(site, order, report, hashes, evidence, *, closeout_evidence=None):
     tools, pending = review_tools(order, report)
     # A reconciled reversal remains evidence, not an outstanding action.
     adjustments = [training["adjustment"]["original_event"]]
-    comparison = None
-    bounds = None
-    cutover = None
     if load["command_late"] is None:
         action = "review_command_metering"
     elif load["command_late"] or load["alarm_late"]:
         action = "review_dispatch_delays"
     elif candidate["retained_service"] != "on_time" or service["status"] != "on_time":
         action = "review_service_continuity"
-    elif "model_profile" in missing:
+    else:
+        action = "retain_existing_service"
+    source = dict(evidence=report["evidence"], run=report["run"], revision=report["revision"],
+                  boot=site["boot"], sources=site["sources"], sha256=hashes)
+    host = {key: site[key] for key in ("cpus", "available_ram", "root_type", "available_bytes",
+                                      "available_inodes", "block_inventory", "interfaces", "mapping", "write_allowed")}
+    resources = dict(source=source, contract=contract, host=host, workload=load, placement=schedule,
+                     trial=trial, tool_review=tools, pending_tool_intents=pending,
+                     training_review=training, reversed_training_events=adjustments, resource_closeout=closeout,
+                     fallback_dispatch=fallback, training_service=service,
+                     next_action=action, read_only=True)
+    result = dict(resources=resources, engine_trial=mode, missing=missing)
+    if not include_history:
+        result["dispatch"] = dispatch_decision(resources)
+        # The two inputs carry neither provider receipts nor a customer ledger.
+        result["business_closeout"] = dict(decision="hold", provider=closeout["status"],
+                                           recipient="unverified", external_invoice="unverified",
+                                           resend_allowed=False, pending_tools=[t["request"] for t in pending])
+        result["archive_only"] = dict(engine_comparison="unverified", independent_cutover="unverified",
+                                      checkpoint_migration="unverified", remote_metering="unverified")
+        return result
+
+    comparison = None
+    bounds = None
+    cutover = None
+    if action == "retain_existing_service" and "model_profile" in missing:
         from order_engine import review as review_engines
         comparison = review_engines(order, report, point.deployment)
         action = comparison["next_action"]
@@ -218,10 +261,11 @@ def assess(site, order, report, hashes, evidence, *, closeout_evidence=None):
                 action = cutover["next_action"]
             else:
                 action = "review_dispatch_delays"
-    elif closeout["status"] != "matched" or candidate["dependencies"]["deployment"] == "hold":
-        action = "await_site_receipts"
-    else:
-        action = "review_trial_admission"
+    elif action == "retain_existing_service":
+        if closeout["status"] != "matched" or candidate["dependencies"]["deployment"] == "hold":
+            action = "await_site_receipts"
+        else:
+            action = "review_trial_admission"
     endpoint = None
     if action == "review_existing_endpoint":
         from endpoint_handoff import review as review_endpoint
@@ -241,15 +285,7 @@ def assess(site, order, report, hashes, evidence, *, closeout_evidence=None):
             action = "review_checkpoint_retention"
         else:
             action = "await_site_receipts"
-    source = dict(evidence=report["evidence"], run=report["run"], revision=report["revision"],
-                  boot=site["boot"], sources=site["sources"], sha256=hashes)
-    host = {key: site[key] for key in ("cpus", "available_ram", "root_type", "available_bytes",
-                                      "available_inodes", "block_inventory", "interfaces", "mapping", "write_allowed")}
-    resources = dict(source=source, contract=contract, host=host, workload=load, placement=schedule,
-                     trial=trial, tool_review=tools, pending_tool_intents=pending,
-                     training_review=training, reversed_training_events=adjustments, resource_closeout=closeout,
-                     fallback_dispatch=fallback, training_service=service,
-                     next_action=action, read_only=True)
+    resources["next_action"] = action
     if comparison is not None:
         resources["engine_comparison"] = comparison
     if bounds is not None:
@@ -513,4 +549,4 @@ def assess(site, order, report, hashes, evidence, *, closeout_evidence=None):
             compute["handoff"] = "review_closeout_consistency"
             closeout["consistency"] = review_closeout(order, resources, closeout_evidence)
             resources["next_action"] = closeout["consistency"]["next_action"]
-    return dict(resources=resources, engine_trial=mode, missing=missing)
+    return result

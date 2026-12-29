@@ -73,29 +73,99 @@ def delivery(order, revision, run, site=None):
     return audited_delivery(order, revision, run, site)[0]
 
 
-def review():
-    revision, run = identity()
-    inputs = {k: Path(k + ".json").read_bytes() for k in ("order", "admission")}
-    order = json.loads(inputs["order"])
-    report = delivery(order, revision, run, json.loads(inputs["admission"]))
+def unique(pairs):
+    fields = dict(pairs)
+    require(len(fields) == len(pairs), "duplicate evidence field")
+    return fields
+
+
+def encode(record):
+    return (json.dumps(record, indent=2, allow_nan=False) + "\n").encode()
+
+
+def review_order(revision, run):
+    """Derive both files from one input snapshot, without consulting a retained order."""
     from inference_receipt import review as review_inference, review_lanes
+    from order_resources import assess
+
+    inputs = {k: Path(k + ".json").read_bytes() for k in ("order", "admission")}
+    site = json.loads(inputs["admission"], object_pairs_hook=unique)
+    order = json.loads(inputs["order"], object_pairs_hook=unique)
+    report, evidence = audited_delivery(order, revision, run, site)
+    require("inference" in order and "lanes" in order, "missing client or lane records")
     report["inference"] = review_inference(order, run)
     report["lanes"] = review_lanes(order, report)
     report["sha256"] = {k: sha256(v).hexdigest() for k, v in inputs.items()}
-    Path("delivery.json").write_text(json.dumps(report, indent=2) + "\n")
+    assessment = assess(site, order, report, report["sha256"], evidence)
+    resources = assessment["resources"]
+    training = resources["training_review"]
+    usage = report["inference"]
+    matched = (training["status"] == "matched" and training["net_units"] == report["billed_steps"]
+               and not evidence["duplicate_training_charged"] and not usage["duplicate_charge"])
+    # Frozen receipts keep their original alarm-only flag. New orders require both deadlines.
+    report["lab_accepted"] = report["lab_accepted"] and report["lanes"]["ordinary_late"] == 0 and matched
+    receipt = encode(report)
+    result = dict(schema="operator-decision-v1", order=report["order"], run=run, revision=revision,
+                  receipt_sha256=sha256(receipt).hexdigest(), lab_accepted=report["lab_accepted"],
+                  protected_in_budget=report["late"] == 0, ordinary_on_time=usage["on_time_commands"],
+                  commands=usage["commands"], metering_matched=matched,
+                  verified_direct_step=evidence["verified_direct_step"], rollback_step=evidence["rollback_step"],
+                  live_authority=False, release=False, **assessment)
+    return report, result, {"delivery": receipt, "decision": encode(result)}
+
+
+def review():
+    write_review(*identity(), Path(os.environ["GITHUB_STEP_SUMMARY"]))
+
+
+def write_review(revision, run, summary):
+    report, result, outputs = review_order(revision, run)
+    for name, data in outputs.items():
+        with Path(name + ".json").open("xb") as f:
+            f.write(data)
     print(json.dumps(report))
-    with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
-        print("## 运营商 CPU 合成订单", report["order"], file=f)
-        print(f"现场绑定通过。保护告警最长 {report['max_alarm_ms']:.2f} ms，超时 {report['late']}。"
-              f"模拟对账 {report['synthetic_bill']}，计费 {report['billed_steps']} 步。"
-              "人工审核后退回 v1。一个候选，未部署。", file=f)
+    dispatch = result["dispatch"]
+    resources = result["resources"]
+    training = resources["training_review"]
+    status = "通过" if report["lab_accepted"] else "拒收"
+    with summary.open("a") as f:
+        print("## 运营商 CPU 合成订单", report["order"], report["run"], status, file=f)
+        print(f"保护告警 {resources['workload']['protected_requests']} 条，最长 {report['max_alarm_ms']:.2f} ms，"
+              f"超时 {report['late']}，"
+              f"备用观测交付 {resources['fallback_dispatch']['delivered_requests']} 条。"
+              f"人工审核后退回 {report['final_policy'][0]}。", file=f)
         usage = report["inference"]
         print(f"在线命令 {usage['commands']} 条，按时 {usage['on_time_commands']} 条，"
               f"输入 {usage['input_tokens']}，输出 {usage['output_tokens']} token。"
               f"接收端 P99 毫秒 {usage['p99_ms']}。", file=f)
         print("告警计算后等待确认期间完整返回的普通批次", report["lanes"]["completed_while_confirming"],
-              "普通命令迟到", report["lanes"]["ordinary_late"], "不自动发布。", file=f)
-    require(report["lab_accepted"], "protection deadline missed")
+              "普通命令迟到", report["lanes"]["ordinary_late"], file=f)
+        print(f"\n接替续训从第 {result['verified_direct_step']} 步开始，第 {result['rollback_step']} 步回退，"
+              f"合成对账 {training['status']}，净计 {training['net_units']} 步。"
+              f"租约已归还，客户关单 {result['business_closeout']['decision']}，外部账单未核实。", file=f)
+        print(f"\n候选形成后，原服务新到命令按时 {dispatch['on_time']}/{dispatch['commands']}，"
+              f"连续交付 {dispatch['retained_service']}。", file=f)
+        print(f"\n下一步 `{dispatch['next_action']}`，保留原服务。逻辑 CPU 空闲 {dispatch['free']}，"
+              f"保底 {dispatch['protected_cpu_slots']}，可评审 {dispatch['reviewable_slots']}，"
+              f"专项 {result['engine_trial']}，分配 {dispatch['trial_slots']} 槽。"
+              f"候选 {report['placement_candidates']}，部署 {dispatch['applied']}，禁止发布。", file=f)
+        print(f"\n专项缺少 `{', '.join(result['missing'])}`。历史演练未在本单核实。", file=f)
+        print(f"\n提交 `{report['revision']}`，启动摘要 `{resources['source']['boot']}`。\n", file=f)
+        for name, digest in report["sha256"].items():
+            print(f"- {name}.json SHA-256 `{digest}`", file=f)
+        for name, data in outputs.items():
+            print(f"- {name}.json SHA-256 `{sha256(data).hexdigest()}`", file=f)
+    require(report["lab_accepted"], "deadline or metering failure")
+
+
+def verify(revision, run):
+    """The caller supplies the expected run and revision independently of the four files."""
+    report, _, outputs = review_order(revision, run)
+    for name, expected in outputs.items():
+        require(Path(name + ".json").read_bytes() == expected, name + " differs from recomputation")
+    require(report["lab_accepted"], "deadline or metering failure")
+    print(json.dumps(dict(run=run, revision=revision, recomputed=True, live_authority=False,
+                          sha256={k: sha256(v).hexdigest() for k, v in outputs.items()})))
 
 
 def verified(run, *, closeout_evidence=None):
@@ -132,7 +202,8 @@ def verified(run, *, closeout_evidence=None):
     machine = order["state_audit"]["machine"]
     return dict(replayed=True, original_delivery=report, live_authority=False, analysis=analysis,
                 receipt_sha256=pins[run], cpu=machine["cpu"], boot=machine["boot"],
-                **assess(site, order, report, hashes, evidence, closeout_evidence=closeout_evidence))
+                **assess(site, order, report, hashes, evidence, include_history=True,
+                         closeout_evidence=closeout_evidence))
 
 
 def retained(run="52215406551"):
@@ -141,11 +212,6 @@ def retained(run="52215406551"):
 
 def closeout():
     """Read independently checked records from stdin. Never update the archived decision."""
-    def unique(pairs):
-        fields = dict(pairs)
-        require(len(fields) == len(pairs), "duplicate evidence field")
-        return fields
-
     try:
         packet = json.load(sys.stdin, object_pairs_hook=unique)
         require(type(packet) is dict, "expected closeout evidence")
@@ -289,8 +355,10 @@ def replay():
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 4 and sys.argv[1] == "verify":
+        sys.exit(verify(*sys.argv[2:]))
     if sys.argv[1:] not in ([], ["run"], ["review"], ["serial"], ["first"], ["legacy"], ["decision"], ["closeout"]):
-        raise SystemExit("usage: operator_entry.py [run|review|serial|first|legacy|decision|closeout]")
+        raise SystemExit("usage: operator_entry.py [run|review|verify SHA RUN-ATTEMPT|serial|first|legacy|decision|closeout]")
     commands = {"run": collect, "review": review, "legacy": replay, "decision": decision, "closeout": closeout,
                 "serial": lambda: retained("52092437509"),
                 "first": lambda: retained("52090489318"), "replay": retained}

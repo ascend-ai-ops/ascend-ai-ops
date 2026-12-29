@@ -11,6 +11,8 @@ jobs:
     if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/platform'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      inputs: ${{ steps.inputs.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -29,6 +31,7 @@ jobs:
           persist-credentials: false
       - run: python3 -B operator_entry.py run
       - uses: actions/upload-artifact@v4
+        id: inputs
         if: always()
         with:
           name: order-inputs
@@ -39,6 +42,8 @@ jobs:
           retention-days: 14
   review:
     needs: order
+    # A protection timeout fails the runner after it has saved the order.
+    if: ${{ !cancelled() && (needs.order.result == 'success' || needs.order.outputs.inputs != '') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
@@ -49,10 +54,14 @@ jobs:
         with:
           name: order-inputs
       - run: python3 -B operator_entry.py review
+      - name: Recompute delivery and scheduling decision from the same order
+        run: python3 -B operator_entry.py verify "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: delivery
-          path: delivery.json
+          path: |
+            delivery.json
+            decision.json
           retention-days: 14
           if-no-files-found: error
