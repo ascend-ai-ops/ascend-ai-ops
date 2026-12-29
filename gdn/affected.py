@@ -20,6 +20,10 @@ if not all_paths:
     changed = set(subprocess.check_output(["git", "diff", "--name-only", before, "HEAD", "--", "gdn/"],
                                           text=True).splitlines())
     files = {p[4:] for p in changed}
+    if "bridge/jitpath.py" in files and files <= {
+            "bridge/jitpath.py", "bridge/packet.cc", "affected.py", "README.md"}:
+        print("bridge=jitpath")
+        raise SystemExit
     dtype = {"bridge/dtype.py", "bridge/triton-dtype.patch"}
     if files & dtype and files <= dtype | {
             "affected.py", "README.md", "bridge/join.py", "bridge/hotquery.py", "build.py"}:

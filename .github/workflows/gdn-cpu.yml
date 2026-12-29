@@ -106,6 +106,9 @@ jobs:
             python gdn/bridge/lookup.py "$RUNNER_TEMP/ir" results/lookup.json
           elif [ "${{ steps.affected.outputs.bridge }}" = dtype ]; then
             python gdn/bridge/dtype.py "$RUNNER_TEMP/ir" results/dtype.json
+          elif [ "${{ steps.affected.outputs.bridge }}" = jitpath ]; then
+            python gdn/build.py "$RUNNER_TEMP/ir" triton
+            python gdn/bridge/jitpath.py "$RUNNER_TEMP/ir" results/jitpath.json
           elif [ "${{ steps.affected.outputs.bridge }}" = hotquery ]; then
             python gdn/build.py "$RUNNER_TEMP/ir" triton
             python gdn/bridge/hotquery.py "$RUNNER_TEMP/ir" results/hotquery.json

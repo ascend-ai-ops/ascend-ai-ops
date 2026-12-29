@@ -121,6 +121,12 @@ PYBIND11_MODULE(_gdn_packet, m) {
           throw pybind11::value_error("expected a warm kernel hit");
         clock.mark(code, -1);
       })
+      .def("handoff", [](gdn::FrontClock &clock, pybind11::handle code, int,
+                         pybind11::handle result) {
+        // A hit returns (kernel, values). Only the metadata stub returns None.
+        if (!clock.mark(code, result.is_none() ? -2 : -1).is_none())
+          throw pybind11::value_error("unexpected JIT return");
+      })
       .def("read", &gdn::FrontClock::read);
   m.def("unpack", &gdn::unpack<false>);
   m.def("timed_unpack", &gdn::unpack<true>);
