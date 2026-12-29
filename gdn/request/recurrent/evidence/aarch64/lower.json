@@ -1,0 +1,79 @@
+{
+  "arch": "aarch64",
+  "vllm": "82b186332050086d6d5abc711168eef352d83d9a",
+  "backend": "3.6.0.post3",
+  "target": "Ascend910B2",
+  "assumed_cann_version": "9.2.1",
+  "last_stage": "ttadapter",
+  "variants": {
+    "all": {
+      "allocated_bytes": 134217728,
+      "grid": [
+        1,
+        4,
+        32
+      ],
+      "ttir_stores": [
+        {
+          "kind": "output",
+          "inside_loop": true,
+          "operation": "tt.store %p_o_56, %8, %mask_v : tensor<32x!tt.ptr<bf16>> loc(#loc90)"
+        },
+        {
+          "kind": "state",
+          "inside_loop": true,
+          "operation": "tt.store %p_ht_101, %b_h_91, %mask_h_37 : tensor<32x128x!tt.ptr<f32>> loc(#loc97)"
+        }
+      ],
+      "adapter_stores": [
+        {
+          "kind": "output",
+          "inside_loop": true,
+          "operation": "bufferization.materialize_in_destination %extracted_slice in writable %subview_33 : (tensor<?xbf16>, memref<?xbf16, strided<[1], offset: ?>>) -> ()"
+        },
+        {
+          "kind": "state",
+          "inside_loop": true,
+          "operation": "bufferization.materialize_in_destination %extracted_slice_35 in writable %subview_36 : (tensor<?x?xf32>, memref<?x?xf32, strided<[128, 1], offset: ?>>) -> ()"
+        }
+      ],
+      "ttir_sha256": "3a5da984cb9168be064f813da390e0e7644ca6ab674392a4e735654fb05fdbc9",
+      "adapter_sha256": "337c4882d56a4ed0676aae8d84d41d424399cf55e37939984daf4036e84ca09b"
+    },
+    "final": {
+      "allocated_bytes": 2097152,
+      "grid": [
+        1,
+        4,
+        32
+      ],
+      "ttir_stores": [
+        {
+          "kind": "output",
+          "inside_loop": true,
+          "operation": "tt.store %p_o_60, %8, %mask_v : tensor<32x!tt.ptr<bf16>> loc(#loc90)"
+        },
+        {
+          "kind": "state",
+          "inside_loop": false,
+          "operation": "tt.store %p_ht_54, %b_h_50#6, %mask_h_37 : tensor<32x128x!tt.ptr<f32>> loc(#loc101)"
+        }
+      ],
+      "adapter_stores": [
+        {
+          "kind": "output",
+          "inside_loop": true,
+          "operation": "bufferization.materialize_in_destination %extracted_slice_35 in writable %subview_36 : (tensor<?xbf16>, memref<?xbf16, strided<[1], offset: ?>>) -> ()"
+        },
+        {
+          "kind": "state",
+          "inside_loop": false,
+          "operation": "bufferization.materialize_in_destination %extracted_slice in writable %subview_4 : (tensor<?x?xf32>, memref<?x?xf32, strided<[128, 1], offset: ?>>) -> ()"
+        }
+      ],
+      "ttir_sha256": "5752cbb6ad2d6a20ed44e2fc9a4a71377216a4589ce67832154a2acf1374992b",
+      "adapter_sha256": "0dcc4b20cb59c23a391f4e3131a643d1905e95e260032187908651704487be6d"
+    }
+  },
+  "device_compile": false
+}

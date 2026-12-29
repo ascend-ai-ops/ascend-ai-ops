@@ -1,0 +1,87 @@
+{
+  "arch": "x86_64",
+  "flags": [
+    "-mfma"
+  ],
+  "torch": "2.10.0+cpu",
+  "acl": null,
+  "acl_primitive": false,
+  "weight_sha256": "6c67641f41e2f7b2b1d09490e477ad9b9bf07f4b469f183f31d5b9275b09d991",
+  "output_sha256": "20a493232964a7c6f7f6db8a794cff16ad0dfcbb9ab3e4a364943cc7c7467ad6",
+  "direct_vs_last_rounding": {
+    "elements": 18432,
+    "bitwise_different": 0,
+    "different": 0,
+    "first_difference": null,
+    "max_abs": 0.0,
+    "relative_l2": 0.0
+  },
+  "comparisons": {
+    "blocked": {
+      "projection": {
+        "elements": 18432,
+        "bitwise_different": 0,
+        "different": 0,
+        "first_difference": null,
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      },
+      "activation": {
+        "elements": 9216,
+        "bitwise_different": 0,
+        "different": 0,
+        "first_difference": null,
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      },
+      "down": {
+        "elements": 2560,
+        "bitwise_different": 0,
+        "different": 0,
+        "first_difference": null,
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      }
+    },
+    "direct": {
+      "projection": {
+        "elements": 18432,
+        "bitwise_different": 7508,
+        "different": 7508,
+        "first_difference": {
+          "index": 1,
+          "actual_bits": 16005,
+          "reference_bits": 16004
+        },
+        "max_abs": 0.00390625,
+        "relative_l2": 0.0029626621399074793
+      },
+      "activation": {
+        "elements": 9216,
+        "bitwise_different": 5283,
+        "different": 5283,
+        "first_difference": {
+          "index": 0,
+          "actual_bits": 15625,
+          "reference_bits": 15624
+        },
+        "max_abs": 0.001953125,
+        "relative_l2": 0.004478315822780132
+      },
+      "down": {
+        "elements": 2560,
+        "bitwise_different": 1732,
+        "different": 1732,
+        "first_difference": {
+          "index": 1,
+          "actual_bits": 48388,
+          "reference_bits": 48389
+        },
+        "max_abs": 0.00048828125,
+        "relative_l2": 0.00501933041960001
+      }
+    }
+  },
+  "bitwise_match": false,
+  "timing": null
+}

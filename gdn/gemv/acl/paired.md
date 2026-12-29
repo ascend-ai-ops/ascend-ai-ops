@@ -21,3 +21,28 @@ BF16 展宽值相加，再舍入。两条中间投影流均保留完整 BF16 舍
 3. 仅 Arm 已匹配目标 ACL 版本、命中对应 primitive 且三处逐位相等时，
    才比较 21 对交错的单线程 CPU 时间及墙钟，使用单独的无日志进程计时。
    每次都复核最终输出。速度不能抵消数值失败，结果也不能推断到鲲鹏实机或 NPU。
+
+## 双架构结果
+
+[GitHub 52478189549](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52478189549)
+在 [Neoverse-N2](result/aarch64/paired.json) 上通过三处逐位核对。
+[单独进程记录](result/aarch64/dispatch.txt)确认默认投影执行了权重重排及 `gemm:acl`。
+CPU 线程时间中位数从 34.92 ms 到 23.57 ms，配对降幅中位数 32.59%。
+墙钟从 34.94 ms 到 23.57 ms，配对降幅中位数 32.59%。两种计时均为 21/21 组下降。
+候选绕过默认库的首层权重重排及中间张量，现有实验没有隔离两者各自的时间贡献。
+
+[EPYC 9V74](result/x86_64/paired.json) 的 SIMD 也逐位符合分段参考。
+但默认库与末次统一舍入一致，对分段版本的三处位差依次为 7508、5283、1732。
+因此拒绝在这台机器启用分段版本，未计时。两端使用同一输入及权重。
+[Arm 汇编](result/aarch64/paired.asm) 和 [x86 汇编](result/x86_64/paired.asm) 来自编译的实际函数。
+
+仅用离散合成值验证了这一固定分派。任意 BF16 输入可能改变各分块内 FP32 舍入与归约顺序，
+不同 CPU 的库、预打包或多线程均有独立语义。该结果不构成服务部署开关，也不涉及 NPU 的线性层。
+
+## 服务侧判断
+
+[固定 vLLM 的 CPU 分派](https://github.com/vllm-project/vllm/blob/82b186332050086d6d5abc711168eef352d83d9a/vllm/model_executor/layers/utils.py#L900-L929)
+在条件满足时创建 oneDNN 处理器并可移除原始权重。[处理器实现](https://github.com/vllm-project/vllm/blob/82b186332050086d6d5abc711168eef352d83d9a/csrc/cpu/dnnl_helper.cpp#L401-L480)
+会保留预打包权重，执行时再判断是否需要调整格式。直接 F.linear 不能替代这个对照。
+后续须判断固定形状预热后的吞吐，并确认不需常驻两份权重或逐步解包。
+若预打包已消除收益，终止该替换方向。

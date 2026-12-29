@@ -1,0 +1,314 @@
+{
+  "arch": "aarch64",
+  "flags": [
+    "-march=armv8.2-a",
+    "-mtune=tsv110"
+  ],
+  "torch": "2.10.0+cpu",
+  "acl": {
+    "version": "v52.6.0",
+    "commit": "007264fa740de5723ebddef16b7bb3657692c088",
+    "version_matches": true,
+    "commit_matches": true
+  },
+  "acl_primitive": true,
+  "weight_sha256": "6c67641f41e2f7b2b1d09490e477ad9b9bf07f4b469f183f31d5b9275b09d991",
+  "output_sha256": "6769eb0815bd2e1a05822235eafafb709e516a13447943f8d7d933fe9b316dec",
+  "direct_vs_last_rounding": {
+    "elements": 18432,
+    "bitwise_different": 7508,
+    "different": 7508,
+    "first_difference": {
+      "index": 1,
+      "actual_bits": 16005,
+      "reference_bits": 16004
+    },
+    "max_abs": 0.00390625,
+    "relative_l2": 0.0029626633040606976
+  },
+  "comparisons": {
+    "blocked": {
+      "projection": {
+        "elements": 18432,
+        "bitwise_different": 0,
+        "different": 0,
+        "first_difference": null,
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      },
+      "activation": {
+        "elements": 9216,
+        "bitwise_different": 0,
+        "different": 0,
+        "first_difference": null,
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      },
+      "down": {
+        "elements": 2560,
+        "bitwise_different": 0,
+        "different": 0,
+        "first_difference": null,
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      }
+    },
+    "direct": {
+      "projection": {
+        "elements": 18432,
+        "bitwise_different": 0,
+        "different": 0,
+        "first_difference": null,
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      },
+      "activation": {
+        "elements": 9216,
+        "bitwise_different": 0,
+        "different": 0,
+        "first_difference": null,
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      },
+      "down": {
+        "elements": 2560,
+        "bitwise_different": 0,
+        "different": 0,
+        "first_difference": null,
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      }
+    }
+  },
+  "bitwise_match": true,
+  "timing": {
+    "summary": {
+      "cpu": {
+        "library_ns": 34922872,
+        "candidate_ns": 23569576,
+        "saved_ns": 11395016,
+        "faster_pairs": 21,
+        "saved_pct": 32.594594482871706
+      },
+      "wall": {
+        "library_ns": 34936758,
+        "candidate_ns": 23573792,
+        "saved_ns": 11393453,
+        "faster_pairs": 21,
+        "saved_pct": 32.58612816963295
+      }
+    },
+    "pairs": [
+      {
+        "library": {
+          "cpu": 35230504,
+          "wall": 35246955
+        },
+        "paired": {
+          "cpu": 23762704,
+          "wall": 23768364
+        }
+      },
+      {
+        "paired": {
+          "cpu": 23600176,
+          "wall": 23605047
+        },
+        "library": {
+          "cpu": 35089584,
+          "wall": 35093805
+        }
+      },
+      {
+        "library": {
+          "cpu": 35243240,
+          "wall": 35247979
+        },
+        "paired": {
+          "cpu": 23605712,
+          "wall": 23610246
+        }
+      },
+      {
+        "paired": {
+          "cpu": 23798640,
+          "wall": 23803250
+        },
+        "library": {
+          "cpu": 34766776,
+          "wall": 34769713
+        }
+      },
+      {
+        "library": {
+          "cpu": 34577032,
+          "wall": 34585803
+        },
+        "paired": {
+          "cpu": 23519536,
+          "wall": 23540986
+        }
+      },
+      {
+        "paired": {
+          "cpu": 23434376,
+          "wall": 23439752
+        },
+        "library": {
+          "cpu": 34907232,
+          "wall": 34922383
+        }
+      },
+      {
+        "library": {
+          "cpu": 35198816,
+          "wall": 35202174
+        },
+        "paired": {
+          "cpu": 23865552,
+          "wall": 23869990
+        }
+      },
+      {
+        "paired": {
+          "cpu": 23574384,
+          "wall": 23593055
+        },
+        "library": {
+          "cpu": 34776320,
+          "wall": 34780479
+        }
+      },
+      {
+        "library": {
+          "cpu": 34922528,
+          "wall": 34936758
+        },
+        "paired": {
+          "cpu": 23518688,
+          "wall": 23523107
+        }
+      },
+      {
+        "paired": {
+          "cpu": 23465688,
+          "wall": 23470239
+        },
+        "library": {
+          "cpu": 34700376,
+          "wall": 34704612
+        }
+      },
+      {
+        "library": {
+          "cpu": 34954288,
+          "wall": 34957925
+        },
+        "paired": {
+          "cpu": 23569576,
+          "wall": 23573792
+        }
+      },
+      {
+        "paired": {
+          "cpu": 23480824,
+          "wall": 23486246
+        },
+        "library": {
+          "cpu": 34835224,
+          "wall": 34838892
+        }
+      },
+      {
+        "library": {
+          "cpu": 34908856,
+          "wall": 34912496
+        },
+        "paired": {
+          "cpu": 23403744,
+          "wall": 23408698
+        }
+      },
+      {
+        "paired": {
+          "cpu": 23441592,
+          "wall": 23446791
+        },
+        "library": {
+          "cpu": 34836608,
+          "wall": 34840244
+        }
+      },
+      {
+        "library": {
+          "cpu": 35084992,
+          "wall": 35089085
+        },
+        "paired": {
+          "cpu": 23772456,
+          "wall": 23791483
+        }
+      },
+      {
+        "paired": {
+          "cpu": 23452504,
+          "wall": 23458183
+        },
+        "library": {
+          "cpu": 34720376,
+          "wall": 34737634
+        }
+      },
+      {
+        "library": {
+          "cpu": 34975312,
+          "wall": 34981147
+        },
+        "paired": {
+          "cpu": 23775504,
+          "wall": 23795331
+        }
+      },
+      {
+        "paired": {
+          "cpu": 23776192,
+          "wall": 23780843
+        },
+        "library": {
+          "cpu": 35572464,
+          "wall": 35586462
+        }
+      },
+      {
+        "library": {
+          "cpu": 35875008,
+          "wall": 35878821
+        },
+        "paired": {
+          "cpu": 23586440,
+          "wall": 23591775
+        }
+      },
+      {
+        "paired": {
+          "cpu": 23513136,
+          "wall": 23517868
+        },
+        "library": {
+          "cpu": 34922872,
+          "wall": 34926223
+        }
+      },
+      {
+        "library": {
+          "cpu": 35058104,
+          "wall": 35062223
+        },
+        "paired": {
+          "cpu": 23567048,
+          "wall": 23572081
+        }
+      }
+    ]
+  }
+}

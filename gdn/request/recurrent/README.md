@@ -69,3 +69,23 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## 双架构消费与编译
+
+[GitHub 52478004299](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52478004299)
+在 [Neoverse-V3](evidence/aarch64/recurrent.json) 与 [EPYC 7763](evidence/x86_64/recurrent.json)
+实际执行上游的前向函数和 Triton 解释器。每端按相同进程比较旧版与候选，所有输入、
+79 个读出、16 个反馈通道和每步物理状态摘要完全相同。解释器逐程序核对读写地址。
+预填充非原地状态分配和写入各从 128 MiB 降到 2 MiB，15 步解码两版均写 30 MiB。
+原版与候选都需要 128 个预填充逻辑程序。与独立 FP64 参考对照，
+所有步骤的最大相对 L2 误差在读出上低于 0.00366，在 FP32 末态上低于 1.26×10⁻⁷。
+
+两架构之间，输入字段与反馈通道都一致，2 次批次读出和全部 16 次物理页摘要不同。
+此前的 FP64 代理在第八个读出选中 850，本轮实际 BF16 路径的两版都选中 814。
+两次实验的归一化、缩放、精度和消费实现不同，采用同轮原版判断本补丁。
+
+[原版 IR](evidence/all.mlir)和[候选 IR](evidence/final.mlir)的读出写入均留在时间循环内，
+候选的状态写入移到循环之后。[两端编译清单](evidence/index.json)中的适配器结果逐字节相同。
+架构相关的 TTIR 另保留 x86 副本。[格式清单](evidence/source-format.json)可还原原始空格与哈希。
+仅验证到 910B2 的 ttadapter，未运行 CANN。短提示命中的是受限实验入口，
+不能把这 126 MiB 计到默认调用的 fla_npu。

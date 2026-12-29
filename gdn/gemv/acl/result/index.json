@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52478189549",
+  "artifacts": [
+    {
+      "id": 18126088593,
+      "name": "gdn-acl-paired-aarch64",
+      "digest": "sha256:9d3e61901777ad4eef80b48feb976a069154b1f47af4665812e3c0de40b77a07",
+      "size_in_bytes": 5656,
+      "sha": "9e6545009ff50eb4ada233326d44aca3bd381a11"
+    },
+    {
+      "id": 18124984612,
+      "name": "gdn-acl-paired-x86_64",
+      "digest": "sha256:c4a1f6718516d93eeb498931f076b64e7690c3c8030bfaddb57c9e78f4f3dba0",
+      "size_in_bytes": 5469,
+      "sha": "9e6545009ff50eb4ada233326d44aca3bd381a11"
+    }
+  ]
+}
