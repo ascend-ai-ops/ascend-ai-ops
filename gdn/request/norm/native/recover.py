@@ -40,7 +40,7 @@ def recover(tmp, folder):
     launch = build(GDN / "bridge" / ARCH, tmp, "live", meta)
     impl = consumer.module(tmp, False)
     project = projector()
-    assert consumer.ORIGINAL == v["recurrence"]["source_sha256"]
+    assert consumer.ORIGINAL == v["recurrence"]["recurrent"]["source_sha256"]
     # Same packed state page and padding as the archived launch.
     state = torch.zeros((4, 32 * 128 * 128 + 13), dtype=torch.float32)
     cache = state[:, :-13].view(4, 32, 128, 128)
