@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52495509752",
+  "artifacts": [
+    {
+      "id": 18133173286,
+      "name": "gdn-slot-x86_64",
+      "digest": "sha256:24c3475607e50569a23793d7e05c6f35e0a706acec9739f8361fbd7a32a81fc9",
+      "size_in_bytes": 4327,
+      "sha": "0d0274da09aaeccf3c55f851958a5add187cf66d"
+    },
+    {
+      "id": 18132569524,
+      "name": "gdn-slot-aarch64",
+      "digest": "sha256:d405b6c802bd1602be2b76ccf171a137796a377528ba5909f9f084ef546eeb55",
+      "size_in_bytes": 3825,
+      "sha": "0d0274da09aaeccf3c55f851958a5add187cf66d"
+    }
+  ]
+}

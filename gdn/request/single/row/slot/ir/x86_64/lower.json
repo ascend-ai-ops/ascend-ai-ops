@@ -1,0 +1,106 @@
+{
+  "arch": "x86_64",
+  "target": "Ascend910B2",
+  "backend": "3.6.0.post3",
+  "assumed_cann_version": "9.2.1",
+  "device_compile": false,
+  "variants": {
+    "candidate": {
+      "signature": {
+        "idx_mapping": "*i64",
+        "query_start_loc": "*i32",
+        "pos": "*i64",
+        "tables": "*u64",
+        "strides": "*i64",
+        "sizes": "*i32",
+        "enabled": "*u1",
+        "slots": "*i32",
+        "PAD_ID": "constexpr"
+      },
+      "grid": [
+        2
+      ],
+      "ttir": {
+        "arith.constant": 8,
+        "tt.get_program_id": 1,
+        "tt.load": 8,
+        "tt.addptr": 9,
+        "arith.cmpi": 5,
+        "arith.andi": 2,
+        "tt.bitcast": 1,
+        "arith.extui": 1,
+        "tt.int_to_ptr": 1,
+        "arith.trunci": 1,
+        "arith.divsi": 1,
+        "arith.muli": 4,
+        "arith.subi": 1,
+        "arith.extsi": 1,
+        "arith.sitofp": 1,
+        "arith.fptosi": 1,
+        "arith.addi": 1,
+        "scf.yield": 2,
+        "scf.if": 1,
+        "tt.make_range": 1,
+        "tt.splat": 2,
+        "arith.select": 1,
+        "tt.store": 1,
+        "tt.return": 1,
+        "tt.func": 1,
+        "builtin.module": 1
+      },
+      "args": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.uint64"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.bool"
+        ],
+        [
+          [
+            2,
+            512
+          ],
+          "torch.int32"
+        ]
+      ],
+      "ttir_sha256": "631f9c7406fb2346d33cfb1278bc29b3b7aa0d39a98bd8505744cad06b793fb0",
+      "adapter_sha256": "83b7802ba9dc5cd8e75883bc9252fba3c401bd631be47d7947b09fe9c334636a"
+    }
+  }
+}

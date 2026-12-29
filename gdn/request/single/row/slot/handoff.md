@@ -21,3 +21,26 @@
   [原槽位内核](https://github.com/vllm-project/vllm-ascend/blob/5275f4bf77327d27259ec55a613039cce1b95772/vllm_ascend/ops/triton/block_table/compute_slot_mappings.py#L91-L117)经 FP32 读取块号，若直接按整数读取，
   超出 FP32 精确整数范围时可能产生差异。[候选](slot.patch)保留原版转换顺序。
   CPU 解释器只核对数据流，不证明设备收益。
+
+## 补丁和结果
+
+[slot.patch](slot.patch)直接作用于固定版 Ascend 插件。导入前启用
+`VLLM_ASCEND_SINGLE_SLOT=1`。专用核只在一行、一项位置、单卡、非外部输出、
+连续 int32 槽位工作区每组 512 项和 int64 行映射时工作。保留完整 511 项尾部清理，
+直接读取一个物理块号并保留原 FP32 往返。未变更块表收集、其他 CP 配置或训练路径。
+清除开关、重启 worker 即可回退。测试中同时用[行号发布](../README.md)作为生产者。
+本实验用 16-token 的 KV 块和禁用映射的状态组构造两张表，512 项是当前工作区容量，
+实际部署若容量不同则不命中。
+
+[首次任务](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52495509752)
+的两个消费步骤都成功，后续导出 IR 误用了解释器，因缺少 JIT 签名使任务失败。
+[Neoverse-N2](evidence/aarch64/slots.json) 和 [EPYC 9V45](evidence/x86_64/slots.json)
+在行 2、0、1、2、1 及位置 79、64、95、80、96 上得到相同的槽位序列
+1183、656、943、1184、944。每组旧脏行、完整槽位和禁用组都通过。
+两个组的槽位网格由 `(2,2)` 变为 `(2,)`，提交次数仍为一次。
+
+[仅重跑编译](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52495814404)
+显式禁用解释器，两端均成功。核对候选的八项实参、形状和类型均与上述消费记录相同。
+[TTIR](ir/candidate.ttir) 只有一处 512 项写回，没有归约、gather 和循环。
+[910B2 适配器](ir/candidate.mlir)在两端逐字节一致。保留一次分支和间接指针读取。
+原始版的活动行与填充行可并行，任务变少也可能降低并行度，须测设备时延。
