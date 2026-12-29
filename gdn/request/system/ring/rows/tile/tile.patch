@@ -1,0 +1,126 @@
+--- a/fla/ops/ascendc/gdn/gdn_preprocess/causal_conv1d/op_kernel/causal_conv1d.h
++++ b/fla/ops/ascendc/gdn/gdn_preprocess/causal_conv1d/op_kernel/causal_conv1d.h
+@@ -31,8 +31,8 @@
+ using namespace AscendC;
+ using namespace NsCausalConv1dCommon;
+
+-#define CAUSAL_CONV1D_TEMPLATE_ARGS typename T, uint32_t runModeKey, uint32_t widthKey, uint32_t strideKey
+-#define CAUSAL_CONV1D_CLASS CausalConv1d<T, runModeKey, widthKey, strideKey>
++#define CAUSAL_CONV1D_TEMPLATE_ARGS typename T, uint32_t runModeKey, uint32_t widthKey, uint32_t strideKey, bool compactUpdate
++#define CAUSAL_CONV1D_CLASS CausalConv1d<T, runModeKey, widthKey, strideKey, compactUpdate>
+
+ enum SeqTaskWindowMode : int32_t {
+     SEQ_TASK_WINDOW_MODE_VARLEN = 0,
+@@ -106,7 +106,7 @@
+     }
+ }
+
+-template <CAUSAL_CONV1D_TEMPLATE_ARGS>
++template <CAUSAL_CONV1D_TEMPLATE_ARGS = false>
+ class CausalConv1d {
+ public:
+     __aicore__ inline CausalConv1d() = default;
+@@ -114,7 +114,9 @@
+ protected:
+     static constexpr bool kIsUpdateMode = (runModeKey == CAUSAL_CONV1D_TPL_RUN_MODE_UPDATE);
+     static constexpr int32_t kTemplateWidth = DecodeWidthTplKey(widthKey);
+-    static constexpr int32_t kUpdateStride = kUpdateStrideTiers[strideKey];
++    static_assert(!compactUpdate || (kIsUpdateMode && strideKey == CAUSAL_CONV1D_TPL_STRIDE_4096));
++    static constexpr int32_t kUpdateStride = compactUpdate ? 512 : kUpdateStrideTiers[strideKey];
++    static constexpr uint16_t kUpdateGap = compactUpdate ? 0 : 224;
+     static constexpr bool kHasCompileTimeWidth =
+         (runModeKey == CAUSAL_CONV1D_TPL_RUN_MODE_FN) && (kTemplateWidth >= 2) && (kTemplateWidth <= MAX_WIDTH);
+
+@@ -240,7 +242,7 @@
+ #if defined(FLA_GDN_A2_RING_ROWS) && FLA_GDN_A2_RING_ROWS == 1 && \
+     defined(__NPU_ARCH__) && __NPU_ARCH__ == 2201
+         return kIsUpdateMode && std::is_same<T, bfloat16_t>::value && MAX_WIDTH == 4 &&
+-               TileStep() == 4096 && baseDim == 512 && tilingData_->dim == 8192 &&
++               (TileStep() == 4096 || compactUpdate) && baseDim == 512 && tilingData_->dim == 8192 &&
+                tilingData_->width == 4 && !HasBias() && tilingData_->batch == 1 &&
+                tilingData_->seqLen == 1 && tilingData_->inputMode == 2 &&
+                tilingData_->hasNumAcceptedTokens == 0 && tilingData_->numCacheLines > 0 &&
+@@ -372,8 +374,8 @@
+     }
+
+     if (UseUpdateRowCopies(baseDim)) {
+-        // In units of 32 bytes: 512 BF16 active, 8192 GM pitch, 4096 UB pitch.
+-        const DataCopyParams weights{4, 32, 480, 224};
++        // In units of 32 bytes: 512 BF16 active, 8192 GM pitch, TileStep() UB pitch.
++        const DataCopyParams weights{4, 32, 480, kUpdateGap};
+         DataCopy(weightT[0], weightGm[channelStart], weights);
+     } else {
+         for (int32_t j = 0; j < width; ++j) {
+@@ -432,7 +434,7 @@
+     if (hasInit) {
+         if (UseUpdateRowCopies(baseDim) && len == 1 && stateTokenOffset == 0) {
+             const int64_t offset = static_cast<int64_t>(cacheIdx) * convStateStride0 + channelStart;
+-            const DataCopyParams history{3, 32, 480, 224};
++            const DataCopyParams history{3, 32, 480, kUpdateGap};
+             DataCopy(ring[0], convStatesGm[offset], history);
+         } else {
+             for (int32_t i = 0; i < (width - 1); ++i) {
+@@ -1061,7 +1063,7 @@
+     const int64_t stateBaseOffset = static_cast<int64_t>(cacheIdx) * convStateStride0 + channelStart;
+
+     if (UseUpdateRowCopies(baseDim) && len == 1 && lastSlot == 3) {
+-        const DataCopyParams nextHistory{3, 32, 224, 480};
++        const DataCopyParams nextHistory{3, 32, kUpdateGap, 480};
+         DataCopy(convStatesGm[stateBaseOffset], ring[TileStep()], nextHistory);
+         return;
+     }
+--- a/fla/ops/ascendc/gdn/gdn_preprocess/causal_conv1d/op_kernel/causal_conv1d_update.h
++++ b/fla/ops/ascendc/gdn/gdn_preprocess/causal_conv1d/op_kernel/causal_conv1d_update.h
+@@ -24,9 +24,9 @@
+ // all at the compile-time tier stride. Window rows stay contiguous so a window
+ // (with its history) is one 2D copy, and the last kMaxWidth-1 sequence rows end
+ // up at [lastWinLen, lastWinLen+kMaxWidth-1) for the state writeback.
+-template <typename T, uint32_t strideKey>
++template <typename T, uint32_t strideKey, bool compactUpdate = false>
+ class CausalConv1dUpdate
+-    : public CausalConv1d<T, CAUSAL_CONV1D_TPL_RUN_MODE_UPDATE, CAUSAL_CONV1D_TPL_WIDTH_RUNTIME, strideKey> {
++    : public CausalConv1d<T, CAUSAL_CONV1D_TPL_RUN_MODE_UPDATE, CAUSAL_CONV1D_TPL_WIDTH_RUNTIME, strideKey, compactUpdate> {
+ public:
+     __aicore__ inline void Init(GM_ADDR x, GM_ADDR weight, GM_ADDR bias, GM_ADDR convStates, GM_ADDR queryStartLoc,
+                                 GM_ADDR convStateIndices, GM_ADDR, GM_ADDR numAcceptedTokens, GM_ADDR y,
+@@ -422,6 +422,21 @@
+ #endif
+ };
+
++#if defined(FLA_GDN_A2_COMPACT_UPDATE) && FLA_GDN_A2_COMPACT_UPDATE == 1 && \
++    defined(__NPU_ARCH__) && __NPU_ARCH__ == 2201
++// A private specialization. No new public stride key or serialized field.
++template <typename T, uint32_t strideKey>
++__aicore__ inline bool UseGdnCompactUpdate(const CausalConv1dTilingData *p)
++{
++    return strideKey == CAUSAL_CONV1D_TPL_STRIDE_4096 && std::is_same<T, bfloat16_t>::value &&
++           p && p->inputMode == 2 && p->batch == 1 && p->seqLen == 1 && p->dim == 8192 &&
++           p->baseDim == 512 && p->baseDimCnt == 16 && p->width == 4 && p->hasNumAcceptedTokens == 0 &&
++           p->hasBias == 0 && p->headNum == 0 && p->activationMode == 1 && p->hasCacheIndices == 1 &&
++           p->numCacheLines > 0 && p->stateLen == 3 && p->convStateStride1 == 8192 &&
++           p->convStateStride0 == 24576;
++}
++#endif
++
+ template <typename T, uint32_t strideKey>
+ __aicore__ inline void RunCausalConv1dUpdate(GM_ADDR x, GM_ADDR weight, GM_ADDR bias, GM_ADDR convStates,
+                                              GM_ADDR queryStartLoc, GM_ADDR convStateIndices,
+@@ -429,6 +444,18 @@
+                                              GM_ADDR workspace,
+                                              const CausalConv1dTilingData *tilingData)
+ {
++#if defined(FLA_GDN_A2_COMPACT_UPDATE) && FLA_GDN_A2_COMPACT_UPDATE == 1 && \
++    defined(__NPU_ARCH__) && __NPU_ARCH__ == 2201
++    if constexpr (strideKey == CAUSAL_CONV1D_TPL_STRIDE_4096 && std::is_same<T, bfloat16_t>::value) {
++        if (UseGdnCompactUpdate<T, strideKey>(tilingData)) {
++            CausalConv1dUpdate<T, strideKey, true> compact;
++            compact.Init(x, weight, bias, convStates, queryStartLoc, convStateIndices, hasInitialState,
++                         numAcceptedTokens, y, workspace, tilingData);
++            compact.Process();
++            return;
++        }
++    }
++#endif
+     CausalConv1dUpdate<T, strideKey> op;
+     op.Init(x, weight, bias, convStates, queryStartLoc, convStateIndices, hasInitialState, numAcceptedTokens, y,
+             workspace, tilingData);

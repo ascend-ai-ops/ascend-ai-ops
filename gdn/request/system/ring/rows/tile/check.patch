@@ -1,0 +1,147 @@
+--- a/ring.cc
++++ b/ring.cc
+@@ -20,15 +20,20 @@
+
+ namespace AscendC {
+ using BF = bfloat16_t;
+-constexpr int dim = 8192, tile = 512, step = kUpdateStrideTiers[0], blocks = dim / tile;
++constexpr int dim = 8192, tile = 512, blocks = dim / tile;
++#if defined(FLA_GDN_A2_COMPACT_UPDATE) && FLA_GDN_A2_COMPACT_UPDATE == 1
++constexpr int step = tile;
++#else
++constexpr int step = kUpdateStrideTiers[0];
++#endif
+ constexpr int page = 3, pageSize = 3 * dim, stateBase = page * pageSize;
+-static_assert(step == 4096 && kMaxWidth == 4 && kRingSlotCnt == 5 &&
++static_assert(kUpdateStrideTiers[0] == 4096 && kMaxWidth == 4 && kRingSlotCnt == 5 &&
+               kCalcSlotCnt == 8 && kOutSlotCnt == 2);
+ enum Count {
+     Tasks, XBytes, WeightBytes, HistoryBytes, Outputs, StateWrites, ZReads,
+     Sets, Waits, M2Sets, M2Waits, StateSets, StateWaits, InputSets, InputWaits,
+     Slots, Elements, HistoryOnInput, M2Copies, M3Copies,
+-    M2Calls, M3Calls, WeightBatches, ReadBatches, WriteBatches, CountSize
++    M2Calls, M3Calls, WeightBatches, ReadBatches, WriteBatches, UbBytes, ObservedStep, CountSize
+ };
+
+ void check(bool ok, const char* message) {
+@@ -73,7 +78,8 @@
+     Queue m2, m3;
+     Event events[6][8];
+     int weightCasts, taps, products, barriers;
+     bool reusable, inputReady, activated, rounded, storesReady, drainedV, drainedM2;
++    uint64_t ubBytes = 0;
+
+     int col() const { return index * tile; }
+     Event& event(HardEvent kind, int id) {
+@@ -191,7 +197,8 @@
+     template<QuePosition P> void InitBuffer(TBuf<P>& buf, size_t bytes) {
+         constexpr int slots = P == QuePosition::VECIN ? kRingSlotCnt :
+                               P == QuePosition::VECOUT ? kOutSlotCnt : kCalcSlotCnt;
+         check(bytes == slots * step * sizeof(typename TBuf<P>::Value), "unexpected UB allocation");
++        current->ubBytes += bytes;
+         buf.data.resize(slots * step);
+         if constexpr (P == QuePosition::VECIN) current->ring = buf.data.data();
+         if constexpr (P == QuePosition::VECOUT) current->out = buf.data.data();
+@@ -286,33 +293,34 @@
+
+ // GM views may already start at a nonzero channel and physical page.
+ // For both endpoints the next start advances by the length plus the gap.
+ constexpr int perBlock = 32 / sizeof(BF);
++constexpr int ubGap = (step - tile) / perBlock;
+ void DataCopy(B dst, G src, DataCopyParams p) {
+     auto& t = *current;
+     const bool weights = src.base == t.w && t.m2.issued == 0 && p.count == 4;
+     const bool history = src.base == t.state && t.m2.issued == 4 && p.count == 3;
+-    check((weights || history) && p.length == 32 && p.srcGap == 480 && p.dstGap == 224,
++    check((weights || history) && p.length == 32 && p.srcGap == 480 && p.dstGap == ubGap,
+           "unexpected multi-row GM to UB descriptor");
+     ++t.counts[M2Calls];
+     ++t.counts[weights ? WeightBatches : ReadBatches];
+     for (int i = 0; i < p.count; ++i) {
+         const int64_t gm = src.offset + i * (p.length + p.srcGap) * perBlock;
+         const int ub = i * (p.length + p.dstGap) * perBlock;
+         submitRow(dst[ub], G{src.base, gm}, p.length * perBlock);
+     }
+ }
+
+ void DataCopy(G dst, B src, DataCopyParams p) {
+     auto& t = *current;
+     check(dst.base == t.state && t.m3.issued == 1 && p.count == 3 &&
+-          p.length == 32 && p.srcGap == 224 && p.dstGap == 480,
++          p.length == 32 && p.srcGap == ubGap && p.dstGap == 480,
+           "unexpected multi-row UB to GM descriptor");
+     ++t.counts[M3Calls];
+     ++t.counts[WriteBatches];
+     for (int i = 0; i < p.count; ++i) {
+         const int ub = i * (p.length + p.srcGap) * perBlock;
+         const int64_t gm = dst.offset + i * (p.length + p.dstGap) * perBlock;
+         submitRow(G{dst.base, gm}, src[ub], p.length * perBlock);
+     }
+ }
+
+@@ -376,10 +384,26 @@
+
+ namespace {
+ using namespace AscendC;
+-struct Kernel : NsCausalConv1d::CausalConv1dUpdate<BF, CAUSAL_CONV1D_TPL_STRIDE_4096> {
++#if defined(FLA_GDN_A2_COMPACT_UPDATE) && FLA_GDN_A2_COMPACT_UPDATE == 1
++using Tested = NsCausalConv1d::CausalConv1dUpdate<BF, CAUSAL_CONV1D_TPL_STRIDE_4096, true>;
++#else
++using Tested = NsCausalConv1d::CausalConv1dUpdate<BF, CAUSAL_CONV1D_TPL_STRIDE_4096>;
++#endif
++struct Kernel : Tested {
+     void run(Task& t, const CausalConv1dTilingData& data) {
++#if defined(FLA_GDN_A2_COMPACT_UPDATE) && FLA_GDN_A2_COMPACT_UPDATE == 1
++        check(NsCausalConv1d::UseGdnCompactUpdate<BF, CAUSAL_CONV1D_TPL_STRIDE_4096>(&data),
++              "compact specialization was not selected");
++#endif
+         alignas(8) int32_t query[2] = {0, 1};
+         Init(t.x, t.w, nullptr, t.state, query, &t.cache, nullptr, nullptr, t.y, nullptr, &data);
++        check(TileStep() == step && t.ubBytes == kBytesPerElem * step, "wrong UPDATE UB layout");
++        if (t.index) {
++            check(t.counts[UbBytes] == t.ubBytes && t.counts[ObservedStep] == uint64_t(TileStep()),
++                  "UPDATE task layout changed");
++        }
++        t.counts[UbBytes] = t.ubBytes;
++        t.counts[ObservedStep] = TileStep();
+         // Associate roles with the actual IDs allocated by the upstream kernel.
+         t.bind(HardEvent::MTE2_V, weightBiasMte2ToVEvent_, Weights);
+         t.bind(HardEvent::MTE2_V, stateMte2ToVEvent_, History);
+--- a/bridge.py
++++ b/bridge.py
+@@ -19,7 +19,8 @@
+             "state_sets", "state_waits", "input_sets", "input_waits",
+             "ring_slots_checked", "ring_elements_checked", "history_slots_on_input_wait",
+             "mte2_copies", "mte3_copies", "mte2_calls", "mte3_calls",
+-            "weight_batches", "history_read_batches", "history_write_batches")
++            "weight_batches", "history_read_batches", "history_write_batches",
++            "ub_bytes_per_task", "tile_step")
+
+
+ def _compile(header: Path, tmp: Path, candidate: bool):
+@@ -49,7 +50,8 @@
+         path = work / name
+         path.parent.mkdir(parents=True, exist_ok=True)
+         path.write_text(code)
+-    flags = ["-DFLA_GDN_A2_MERGE_RING_EVENT=1", "-DFLA_GDN_A2_RING_ROWS=1"] if candidate else []
++    flags = ["-DFLA_GDN_A2_MERGE_RING_EVENT=1", "-DFLA_GDN_A2_RING_ROWS=1",
++             "-DFLA_GDN_A2_COMPACT_UPDATE=1"] if candidate else []
+     target = work / "ring.so"
+     subprocess.run(["g++", "-std=c++20", "-O2", "-fno-fast-math", "-ffp-contract=off",
+                     "-fPIC", "-shared", "-Wl,-Bsymbolic", "-Wl,-z,defs", "-D__NPU_ARCH__=2201",
+@@ -99,12 +101,13 @@
+                     3 * (tasks - state), 8 * tasks, 4 * tasks]
+         expected += ([3 * tasks, 2 * tasks, tasks, tasks, tasks] if candidate else
+                      [8 * tasks, 4 * tasks, 0, 0, 0])
+-        if list(counts) != expected:
++        expected += [23552, 512] if candidate else [188416, 4096]
++        if list(counts) != expected:
+             raise RuntimeError(f"unexpected FLA UPDATE transfers or events {list(counts)}")
+         history.copy_(pages[3:])
+         info = dict(zip(COUNTERS, counts, strict=True))
+         info.update(unselected_pages_checked=3, x_token_stride=x.stride(0),
+-                    base_dim=512, tile_step=4096)
++                    base_dim=512)
+         return y, info
+
+     return replay
