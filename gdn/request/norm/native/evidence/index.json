@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52484804026",
+  "artifacts": [
+    {
+      "id": 18128828611,
+      "name": "gdn-rounding-x86_64",
+      "digest": "sha256:44a9cf278fbfdbad14a7c2c23e8c8705adceb717779c751301ddce6a85d86570",
+      "size_in_bytes": 3837,
+      "sha": "fa00473b7a092976e5e8f23b8cbdb1c15d18b3e7"
+    },
+    {
+      "id": 18128627820,
+      "name": "gdn-rounding-aarch64",
+      "digest": "sha256:2d135a1b6ec8c470d0d44cdb5182c8f505ab925efc9c872440440d310fef1b9b",
+      "size_in_bytes": 3547,
+      "sha": "fa00473b7a092976e5e8f23b8cbdb1c15d18b3e7"
+    }
+  ]
+}

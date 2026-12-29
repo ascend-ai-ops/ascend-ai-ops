@@ -1,0 +1,152 @@
+diff --git a/vllm_ascend/attention/gdn.py b/vllm_ascend/attention/gdn.py
+--- a/vllm_ascend/attention/gdn.py
++++ b/vllm_ascend/attention/gdn.py
+@@ -15,6 +15,7 @@
+ # limitations under the License.
+ #
+
++import os
+ from functools import lru_cache, partial, wraps
+ from inspect import signature
+
+@@ -68,6 +69,13 @@
+
+ _PACKED_CONV_WEIGHT_NAME = "ascend_conv1d_weight"
+ _GDN_BA_STREAM: torch.npu.Stream | None = None
++
++# Modified GDN prefill requires the deployment to verify the installed FLA
++# binary and runtime propagate xTokenStride. Old wheels may materialize X.
++if os.environ.get("VLLM_ASCEND_GDN_STRIDED_FLA_REV") == "56d1c7cbdb2813baad733545493803deb24afeca":
++    from vllm_ascend.ops.triton.fla import gdn_prepare_view as _gdn_view
++else:
++    _gdn_view = None
+
+
+ def _gdn_ba_stream() -> torch.npu.Stream:
+@@ -641,9 +649,22 @@
+                     and mixed_qkvz.dtype == hidden_states.dtype
+                     and supports_gdn_prepare(mixed_qkvz, ba, qkv_size, local_v_heads, self.head_v_dim)
+                 ):
+-                    mixed_qkv, z, b, a, core_attn_out = fla_fused_gdn_prepare(
+-                        mixed_qkvz, ba, qkv_size, local_v_heads, self.head_v_dim
+-                    )
++                    if (
++                        _gdn_view is not None
++                        and not torch.compiler.is_compiling()
++                        and not torch.is_grad_enabled()
++                        and pcp_group is None
++                        and _gdn_view.supports_view(self, metadata, mixed_qkvz, ba)
++                        and get_pcp_group().world_size == 1
++                        and getattr(get_forward_context().cudagraph_runtime_mode, "name", None) == "NONE"
++                        and not getattr(get_forward_context(), "capturing", False)
++                        and not torch.npu.is_current_stream_capturing()
++                    ):
++                        mixed_qkv, z, b, a, core_attn_out = _gdn_view.fused_gdn_prepare_view(mixed_qkvz, ba)
++                    else:
++                        mixed_qkv, z, b, a, core_attn_out = fla_fused_gdn_prepare(
++                            mixed_qkvz, ba, qkv_size, local_v_heads, self.head_v_dim
++                        )
+                 else:
+                     mixed_qkv, z = mixed_qkvz.split([qkv_size, z_size], dim=-1)
+                     z = z.reshape(num_tokens, -1, self.head_v_dim)
+diff --git a/vllm_ascend/ops/triton/fla/gdn_prepare_view.py b/vllm_ascend/ops/triton/fla/gdn_prepare_view.py
+new file mode 100644
+--- /dev/null
++++ b/vllm_ascend/ops/triton/fla/gdn_prepare_view.py
+@@ -0,0 +1,96 @@
++# SPDX-License-Identifier: Apache-2.0
++"""Qwen3.5 TP1 eager prefill with a verified strided-input FLA convolution."""
++
++import torch
++from vllm.triton_utils import tl, triton
++from vllm.utils.torch_utils import direct_register_custom_op
++
++
++def _dense_bf16(x, shape):
++    return (
++        x.shape == shape
++        and x.dtype == torch.bfloat16
++        and x.is_contiguous()
++        and x.storage_offset() % 16 == 0
++    )
++
++
++def _matches_inputs(mixed_qkvz, mixed_ba):
++    return (
++        _dense_bf16(mixed_qkvz, (64, 12288))
++        and _dense_bf16(mixed_ba, (64, 64))
++        and mixed_qkvz.device == mixed_ba.device
++    )
++
++
++def supports_view(layer, metadata, mixed_qkvz, mixed_ba):
++    # Stay out of profiles, padded or mixed batches and checkpoint export.
++    return (
++        metadata is not None
++        and metadata.num_prefills == 1
++        and metadata.num_prefill_tokens == metadata.num_actual_tokens == 64
++        and metadata.num_decodes == metadata.num_decode_tokens == 0
++        and metadata.num_spec_decodes == metadata.num_spec_decode_tokens == 0
++        and getattr(metadata, "checkpoint", None) is None
++        and getattr(metadata, "non_spec_prefill_metadata", None) is not None
++        and metadata.non_spec_query_start_loc is not None
++        and metadata.non_spec_query_start_loc.numel() == 2
++        and not getattr(layer, "_ascend_internal_checkpoint_enabled", False)
++        and layer.tp_size == 1
++        and layer.num_spec == 0
++        and layer.num_k_heads == 16
++        and layer.num_v_heads == 32
++        and layer.head_k_dim == layer.head_v_dim == 128
++        and layer.conv_kernel_size == 4
++        and layer.conv1d.bias is None
++        and _matches_inputs(mixed_qkvz, mixed_ba)
++    )
++
++
++@triton.jit
++def _prepare_ba_core_kernel(b, a, core, mixed_ba):
++    pid = tl.program_id(0)
++    rows = 2 * pid + tl.arange(0, 2)
++    heads = tl.arange(0, 32)
++    src = rows[:, None] * 64 + heads[None, :]
++    dst = rows[:, None] * 32 + heads[None, :]
++    tl.store(b + dst, tl.load(mixed_ba + src))
++    tl.store(a + dst, tl.load(mixed_ba + src + 32))
++    tl.store(core + pid * 8192 + tl.arange(0, 8192), 0.0)
++
++
++def _prepare_ba_core_fake(mixed_ba):
++    return (
++        mixed_ba.new_empty((64, 32)),
++        mixed_ba.new_empty((64, 32)),
++        mixed_ba.new_empty((64, 32, 128)),
++    )
++
++
++def _prepare_ba_core(mixed_ba: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
++    if not _dense_bf16(mixed_ba, (64, 64)):
++        raise ValueError("Expected aligned contiguous BF16 BA[64,64]")
++    b, a, core = _prepare_ba_core_fake(mixed_ba)
++    _prepare_ba_core_kernel[(32,)](b, a, core, mixed_ba)
++    return b, a, core
++
++
++direct_register_custom_op(
++    op_name="ascend_gdn_prepare_ba_core",
++    op_func=_prepare_ba_core,
++    fake_impl=_prepare_ba_core_fake,
++    mutates_args=[],
++    dispatch_key="PrivateUse1",
++)
++
++
++def fused_gdn_prepare_view(mixed_qkvz, mixed_ba):
++    if not _matches_inputs(mixed_qkvz, mixed_ba):
++        raise ValueError("Expected aligned dense BF16 QKVZ[64,12288] and BA[64,64]")
++    # Only fresh outputs cross the functional custom-op boundary. Keep QKV
++    # and Z as disjoint views even on backends that lower split to Slice.
++    b, a, core = torch.ops.vllm.ascend_gdn_prepare_ba_core(mixed_ba)
++    base = mixed_qkvz.storage_offset()
++    mixed_qkv = mixed_qkvz.as_strided((64, 8192), (12288, 1), base)
++    z = mixed_qkvz.as_strided((64, 32, 128), (12288, 128, 1), base + 8192)
++    return mixed_qkv, z, b, a, core

@@ -1,0 +1,108 @@
+{
+  "arch": "x86_64",
+  "inputs": {
+    "aarch64": {
+      "x": "6d028d60d06053df96b118fb6082f70191d14dca90c5968009b639434d06d0e7",
+      "both": {
+        "norm": "913173e53dcedbb9dfc48a4e8be5fae3423e5201bd46cc8f59dcc75a9ceaa076",
+        "actual": {
+          "selected": 1536,
+          "ties": 1,
+          "maximum": 2.375,
+          "v1212": 2.359375,
+          "v1536": 2.375,
+          "sha256": "6b51a973d1dae6b087dabc533595e23e68af57e96dd6c2fa33b3d2064a236a3d"
+        },
+        "double": {
+          "selected": 1536,
+          "ties": 1,
+          "maximum": 2.371637056121358,
+          "v1212": 2.357289097208195,
+          "v1536": 2.371637056121358,
+          "sha256": "3de02f3e76e2e8cd22663b292c5106b3f790a0e6cbc43955bcba63d465e5b289"
+        },
+        "rounded_double": {
+          "selected": 1536,
+          "ties": 1,
+          "maximum": 2.375,
+          "v1212": 2.359375,
+          "v1536": 2.375,
+          "sha256": "6b51a973d1dae6b087dabc533595e23e68af57e96dd6c2fa33b3d2064a236a3d"
+        },
+        "different_from_rounded_double": 0,
+        "matches_interpreted": false,
+        "matches_tile": true
+      }
+    },
+    "x86_64": {
+      "x": "6d028d60d06053df96b118fb6082f70191d14dca90c5968009b639434d06d0e7",
+      "both": {
+        "norm": "913173e53dcedbb9dfc48a4e8be5fae3423e5201bd46cc8f59dcc75a9ceaa076",
+        "actual": {
+          "selected": 1536,
+          "ties": 1,
+          "maximum": 2.375,
+          "v1212": 2.359375,
+          "v1536": 2.375,
+          "sha256": "6b51a973d1dae6b087dabc533595e23e68af57e96dd6c2fa33b3d2064a236a3d"
+        },
+        "double": {
+          "selected": 1536,
+          "ties": 1,
+          "maximum": 2.371637056121358,
+          "v1212": 2.357289097208195,
+          "v1536": 2.371637056121358,
+          "sha256": "3de02f3e76e2e8cd22663b292c5106b3f790a0e6cbc43955bcba63d465e5b289"
+        },
+        "rounded_double": {
+          "selected": 1536,
+          "ties": 1,
+          "maximum": 2.375,
+          "v1212": 2.359375,
+          "v1536": 2.375,
+          "sha256": "6b51a973d1dae6b087dabc533595e23e68af57e96dd6c2fa33b3d2064a236a3d"
+        },
+        "different_from_rounded_double": 0,
+        "matches_interpreted": false,
+        "matches_tile": true
+      }
+    }
+  },
+  "passes": [
+    "convert-elementwise-to-linalg",
+    "empty-tensor-to-alloc-tensor",
+    "one-shot-bufferize",
+    "promote-buffers-to-stack=max-alloc-size-in-bytes=65536",
+    "convert-linalg-to-loops",
+    "expand-strided-metadata",
+    "lower-affine",
+    "convert-scf-to-cf",
+    "llvm-request-c-wrappers",
+    "convert-math-to-llvm",
+    "finalize-memref-to-llvm",
+    "convert-arith-to-llvm",
+    "convert-cf-to-llvm",
+    "convert-func-to-llvm",
+    "reconcile-unrealized-casts"
+  ],
+  "kernels": {
+    "candidate1": {
+      "input_sha256": "8e7bf02793f1a5de52dea8669f845e682c9133c5db35360003347e2a22ec5ea8",
+      "digests": {
+        "candidate1.mlir": "b18a166f7c4c45114921ef03ef058cb81412ac2ffcd38f46a1feb172c460faa3",
+        "candidate1.llvm.mlir": "6f055a4b4af41ebbe77172a0590cc71f45f19c3922bba64cf2fba4e445a6bbc7",
+        "candidate1.ll": "51ef42e441a03ff8e87d85e51967c49929954ec853da47e050ff5b29a3798009",
+        "candidate1.so": "aa54533cddc59c745bbe6b75badbecd1e192c142c9324a8009462afb8c05ee3a"
+      }
+    },
+    "original1": {
+      "input_sha256": "25035f1e1daa99c306bdb79a8c30539af6b85fef4806d01cdd82ae946189a46c",
+      "digests": {
+        "original1.mlir": "2f5523c49c42da26c1a2f26f034e809a18210a5c5972eddd8a8a24319465721c",
+        "original1.llvm.mlir": "2d50af695aa55a60b3a58e4c73612d92ba7c8014e6033593822c1a097735d467",
+        "original1.ll": "36b6eec9b7e84d4e7105112fa6f4b1ac96511e4dc7dc570b99ed0fe64dc65ccc",
+        "original1.so": "b056c5b3085662952e283118eb905ffa9b2c6f9346a933724832b917ff092d80"
+      }
+    }
+  }
+}

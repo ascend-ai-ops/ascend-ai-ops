@@ -1,0 +1,197 @@
+{
+  "arch": "aarch64",
+  "inputs": {
+    "aarch64": {
+      "cut": {
+        "norm": "132013179f397d877d499846a008015e3b21b98ffcfadfb93bf62cb50d51c42e",
+        "actual": {
+          "selected": 1536,
+          "ties": 1,
+          "maximum": 2.359375,
+          "v1212": 2.34375,
+          "v1536": 2.359375,
+          "sha256": "8fdc47bebbeebb28d601f6a0904671c30d6facb93869d0b2ae67899d7cddc6cd"
+        },
+        "double": {
+          "selected": 1536,
+          "ties": 1,
+          "maximum": 2.366681249239946,
+          "v1212": 2.3534475827909773,
+          "v1536": 2.366681249239946,
+          "sha256": "faf2ef2f9142be590cc3afe2d2636b1e4db1934a9ce0f9b33945ec4d50395916"
+        },
+        "rounded_double": {
+          "selected": 1212,
+          "ties": 2,
+          "maximum": 2.359375,
+          "v1212": 2.359375,
+          "v1536": 2.359375,
+          "sha256": "7e11c0d8783a503daa282c274f90a9b470b45b594312f2c16b4ed6f35c6b751e"
+        },
+        "different_from_rounded_double": 1243,
+        "matches_interpreted": true,
+        "matches_tile": false
+      },
+      "rne": {
+        "norm": "913173e53dcedbb9dfc48a4e8be5fae3423e5201bd46cc8f59dcc75a9ceaa076",
+        "actual": {
+          "selected": 1212,
+          "ties": 2,
+          "maximum": 2.359375,
+          "v1212": 2.359375,
+          "v1536": 2.359375,
+          "sha256": "34f778793292c8d0e40a3485767dd10cd6d3862eac32bf6f39881d8e38fc54bc"
+        },
+        "double": {
+          "selected": 1536,
+          "ties": 1,
+          "maximum": 2.371637056121358,
+          "v1212": 2.357289097208195,
+          "v1536": 2.371637056121358,
+          "sha256": "3de02f3e76e2e8cd22663b292c5106b3f790a0e6cbc43955bcba63d465e5b289"
+        },
+        "rounded_double": {
+          "selected": 1536,
+          "ties": 1,
+          "maximum": 2.375,
+          "v1212": 2.359375,
+          "v1536": 2.375,
+          "sha256": "6b51a973d1dae6b087dabc533595e23e68af57e96dd6c2fa33b3d2064a236a3d"
+        },
+        "different_from_rounded_double": 1216,
+        "matches_interpreted": false,
+        "matches_tile": true
+      },
+      "tile": {
+        "norm": "913173e53dcedbb9dfc48a4e8be5fae3423e5201bd46cc8f59dcc75a9ceaa076",
+        "actual": {
+          "selected": 1212,
+          "ties": 2,
+          "maximum": 2.359375,
+          "v1212": 2.359375,
+          "v1536": 2.359375,
+          "sha256": "34f778793292c8d0e40a3485767dd10cd6d3862eac32bf6f39881d8e38fc54bc"
+        },
+        "double": {
+          "selected": 1536,
+          "ties": 1,
+          "maximum": 2.371637056121358,
+          "v1212": 2.357289097208195,
+          "v1536": 2.371637056121358,
+          "sha256": "3de02f3e76e2e8cd22663b292c5106b3f790a0e6cbc43955bcba63d465e5b289"
+        },
+        "rounded_double": {
+          "selected": 1536,
+          "ties": 1,
+          "maximum": 2.375,
+          "v1212": 2.359375,
+          "v1536": 2.375,
+          "sha256": "6b51a973d1dae6b087dabc533595e23e68af57e96dd6c2fa33b3d2064a236a3d"
+        },
+        "different_from_rounded_double": 1216,
+        "matches_interpreted": false,
+        "matches_tile": true
+      },
+      "x": "6d028d60d06053df96b118fb6082f70191d14dca90c5968009b639434d06d0e7",
+      "cast_changes": 2035,
+      "archived_triton": 1536,
+      "archived_tile": 1212
+    },
+    "x86_64": {
+      "cut": {
+        "norm": "132013179f397d877d499846a008015e3b21b98ffcfadfb93bf62cb50d51c42e",
+        "actual": {
+          "selected": 1536,
+          "ties": 1,
+          "maximum": 2.359375,
+          "v1212": 2.34375,
+          "v1536": 2.359375,
+          "sha256": "8fdc47bebbeebb28d601f6a0904671c30d6facb93869d0b2ae67899d7cddc6cd"
+        },
+        "double": {
+          "selected": 1536,
+          "ties": 1,
+          "maximum": 2.366681249239946,
+          "v1212": 2.3534475827909773,
+          "v1536": 2.366681249239946,
+          "sha256": "faf2ef2f9142be590cc3afe2d2636b1e4db1934a9ce0f9b33945ec4d50395916"
+        },
+        "rounded_double": {
+          "selected": 1212,
+          "ties": 2,
+          "maximum": 2.359375,
+          "v1212": 2.359375,
+          "v1536": 2.359375,
+          "sha256": "7e11c0d8783a503daa282c274f90a9b470b45b594312f2c16b4ed6f35c6b751e"
+        },
+        "different_from_rounded_double": 1243,
+        "matches_interpreted": true,
+        "matches_tile": false
+      },
+      "rne": {
+        "norm": "913173e53dcedbb9dfc48a4e8be5fae3423e5201bd46cc8f59dcc75a9ceaa076",
+        "actual": {
+          "selected": 1212,
+          "ties": 2,
+          "maximum": 2.359375,
+          "v1212": 2.359375,
+          "v1536": 2.359375,
+          "sha256": "34f778793292c8d0e40a3485767dd10cd6d3862eac32bf6f39881d8e38fc54bc"
+        },
+        "double": {
+          "selected": 1536,
+          "ties": 1,
+          "maximum": 2.371637056121358,
+          "v1212": 2.357289097208195,
+          "v1536": 2.371637056121358,
+          "sha256": "3de02f3e76e2e8cd22663b292c5106b3f790a0e6cbc43955bcba63d465e5b289"
+        },
+        "rounded_double": {
+          "selected": 1536,
+          "ties": 1,
+          "maximum": 2.375,
+          "v1212": 2.359375,
+          "v1536": 2.375,
+          "sha256": "6b51a973d1dae6b087dabc533595e23e68af57e96dd6c2fa33b3d2064a236a3d"
+        },
+        "different_from_rounded_double": 1216,
+        "matches_interpreted": false,
+        "matches_tile": true
+      },
+      "tile": {
+        "norm": "913173e53dcedbb9dfc48a4e8be5fae3423e5201bd46cc8f59dcc75a9ceaa076",
+        "actual": {
+          "selected": 1212,
+          "ties": 2,
+          "maximum": 2.359375,
+          "v1212": 2.359375,
+          "v1536": 2.359375,
+          "sha256": "34f778793292c8d0e40a3485767dd10cd6d3862eac32bf6f39881d8e38fc54bc"
+        },
+        "double": {
+          "selected": 1536,
+          "ties": 1,
+          "maximum": 2.371637056121358,
+          "v1212": 2.357289097208195,
+          "v1536": 2.371637056121358,
+          "sha256": "3de02f3e76e2e8cd22663b292c5106b3f790a0e6cbc43955bcba63d465e5b289"
+        },
+        "rounded_double": {
+          "selected": 1536,
+          "ties": 1,
+          "maximum": 2.375,
+          "v1212": 2.359375,
+          "v1536": 2.375,
+          "sha256": "6b51a973d1dae6b087dabc533595e23e68af57e96dd6c2fa33b3d2064a236a3d"
+        },
+        "different_from_rounded_double": 1216,
+        "matches_interpreted": false,
+        "matches_tile": true
+      },
+      "x": "6d028d60d06053df96b118fb6082f70191d14dca90c5968009b639434d06d0e7",
+      "cast_changes": 2035,
+      "archived_triton": 1212,
+      "archived_tile": 1536
+    }
+  }
+}
