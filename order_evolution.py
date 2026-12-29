@@ -225,3 +225,126 @@ def review(report, decision):
                 read_only=True)
     return dict(frozen=frozen, **evidence, task=task, evidence_use="seen_order_only",
                 model_supervision=False, recursive_gain=None, release=False)
+
+
+def opinion_facts(order, report, decision):
+    """Recount the original client receipts, including the intake before the second probe."""
+    from order_checkpoint import timeline
+
+    review = decision["evolution"]
+    goal = review["frozen"]["goal"]
+    protected, fallback = [], 0
+    for alarm, primary in zip(order["alarms"], order["primary_checks"]):
+        require(alarm[0] == primary["phase"], "wrong primary observation")
+        start = order["inflight"]["arrival"] if alarm[0] == "other_free" else primary["due"]
+        protected.extend([alarm[5] - start] * len(alarm[6]))
+        if primary["decision"] != "responding":
+            fallback += len(alarm[6])
+    ordinary = sum(row[7] for row in order["api"] if row[6] - row[2] <= goal["ordinary_ns"])
+    # The repeated cancellation is a retry of one event, not a second credit.
+    units = {row["line"]["event"]: row["line"]["units"] for row in order["order"]["meter"]}
+    host = order["usage_delivery"]
+    budget = review["strategic"]["budget"]
+    require(max(protected) <= goal["protected_ns"] and max(protected)/1e6 == report["max_alarm_ms"]
+            and len(protected) == decision["resources"]["workload"]["protected_requests"]
+            and fallback == decision["resources"]["fallback_dispatch"]["delivered_requests"]
+            and ordinary == decision["commands"] == decision["ordinary_on_time"]
+            and host["seal"]["batches"] == len(order["api"]) == report["metering"]["committed_batches"]
+            and sum(units.values()) == report["billed_steps"] == goal["net_steps"], "delivery mismatch")
+    delivery = dict(protected_on_time=len(protected), protected_deadline_ns=goal["protected_ns"],
+                    fallback_included=fallback, max_alarm_ns=max(protected),
+                    ordinary_on_time=ordinary, ordinary_deadline_ns=goal["ordinary_ns"],
+                    host_batches=len(order["api"]), net_steps=sum(units.values()),
+                    spare_slots=budget["spare_slots"], required_isolated_slots=budget["required_isolated_slots"])
+
+    # Restore the writer's original hash boundary. Neither the later fetch nor the guest belongs here.
+    original = {k: v for k, v in order.items() if k not in ("checkpoint_delivery", "table_task")}
+    spans = timeline(original, order["checkpoint_delivery"]["clocks"])
+    tail = host["received_ns"] - order["stop_ns"]
+    gap = spans["writer_exit_and_wait"]
+    require(spans == review["local"]["stages_ns"] == report["checkpoint_delivery"]["usage_stages_ns"]
+            and tail == sum(spans.values()) == review["local"]["after_stop_ns"]
+            and gap == max(spans.values()), "wrong review interval")
+    bound = dict(after_stop_ns=tail, host_read_ns=spans["host_read"], max_effect_ns=gap,
+                 remaining_ns=tail-gap, can_halve_total=2*gap >= tail)
+    return delivery, bound, spans
+
+
+def check_opinion(note, report, decision, order, manifest_sha256):
+    """Check one proposed split of a verified historical interval. Never execute or score it."""
+    evolution = decision["evolution"]
+    frozen, strategy, task = (evolution[k] for k in ("frozen", "strategic", "task"))
+    ids = frozen["identity"]
+    evidence = {k: evolution[k] for k in ("strategic", "local", "changes", "accounts")}
+    require(task == report["review_task"] == decision["dispatch"]["review_task"]
+            and task["action"] == evolution["local"]["action"] == "trace_usage_writer_exit_and_wait"
+            and task["scope"] == strategy["scope"] == "evidence_only" and task["read_only"] is True
+            and not (task["veto"] or task["unverified"] or strategy["experiment_allowed"])
+            and task["evidence_sha256"] == digest(evidence)
+            and task["binding_sha256"] == frozen["binding_sha256"] == digest(ids)
+            and ids["goal_sha256"] == digest(frozen["goal"]) and ids["policy_sha256"] == digest(frozen["start"]),
+            "not the verified read-only task")
+    binding = dict(run=report["run"], revision=report["revision"], manifest_sha256=manifest_sha256,
+                   binding_sha256=task["binding_sha256"], goal_sha256=ids["goal_sha256"],
+                   policy_sha256=ids["policy_sha256"], task=task["action"], evidence_sha256=task["evidence_sha256"])
+    # Interior boundaries on the successful path of blackout_live.run -> outage_host.control -> order.sh.
+    # Neither return time is in the archive. The proposer chooses the cut and which side to challenge.
+    require(report["revision"] == "5e70cd33b2d4b4c12707dd80a0b1fa78ab6d7816", "unreviewed execution path")
+    delivery, bound, spans = opinion_facts(order, report, decision)
+    cuts = {
+        "review_return_ns": ("容器内复核返回前", "复核返回后至复制开始"),
+        "exec_wait_return_ns": ("宿主确认执行结束前", "宿主确认后至复制开始"),
+    }
+    question = note["question"]
+    first, second = question["suspected_longer"], question["alternative"]
+    for point, labels in cuts.items():
+        before, after = ["ready_ns", point], [point, "copy_start_ns"]
+        if (first, second) == (before, after):
+            break
+        if (first, second) == (after, before):
+            labels = labels[::-1]
+            break
+    else:
+        raise ValueError("not a partition at a known missing observation")
+    # timeline() builds these in strictly increasing clock order. Exclusion is temporal, not causal.
+    stages = list(spans)
+    later = stages[stages.index("writer_exit_and_wait")+1:]
+    outside = question["outside_interval"]
+    require(point not in order["checkpoint_delivery"]["clocks"] and outside
+            and outside == [name for name in later if name in outside], "unsupported interval exclusion")
+    closeout = decision["business_closeout"]
+    blockers = {k: closeout[k] for k in ("provider", "recipient", "external_invoice", "pending_tools")}
+    blockers["missing_trial_grants"] = [key for key in ("experiment_authorization", "isolated_lease")
+                                         if key in strategy["budget"]["missing"]]
+    # Closed contract, including nested objects. No author, prose, requested action, approval or score.
+    expected = dict(schema="order-opinion/v1", binding=binding, delivery=delivery, blockers=blockers,
+                    question=dict(suspected_longer=first, alternative=second,
+                                  refute_if="suspected_duration_le_alternative",
+                                  outside_interval=outside, additional_marks=1, incremental_cost=None,
+                                  stop_if=["no_fresh_grant", "paused", "unpaired_clocks", "rerun_required",
+                                           "service_or_durability_change"]),
+                    fixed_other_intervals=bound)
+    require(same(note, expected), "unsupported request or mismatched evidence")
+
+    changes = evolution["changes"]
+    require(evolution["evidence_use"] == "seen_order_only"
+            and changes["proposer"]["comparison_design"]["exclude_seen_run"] == report["run"]
+            and not (decision["release"] or decision["live_authority"] or evolution["accounts"]["credited_improvements"])
+            and evolution["recursive_gain"] is None, "not a seen, uncredited review")
+    owners = dict(goal=changes["goal"]["suggestion"]["human_review"],
+                  policy=["business_owner", "platform_owner", "billing_owner"], proposer=["independent_reviewer"])
+    reviews = {}
+    for kind, people in owners.items():
+        original = changes[kind]
+        reviews[kind] = dict(decision=original["decision"], rollback_to=original["rollback_to"],
+                             veto=original.get("veto", []), human_review=people)
+    return dict(status="pending_human_review", opinion_sha256=digest(note), binding=binding,
+                delivery=delivery, fixed_other_intervals=bound, closeout=closeout,
+                missing_trial_grants=blockers["missing_trial_grants"],
+                service=task["executed_action"], trial_authorized=strategy["budget"]["trial_authorized"],
+                test=expected["question"], observed_ns=None, cause=evolution["local"]["cause"],
+                later_stages_ns={name: spans[name] for name in outside},
+                hypothesis=f"仅比较就绪至复制开始。若{labels[0]}的用时不超过{labels[1]}，否决假设。",
+                reviews=reviews, historical_model_supervision=evolution["model_supervision"],
+                holdout_eligible=False, credited_improvements=[], recursive_gain=None,
+                live_authority=False, release=False)

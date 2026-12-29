@@ -1,0 +1,48 @@
+{
+  "schema": "order-opinion/v1",
+  "binding": {
+    "run": "52459599721-1",
+    "revision": "5e70cd33b2d4b4c12707dd80a0b1fa78ab6d7816",
+    "manifest_sha256": "a63633d8b58b5b346e6978e1ea1de7cf99a6fea484ab79b602938c57f3ceb275",
+    "binding_sha256": "1a335f913a9b737c3410ada16a494d3ec2400ad5177241a74ba35a9c12cb04c8",
+    "goal_sha256": "5a2f6e90fc8f5aa832ac764a51fb0458f836ed854225d94ccdf53b038a68cc21",
+    "policy_sha256": "90546f48efb7492a2858e21e74586fa7756825e3b70d6cc55dff0126103c6101",
+    "task": "trace_usage_writer_exit_and_wait",
+    "evidence_sha256": "7f805043c051938463cf2176cbfa9dc906501eb0bb3c97fd15f173636aa3f212"
+  },
+  "delivery": {
+    "protected_on_time": 8,
+    "protected_deadline_ns": 250000000,
+    "fallback_included": 4,
+    "max_alarm_ns": 108499448,
+    "ordinary_on_time": 964,
+    "ordinary_deadline_ns": 50000000,
+    "host_batches": 241,
+    "net_steps": 4,
+    "spare_slots": 0,
+    "required_isolated_slots": 2
+  },
+  "blockers": {
+    "provider": "pending",
+    "recipient": "unverified",
+    "external_invoice": "unverified",
+    "pending_tools": ["repair"],
+    "missing_trial_grants": ["experiment_authorization", "isolated_lease"]
+  },
+  "question": {
+    "suspected_longer": ["ready_ns", "exec_wait_return_ns"],
+    "alternative": ["exec_wait_return_ns", "copy_start_ns"],
+    "refute_if": "suspected_duration_le_alternative",
+    "outside_interval": ["copy_order", "remove_writer", "host_read"],
+    "additional_marks": 1,
+    "incremental_cost": null,
+    "stop_if": ["no_fresh_grant", "paused", "unpaired_clocks", "rerun_required", "service_or_durability_change"]
+  },
+  "fixed_other_intervals": {
+    "after_stop_ns": 4512056936,
+    "host_read_ns": 11563346,
+    "max_effect_ns": 2156038858,
+    "remaining_ns": 2356018078,
+    "can_halve_total": false
+  }
+}

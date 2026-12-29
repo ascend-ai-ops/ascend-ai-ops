@@ -386,12 +386,14 @@ APPROVED_HISTORY = {
 }
 
 
-def checked_history(folder):
+def checked_history(folder, *, expected_manifest=None):
     """Verify the exact approved bytes with their original reviewer, never today's scoring rules."""
     from tempfile import TemporaryDirectory
 
     raw = (folder / "verified.json").read_bytes()
-    approved = APPROVED_HISTORY.get(sha256(raw).hexdigest())
+    checksum = sha256(raw).hexdigest()
+    require(expected_manifest is None or expected_manifest == checksum, "opinion for another manifest")
+    approved = APPROVED_HISTORY.get(checksum)
     require(approved is not None, "unapproved operator receipt manifest")
     revision, run, has_trajectory = approved
     manifest = json.loads(raw, object_pairs_hook=unique)
@@ -430,6 +432,21 @@ def checked_history(folder):
         report["training_feedback"], decision["training_feedback"]["summary"],
         order["training_feedback"][-1]["feedback"])), "wrong historical trajectory coverage")
     return report, decision, order
+
+
+def opinion(source):
+    """Read one advisory question. Only the approved archive selects the verifier."""
+    from order_evolution import check_opinion
+
+    try:
+        note = json.load(sys.stdin, object_pairs_hook=unique)
+        checksum = note["binding"]["manifest_sha256"]
+        require(type(checksum) is str, "missing opinion manifest")
+        report, decision, order = checked_history(Path(source), expected_manifest=checksum)
+        result = check_opinion(note, report, decision, order, checksum)
+    except (OSError, KeyError, TypeError, ValueError, subprocess.CalledProcessError) as error:
+        raise SystemExit(f"opinion rejected: {error}") from error
+    print(json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2))
 
 
 def snapshot(source, directory):
@@ -645,9 +662,11 @@ if __name__ == "__main__":
         sys.exit(verify(*sys.argv[2:]))
     if len(sys.argv) == 4 and sys.argv[1] == "snapshot":
         sys.exit(snapshot(*sys.argv[2:]))
+    if len(sys.argv) == 3 and sys.argv[1] == "opinion":
+        sys.exit(opinion(sys.argv[2]))
     if sys.argv[1:] not in ([], ["run"], ["review"], ["serial"], ["first"], ["legacy"], ["decision"], ["closeout"]):
         raise SystemExit("usage: operator_entry.py [run|review|verify SHA RUN-ATTEMPT|snapshot ARCHIVE TEXTFILE_DIR"
-                         "|serial|first|legacy|decision|closeout]")
+                         "|opinion ARCHIVE < OPINION.json|serial|first|legacy|decision|closeout]")
     commands = {"run": collect, "review": review, "legacy": replay, "decision": decision, "closeout": closeout,
                 "serial": lambda: retained("52092437509"),
                 "first": lambda: retained("52090489318"), "replay": retained}

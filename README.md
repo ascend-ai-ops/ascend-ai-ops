@@ -14,7 +14,7 @@
 
 **[一笔订单的三类交付与复算](docs/operator-entry.md)**　[GitHub CPU 合成订单 52459599721-1](examples/order-52459599721/verified.json) 通过独立审核。8/8 条保护告警、964/964 条普通命令按时。第 4 步使用 Agent Lightning 管理的 384 条轨迹，Ray-Ascend 完成更新。收件端加载原件，Linux 客体完成表格任务并回收。
 
-保留原服务，平台与计量负责人只读核查原单就绪至复制开始的等待。客户关单挂起，未授权生产变更或发布。[历史快照](observability/README.md#单订单交付历史快照) · [现场接入条件](docs/operator-scope.md) · [验收索引](VALIDATION.md#单订单验收索引)
+保留原服务，平台与计量负责人只读核查原单就绪至复制开始的等待。[离线模型提案](docs/operator-entry.md#给值班长的离线复核意见)待人审。客户关单挂起，未授权生产变更或发布。[历史快照](observability/README.md#单订单交付历史快照) · [现场接入条件](docs/operator-scope.md) · [验收索引](VALIDATION.md#单订单验收索引)
 
 **[推理性能前沿与运营商容量决策](docs/inference-frontier.md)**　·　[八页 PDF](docs/inference-frontier.pdf)　·　[离线容量计算器](https://github.com/ascend-ai-ops/ascend-ai-ops/raw/refs/heads/codex/platform/docs/inference-frontier.html)
 
