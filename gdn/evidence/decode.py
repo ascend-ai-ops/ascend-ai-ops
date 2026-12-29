@@ -47,10 +47,10 @@ def generated(arch, data, job):
     print(arch, "same host launch, short and full vector ops", ops)
 
 
-def split_gate(pairs):
+def split_gate(pairs, candidate="decode"):
     # Both decode steps have the same count as their respective prefills.
     for label, cases in (("64", (0,)), ("17", (2,)), ("prefill", (0, 2)), ("decode", (1, 3))):
-        windows = [[sum(pair[path][i][0] for i in cases) for path in ("prefix", "decode")] for pair in pairs]
+        windows = [[sum(pair[path][i][0] for i in cases) for path in ("prefix", candidate)] for pair in pairs]
         divisor = 4000 * len(cases)
         before, after = [median(row) / divisor for row in zip(*windows)]
         savings = [(a - b) / divisor for a, b in windows]

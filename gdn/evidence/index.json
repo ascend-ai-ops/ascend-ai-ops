@@ -508,5 +508,31 @@
       }
     },
     "commit": "b83b71585f4da818e72a6da54bd28ae1bd31fd2d"
+  },
+  "52461044357": {
+    "url": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52461044357",
+    "jobs": {
+      "aarch64": {
+        "artifact": 18117979856,
+        "digest": "sha256:ce4879cf066a8447376c633852057f2f08eefafe392410f80618aecb93e7bcc4",
+        "cpu": "Neoverse-N2",
+        "python": "Python 3.12.16",
+        "gxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "files": {
+          "route.json": "ab6db3b1b3a5d2e3738a2ce030f262accbab9ca76daa05c466852b3410a27b89"
+        }
+      },
+      "x86_64": {
+        "artifact": 18119431934,
+        "digest": "sha256:1b067c4e546a74d53736f059b7297548f7b9e5a6ad96f433ef05c28f6d2fea4c",
+        "cpu": "AMD EPYC 7763 64-Core Processor",
+        "python": "Python 3.12.16",
+        "gxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "files": {
+          "route.json": "bf58922ecb962e9f0b164881143dd6d2e594b1f8d2079b0edb69815a8b3cda8e"
+        }
+      }
+    },
+    "commit": "8d13c43422a362b260cb76de5bcc2399c8788ee0"
   }
 }
