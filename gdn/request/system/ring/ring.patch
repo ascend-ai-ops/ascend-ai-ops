@@ -1,0 +1,27 @@
+--- a/fla/ops/ascendc/gdn/gdn_preprocess/causal_conv1d/op_kernel/causal_conv1d.h
++++ b/fla/ops/ascendc/gdn/gdn_preprocess/causal_conv1d/op_kernel/causal_conv1d.h
+@@ -414,8 +414,22 @@
+             DataCopy(ring[(ringStart + i) * TileStep()], convStatesGm[stateOffset], baseDim);
+         }
+
+-        SetFlag<HardEvent::MTE2_V>(stateMte2ToVEvent_);
+-        WaitFlag<HardEvent::MTE2_V>(stateMte2ToVEvent_);
++        // For the opted-in single-row UPDATE, the later input flag covers all
++        // preceding history copies on the same MTE2 queue. RunSeq waits before
++        // reading any ring slot. No vector work consumes history in between.
++#if defined(FLA_GDN_A2_MERGE_RING_EVENT) && FLA_GDN_A2_MERGE_RING_EVENT == 1 && \
++    defined(__NPU_ARCH__) && __NPU_ARCH__ == 2201
++        const bool mergeHistory = kIsUpdateMode && std::is_same<T, bfloat16_t>::value &&
++                                  width == 4 && len == 1 && tilingData_->batch == 1 &&
++                                  tilingData_->inputMode == 2 && tilingData_->dim == 8192 &&
++                                  tilingData_->numCacheLines > 0 && tilingData_->hasNumAcceptedTokens == 0;
++#else
++        constexpr bool mergeHistory = false;
++#endif
++        if (!mergeHistory) {
++            SetFlag<HardEvent::MTE2_V>(stateMte2ToVEvent_);
++            WaitFlag<HardEvent::MTE2_V>(stateMte2ToVEvent_);
++        }
+     } else {
+         for (int32_t i = 0; i < (width - 1); ++i) {
+             Duplicate(ring[(ringStart + i) * TileStep()], static_cast<T>(0), baseDim);
