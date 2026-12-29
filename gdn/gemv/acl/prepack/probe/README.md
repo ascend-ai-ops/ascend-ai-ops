@@ -48,3 +48,27 @@ python gdn/gemv/acl/prepack/probe/build_pair.py "$RUNNER_TEMP/prepack"
 [运行时描述符检查、重排和缓存](https://github.com/vllm-project/vllm/blob/82b186332050086d6d5abc711168eef352d83d9a/csrc/cpu/dnnl_helper.cpp#L441-L499)
 保持原样，换形时仍允许临时分配新的打包区。补丁没有增加常驻权重副本，
 也没有改变量化处理器、矩阵乘算法、激活或舍入。
+
+## 首次调用与换形边界
+
+[GitHub 52483770700](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52483770700)
+使用 [Neoverse-N2](evidence/aarch64/runner.txt) 同一个逻辑核，
+[同一份 oneDNN](evidence/aarch64/pair.json) 和两个独立进程。两种请求顺序中，
+GateUp、BF16 eager SiLU 乘法和 Down 的结果都逐步逐位相同。实际的矩阵乘与权重用量不变。
+
+| 处理器构造及首次单行调用 | 原版线程时间中位数 | 候选线程时间中位数 |
+| --- | ---: | ---: |
+| 构造并打包两份权重 | 43.00 ms | 68.95 ms |
+| 第一轮 MLP | 78.70 ms | 8.42 ms |
+| 每次构造加首次调用 | 121.89 ms | 77.42 ms |
+
+[九组配对记录](evidence/aarch64/probe.json)的线程时间合计全部下降，配对降幅中位数
+36.83%，墙钟降幅中位数 36.81%。各列独立取中位数，不能直接相加。
+[原实现](evidence/aarch64/original.txt)先打包为 BA4b4a，再在首次 M=1 时转换到
+BA16a32b2a。[按 M=1 探测](evidence/aarch64/candidate.txt)直接选择后者，
+少重排 90 + 45 MiB 权重，代价是初次构造变慢。只保留首次使用即为单行的独立解码 worker。
+计时进程和库缓存已热身，每组重建权重处理器。没有测整机冷启动或稳定解码收益。
+
+**否决混合模式。** 从 64 行预填充开始、连续解码 15 次再回到 64 行时，
+原版总计六次打包或重排，候选八次。M=64 实际用 gemm:acl，M=1 用 brg:sve_128。
+因此混合服务保留原有的首选布局，另行检查两种布局间转换本身。

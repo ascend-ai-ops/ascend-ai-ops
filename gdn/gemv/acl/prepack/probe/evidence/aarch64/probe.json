@@ -1,0 +1,391 @@
+{
+  "arch": "aarch64",
+  "cpu": 0,
+  "timing": {
+    "pairs": [
+      {
+        "original": {
+          "thread_ns": {
+            "create": 42831264,
+            "first": 78699296,
+            "total": 121530560
+          },
+          "wall_ns": {
+            "create": 42861910,
+            "first": 78697915,
+            "total": 121559825
+          }
+        },
+        "candidate": {
+          "thread_ns": {
+            "create": 68424360,
+            "first": 8189320,
+            "total": 76613680
+          },
+          "wall_ns": {
+            "create": 68470225,
+            "first": 8191851,
+            "total": 76662076
+          }
+        }
+      },
+      {
+        "candidate": {
+          "thread_ns": {
+            "create": 69077320,
+            "first": 8344464,
+            "total": 77421784
+          },
+          "wall_ns": {
+            "create": 69074598,
+            "first": 8346466,
+            "total": 77421064
+          }
+        },
+        "original": {
+          "thread_ns": {
+            "create": 42394832,
+            "first": 78296560,
+            "total": 120691392
+          },
+          "wall_ns": {
+            "create": 42423056,
+            "first": 78295267,
+            "total": 120718323
+          }
+        }
+      },
+      {
+        "original": {
+          "thread_ns": {
+            "create": 42989488,
+            "first": 78298384,
+            "total": 121287872
+          },
+          "wall_ns": {
+            "create": 42998974,
+            "first": 78296988,
+            "total": 121295962
+          }
+        },
+        "candidate": {
+          "thread_ns": {
+            "create": 68953152,
+            "first": 8641064,
+            "total": 77594216
+          },
+          "wall_ns": {
+            "create": 68980579,
+            "first": 8643136,
+            "total": 77623715
+          }
+        }
+      },
+      {
+        "candidate": {
+          "thread_ns": {
+            "create": 67458672,
+            "first": 8419784,
+            "total": 75878456
+          },
+          "wall_ns": {
+            "create": 67455997,
+            "first": 8421749,
+            "total": 75877746
+          }
+        },
+        "original": {
+          "thread_ns": {
+            "create": 42985168,
+            "first": 79006048,
+            "total": 121991216
+          },
+          "wall_ns": {
+            "create": 43031595,
+            "first": 79016160,
+            "total": 122047755
+          }
+        }
+      },
+      {
+        "original": {
+          "thread_ns": {
+            "create": 43714968,
+            "first": 79169296,
+            "total": 122884264
+          },
+          "wall_ns": {
+            "create": 43713948,
+            "first": 79179031,
+            "total": 122892979
+          }
+        },
+        "candidate": {
+          "thread_ns": {
+            "create": 69361256,
+            "first": 8420616,
+            "total": 77781872
+          },
+          "wall_ns": {
+            "create": 69404497,
+            "first": 8422429,
+            "total": 77826926
+          }
+        }
+      },
+      {
+        "candidate": {
+          "thread_ns": {
+            "create": 68278992,
+            "first": 8440688,
+            "total": 76719680
+          },
+          "wall_ns": {
+            "create": 68288940,
+            "first": 8442172,
+            "total": 76731112
+          }
+        },
+        "original": {
+          "thread_ns": {
+            "create": 43269408,
+            "first": 78622704,
+            "total": 121892112
+          },
+          "wall_ns": {
+            "create": 43322034,
+            "first": 78646110,
+            "total": 121968144
+          }
+        }
+      },
+      {
+        "original": {
+          "thread_ns": {
+            "create": 43166848,
+            "first": 79430592,
+            "total": 122597440
+          },
+          "wall_ns": {
+            "create": 43166139,
+            "first": 79453175,
+            "total": 122619314
+          }
+        },
+        "candidate": {
+          "thread_ns": {
+            "create": 70256160,
+            "first": 8767648,
+            "total": 79023808
+          },
+          "wall_ns": {
+            "create": 70284646,
+            "first": 8769961,
+            "total": 79054607
+          }
+        }
+      },
+      {
+        "candidate": {
+          "thread_ns": {
+            "create": 69354048,
+            "first": 8371864,
+            "total": 77725912
+          },
+          "wall_ns": {
+            "create": 69351861,
+            "first": 8373848,
+            "total": 77725709
+          }
+        },
+        "original": {
+          "thread_ns": {
+            "create": 44204768,
+            "first": 79300032,
+            "total": 123504800
+          },
+          "wall_ns": {
+            "create": 44234140,
+            "first": 79307855,
+            "total": 123541995
+          }
+        }
+      },
+      {
+        "original": {
+          "thread_ns": {
+            "create": 43000264,
+            "first": 78570888,
+            "total": 121571152
+          },
+          "wall_ns": {
+            "create": 42999621,
+            "first": 78578434,
+            "total": 121578055
+          }
+        },
+        "candidate": {
+          "thread_ns": {
+            "create": 68761456,
+            "first": 8037672,
+            "total": 76799128
+          },
+          "wall_ns": {
+            "create": 68783126,
+            "first": 8039708,
+            "total": 76822834
+          }
+        }
+      }
+    ],
+    "summary": {
+      "thread_ns": {
+        "create": {
+          "original": 43000264,
+          "candidate": 68953152,
+          "paired_saved": -25646288,
+          "faster_pairs": 0,
+          "paired_pct": -59.753305435954445
+        },
+        "first": {
+          "original": 78699296,
+          "candidate": 8419784,
+          "paired_saved": 70533216,
+          "faster_pairs": 9,
+          "paired_pct": 89.3428614477717
+        },
+        "total": {
+          "original": 121892112,
+          "candidate": 77421784,
+          "paired_saved": 44916880,
+          "faster_pairs": 9,
+          "paired_pct": 36.8278356036307
+        }
+      },
+      "wall_ns": {
+        "create": {
+          "original": 43031595,
+          "candidate": 68980579,
+          "paired_saved": -25690549,
+          "faster_pairs": 0,
+          "paired_pct": -59.74608924333983
+        },
+        "first": {
+          "original": 78697915,
+          "candidate": 8421749,
+          "paired_saved": 70538726,
+          "faster_pairs": 9,
+          "paired_pct": 89.34173844945136
+        },
+        "total": {
+          "original": 121968144,
+          "candidate": 77421064,
+          "paired_saved": 44897749,
+          "faster_pairs": 9,
+          "paired_pct": 36.811923829510185
+        }
+      }
+    }
+  },
+  "decode": {
+    "outputs_match": true,
+    "matmuls_match": true,
+    "expected_bytes": true,
+    "reorders": {
+      "original": [
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "candidate": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "totals": {
+      "original": 4,
+      "candidate": 2
+    }
+  },
+  "mixed": {
+    "outputs_match": true,
+    "matmuls_match": true,
+    "expected_bytes": true,
+    "reorders": {
+      "original": [
+        2,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      "candidate": [
+        2,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ]
+    },
+    "totals": {
+      "original": 6,
+      "candidate": 8
+    }
+  },
+  "first_reorder_bytes_removed": 141557760
+}

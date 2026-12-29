@@ -87,3 +87,26 @@ CPU 回放可用 `torch.ops.vllm.ascend_gdn_prepare_ba_core = mod._prepare_ba_co
 与原文件版权。这里只引用 FLA 下游实现。其
 [许可说明](https://github.com/flashserve/flash-linear-attention-npu/blob/56d1c7cbdb2813baad733545493803deb24afeca/LICENSE)
 区分 BSD 3-Clause 与带 CANN Open Software License 2.0 声明的文件，具体以文件头为准。
+
+## 结果与复现
+
+[首次任务](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52485661071)
+中的消费步骤在 [Neoverse-N2](evidence/aarch64/packed.json) 与
+[Xeon 6973P-C](evidence/x86_64/packed.json) 均完成。该任务整体失败，独立编译步骤的
+补丁应用目录落在仓库下，校验发现文件没有变化。改用临时目录并拆出编译工作流后，
+[只重跑 IR](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52486119540) 在两端通过。
+原始 CPU 记录来自前一个任务，不能把两个任务混写为一次全绿运行。
+
+[原版准备](ir/original.mlir)与[视图路径](ir/candidate.mlir)均发出 32 个程序，
+TTIR 从 3 个读、4 个写、7 个带掩码访存点变成 2 个读、3 个写、0 个带掩码访存点。
+准备输出分配从 1581056 字节降至 532480 字节。每次预填充跳过 1048576 字节 QKV
+的分配、同量读取和写回。B/A 和 core 的物理输出仍需分配。
+
+[消费者](handoff.md)在两种行距下均读取了相同的 2129920 字节卷积输入，
+包含跨块历史及末块回读，读取 Z 的元素为零。卷积与独立参考逐位一致。
+每台 CPU 两版的所有交接摘要相同，两步投影的反馈分别为 1991 和 989。
+后续替代递推仍有 1 MiB 布局整理，不能当作已经消除。设备上还须证明 FLA 使用了行距，
+尤其不能把环境变量、源码版本或此处的 CPU 语义模型视为已加载支持该能力的算子。
+
+分别运行 [消费工作流](../../../.github/workflows/gdn-packed.yml)
+和 [IR 工作流](../../../.github/workflows/gdn-packed-ir.yml) 可复现。

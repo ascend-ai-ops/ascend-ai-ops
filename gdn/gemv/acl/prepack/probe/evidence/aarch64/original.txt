@@ -1,0 +1,113 @@
+EVENT decode create
+onednn_verbose,v1,primitive,exec,cpu,reorder,jit:uni,undef,src:bf16::blocked:ba::f0 dst:bf16::blocked:BA4b4a::f0,,,2560x18432,32.3801
+onednn_verbose,v1,primitive,exec,cpu,reorder,jit:uni,undef,src:bf16::blocked:ba::f0 dst:bf16::blocked:BA4b4a::f0,,,9216x2560,15.7251
+EVENT decode 0
+onednn_verbose,v1,primitive,exec,cpu,reorder,jit:uni,undef,src:bf16::blocked:BA4b4a::f0 dst:bf16::blocked:BA16a32b2a::f0,,,2560x18432,40.6599
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.22583
+onednn_verbose,v1,primitive,exec,cpu,reorder,jit:uni,undef,src:bf16::blocked:BA4b4a::f0 dst:bf16::blocked:BA16a32b2a::f0,,,9216x2560,22.613
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.42188
+EVENT decode 1
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.89111
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.36499
+EVENT decode 2
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.76001
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.57202
+EVENT decode 3
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.76221
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.61597
+EVENT decode 4
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.46021
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.67212
+EVENT decode 5
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.55005
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.83496
+EVENT decode 6
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.53906
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.6731
+EVENT decode 7
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.49219
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.677
+EVENT decode 8
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.49609
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.69482
+EVENT decode 9
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.37915
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.64917
+EVENT decode 10
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.31396
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.58813
+EVENT decode 11
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.19702
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.83301
+EVENT decode 12
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.43506
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.698
+EVENT decode 13
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.43213
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.71802
+EVENT decode 14
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.51001
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.84814
+EVENT decode 15
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.59912
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.80298
+EVENT decode end
+EVENT mixed create
+onednn_verbose,v1,primitive,exec,cpu,reorder,jit:uni,undef,src:bf16::blocked:ba::f0 dst:bf16::blocked:BA4b4a::f0,,,2560x18432,28.5229
+onednn_verbose,v1,primitive,exec,cpu,reorder,jit:uni,undef,src:bf16::blocked:ba::f0 dst:bf16::blocked:BA4b4a::f0,,,9216x2560,16.509
+EVENT mixed 0
+onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:acl,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA4b4a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,64x2560:2560x18432,34.2061
+onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:acl,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA4b4a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,64x9216:9216x2560,17.02
+EVENT mixed 1
+onednn_verbose,v1,primitive,exec,cpu,reorder,jit:uni,undef,src:bf16::blocked:BA4b4a::f0 dst:bf16::blocked:BA16a32b2a::f0,,,2560x18432,42.9739
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.64502
+onednn_verbose,v1,primitive,exec,cpu,reorder,jit:uni,undef,src:bf16::blocked:BA4b4a::f0 dst:bf16::blocked:BA16a32b2a::f0,,,9216x2560,20.9822
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.67285
+EVENT mixed 2
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.75708
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.35498
+EVENT mixed 3
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.85596
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.43091
+EVENT mixed 4
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.9458
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.48608
+EVENT mixed 5
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.61011
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.58716
+EVENT mixed 6
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.5249
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.62891
+EVENT mixed 7
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.65698
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.75293
+EVENT mixed 8
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.65796
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.78809
+EVENT mixed 9
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.65405
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.8501
+EVENT mixed 10
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.48682
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.87891
+EVENT mixed 11
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.55908
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.75
+EVENT mixed 12
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.64087
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.86719
+EVENT mixed 13
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.552
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.76221
+EVENT mixed 14
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.52808
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.82397
+EVENT mixed 15
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x2560:2560x18432,5.28589
+onednn_verbose,v1,primitive,exec,cpu,matmul,brg:sve_128,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA16a32b2a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,1x9216:9216x2560,2.729
+EVENT mixed 16
+onednn_verbose,v1,primitive,exec,cpu,reorder,jit:uni,undef,src:bf16::blocked:BA16a32b2a::f0 dst:bf16::blocked:BA4b4a::f0,,,2560x18432,58.4089
+onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:acl,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA4b4a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,64x2560:2560x18432,34.4722
+onednn_verbose,v1,primitive,exec,cpu,reorder,jit:uni,undef,src:bf16::blocked:BA16a32b2a::f0 dst:bf16::blocked:BA4b4a::f0,,,9216x2560,33.7778
+onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:acl,undef,src:bf16::blocked:ab::f0 wei:bf16:a:blocked:BA4b4a::f0 dst:bf16::blocked:ab::f0,attr-scratchpad:user,,64x9216:9216x2560,16.894
+EVENT mixed end

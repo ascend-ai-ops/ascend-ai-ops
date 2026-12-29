@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52486119540",
+  "artifacts": [
+    {
+      "id": 18130320759,
+      "name": "gdn-packed-ir-x86_64",
+      "digest": "sha256:813a0b96ff839e22311f830ae8227d42f872918cee5af2ced2b948108dfff459",
+      "size_in_bytes": 10147,
+      "sha": "44c96d8484803b57aaff39ed9bf3f32728c5f654"
+    },
+    {
+      "id": 18129407312,
+      "name": "gdn-packed-ir-aarch64",
+      "digest": "sha256:fe3bf7c91baaa50c72b2a5a6bd39fb5dd60822a3282178d448ec852c0c223e82",
+      "size_in_bytes": 9639,
+      "sha": "44c96d8484803b57aaff39ed9bf3f32728c5f654"
+    }
+  ]
+}
