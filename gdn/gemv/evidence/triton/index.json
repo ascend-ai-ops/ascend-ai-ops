@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52474095119",
+  "artifacts": [
+    {
+      "id": 18124816922,
+      "name": "gdn-gemv-triton-x86_64",
+      "digest": "sha256:4c71383cb704742f06fb7450473149b251d3eec9e01b6b1d64386d07517c4265",
+      "size_in_bytes": 12596,
+      "sha": "243d6771621d0208b8cae7d22a52204db5a486f4"
+    },
+    {
+      "id": 18124104564,
+      "name": "gdn-gemv-triton-aarch64",
+      "digest": "sha256:a6668dc712de38a319ac6261540db4a2f47d9ad0341c6c600428bbb39f43d67c",
+      "size_in_bytes": 12095,
+      "sha": "243d6771621d0208b8cae7d22a52204db5a486f4"
+    }
+  ]
+}

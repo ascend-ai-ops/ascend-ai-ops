@@ -1,0 +1,192 @@
+{
+  "backend": "3.6.0.post3",
+  "target": "Ascend910B2",
+  "assumed_cann_version": "9.2.1",
+  "last_stage": "ttadapter",
+  "device_compile": false,
+  "physical_workspace_verified": false,
+  "variants": {
+    "project": {
+      "grid": [
+        288
+      ],
+      "signature": {
+        "X": "*bf16",
+        "W": "*bf16",
+        "Y": "*bf16",
+        "N": "constexpr",
+        "K": "constexpr",
+        "BN": "constexpr",
+        "BK": "constexpr",
+        "PAIR": "constexpr"
+      },
+      "enable_fp_fusion": false,
+      "ttir_sha256": "1080dd0e9cc7784eb478c46e473215d5db8e7fe5bc92a3faf8693696e6ecb12f",
+      "adapter_sha256": "62b809c1380bb0c70d44e643107170ee6a3d8a322f34fafb69cffff7a24ac5cf",
+      "ttir_loads": [
+        "%xx_12 = tt.load %xx_11 : tensor<128x!tt.ptr<bf16>> loc(#loc47)",
+        "%wg_18 = tt.load %wg_17 : tensor<64x128x!tt.ptr<bf16>> loc(#loc50)"
+      ],
+      "ttir_rounding": {
+        "narrow": 1,
+        "widen": 0,
+        "round_trips": []
+      },
+      "adapter": {
+        "workspace_arg": 1,
+        "workspace_uses": [],
+        "gm_read_sites": {
+          "x": 1,
+          "w": 1
+        },
+        "gm_views": [
+          "%reinterpret_cast_0 = memref.reinterpret_cast %arg2 to offset: [%8], sizes: [128], strides: [1] : memref<?xbf16> to memref<128xbf16, strided<[1], offset: ?>>",
+          "%reinterpret_cast_1 = memref.reinterpret_cast %arg3 to offset: [%11], sizes: [64, 128], strides: [2560, 1] : memref<?xbf16> to memref<64x128xbf16, strided<[2560, 1], offset: ?>>",
+          "%reinterpret_cast = memref.reinterpret_cast %arg4 to offset: [%3], sizes: [64], strides: [1] : memref<?xbf16> to memref<64xbf16, strided<[1], offset: ?>>"
+        ],
+        "local_alloc_sites": [
+          "%alloc = memref.alloc() : memref<128xbf16>",
+          "%alloc_2 = memref.alloc() : memref<64x128xbf16>"
+        ],
+        "output_sites": 1,
+        "tensor_empty_sites": 2,
+        "loops": 1,
+        "transposes": 0,
+        "rounding": {
+          "narrow": 1,
+          "widen": 0,
+          "round_trips": []
+        }
+      },
+      "workspace_bytes_reported": null,
+      "rejection_reasons": []
+    },
+    "activate": {
+      "grid": [
+        144
+      ],
+      "signature": {
+        "Packed": "*bf16",
+        "Y": "*bf16",
+        "N": "constexpr",
+        "BN": "constexpr"
+      },
+      "enable_fp_fusion": false,
+      "ttir_sha256": "5e48f0074088b8d251cce9e702bfb26166784cbaccae5671d93dc627a686523f",
+      "adapter_sha256": "d64963c7ad262117333fb5d71d5155ae166d81550c11265251f350acdb6687e7",
+      "ttir_loads": [
+        "%g_6 = tt.load %g_5 : tensor<64x!tt.ptr<bf16>> loc(#loc32)",
+        "%u_11 = tt.load %u_10 : tensor<64x!tt.ptr<bf16>> loc(#loc35)"
+      ],
+      "ttir_rounding": {
+        "narrow": 1,
+        "widen": 2,
+        "round_trips": []
+      },
+      "adapter": {
+        "workspace_arg": 1,
+        "workspace_uses": [],
+        "gm_read_sites": {
+          "packed": 2
+        },
+        "gm_views": [
+          "%reinterpret_cast = memref.reinterpret_cast %arg2 to offset: [%4], sizes: [64], strides: [1] : memref<?xbf16> to memref<64xbf16, strided<[1], offset: ?>>",
+          "%reinterpret_cast_1 = memref.reinterpret_cast %arg2 to offset: [%7], sizes: [64], strides: [1] : memref<?xbf16> to memref<64xbf16, strided<[1], offset: ?>>",
+          "%reinterpret_cast_3 = memref.reinterpret_cast %arg3 to offset: [%4], sizes: [64], strides: [1] : memref<?xbf16> to memref<64xbf16, strided<[1], offset: ?>>"
+        ],
+        "local_alloc_sites": [
+          "%alloc = memref.alloc() : memref<64xbf16>",
+          "%alloc_2 = memref.alloc() : memref<64xbf16>"
+        ],
+        "output_sites": 1,
+        "tensor_empty_sites": 1,
+        "loops": 0,
+        "transposes": 0,
+        "rounding": {
+          "narrow": 1,
+          "widen": 2,
+          "round_trips": []
+        }
+      },
+      "workspace_bytes_reported": null,
+      "rejection_reasons": []
+    },
+    "paired": {
+      "grid": [
+        144
+      ],
+      "signature": {
+        "X": "*bf16",
+        "W": "*bf16",
+        "Y": "*bf16",
+        "N": "constexpr",
+        "K": "constexpr",
+        "BN": "constexpr",
+        "BK": "constexpr",
+        "PAIR": "constexpr"
+      },
+      "enable_fp_fusion": false,
+      "ttir_sha256": "f515f740051fb7cfb1078f1931ac287520b8f891a535257c777e0323bdde3d3a",
+      "adapter_sha256": "7f70f5bfb5b2bc11526a2c891e827f71942cefc9c02ac14967095148bbc0231c",
+      "ttir_loads": [
+        "%xx_18 = tt.load %xx_17 : tensor<128x!tt.ptr<bf16>> loc(#loc66)",
+        "%wg_24 = tt.load %wg_23 : tensor<64x128x!tt.ptr<bf16>> loc(#loc69)",
+        "%wu_32 = tt.load %wu_31 : tensor<64x128x!tt.ptr<bf16>> loc(#loc75)"
+      ],
+      "ttir_rounding": {
+        "narrow": 3,
+        "widen": 2,
+        "round_trips": [
+          "%gate_bf",
+          "%up_bf"
+        ]
+      },
+      "adapter": {
+        "workspace_arg": 1,
+        "workspace_uses": [],
+        "gm_read_sites": {
+          "x": 1,
+          "w": 2
+        },
+        "gm_views": [
+          "%reinterpret_cast_1 = memref.reinterpret_cast %arg2 to offset: [%18], sizes: [128], strides: [1] : memref<?xbf16> to memref<128xbf16, strided<[1], offset: ?>>",
+          "%reinterpret_cast_2 = memref.reinterpret_cast %arg3 to offset: [%21], sizes: [64, 128], strides: [2560, 1] : memref<?xbf16> to memref<64x128xbf16, strided<[2560, 1], offset: ?>>",
+          "%reinterpret_cast_4 = memref.reinterpret_cast %arg3 to offset: [%27], sizes: [64, 128], strides: [2560, 1] : memref<?xbf16> to memref<64x128xbf16, strided<[2560, 1], offset: ?>>",
+          "%reinterpret_cast = memref.reinterpret_cast %arg4 to offset: [%4], sizes: [64], strides: [1] : memref<?xbf16> to memref<64xbf16, strided<[1], offset: ?>>"
+        ],
+        "local_alloc_sites": [
+          "%alloc = memref.alloc() : memref<128xbf16>",
+          "%alloc_3 = memref.alloc() : memref<64x128xbf16>",
+          "%alloc_5 = memref.alloc() : memref<64x128xbf16>"
+        ],
+        "output_sites": 1,
+        "tensor_empty_sites": 2,
+        "loops": 1,
+        "transposes": 0,
+        "rounding": {
+          "narrow": 3,
+          "widen": 2,
+          "round_trips": [
+            "%7",
+            "%8"
+          ]
+        }
+      },
+      "workspace_bytes_reported": null,
+      "rejection_reasons": []
+    }
+  },
+  "rejection_reasons": [],
+  "static_checks_passed": true,
+  "arch": "x86_64",
+  "shape": [
+    1,
+    18432,
+    2560
+  ],
+  "tile": [
+    64,
+    128
+  ],
+  "script_sha256": "81cde487067c8269d76f73062b36aab6cee6ef1d00ede5c79a8266b80778e51b"
+}

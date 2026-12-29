@@ -1,0 +1,49 @@
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(x: T.Buffer((2560,), "bfloat16"), A: T.Buffer((18432, 2560), "bfloat16"), y: T.Buffer((18432,), "bfloat16")):
+        A_32_ub = T.handle("float32", "shared.ub")
+        A_ub = T.handle("bfloat16", "shared.ub")
+        tmp_ub = T.handle("uint8", "shared.ub")
+        x_32_ub = T.handle("float32", "shared.ub")
+        x_ub = T.handle("bfloat16", "shared.ub")
+        y_single_32_ub = T.handle("float32", "shared.ub")
+        y_total_32_ub = T.handle("float32", "shared.ub")
+        y_ub = T.handle("bfloat16", "shared.ub")
+        T.func_attr({"address_map": {A_32_ub: 17408, A_ub: 512, tmp_ub: 50432, x_32_ub: 16896, x_ub: 256, y_single_32_ub: 50176, y_total_32_ub: 0, y_ub: 66816}, "auto_gm_indices": [], "buffer_shapess": {A.data: [18432, 2560], A_32_ub: [64, 128], A_ub: [64, 128], tmp_ub: [16384], x.data: [2560], x_32_ub: [1, 128], x_ub: [1, 128], y.data: [18432], y_single_32_ub: [64], y_total_32_ub: [64], y_ub: [64]}, "initial_buffer_shapes": {A.data: [18432, 2560], A_32_ub: [64, 128], A_ub: [64, 128], tmp_ub: [16384], x.data: [2560], x_32_ub: [1, 128], x_ub: [1, 128], y.data: [18432], y_single_32_ub: [64], y_total_32_ub: [64], y_ub: [64]}, "logic_buffer_shapes": {A.data: [18432, 2560], A_32_ub: [64, 128, 64, 128], A_ub: [64, 128, 64, 128], tmp_ub: [1, 16384, 1, 16384], x.data: [2560], x_32_ub: [1, 128, 1, 128], x_ub: [1, 128, 1, 128], y.data: [18432], y_single_32_ub: [1, 64, 1, 64], y_total_32_ub: [1, 64, 1, 64], y_ub: [1, 64, 1, 64]}, "npu_platform": "A2", "size_map": {A_32_ub: 32768, A_ub: 16384, tmp_ub: 16384, x_32_ub: 512, x_ub: 256, y_single_32_ub: 256, y_total_32_ub: 256, y_ub: 128}, "target": T.target({"keys": ["cpu"], "kind": "llvm", "model": "ascendc", "mtriple": "", "tag": ""}), "tiling_map": {}, "var_sequence": []})
+        cid = T.launch_thread("blockIdx.x", 144)
+        y_total_32_ub = T.allocate([64], "float32", "shared.ub")
+        x_ub = T.allocate([128], "bfloat16", "shared.ub")
+        A_ub = T.allocate([8192], "bfloat16", "shared.ub")
+        x_32_ub = T.allocate([128], "float32", "shared.ub")
+        A_32_ub = T.allocate([8192], "float32", "shared.ub")
+        y_single_32_ub = T.allocate([64], "float32", "shared.ub")
+        tmp_ub = T.allocate([16384], "uint8", "shared.ub")
+        y_ub = T.allocate([64], "bfloat16", "shared.ub")
+        vid = T.launch_thread("blockIdx.y", 2)
+        T.attr(0, "resource_scope", 1)
+        T.ascend_fill("Fill<float>", T.tvm_access_ptr(T.type_annotation("float32"), y_total_32_ub, 0, 64, 2), T.float32(0), 64)
+        for bk in range(20):
+            T.ascend_auto_set_flag("V_MTE2", 2)
+            T.ascend_auto_wait_flag("V_MTE2", 2)
+            T.call_extern("handle", "tl::ascend::copy_gm_to_ub<bfloat16_t, 128, 1>", T.tvm_access_ptr(T.type_annotation("bfloat16"), x.data, bk * 128, 128, 1), T.tvm_access_ptr(T.type_annotation("bfloat16"), x_ub, 0, 128, 2), 2560, 1, 128, T.bfloat16(0), 1, 128)
+            T.call_extern("handle", "tl::ascend::copy_gm_to_ub<bfloat16_t, 128, 64>", T.tvm_access_ptr(T.type_annotation("bfloat16"), A.data, cid * 327680 + vid * 163840 + bk * 128, 8192, 1), T.tvm_access_ptr(T.type_annotation("bfloat16"), A_ub, 0, 8192, 2), 2560, 64, 128, T.bfloat16(0), 64, 128)
+            T.ascend_auto_set_flag("MTE2_V", 1)
+            T.ascend_auto_wait_flag("MTE2_V", 1)
+            T.ascend_cast(T.tvm_access_ptr(T.type_annotation("float32"), x_32_ub, 0, 128, 2), T.tvm_access_ptr(T.type_annotation("bfloat16"), x_ub, 0, 128, 1), "CAST_NONE", 128)
+            T.ascend_cast(T.tvm_access_ptr(T.type_annotation("float32"), A_32_ub, 0, 8192, 2), T.tvm_access_ptr(T.type_annotation("bfloat16"), A_ub, 0, 8192, 1), "CAST_NONE", 8192)
+            for i in range(64):
+                T.ascend_auto_barrier("PIPE_V")
+                T.ascend_mul(T.tvm_access_ptr(T.type_annotation("float32"), A_32_ub, i * 128, 128, 2), T.tvm_access_ptr(T.type_annotation("float32"), A_32_ub, i * 128, 128, 1), T.tvm_access_ptr(T.type_annotation("float32"), x_32_ub, 0, 128, 1), 128)
+            T.ascend_auto_barrier("PIPE_V")
+            T.ascend_reduce("reduce_sum<float, 64, 128, -1>", T.tvm_access_ptr(T.type_annotation("float32"), y_single_32_ub, 0, 64, 2), T.tvm_access_ptr(T.type_annotation("float32"), A_32_ub, 0, 8192, 1), T.tvm_access_ptr(T.type_annotation("uint8"), tmp_ub, 0, 16384, 2), T.bool(True))
+            T.ascend_auto_barrier("PIPE_V")
+            T.ascend_add(T.tvm_access_ptr(T.type_annotation("float32"), y_total_32_ub, 0, 64, 2), T.tvm_access_ptr(T.type_annotation("float32"), y_total_32_ub, 0, 64, 1), T.tvm_access_ptr(T.type_annotation("float32"), y_single_32_ub, 0, 64, 1), 64)
+        T.ascend_auto_barrier("PIPE_V")
+        T.ascend_cast(T.tvm_access_ptr(T.type_annotation("bfloat16"), y_ub, 0, 64, 2), T.tvm_access_ptr(T.type_annotation("float32"), y_total_32_ub, 0, 64, 1), "CAST_RINT", 64)
+        T.ascend_auto_set_flag("V_MTE3", 4)
+        T.ascend_auto_wait_flag("V_MTE3", 4)
+        T.call_extern("handle", "tl::ascend::copy_ub_to_gm<bfloat16_t, 64>", T.tvm_access_ptr(T.type_annotation("bfloat16"), y_ub, 0, 64, 1), T.tvm_access_ptr(T.type_annotation("bfloat16"), y.data, cid * 128 + vid * 64, 64, 2), 18432, 1, 64, 64)

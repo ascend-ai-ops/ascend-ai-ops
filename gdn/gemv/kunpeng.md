@@ -22,3 +22,20 @@ extern "C" int project(const uint16_t* x, const uint16_t* w,
 鲲鹏目标使用 `-O3 -std=c++17 -march=armv8.2-a -mtune=tsv110 -fno-fast-math -ffp-contract=off`。每 8 个 BF16 用一条 128 位加载，低半和高半分别零扩展并左移 16 位后按 FP32 解释。没有使用 BF16 点积指令或 SVE。x86 采用相同宽度的解交织展开，在支持 FMA 的 GitHub 主机上加 `-mfma` 替代 Arm 架构选项。其余构建使用 `std::fma` 逐通道保留相同舍入语义。
 
 每行每次处理 16 列，四个四通道累加器分别承接列号模 16 的固定位置。每个通道用显式 FP32 FMA，先将前两组和后两组分别相加，再将两组结果相加，最后相邻通道两两相加并求和。两种模式的每行运算次序相同。gate 和 up **各自**舍入到 BF16 后再展开，用 FP32 计算 `(gate / (1 + exp(-gate))) * up`，最后再次舍入到 BF16。跨平台的指数函数可能有末位差异，需分别对照参考。
+
+## 配对结果
+
+[原生路径对照](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52474003052)
+中先逐位验证两个分支的激活，随后接 vLLM 激活分派与无偏置 CPU 下游层。每个点积都采用相同的
+16 个部分和顺序。刻意构造的输入中 8381 个投影值能区分 BF16 最近偶数舍入与截断。
+两端激活与下游输出相对各自最近偶数舍入参考均无不同元素。
+
+| GitHub CPU | 原版 → 配对后，含下游层 | 投影与激活节省 | 加入下游层后节省 |
+| --- | ---: | ---: | ---: |
+| [Neoverse-N2](evidence/host/aarch64/host.json) | 25.27 → 22.15 ms | 20.75% | 12.42% |
+| [AMD EPYC 9V45](evidence/host/x86_64/host.json) | 5.75 → 4.80 ms | 26.96% | 15.75% |
+
+每端 21 组交替次序，21 组的线程 CPU 时间均降低。表内时间为各自中位数，百分比取配对比例中位数。
+反汇编确认 [Arm 的 FMLA](evidence/host/aarch64/project.asm) 和 [x86 的 FMA](evidence/host/x86_64/project.asm)。
+对照版本同样为自写单线程 SIMD 内核。另以 [library.py](library.py) 直接运行未量化的两次 CPU F.linear
+作为替换判据，计入新建输出和 Python 进入原生函数的开销。实际部署需区分 CPU 推理和 NPU 推理。

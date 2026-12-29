@@ -1,0 +1,19 @@
+{
+  "paired.mlir": {
+    "raw_sha256": "7f70f5bfb5b2bc11526a2c891e827f71942cefc9c02ac14967095148bbc0231c",
+    "stored_sha256": "e8afb70cf85766a9a4e099d672c8e90a2b30be52d3360a42a92d9ab1aad8787f",
+    "trailing_spaces_by_line": {
+      "33": " ",
+      "35": " ",
+      "48": " "
+    }
+  },
+  "project.mlir": {
+    "raw_sha256": "62b809c1380bb0c70d44e643107170ee6a3d8a322f34fafb69cffff7a24ac5cf",
+    "stored_sha256": "e1774a4d0881c44f0a3439a5a0f893acaa989e3692bf63a3a8975920a381c07c",
+    "trailing_spaces_by_line": {
+      "30": " ",
+      "32": " "
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "arch": "aarch64",
+  "repo": "tile-ai/tilelang-ascend",
+  "rev": "d1c87a487f6075b1299dcbc7c4864b23ef76630e",
+  "version": "0.1.4+ubuntu.24.3.cann910",
+  "platform": "A2",
+  "device_compile": false,
+  "raw_sha256": {
+    "examples/gemv/example_gemv_v.py": "f01f121a97998784451541ea02a6533d410e43766e3f92fa4fb7e40083b4d2bb"
+  },
+  "patched_sha256": {
+    "examples/gemv/example_gemv_v.py": "f59553f2b8c5fb76367d7edcf24e4880e8d5d927922e86b565880cb0cc415e0f"
+  },
+  "patch_sha256": "22971fe231f2eb262d2846d2896cf2c6438092063570171df6c2ae063459f7f1",
+  "shape": {
+    "M": 1,
+    "N": 18432,
+    "K": 2560,
+    "block_N": 64,
+    "block_K": 128
+  },
+  "dtype": "bfloat16",
+  "original": {
+    "sha256": "aef6ac6fec3fd5b5ae47299cb4d3db2e1bda077e8569ee212d50857ed4a0d7f7",
+    "tir_sha256": "9a9b3669a52bc2981ed49c68303d5fa00a340f5f5c0373f98d7ed7f60aaafe5b",
+    "launch": "144",
+    "output_elements": 18432,
+    "tir_params": 3,
+    "auto_gm_indices": [],
+    "gm_handles": [
+      "x_handle",
+      "A_handle",
+      "y_handle"
+    ],
+    "copy_sites": [
+      "tl::ascend::copy_gm_to_ub<bfloat16_t, 128, 1>(x_ub[0], x[(bk * 128)], 2560, 1, 128, bfloat16_t(0.000000e+00f));",
+      "tl::ascend::copy_gm_to_ub<bfloat16_t, 128, 64>(A_ub[0], A[(((cid * 327680) + (vid * 163840)) + (bk * 128))], 2560, 64, 128, bfloat16_t(0.000000e+00f));",
+      "tl::ascend::copy_ub_to_gm<bfloat16_t, 64>(y[((cid * 128) + (vid * 64))], y_ub[0], 18432, 1, 64);"
+    ],
+    "tir_load_sites": 2,
+    "tir_store_sites": 1,
+    "ub_bytes": 66944,
+    "ub_capacity": 196352,
+    "rint_sites": 1,
+    "ratio_1_2": true,
+    "aiv_exp_sites": 0
+  },
+  "paired": {
+    "sha256": "3b8def52340b7dc6ddce2174809571dea2a074fec04a057776f3411a02506691",
+    "tir_sha256": "914072cc13d797b1e0f75a413290eb181e4cfc27abf387aa88891c5941f70301",
+    "launch": "72",
+    "output_elements": 9216,
+    "tir_params": 3,
+    "auto_gm_indices": [],
+    "gm_handles": [
+      "x_handle",
+      "A_handle",
+      "y_handle"
+    ],
+    "copy_sites": [
+      "tl::ascend::copy_gm_to_ub<bfloat16_t, 128, 1>(x_ub[0], x[(bk * 128)], 2560, 1, 128, bfloat16_t(0.000000e+00f));",
+      "tl::ascend::copy_gm_to_ub<bfloat16_t, 128, 64>(A_ub[0], A[(((cid * 327680) + (vid * 163840)) + (bk * 128))], 2560, 64, 128, bfloat16_t(0.000000e+00f));",
+      "tl::ascend::copy_gm_to_ub<bfloat16_t, 128, 64>(A_ub[0], A[((((cid * 327680) + (vid * 163840)) + (bk * 128)) + 23592960)], 2560, 64, 128, bfloat16_t(0.000000e+00f));",
+      "tl::ascend::copy_ub_to_gm<bfloat16_t, 64>(y[((cid * 128) + (vid * 64))], rounded[0], 9216, 1, 64);"
+    ],
+    "tir_load_sites": 3,
+    "tir_store_sites": 1,
+    "ub_bytes": 67712,
+    "ub_capacity": 196352,
+    "rint_sites": 3,
+    "ratio_1_2": true,
+    "aiv_exp_sites": 1
+  }
+}
