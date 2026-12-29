@@ -43,3 +43,23 @@ C++ 片段及两份生成代码的摘要。
 CPU 无法证明设备编译成功、片上吞吐或时延变化。
 
 继承[原入口的 Tile-AI MIT 许可](../../../../LICENSE.tilelang)，Copyright (c) Tile-AI.
+
+## 已验证结果
+
+[GitHub 52484651206](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52484651206)
+读取[摘要锁定的归档输入](../../native/readouts.json)。[预填充](evidence/prefill.cc)
+和[解码](evidence/decode.cc)都有两条 64 列、16 次重复的 FP32 Mul，第二输入重复步长为零。
+两种形状的 UB 最高使用字节从 82880 降到 74688，少 8192 字节。
+`InitBuffer` 仍预留 196352 字节。不能据此声称实际分配、占用率或延迟改善。
+
+[Neoverse-V3](evidence/aarch64/repeat.json) 和 [Xeon 6975P-C](evidence/x86_64/repeat.json)
+各自回放原版和变体，都逐位复现 323584 项归一化结果和全部投影，选出的 16 个通道不变。
+158 个向量任务合计少写 1294336 字节的逻辑片上展开数据。广播从 316 次降到 158 次，
+权重 GM 读取仍为 40448 字节，事件 316 次、显式屏障 2370 次均未变化。
+该变换没有尝试改变[原先的 DSL 分歧](../../README.md#运行结果)。
+
+跨任务比较时，原 EPYC 7763 与这次 Xeon 的 16 份归一化摘要均相同，8 份投影摘要不同，
+各步反馈通道仍相同。两代 Arm 的投影摘要均相同。验收以本次同机配对为准。
+复现先执行 [readouts 工作流](../../../../../.github/workflows/gdn-readouts.yml)，
+再将成功的运行编号传给 [repeat 工作流](../../../../../.github/workflows/gdn-repeat.yml) 的
+`readout_run`。原始合成数据只在 GitHub 短期保存。
