@@ -20,6 +20,10 @@ if not all_paths:
     changed = set(subprocess.check_output(["git", "diff", "--name-only", before, "HEAD", "--", "gdn/"],
                                           text=True).splitlines())
     files = {p[4:] for p in changed}
+    capability = {"bridge/capability.py", "bridge/triton-capability.patch"}
+    if files & capability and files <= capability | {"affected.py", "README.md", "build.py"}:
+        print("bridge=capability")
+        raise SystemExit
     smallgrid = {"bridge/smallgrid.py", "bridge/triton-smallgrid.patch"}
     if files & smallgrid and files <= smallgrid | {"affected.py", "README.md"}:
         print("bridge=smallgrid")

@@ -104,6 +104,8 @@ jobs:
           source "$RUNNER_TEMP/ascend/bin/activate"
           if [ "${{ steps.affected.outputs.bridge }}" = lookup ]; then
             python gdn/bridge/lookup.py "$RUNNER_TEMP/ir" results/lookup.json
+          elif [ "${{ steps.affected.outputs.bridge }}" = capability ]; then
+            python gdn/bridge/capability.py "$RUNNER_TEMP/ir" results/capability.json
           elif [ "${{ steps.affected.outputs.bridge }}" = dtype ]; then
             python gdn/bridge/dtype.py "$RUNNER_TEMP/ir" results/dtype.json
           elif [ "${{ steps.affected.outputs.bridge }}" = smallgrid ]; then

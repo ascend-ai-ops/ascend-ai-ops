@@ -1,0 +1,153 @@
+--- a/python/src/specialize.cc
++++ b/python/src/specialize.cc
+@@ -271,10 +271,42 @@
+   return {from_borrowed_ref(type_str), from_borrowed_ref(key_obj)};
+ }
+-
++
+-std::pair<py::object, py::object> handle_tensor(PyObject *backend,
+-                                                PyObject *arg, bool is_const,
+-                                                bool specialize_value,
+-                                                bool align) {
++// Only specialize CPython 3.12's generic lookup of a plain class boolean.
++// A tag is valid for this invocation only. Descriptors and custom accessors
++// must still be called for every tensor.
++static unsigned native_class_tag(PyObject *backend) {
++#if PY_MAJOR_VERSION == 3 && PY_MINOR_VERSION == 12 && !defined(PYPY_VERSION)
++  auto *cls = Py_TYPE(backend);
++  if (cls->tp_getattro == PyObject_GenericGetAttr &&
++      (cls->tp_flags & Py_TPFLAGS_MANAGED_DICT) &&
++      _PyType_Lookup(cls, has_native_tensor_spec_attr) == Py_True)
++    return cls->tp_version_tag;
++#endif
++  return 0;
++}
++
++static bool still_native(PyObject *backend, unsigned tag) {
++#if PY_MAJOR_VERSION == 3 && PY_MINOR_VERSION == 12 && !defined(PYPY_VERSION)
++  if (!tag || Py_TYPE(backend)->tp_version_tag != tag)
++    return false;
++  // A previous dtype or data_ptr callback may even replace __dict__.
++  // Do not retain a borrowed dictionary across calls into Python. Restrict
++  // the absence check to split tables with exact string keys.
++  auto **slot = _PyObject_GetDictPtr(backend);
++  return slot && *slot && Py_TYPE(backend)->tp_version_tag == tag &&
++         PyDict_CheckExact(*slot) &&
++         reinterpret_cast<PyDictObject *>(*slot)->ma_values &&
++         PyDict_Contains(*slot, has_native_tensor_spec_attr) == 0;
++#else
++  return false;
++#endif
++}
++
++template <bool Guard, bool Audit = false>
++static std::pair<py::object, py::object>
++specialize_tensor(PyObject *backend, PyObject *arg, bool is_const,
++                  bool specialize_value, bool align, unsigned tag,
++                  Py_ssize_t *hits) {
+   // handle type_str specialization of a tensor
+   auto dtype = from_new_ref(PyObject_GetAttr(arg, dtype_attr));
+   if (!dtype)
+@@ -306,13 +338,19 @@
+   }
+-
++
+   bool native_impl_available = false;
+-  auto native_spec_obj =
+-      from_new_ref(PyObject_GetAttr(backend, has_native_tensor_spec_attr));
+-  if (native_spec_obj) {
+-    native_impl_available = PyObject_IsTrue(native_spec_obj.ptr());
++  if (Guard && still_native(backend, tag)) {
++    native_impl_available = true;
++    if constexpr (Audit)
++      ++*hits;
+   } else {
+-    PyErr_Clear();
+-    // on error we fall back to native_impl_available = false gracefully
++    auto native_spec_obj =
++        from_new_ref(PyObject_GetAttr(backend, has_native_tensor_spec_attr));
++    if (native_spec_obj) {
++      native_impl_available = PyObject_IsTrue(native_spec_obj.ptr());
++    } else {
++      PyErr_Clear();
++      // on error we fall back to native_impl_available = false gracefully
++    }
+   }
+-
++
+   py::object key;
+@@ -338,6 +376,14 @@
+   }
+-
++
+   return {from_borrowed_ref(type_str), std::move(key)};
++}
++
++std::pair<py::object, py::object> handle_tensor(PyObject *backend,
++                                                PyObject *arg, bool is_const,
++                                                bool specialize_value,
++                                                bool align) {
++  return specialize_tensor<false>(backend, arg, is_const, specialize_value,
++                                  align, 0, nullptr);
+ }
+-
++
+ std::pair<py::object, py::object> handle_bool_type(PyObject *backend,
+@@ -575,6 +621,7 @@
+ // Batch a positional tensor prefix using the original specialization logic.
+ // Keep the complete binder key, including constness, and still query data_ptr
+ // on every specialized argument. The launcher resolves addresses separately.
++template <bool Guard, bool Audit = false>
+ PyObject *match_tensor_prefix(PyObject *, PyObject *const *args,
+                               Py_ssize_t nargs) {
+   if (nargs != 3 || !PyTuple_CheckExact(args[1]) ||
+@@ -586,6 +633,8 @@
+   if (!init_called || !torch_tensor_cls || n < 2 ||
+       n > PyTuple_GET_SIZE(args[1]))
+     Py_RETURN_FALSE;
++  const unsigned tag = Guard ? native_class_tag(args[0]) : 0;
++  Py_ssize_t hits = 0;
+   for (Py_ssize_t i = 0; i < n; ++i) {
+     auto *arg = PyTuple_GET_ITEM(args[1], i);
+     auto *rule = PyTuple_GET_ITEM(args[2], i);
+@@ -599,8 +648,8 @@
+     if (!PyBool_Check(is_const) || !PyTuple_CheckExact(expected) ||
+         PyTuple_GET_SIZE(expected) != 2)
+       Py_RETURN_FALSE;
+-    auto [type, key] =
+-        handle_tensor(args[0], arg, is_const == Py_True, true, false);
++    auto [type, key] = specialize_tensor<Guard, Audit>(
++        args[0], arg, is_const == Py_True, true, false, tag, &hits);
+     if (!type || !key) {
+       if (PyErr_Occurred())
+         return nullptr;
+@@ -612,11 +661,17 @@
+         key.ptr() != PyTuple_GET_ITEM(expected, 1))
+       Py_RETURN_FALSE;
+   }
++  if constexpr (Audit)
++    return PyLong_FromSsize_t(hits);
+   Py_RETURN_TRUE;
+ }
+-
++
+ static PyMethodDef module_methods[] = {
+-    {"native_match_tensor_prefix", (PyCFunction)match_tensor_prefix,
++    {"native_audit_capability", (PyCFunction)match_tensor_prefix<true, true>,
++     METH_FASTCALL, nullptr},
++    {"native_match_capability", (PyCFunction)match_tensor_prefix<true>,
++     METH_FASTCALL, nullptr},
++    {"native_match_tensor_prefix", (PyCFunction)match_tensor_prefix<false>,
+      METH_FASTCALL, nullptr},
+     {"native_specialize_impl", (PyCFunction)specialize_impl, METH_FASTCALL,
+      nullptr},
+--- a/third_party/ascend/backend/block_batching.py
++++ b/third_party/ascend/backend/block_batching.py
+@@ -320,6 +320,7 @@
+     raw_options = {name: kwargs[name] for name in fields if name not in params}
+     alignment = backend.use_alignment_specialization(raw_options)
+     match = getattr(libtriton, "native_match_tensor_prefix", None)
++    match = getattr(libtriton, "native_match_capability", match)
+     batch = (match is not None and not alignment
+              and getattr(backend, "supports_native_tensor_specialization", False) is True)
+     prefix = []

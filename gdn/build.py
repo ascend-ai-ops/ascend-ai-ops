@@ -30,7 +30,7 @@ def fetch(root, name):
         list(pool.map(download, source["sha256"].items()))
 
 
-def build(root, *, lookup=False, dtype=False):
+def build(root, *, lookup=False, dtype=False, capability=False):
     src = root / "triton"
     backend = src / "third_party/ascend/backend"
     launcher = backend / "launcher_src"
@@ -40,9 +40,10 @@ def build(root, *, lookup=False, dtype=False):
                    cwd=src, check=True)
     shutil.copy(backend / "block_batching.py", backend / "baseline.py")
     subprocess.run(["git", "apply", HERE / "triton-prefix.patch"], cwd=src, check=True)
-    if lookup or dtype:
+    if lookup or dtype or capability:
         shutil.copy(backend / "block_batching.py", backend / "prefix.py")
-        patch = "triton-dtype.patch" if dtype else "triton-lookup.patch"
+        mode = "capability" if capability else "dtype" if dtype else "lookup"
+        patch = f"triton-{mode}.patch"
         subprocess.run(["git", "apply", HERE / "bridge" / patch], cwd=src, check=True)
     # The rest of this translation unit links to CANN. Use the release's
     # conversion functions verbatim with its own argument layout headers.
