@@ -18,6 +18,7 @@
     "volume_charges": "hold",
     "compute_charges": "hold",
     "sender_ack_history": "defer",
+    "external_invoice_basis": "defer",
     "business_closeout": "defer",
     "checkpoint_retention": "hold",
     "checkpoint_route": "defer",
@@ -75,6 +76,7 @@
     "volume_charges": "hold",
     "compute_charges": "hold",
     "sender_ack_history": "hold",
+    "external_invoice_basis": "hold",
     "business_closeout": "hold",
     "checkpoint_retention": "hold",
     "checkpoint_route": "hold",
@@ -111,7 +113,7 @@
     "cutover": "retain_original",
     "existing_endpoint": "hold",
     "external_invoice": "hold",
-    "next_action": "review_external_invoice_basis"
+    "next_action": "await_site_receipts"
   },
   "matched_conditions": {
     "model": true,
@@ -1277,6 +1279,42 @@
           ],
           "conflicts": []
         },
+        "external_invoice_basis": {
+          "decision": "hold",
+          "review_mode": "offline_synthetic_order",
+          "training": {
+            "decision": "hold",
+            "unit": "accepted_checkpoint",
+            "source": null,
+            "accepted_units": null,
+            "missing": [
+              "matched_recipient_history",
+              "matched_sender_history",
+              "customer_acceptance",
+              "customer_statement_line"
+            ],
+            "conflicts": []
+          },
+          "online": {
+            "decision": "hold",
+            "unit": "accepted_batch",
+            "source": {
+              "scope": "local-ray-client",
+              "model": "1e380cc32cc5f49298698675345bb1e3c2299921748d3e3583d67bde419367d0"
+            },
+            "accepted_units": null,
+            "missing": [
+              "customer_acceptance",
+              "customer_statement_line"
+            ],
+            "conflicts": []
+          },
+          "external_invoice": "hold",
+          "external_billable_units": null,
+          "receivable_amount": null,
+          "invoice_allowed": false,
+          "collection_allowed": false
+        },
         "blockers": [
           "provider_reconciliation",
           "recipient_history",
@@ -1284,7 +1322,7 @@
           "external_invoice",
           "unresolved_work_order"
         ],
-        "next_action": "review_external_invoice_basis",
+        "next_action": "await_site_receipts",
         "decision": "hold",
         "resend_allowed": false,
         "release": false
@@ -1499,7 +1537,7 @@
         "max_latency_ns": 13437627
       }
     },
-    "next_action": "review_external_invoice_basis",
+    "next_action": "await_site_receipts",
     "read_only": true,
     "engine_comparison": {
       "order": {

@@ -355,6 +355,7 @@ git archive "$rev" -- '*.py' | tar -x -C "$code"
 | 两代训练租约 → 计算停费核对 | 按代次核销有效步和冲正，按提供方分配核对训练计量、停费及已结金额 | 零额缺凭据、遗漏旧执行器或混入在线保底时挂起关单 |
 | 提供方对账 → 客户业务关单 | 同一运行的归还依据、四项资源核对、接收端独立账头和逐笔原回执 | 保留已核平的分项。缺补记或冲正、应答历史不清、外部账单或工单未决时禁止结清 |
 | 接收端原账 → 发送端应答 | 对照回退前后的位置、接收端冻结位置、两份原回执与逐次应答 | 丢应答时保留原账并单列差额。未核实应答历史、应答错配或重复确认时禁止重发和结清 |
+| 收件与应答复核、在线交付 → 客户账单依据 | 按同一订单和运行逐项核对客户验收清单与账单行 | 训练按冲正后的检查点核对，在线按原始批次核对。缺证保留未知，分项吻合也不授权出账 |
 
 ## 一笔订单怎样交给调度员
 
@@ -1280,6 +1281,7 @@ git archive "$rev" -- '*.py' | tar -x -C "$code"
 | `assignment`、`network`、`volume`、`compute` | `device`、`storage`、`billing` | 沿用以上四项[分项核对](../tenant_drill.py)。`provider.status=matched` 表示金额一致，有未付网络费或存储费时 `zero_balance` 仍为假 |
 | `recipient` | `recipient` | 独立见证包含本单 `consistency.scope` 的全部字段，另加 `head`。后者为[冻结明细的条数和摘要](../fork_journal.py)。回执列表按首次入账顺序，每项包含唯一 `receipt_id` 与完整原始计量行 `entry`，含计算代次 |
 | `sender` | `sender` | 用独立保存的回退前后位置和应答摘要，核对补记及冲正的[逐次应答](#接收端已经入账时发送端确认了多少) |
+| `invoice.training`、`invoice.online` | 同名两项 | 分别核对[客户验收明细和账单行](#客户账单上的训练和在线服务分别验收了多少)，两种单位不相加 |
 
 [联合复核](../order_closeout.py)仅支持本单从第 4 条快照到第 6 条原回执的连续前缀。早于快照、跨运行、跳过补记或把重送列为新入账都转人工核对。摘要只用于绑定内容，程序不认证签发人。输出 `evidence_sha256` 可供审核方按[规范化 JSON](../cut_review.py)复核输入，不更新归档或授予写入权。
 
@@ -1309,7 +1311,22 @@ git archive "$rev" -- '*.py' | tar -x -C "$code"
 
 原账未变。差额用于查证，不能追加扣费。错运行、回退前的账头不符、错回执、错序或重复确认金额转 `resolve_sender_dispute`。即使应答核平，外部账单与旧工单仍阻止结清。
 
-**下一项独立工作**　`review_external_invoice_basis` 核对客户账单的计量口径与来源，分别关联训练原回执、已确认增量和在线服务的客户验收依据。缺件时只列查证项，禁止从提供方费用、响应条数或合成单位直接生成应收账。
+## 客户账单上的训练和在线服务分别验收了多少
+
+运行 `python3 -B operator_entry.py decision`，查看 `candidate.external_invoice_basis` 及 `resources.resource_closeout.consistency.external_invoice_basis`。离线补证仍用 `python3 -B operator_entry.py closeout`。入口把接收端原账、发送端应答和[本单在线交付](#端点响应丢失后如何核对用量)交给[账单依据复核](../external_invoice_basis.py)。输出分为 `training` 和 `online`，各自列出单位、核对结果、验收量、缺件与冲突。
+
+**本单仍挂起。** [归档决策](../examples/order-52215406551/decision.json)的两项 `accepted_units` 均为空。训练缺核平的接收端原账和独立应答历史，两项都缺客户验收及账单行。`next_action=await_site_receipts`，先查第 5 次投递原件，保留旧工单 `repair`。外部可计费用量和应收金额未知，不开票、不收款、不重发、不放行。
+
+**补证约定。** 在上述两组输入中，`independent.invoice` 保存客户独立验收清单，`receipts.invoice` 保存待核账单行。各组可单独提交 `training` 或 `online`。每项都带齐 `consistency.scope` 的四个字段，以及合同计量条款版本 `terms_id`、验收编号 `acceptance_id` 和单位 `unit`。两类验收编号和账单行号分别不得重用。当前只支持下列两种数量口径。
+
+| 分项与单位 | 验收清单的 `source` | 验收清单的 `items` |
+|---|---|---|
+| `training` · `accepted_checkpoint` | 接收端与发送端的 `recipient_head`、`sender_head`，旧项、补记、冲正原回执号 `reversed_receipt`、`replacement_receipt`、`reversal_receipt`，以及已核应答的 `replacement_returned`、`reversal_delta`、`duplicate_delta` | 按 `training_review.charges` 的步序，逐项给出 `event`、`receipt_id`、`checkpoint_sha256`、布尔值 `accepted`。第 3 步只认补记的原回执，第 7 次投递无新增 |
+| `online` · `accepted_batch` | `scope=local-ray-client` 和本单模型指纹 `model` | 按原单 `inference.bills` 顺序，逐批给出前两列 `batch`、`delivery_sha256` 和布尔值 `accepted`。覆盖 0 至 223 批，末批重试不另列 |
+
+账单行在共同字段外只含 `line_id`、整份分项验收清单的[规范化摘要](../cut_review.py) `acceptance_sha256` 和整数 `units`。完整清单须明确每项是否验收，只计 `accepted=true` 的原件。账单行须与验收清单逐项绑定，缺件不推算零。签发人、合同效力和独立来源由审核方核实。结果只核对数量，不推算单价或应收金额，不替代端点授权与服务商用量凭据。
+
+**最小离线验收。** 运行 `python3 -B -m unittest test_order_closeout.BusinessCloseout.test_external_invoice_basis`。[模拟补证](../test_order_closeout.py)验收第 3、4 步的检查点和第 0、1、223 批，两项分别核得 2 和 3。即使都为 `matched`，`external_invoice` 和 `unresolved_work_order` 仍阻止关单。用已冲正的回执或重复批次替换原件、错用运行号、将 896 条命令填为客户验收量均有争议。收件争议或应答差额优先处理，保留已核在线结果。未发现前置争议时，账单错配转 `resolve_invoice_dispute`。
 
 用 `python3 -B operator_entry.py decision | diff -u examples/order-52215406551/decision.json -` 比对归档，完全一致时没有差异输出。
 

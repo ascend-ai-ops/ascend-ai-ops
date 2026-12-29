@@ -1,4 +1,5 @@
 """Simulated supplemental receipts for the pinned order. No provider or customer calls."""
+from copy import deepcopy
 import json
 from pathlib import Path
 import subprocess
@@ -46,12 +47,94 @@ def packet_for(resources, entries, network_due=0):
                 receipts=dict(device=device, storage=disk, billing=billing, recipient=rows))
 
 
+def sender_attempt(originals, phase, delivery, delta):
+    pos = min(delivery, 6)
+    row = originals[pos-1]
+    reply = None if delta is None else dict(receipt_id=row["receipt_id"], position=pos,
+                                           result="inserted" if delta else "duplicate", delta=delta)
+    line = row["entry"]["line"]
+    return dict(run=line["run"], phase=phase, event=line["event"], delivery=delivery, reply=reply)
+
+
+def add_sender(packet, frozen, first, retry):
+    independent, receipts = packet["independent"], packet["receipts"]
+    originals = receipts["recipient"]
+    history = [sender_attempt(originals, phase, delivery, delta) for phase, delivery, delta in
+               (("before", 5, first), ("after", 5, retry), ("after", 6, -1), ("after", 7, 0))]
+    receipts["sender"] = history
+    independent["sender"] = dict(independent["recipient"], head=head(history), recipient_head=head(originals),
+                                 sender_before=head(originals[:5 if first else 4]),
+                                 sender_restored=head(originals[:4]), recipient_at_freeze=head(originals[:frozen]))
+    return history
+
+
 class BusinessCloseout(unittest.TestCase):
     def closeout(self, packet):
         run = subprocess.run([sys.executable, "-B", str(ROOT / "operator_entry.py"), "closeout"],
                              input=json.dumps(packet), capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stderr)
         return json.loads(run.stdout)
+
+    def test_external_invoice_basis(self):
+        order = json.loads((ORDER / "order.json").read_bytes())
+        resources = json.loads((ORDER / "decision.json").read_bytes())["resources"]
+        packet = packet_for(resources, order["order"]["meter"][:6])
+        add_sender(packet, frozen=5, first=1, retry=0)
+        independent, receipts = packet["independent"], packet["receipts"]
+        scope = resources["resource_closeout"]["consistency"]["scope"]
+        independent["invoice"], receipts["invoice"] = {}, {}
+
+        def attach(kind, unit, source, items):
+            common = dict(scope, unit=unit, terms_id="lab-terms", acceptance_id="lab-accept-"+kind)
+            acceptance = dict(common, source=source, items=items)
+            independent["invoice"][kind] = acceptance
+            receipts["invoice"][kind] = dict(common, line_id="lab-line-"+kind, acceptance_sha256=fingerprint(acceptance),
+                                             units=sum(row["accepted"] for row in items))
+
+        correction = dict(recipient_head=independent["recipient"]["head"], sender_head=independent["sender"]["head"],
+                          reversed_receipt="original-3", replacement_receipt="original-5", reversal_receipt="original-6",
+                          replacement_returned=1, reversal_delta=-1, duplicate_delta=0)
+        attach("training", "accepted_checkpoint", correction,
+               [dict(event=c["event"], receipt_id=f"original-{pos}", checkpoint_sha256=c["checkpoint_sha256"],
+                     accepted=pos in (4, 5)) for c, pos in zip(resources["training_review"]["charges"], (1, 2, 5, 4))])
+        attach("online", "accepted_batch", dict(scope="local-ray-client", model=resources["workload"]["inference"]["model"]),
+               [dict(batch=i, delivery_sha256=digest, accepted=i in (0, 1, 223))
+                for i, digest, _, _ in order["inference"]["bills"]])
+        result = self.closeout(packet)
+        basis = result["external_invoice_basis"]
+        self.assertEqual(basis["review_mode"], "offline_synthetic_order")
+        self.assertEqual(basis["decision"], "matched")
+        self.assertEqual((basis["training"]["accepted_units"], basis["online"]["accepted_units"]), (2, 3))
+        self.assertEqual(result["blockers"], ["external_invoice", "unresolved_work_order"])
+        self.assertIsNone(basis["external_billable_units"])
+        self.assertIsNone(basis["receivable_amount"])
+        self.assertEqual(result["decision"], "hold")
+        self.assertFalse(basis["invoice_allowed"] or basis["collection_allowed"] or result["release"]
+                         or result["resend_allowed"] or result["live_authority"])
+
+        # Even a new statement digest cannot revive a reversed attempt or count a replay.
+        for kind, index, change in (("training", 2, dict(receipt_id="original-3", event="step-3")),
+                                    ("online", 223, independent["invoice"]["online"]["items"][0])):
+            bad = deepcopy(packet)
+            evidence = bad["independent"]["invoice"][kind]
+            evidence["items"][index].update(change)
+            bad["receipts"]["invoice"][kind]["acceptance_sha256"] = fingerprint(evidence)
+            disputed = review(order, resources, bad)
+            self.assertEqual(disputed["next_action"], "resolve_invoice_dispute")
+            self.assertIsNone(disputed["external_invoice_basis"][kind]["accepted_units"])
+        bad = deepcopy(packet)
+        bad["receipts"]["invoice"]["online"]["units"] = 896
+        bad["receipts"]["invoice"]["training"]["run"] = "another-run"
+        disputed = review(order, resources, bad)["external_invoice_basis"]
+        self.assertTrue(disputed["training"]["conflicts"] and disputed["online"]["conflicts"])
+
+        add_sender(packet, frozen=5, first=None, retry=0)
+        gap = review(order, resources, packet)
+        self.assertEqual(gap["next_action"], "resolve_sender_ack_gap")
+        self.assertIsNone(gap["external_invoice_basis"]["training"]["accepted_units"])
+        self.assertEqual(gap["external_invoice_basis"]["online"]["accepted_units"], 3)
+        independent["recipient"]["run"] = "another-run"
+        self.assertEqual(review(order, resources, packet)["next_action"], "resolve_recipient_dispute")
 
     def test_sender_ack_history(self):
         order = json.loads((ORDER / "order.json").read_bytes())
@@ -60,22 +143,9 @@ class BusinessCloseout(unittest.TestCase):
         independent, receipts = packet["independent"], packet["receipts"]
         originals = receipts["recipient"]
 
-        def attempt(phase, delivery, delta):
-            pos = min(delivery, 6)
-            row = originals[pos-1]
-            reply = None if delta is None else dict(receipt_id=row["receipt_id"], position=pos,
-                                                   result="inserted" if delta else "duplicate", delta=delta)
-            return dict(run=order["order"]["run"], phase=phase, event=row["entry"]["line"]["event"],
-                        delivery=delivery, reply=reply)
-
         for expected, frozen, first, retry in (("before_commit", 4, None, 1), ("reply_lost", 5, None, 0),
                                                ("confirmed_before_rollback", 5, 1, 0)):
-            history = [attempt("before", 5, first), attempt("after", 5, retry),
-                       attempt("after", 6, -1), attempt("after", 7, 0)]
-            receipts["sender"] = history
-            independent["sender"] = dict(independent["recipient"], head=head(history), recipient_head=head(originals),
-                                         sender_before=head(originals[:5 if first else 4]),
-                                         sender_restored=head(originals[:4]), recipient_at_freeze=head(originals[:frozen]))
+            history = add_sender(packet, frozen, first, retry)
             result = self.closeout(packet) if expected == "reply_lost" else review(order, resources, packet)
             sender = result["sender"]
             self.assertEqual(sender["interruption"], expected)
@@ -97,9 +167,9 @@ class BusinessCloseout(unittest.TestCase):
         # Even a freshly witnessed transcript cannot move or re-credit an original receipt.
         original, retry, credit, again = history
         for rows in ([dict(original, run="52092437509-1"), retry, credit, again],
-                     [original, attempt("after", 5, 1), credit, again],
+                     [original, sender_attempt(originals, "after", 5, 1), credit, again],
                      [original, retry, credit, dict(again, reply=dict(again["reply"], receipt_id="original-5"))],
-                     [original, retry, credit, attempt("after", 7, -1)],
+                     [original, retry, credit, sender_attempt(originals, "after", 7, -1)],
                      [original, retry, again, credit], [retry, credit, again]):
             receipts["sender"] = rows
             independent["sender"]["head"] = head(rows)
