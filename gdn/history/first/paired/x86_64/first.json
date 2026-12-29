@@ -1,0 +1,106 @@
+{
+  "arch": "x86_64",
+  "repo": "tile-ai/tilelang-ascend",
+  "rev": "d1c87a487f6075b1299dcbc7c4864b23ef76630e",
+  "version": "0.1.4+linux.cann910",
+  "platform": "A2",
+  "device_compile": false,
+  "raw_sha256": {
+    "examples/linear_attention_and_rnn/opt_gdn/opt_gdn_chunk_h.py": "23a596f862ce70e5b590d6668dd915fe11c6f90fbc04dc0d7a95e8fce24e55bf",
+    "examples/linear_attention_and_rnn/opt_gdn_full.py": "970940e446222225a7ad6c8ba53358e8ac9cafa94da9c8e655bd0e27997774e7"
+  },
+  "history_patch_sha256": "9d67567d661eab650baaf603ccdae80d9e2708cb28e0fb17b6c128403e806dae",
+  "patch_sha256": "1b09f125cc182c59f19634243e175e47f5e3b698b4ac7857c272ad6e3f53706f",
+  "patched_sha256": {
+    "examples/linear_attention_and_rnn/opt_gdn/opt_gdn_chunk_h.py": "30e592976a62ce0a9685e80c83f2ae2aaf835ac9f07a16c2a32ef66cd485fc9b",
+    "examples/linear_attention_and_rnn/opt_gdn_full.py": "3f09aaeab6509956c57bf14c7143907ae81136dea6b472f72433cbcebb844993"
+  },
+  "baseline_sha256": "ce33d4a0ce41c4a89951ca0d3219d7ace50ec1610e75b4206af62b40a200b897",
+  "baseline_tir_sha256": "f83a7032bdadd328cb895fdbb3490796b80c4e31fd386a979e3e9a7b13759ecf",
+  "first": {
+    "shape": {
+      "B": 1,
+      "H": 2,
+      "L": 1024,
+      "DK": 128,
+      "DV": 128,
+      "C": 128,
+      "BK": 128,
+      "BV": 128
+    },
+    "options": {
+      "single_history": true,
+      "assume_zero_first": true
+    },
+    "sha256": "95c4bf7a17307b2de5d9e39d4817f20678751b2ad96cd449caefd0e5f9145d8b",
+    "tir_sha256": "eebfe87043780e3e00b20f536d1575e13c1aa037218706941ff47e3da24fb17e",
+    "kernel_sha256": "8d2a6ad37eef27b41491630e41618a0b6587a652bf11b23f0caba55159b4a83b",
+    "kernel_byte_slice": [
+      203,
+      9918
+    ],
+    "launch": "2",
+    "ratio_1_2": true,
+    "copy_sites": [
+      "tl::ascend::copy_gm_to_l1<half, 128, 128>(s_l1[0], S[((cid * 131072) + (i * 16384))], 128, 128, 128, true);",
+      "tl::ascend::copy_gm_to_l1<half, 128, 128>(w_l1[0], W[((cid * 131072) + (i * 16384))], 128, 128, 128, true);",
+      "tl::ascend::copy_l0c_to_gm<float, half, layout::RowMajor, 128, 128, 0>(workspace_1[(cid * 16384)], ws_l0[0], 128, 128, 128, 0);",
+      "tl::ascend::copy_gm_to_l1<half, 128, 128>(k_l1[0], workspace_2[(cid * 16384)], 128, 128, 128, true);",
+      "tl::ascend::copy_gm_to_l1<half, 128, 128>(v_l1[0], V[((cid * 131072) + (i * 16384))], 128, 128, 128, true);",
+      "tl::ascend::copy_l0c_to_gm<float, half, layout::RowMajor, 128, 128, 0>(workspace_4[(cid * 16384)], kv_l0[0], 128, 128, 128, 0);",
+      "tl::ascend::copy_gm_to_ub<half, 128, 64>(k_ub_half[0], K[((cid * 131072) + (vid * 8192))], 128, 64, 128, half(0.000000e+00f));",
+      "tl::ascend::copy_gm_to_ub<float, 128>(g_ub[0], G[(cid * 1024)], 2048, 1, 128, 0.000000e+00f);",
+      "tl::ascend::copy_gm_to_ub<half, 128, 64>(u_ub_half[0], U[(((cid * 131072) + (i_1 * 16384)) + (vid * 8192))], 128, 64, 128, half(0.000000e+00f));",
+      "tl::ascend::copy_ub_to_ub<float, half, 8192>(k_ub[0], k_ub_half[0], 64, 128, 128, 64, 128, 128);",
+      "tl::ascend::copy_ub_to_ub<float, float, 64>(g_v_ub[0], g_ub[(vid * 64)], 1, 64, 128, 1, 64, 64);",
+      "tl::ascend::copy_ub_to_ub<float, half, 8192>(u_ub[0], u_ub_half[0], 64, 128, 128, 64, 128, 128);",
+      "tl::ascend::copy_gm_to_ub<half, 128, 64>(u_ub_half[0], workspace_1[((cid * 16384) + (vid * 8192))], 128, 64, 128, half(0.000000e+00f));",
+      "tl::ascend::copy_ub_to_ub<float, half, 8192>(ws_ub[0], u_ub_half[0], 64, 128, 128, 64, 128, 128);",
+      "tl::ascend::copy_ub_to_ub<half, float, 8192>(u_ub_half[0], u_ub[0], 64, 128, 128, 64, 128, 128);",
+      "tl::ascend::copy_ub_to_ub<half, float, 8192>(k_ub_half[0], k_ub[0], 64, 128, 128, 64, 128, 128);",
+      "tl::ascend::copy_ub_to_gm<half, 128, 64>(V[(((cid * 131072) + (i_1 * 16384)) + (vid * 8192))], u_ub_half[0], 128, 64, 128);",
+      "tl::ascend::copy_ub_to_gm<half, 128, 64>(workspace_2[((cid * 16384) + (vid * 8192))], k_ub_half[0], 128, 64, 128);",
+      "tl::ascend::copy_gm_to_ub<half, 128, 64>(k_ub_half[0], K[((((cid * 131072) + (i_1 * 16384)) + (vid * 8192)) + 16384)], 128, 64, 128, half(0.000000e+00f));",
+      "tl::ascend::copy_gm_to_ub<float, 128>(g_ub[0], G[(((cid * 1024) + (i_1 * 128)) + 128)], 2048, 1, 128, 0.000000e+00f);",
+      "tl::ascend::copy_gm_to_ub<half, 128, 64>(s_ub_half[0], workspace_4[((cid * 16384) + (vid * 8192))], 128, 64, 128, half(0.000000e+00f));",
+      "tl::ascend::copy_ub_to_ub<float, half, 8192>(kv_ub[0], s_ub_half[0], 64, 128, 128, 64, 128, 128);",
+      "tl::ascend::copy_ub_to_ub<half, float, 8192>(s_ub_half[0], s_ub[0], 64, 128, 128, 64, 128, 128);",
+      "tl::ascend::copy_ub_to_gm<half, 128, 64>(S[((((cid * 131072) + (i_1 * 16384)) + (vid * 8192)) + 16384)], s_ub_half[0], 128, 64, 128);",
+      "tl::ascend::copy_ub_to_gm<half, 128, 64>(FS[((cid * 16384) + (vid * 8192))], s_ub_half[0], 128, 64, 128);"
+    ],
+    "cross_core_sites": [
+      "AscendC::CrossCoreSetFlag<0x2, PIPE_FIX>(0);",
+      "AscendC::CrossCoreWaitFlag(1);",
+      "AscendC::CrossCoreSetFlag<0x2, PIPE_FIX>(2);",
+      "AscendC::CrossCoreWaitFlag(3);",
+      "AscendC::CrossCoreWaitFlag(0);",
+      "AscendC::CrossCoreSetFlag<0x2, PIPE_MTE3>(1);",
+      "AscendC::CrossCoreWaitFlag(2);",
+      "AscendC::CrossCoreSetFlag<0x2, PIPE_MTE3>(3);"
+    ],
+    "control_sites": [
+      "if ASCEND_IS_AIV {",
+      "if ASCEND_IS_AIC {",
+      "for (int32_t i = 0; i < 8; ++i) {",
+      "if (1 <= i) {",
+      "tl::ascend::gemm_v0<half, float, 128, 128, 128, false, false, 128>(w_l1[0], s_l1[0], ws_l0[0], ascend_l0a, ascend_l0b, (bool)1, 128);",
+      "tl::ascend::copy_l0c_to_gm<float, half, layout::RowMajor, 128, 128, 0>(workspace_1[(cid * 16384)], ws_l0[0], 128, 128, 128, 0);",
+      "AscendC::CrossCoreSetFlag<0x2, PIPE_FIX>(0);",
+      "AscendC::CrossCoreWaitFlag(1);",
+      "tl::ascend::gemm_v0<half, float, 128, 128, 128, true, false, 128>(k_l1[0], v_l1[0], kv_l0[0], ascend_l0a, ascend_l0b, (bool)1, 128);",
+      "AscendC::CrossCoreSetFlag<0x2, PIPE_FIX>(2);",
+      "AscendC::CrossCoreWaitFlag(3);",
+      "if ASCEND_IS_AIV {",
+      "for (int32_t i_1 = 0; i_1 < 8; ++i_1) {",
+      "for (int32_t i_2 = 0; i_2 < 16; ++i_2) {",
+      "if (1 <= i_1) {",
+      "AscendC::CrossCoreWaitFlag(0);",
+      "tl::ascend::copy_gm_to_ub<half, 128, 64>(u_ub_half[0], workspace_1[((cid * 16384) + (vid * 8192))], 128, 64, 128, half(0.000000e+00f));",
+      "AscendC::CrossCoreSetFlag<0x2, PIPE_MTE3>(1);",
+      "if (i_1 < 7) {",
+      "AscendC::CrossCoreWaitFlag(2);",
+      "if (i_1 < 7) {",
+      "AscendC::CrossCoreSetFlag<0x2, PIPE_MTE3>(3);"
+    ]
+  }
+}

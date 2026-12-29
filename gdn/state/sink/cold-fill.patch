@@ -14,6 +14,12 @@
      block_auto_contract: Optional[str] = None
      # Parent-resolved (architecture, graph core count, effective core limit,
      # SIMT stack bytes). Included in the normal option hash and worker request.
+@@ -1702,3 +1705,5 @@
+     def __post_init__(self, arch, rule_mask):
++        if type(self.enable_gdn_cold_fill_sink) is not bool:
++            raise TypeError("enable_gdn_cold_fill_sink must be a bool")
+         BatchRequest(1 if self.block_batching_factor == "auto" else self.block_batching_factor,
+                      self.block_batching_axis)
 --- a/third_party/ascend/triton_ascend.cc
 +++ b/third_party/ascend/triton_ascend.cc
 @@ -29,6 +29,7 @@

@@ -58,3 +58,12 @@ workspace_1 少写和少读各 64 KiB，总计减少 256 KiB 逻辑 GM 搬运。
 两项合计少搬运 704 KiB。这里只列相关操作，不能按表中比例推算整核提速。
 如果上游不能保证首块值域，仍可只用单写版本。该工作负载为 1024 token，
 与线上短提示的形状不同。
+
+### 跨机器读出差异
+
+首次归档比较中，Xeon 8573C 与 AMD EPYC 的历史页、V 和 FS 哈希相同，
+但使用 PyTorch 半精度矩阵乘法的下游读出哈希不同。不能用另一台机器的浮点哈希单独裁决。
+[同一进程内的对照](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52472404318)
+复用已生成的两版 A2 源码，分别在 [Neoverse-N2](paired/aarch64/checked.json) 和
+[EPYC 7763](paired/x86_64/checked.json) 执行，两版的全部四个输出均逐位一致。
+此后以同一进程消费两份生成代码的配对结果为准，记录跨机器读出摘要而不强求其一致。

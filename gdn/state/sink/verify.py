@@ -8,6 +8,7 @@ import platform
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 EVIDENCE = HERE.parent / "evidence"
@@ -108,6 +109,18 @@ def prepare(tmp):
     flag = next(n for n in options.body if isinstance(n, ast.AnnAssign)
                 and n.target.id == "enable_gdn_cold_fill_sink")
     assert {k.arg: ast.literal_eval(k.value) for k in flag.value.keywords} == dict(default=False, kw_only=True)
+    # The normal option hash serializes values as strings. Reject "True"
+    # before it can share a key with a boolean but take a different branch.
+    init = next(f for f in options.body if getattr(f, "name", None) == "__post_init__")
+    assert isinstance(init.body[0], ast.If)
+    guard = compile(ast.Module(body=init.body[:1], type_ignores=[]), str(tmp / compiler), "exec")
+    for value in (False, True, "False", "True", 1, None):
+        try:
+            exec(guard, {"self": SimpleNamespace(enable_gdn_cold_fill_sink=value)})
+        except TypeError as error:
+            assert type(value) is not bool and "enable_gdn_cold_fill_sink" in str(error)
+        else:
+            assert type(value) is bool
     driver = tmp / "driver.cc"
     driver.write_text(DRIVER)
     exe = tmp / "sink"
@@ -148,6 +161,7 @@ def main(folder):
                   compiled="GdnColdFillSink.h", variants={})
     with tempfile.TemporaryDirectory() as work:
         exe = prepare(Path(work))
+        report["strict_boolean_guard"] = True
         for version in ("original", "candidate"):
             for dtype in ("fp32", "cast"):
                 name = f"{version}-{dtype}-gather"

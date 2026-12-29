@@ -21,3 +21,33 @@ FP64 递推得到读出并用 Triton scatter 写回。每个后续 token 直接�
 输入、位置、长度、输出通道及物理页摘要。页间填充、未用槽和旧快照必须保持不变。
 检查快路径的实际调用次数，设备端依赖用 CPU 解释器验证后，再单独计时单请求主机准备段。
 计时包含两个原生扩展的调用及分配，排除解释器、设备提交、投影和递推。
+
+## 结果
+
+[GitHub 52472625683](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52472625683)
+用同一份工作流、相同上游源文件和一对合成输入版本，对照未修改源码与两项主机改动的组合。
+每端在同一进程验收原版与候选。两端 16 次选出的通道序列相同、最终物理页哈希相同。
+每端的原版与候选每步的输入、位置、读出和物理状态哈希相同。
+主机长度合并命中 16 次，解码图边界命中 15 次。冷启动 gather 读取 64 个标志，
+未触碰索引和缓存。物理槽与请求号不同。页间填充和保存的主机快照未被覆盖。
+
+| GitHub 机器 | 原版 μs/步 | 组合 μs/步 | 配对节省 μs/步 | 配对下降 | 更快组数 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Neoverse-N2](evidence/aarch64/request.json) | 105.08 | 72.64 | 32.40 | 30.80% | 21/21 |
+| [Xeon 6975P-C](evidence/x86_64/request.json) | 44.27 | 30.58 | 13.73 | 30.93% | 21/21 |
+
+两版各 21 组，每组 25 次重放 15 个单请求解码步骤，按组交替顺序，取线程 CPU 时间。
+前两列为各版中位数，节省与下降分别按同组差值、同组比例计算中位数。计时仅包括
+输入准备及 CPU 复制替身，独立于解释器和逐步递推；图描述符按目标形状传入，未捕获设备图。
+这些数值不能套到整机 TPOT、真实鲲鹏或旧版服务上。
+
+## 生产入口核对
+
+固定的 [Ascend worker](https://github.com/vllm-project/vllm-ascend/blob/5275f4bf77327d27259ec55a613039cce1b95772/vllm_ascend/worker/worker.py#L700-L715)
+直接创建 V2 runner。[批次组装](https://github.com/vllm-project/vllm/blob/82b186332050086d6d5abc711168eef352d83d9a/vllm/v1/worker/gpu/model_runner.py#L1525-L1573)
+标出纯解码资格，[图分派](https://github.com/vllm-project/vllm/blob/82b186332050086d6d5abc711168eef352d83d9a/vllm/v1/worker/gpu/cudagraph_utils.py#L600-L626)
+在已捕获图中选择可用尺寸。同步单卡、一个活跃请求、每请求一个 token、无推测、全图解码且捕获
+1/2/4 行时，预期取一行图。容量 4 的完整缓冲为 `[0,1,1,1,1,1]`。
+异步调度、纯 eager、未完成图捕获及不兼容的注意力后端可能绕过候选。
+[实际解码](https://github.com/vllm-project/vllm-ascend/blob/5275f4bf77327d27259ec55a613039cce1b95772/vllm_ascend/attention/gdn.py#L1365-L1386)
+调用设备算子，CPU 只验证单行状态槽交接及递推，不能验证 NPU 的并发时序。
