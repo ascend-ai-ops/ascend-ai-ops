@@ -1,0 +1,1493 @@
+{
+  "schema": "operator-decision-v2",
+  "order": "train-1",
+  "run": "52435826737-1",
+  "revision": "cac9f64cc85b268c4ab04eebcaf7090e2ee2509b",
+  "receipt_sha256": "281d792267ac3b9674bcd0bf0dd2b97cd999eea1de0b00cf3bad02ede6ec1d41",
+  "lab_accepted": false,
+  "protected_in_budget": true,
+  "ordinary_on_time": 908,
+  "commands": 932,
+  "metering_matched": true,
+  "verified_direct_step": 3,
+  "rollback_step": 4,
+  "live_authority": false,
+  "release": false,
+  "resources": {
+    "source": {
+      "evidence": "github-cpu",
+      "run": "52435826737-1",
+      "revision": "cac9f64cc85b268c4ab04eebcaf7090e2ee2509b",
+      "boot": "02516715bf997c59a783be80b28655b8ec91db9cf285f977858e9e007e972420",
+      "sources": {
+        "ray-source": "b03b26af4bcfdb02ccf431b1e0574b4e1805fc9a",
+        "serving-source": "fa951f87b014aa2045694051c9488ce3c5fba8e6"
+      },
+      "sha256": {
+        "order": "bad7ff4eb27f9d8707fb203f7c5c72c6cfcfaa691496822da4439d4186ab3880",
+        "admission": "9d960e49fbd522ea2134399a64293cde7f4e1efdff5cefbb422569fc8968aa98"
+      }
+    },
+    "contract": {
+      "tenant": "blue",
+      "number": "train-1",
+      "product": "managed",
+      "volume": "disk-B",
+      "device": "cpu-B"
+    },
+    "host": {
+      "cpus": 4,
+      "available_ram": 15688445952,
+      "root_type": "ext4",
+      "available_bytes": 90901311488,
+      "available_inodes": 18407513,
+      "block_inventory": {
+        "other": 1,
+        "virtual": 8
+      },
+      "interfaces": {
+        "down": 1,
+        "unknown": 1,
+        "up": 2
+      },
+      "mapping": "unverified",
+      "write_allowed": false
+    },
+    "workload": {
+      "window_ns": 11633304489,
+      "batches": 233,
+      "torch": "2.7.1+cpu",
+      "protected_requests": 8,
+      "alarm_budget_ms": 250.0,
+      "alarm_max_ms": 91.830321,
+      "alarm_late": 0,
+      "inference": {
+        "model": "1e380cc32cc5f49298698675345bb1e3c2299921748d3e3583d67bde419367d0",
+        "batches": 233,
+        "commands": 932,
+        "input_tokens": 3728,
+        "output_tokens": 1864,
+        "p99_ms": {
+          "ttft": 129.39072,
+          "tpot": 1.972364,
+          "request": 130.448573,
+          "queue_to_actor": 128.680521
+        },
+        "synthetic_deadline_ms": 50.0,
+        "on_time_commands": 908,
+        "duplicate_charge": 0,
+        "scope": "local-ray-client"
+      },
+      "primary_exceptions": {
+        "other_free": "timeout",
+        "moving": "busy"
+      },
+      "command_late": 24,
+      "training_steps": 4,
+      "bill": "matched",
+      "released_epochs": [
+        1,
+        5
+      ],
+      "final_policy": [
+        "v1",
+        1,
+        "auto",
+        5,
+        0
+      ]
+    },
+    "placement": {
+      "logical_capacity": {
+        "CPU": 3.0,
+        "training": 1.0,
+        "online": 1.0
+      },
+      "protected_cpu_slots": 1,
+      "decisions": {
+        "open": {
+          "free": 0,
+          "returning": 0,
+          "spare": 0,
+          "action": "capacity",
+          "reviewable_slots": 0
+        },
+        "frozen": {
+          "free": 1,
+          "returning": 0,
+          "spare": 0,
+          "action": "hold",
+          "reviewable_slots": 0,
+          "training": {
+            "action": "wait_for_return"
+          }
+        },
+        "takeover": {
+          "free": 1,
+          "returning": 0,
+          "spare": 0,
+          "action": "hold",
+          "reviewable_slots": 0,
+          "training": {
+            "action": "wait_for_return"
+          }
+        },
+        "telemetry_restored": {
+          "free": 2,
+          "returning": 1,
+          "spare": 0,
+          "action": "hold",
+          "reviewable_slots": 0,
+          "training": {
+            "action": "reserve"
+          }
+        },
+        "reviewed": {
+          "free": 2,
+          "returning": 1,
+          "spare": 0,
+          "action": "hold",
+          "reviewable_slots": 0,
+          "training": {
+            "action": "reserve"
+          }
+        },
+        "rollback": {
+          "free": 2,
+          "returning": 1,
+          "spare": 0,
+          "action": "capacity",
+          "reviewable_slots": 0,
+          "training": {
+            "action": "resume",
+            "epoch": 5,
+            "from_step": 2,
+            "source_sha256": "dba05f54fc9a6d87b991a9be516e7543ab8bdcad936209d82a565fd743007fe6",
+            "next_step": 3,
+            "prepared_committed": false
+          }
+        },
+        "resumed": {
+          "free": 1,
+          "returning": 0,
+          "spare": 0,
+          "action": "capacity",
+          "reviewable_slots": 0
+        },
+        "released": {
+          "free": 2,
+          "returning": 0,
+          "spare": 1,
+          "action": "hold",
+          "reviewable_slots": 0
+        },
+        "frame-5": {
+          "free": 2,
+          "returning": 0,
+          "spare": 1,
+          "action": "hold",
+          "reviewable_slots": 0
+        },
+        "frame-6": {
+          "free": 2,
+          "returning": 0,
+          "spare": 1,
+          "action": "candidate",
+          "reviewable_slots": 1
+        }
+      },
+      "training_return": {
+        "step": 4,
+        "owner": "304",
+        "epoch": 5,
+        "checkpoint_sha256": "735acb9fc38c81f7a0b46bf42463bddaa0568c480e6f43f371e10fe1ae977352",
+        "lease": "released",
+        "active_observed_ns": 132277240421,
+        "commit_ack_ns": 133577590702,
+        "exit_and_free_observed_ns": 134637879295,
+        "released_plan_start_ns": 134639684728,
+        "commit_to_observation_ns": 1060288593,
+        "released_plan_end_ns": 134640145068,
+        "free_before": [
+          1.0,
+          0,
+          0
+        ],
+        "free_after": [
+          2.0,
+          1.0,
+          0
+        ],
+        "free_delta": {
+          "CPU": 1.0,
+          "training": 1.0,
+          "online": 0
+        }
+      },
+      "recovery_epochs": [
+        5.0,
+        6.0
+      ],
+      "recovery_observed_ns": [
+        134873650243,
+        135317185108
+      ],
+      "recovery_span_ns": 443534865,
+      "candidates": [
+        {
+          "at": "frame-6",
+          "tenant": "blue",
+          "service": "assistant",
+          "epoch": 5,
+          "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
+          "run": "52435826737-1",
+          "order": "train-1",
+          "decided_ns": 135318217568,
+          "same_digest_snapshot_only": [
+            "rollback",
+            "released",
+            "frame-5",
+            "frame-6"
+          ],
+          "replicas": 1,
+          "container_resources": {
+            "requests": {
+              "cpu": "100m",
+              "memory": "64Mi"
+            },
+            "limits": {
+              "cpu": "500m",
+              "memory": "128Mi"
+            }
+          },
+          "declared_route": {
+            "namespace": "serving-lab",
+            "service_type": "ClusterIP",
+            "port": 8000,
+            "deployment": "assistant-stable",
+            "selector": {
+              "app": "assistant",
+              "revision": "stable"
+            },
+            "container": "engine",
+            "image": "ops-fixture:ci",
+            "target_port": 8000,
+            "readiness_path": "/health",
+            "readiness_period_s": 2,
+            "termination_grace_s": 30
+          },
+          "node_selector": {
+            "kubernetes.io/os": "linux"
+          },
+          "volume_mounts": [],
+          "auto_apply": false,
+          "dependencies": {
+            "deployment": "hold",
+            "blockers": [
+              "node_binding",
+              "device_binding",
+              "network_element_path",
+              "usable_link_gbps",
+              "deployment_permission"
+            ],
+            "apply": false,
+            "compute": {
+              "training_device": "cpu-B",
+              "cpu": "AMD EPYC 9V74 80-Core Processor",
+              "training_leases_released": true,
+              "unverified": [
+                "node_binding",
+                "device_binding"
+              ]
+            },
+            "network": {
+              "host_interfaces_up": 2,
+              "unverified": [
+                "network_element_path",
+                "usable_link_gbps"
+              ]
+            },
+            "storage": {
+              "training_volume": "disk-B",
+              "root_block_link": true,
+              "root_type": "ext4",
+              "unverified": [
+                "volume_binding",
+                "mount_binding"
+              ]
+            }
+          },
+          "retained_service": "on_time",
+          "retained_delivery": {
+            "path": "local-ray-client",
+            "actor": "173",
+            "batches": [
+              229,
+              230,
+              231,
+              232
+            ],
+            "commands": 16,
+            "on_time": 16,
+            "input_tokens": 64,
+            "output_tokens": 32,
+            "max_latency_ns": 3728118,
+            "last_receipt_ns": 135488446656
+          }
+        }
+      ],
+      "applied": 0
+    },
+    "trial": {
+      "limits": {
+        "stable_s": 1800,
+        "gap_s": 300,
+        "run_s": 300,
+        "drain_s": 60,
+        "slots": 2,
+        "min_link_gbps": 10,
+        "tolerance_pct": 10
+      },
+      "snapshot": {
+        "at": 135,
+        "pool": null,
+        "chip": "AMD EPYC 9V74 80-Core Processor",
+        "topology": null,
+        "deployment": null,
+        "workload": "8 alarms@250.0ms/932 commands@50.0ms/4 steps",
+        "slots": 2,
+        "reserved": 2,
+        "link_gbps": null,
+        "lease_until": null,
+        "healthy": null,
+        "authorized": null,
+        "isolated": null
+      },
+      "pool_coverage_s": 0,
+      "slot_deficit": 2,
+      "admission": {
+        "mode": "hold",
+        "reason": "inventory",
+        "slots": 0,
+        "drain": false,
+        "auto_promote": false
+      },
+      "evidence": {
+        "site_binding": false,
+        "pool_history": false,
+        "pool_health": false,
+        "usable_link_gbps": false,
+        "experiment_authorization": false,
+        "isolated_lease": false,
+        "command_metering": true,
+        "model_profile": false
+      },
+      "hardware": {
+        "profile_bound": false,
+        "unit": "output_token",
+        "missing_inputs": [
+          "flops_s",
+          "memory_Bps",
+          "flops",
+          "memory_bytes",
+          "link_bytes",
+          "measured",
+          "link_gbps"
+        ],
+        "ceiling": null,
+        "status": "incomplete"
+      }
+    },
+    "tool_review": {
+      "run": "52435826737-1",
+      "tenant": "blue",
+      "project": "train-1",
+      "current_version": "v1",
+      "current_epoch": 5,
+      "confirmed": [
+        {
+          "request": "prior",
+          "version": "v1",
+          "epoch": 1,
+          "receipt": 1,
+          "ticket_asset": "valve"
+        },
+        {
+          "request": "fresh",
+          "version": "v1",
+          "epoch": 5,
+          "receipt": 3,
+          "ticket_asset": "pump"
+        }
+      ],
+      "all_confirmed": false,
+      "repair": {
+        "pre_projection_policy": [
+          "v1",
+          1,
+          "auto",
+          1,
+          0
+        ],
+        "before_projection": "denied",
+        "projection_gap_ns": 748605642,
+        "frozen": "denied",
+        "telemetry_restored": "denied",
+        "rollback": "hold"
+      },
+      "prior": {
+        "initial": "pending",
+        "lookup": "confirmed",
+        "replay": "duplicate"
+      },
+      "read_only": true
+    },
+    "pending_tool_intents": [
+      {
+        "request": "repair",
+        "version": "v1",
+        "epoch": 1,
+        "status": "queued",
+        "receipt": null,
+        "excluded_other_projects": [
+          {
+            "project": "west",
+            "receipt": 2
+          }
+        ],
+        "reason": "superseded_epoch",
+        "action": "manual_review",
+        "resend_allowed": false
+      }
+    ],
+    "training_review": {
+      "run": "52435826737-1",
+      "tenant": "blue",
+      "project": "train-1",
+      "status": "matched",
+      "net_units": 4,
+      "distinct_events": 6,
+      "history": [
+        {
+          "received_lines": 4,
+          "last_event": "step-4",
+          "last_event_units": 1,
+          "net_units": 4,
+          "status": "pending"
+        },
+        {
+          "received_lines": 5,
+          "last_event": "replacement",
+          "last_event_units": 1,
+          "net_units": 5,
+          "status": "pending"
+        },
+        {
+          "received_lines": 6,
+          "last_event": "cancel",
+          "last_event_units": -1,
+          "net_units": 4,
+          "status": "matched"
+        },
+        {
+          "received_lines": 7,
+          "last_event": "cancel",
+          "last_event_units": 0,
+          "net_units": 4,
+          "status": "matched"
+        }
+      ],
+      "adjustment": {
+        "step": 3,
+        "original_event": "step-3",
+        "owner": "172",
+        "epoch": 1,
+        "write_status": "denied",
+        "attempted_sha256": "f086a9362335d9f2ff357f7d001a925845a6cb2f5d7e63b2431531ed8c238679",
+        "source_step": 2,
+        "reversal_event": "cancel",
+        "original_net_units": 0,
+        "replacement_event": "replacement",
+        "replacement_committed_at_ns": 133373438267
+      },
+      "charges": [
+        {
+          "step": 1,
+          "owner": "172",
+          "epoch": 1,
+          "checkpoint_sha256": "be140c4535cbfbee56bdcc510f5b4599dc783bb3c1dbd748db5551bff3d14e4a",
+          "event": "step-1",
+          "units": 1
+        },
+        {
+          "step": 2,
+          "owner": "172",
+          "epoch": 1,
+          "checkpoint_sha256": "dba05f54fc9a6d87b991a9be516e7543ab8bdcad936209d82a565fd743007fe6",
+          "event": "step-2",
+          "units": 1
+        },
+        {
+          "step": 3,
+          "owner": "304",
+          "epoch": 5,
+          "checkpoint_sha256": "f086a9362335d9f2ff357f7d001a925845a6cb2f5d7e63b2431531ed8c238679",
+          "event": "replacement",
+          "units": 1
+        },
+        {
+          "step": 4,
+          "owner": "304",
+          "epoch": 5,
+          "checkpoint_sha256": "735acb9fc38c81f7a0b46bf42463bddaa0568c480e6f43f371e10fe1ae977352",
+          "event": "step-4",
+          "units": 1
+        }
+      ]
+    },
+    "reversed_training_events": [
+      "step-3"
+    ],
+    "resource_closeout": {
+      "job": "finished",
+      "final_event": "step-4",
+      "unverified_bindings": {
+        "cpu-B": [
+          "node_binding",
+          "device_binding"
+        ],
+        "disk-B": [
+          "volume_binding",
+          "mount_binding"
+        ]
+      },
+      "status": "pending",
+      "device_review": {
+        "target": {
+          "order": {
+            "tenant": "blue",
+            "number": "train-1",
+            "product": "managed",
+            "volume": "disk-B",
+            "device": "cpu-B"
+          },
+          "run": "52435826737-1",
+          "boot": "02516715bf997c59a783be80b28655b8ec91db9cf285f977858e9e007e972420",
+          "order_sha256": "bad7ff4eb27f9d8707fb203f7c5c72c6cfcfaa691496822da4439d4186ab3880",
+          "event": "step-4",
+          "step": 4,
+          "owner": "304",
+          "epoch": 5,
+          "checkpoint_sha256": "735acb9fc38c81f7a0b46bf42463bddaa0568c480e6f43f371e10fe1ae977352",
+          "lease": "released",
+          "commit_ack_ns": 133577590702,
+          "exit_and_free_observed_ns": 134637879295,
+          "released_plan_start_ns": 134639684728
+        },
+        "return_sha256": "3d153bcce418cfe5cd25bac55bc008e240f0cb5e2c97d63bb860f3ccd3dd5099",
+        "missing": [
+          "node_binding",
+          "device_binding",
+          "allocation_id",
+          "provider_release_receipt"
+        ],
+        "conflicts": [],
+        "receipt_id": null,
+        "physical_release": null,
+        "decision": "hold"
+      },
+      "network_review": {
+        "run": "52435826737-1",
+        "return_sha256": "3d153bcce418cfe5cd25bac55bc008e240f0cb5e2c97d63bb860f3ccd3dd5099",
+        "allocation_id": null,
+        "missing": [
+          "bound_device_release",
+          "device_network_due",
+          "network_element_path",
+          "meter_clock_and_windows",
+          "metered_bytes",
+          "approved_tariff",
+          "network_charge_receipt"
+        ],
+        "conflicts": [],
+        "receipt_id": null,
+        "metered_bytes": null,
+        "network_due": null,
+        "decision": "hold"
+      },
+      "volume_review": {
+        "run": "52435826737-1",
+        "volume": "disk-B",
+        "return_sha256": "3d153bcce418cfe5cd25bac55bc008e240f0cb5e2c97d63bb860f3ccd3dd5099",
+        "retained_bytes": null,
+        "storage_due": null,
+        "missing": [
+          "volume_binding",
+          "mount_binding",
+          "filesystem_identity",
+          "published_inventory",
+          "retention_interval",
+          "approved_storage_tariff",
+          "retention_receipt",
+          "storage_charge_binding"
+        ],
+        "conflicts": [],
+        "decision": "hold"
+      },
+      "compute_review": {
+        "basis": {
+          "return_sha256": "3d153bcce418cfe5cd25bac55bc008e240f0cb5e2c97d63bb860f3ccd3dd5099",
+          "meter_sha256": "f234ad6b6992cd97b9a10cfb0f41dfe6d8554da1bcb1c85eacfa42b1bcd67005",
+          "leases": [
+            {
+              "owner": "172",
+              "epoch": 1,
+              "events": [
+                "step-1",
+                "step-2"
+              ],
+              "net_units": 2,
+              "issue_bounds_ns": [
+                123889629401,
+                123895537473
+              ],
+              "close_bounds_ns": [
+                127749573737,
+                127750755543
+              ],
+              "lease_duration_bounds_ns": [
+                3854036264,
+                3861126142
+              ]
+            },
+            {
+              "owner": "304",
+              "epoch": 5,
+              "events": [
+                "replacement",
+                "step-4"
+              ],
+              "net_units": 2,
+              "issue_bounds_ns": [
+                132277240421,
+                132282301107
+              ],
+              "close_bounds_ns": [
+                134637879295,
+                134639684728
+              ],
+              "lease_duration_bounds_ns": [
+                2355578188,
+                2362444307
+              ]
+            }
+          ],
+          "stop_durable_ns": 126282072985,
+          "denied_attempt_ns": [
+            126309051511,
+            126839965386
+          ],
+          "reversed_event": "step-3",
+          "reversal": "cancel",
+          "reversal_deliveries": [
+            6,
+            7
+          ],
+          "reversed_net_units": 0,
+          "replacement_event": "replacement",
+          "replacement_committed_at_ns": 133373438267
+        },
+        "basis_sha256": "b9010370a08faaf4ed0055ef2873458468e0499223580abeffc81ba215482a3b",
+        "missing": [
+          "bound_device_release",
+          "provider_stop_statement",
+          "compute_invoice_receipt"
+        ],
+        "conflicts": [],
+        "provider_duration_ns": null,
+        "compute_due": null,
+        "decision": "hold"
+      },
+      "missing_receipts": [
+        "billing",
+        "device",
+        "storage"
+      ]
+    },
+    "fallback_dispatch": {
+      "batches": {
+        "other_free": {
+          "primary": "timeout",
+          "arrival_ns": 125898656855,
+          "received_ns": 125990487176,
+          "arrival_source": "inflight.arrival",
+          "latency_ns": 91830321,
+          "stages_ns": {
+            "queue": 280194,
+            "monitor": 40126817,
+            "grant": 5282018,
+            "execution": 2110923,
+            "receipt": 44030369
+          },
+          "margin_ns": 158169679,
+          "actor": "173",
+          "observed_batches": 42,
+          "probe_age_ns": 4592299,
+          "request_ids": [
+            19,
+            20
+          ],
+          "journal_writer": 268,
+          "rejected_duplicates": [
+            "claim",
+            "reserve"
+          ],
+          "lookup": {
+            "worker": 291,
+            "gap_ns": 39261541
+          }
+        },
+        "moving": {
+          "primary": "busy",
+          "arrival_ns": 127750755543,
+          "received_ns": 127760220394,
+          "arrival_source": "primary_checks.due",
+          "latency_ns": 9464851,
+          "stages_ns": {
+            "queue": 0,
+            "monitor": 5127,
+            "grant": 4488591,
+            "execution": 2046592,
+            "receipt": 2924541
+          },
+          "margin_ns": 240535149,
+          "actor": "173",
+          "observed_batches": 78,
+          "probe_age_ns": 3754827,
+          "request_ids": [
+            19,
+            20
+          ],
+          "journal_writer": 291,
+          "rejected_duplicates": [
+            "claim"
+          ]
+        }
+      },
+      "delivered_requests": 4,
+      "denied": {
+        "expired": {
+          "outcome": "expired",
+          "probe_age_ns": 303983692,
+          "withdrawn": false
+        },
+        "revoked": {
+          "outcome": "revoked",
+          "probe_age_ns": 5318816,
+          "withdrawn": true
+        }
+      },
+      "training": {
+        "late_up_ns": 128428462723,
+        "admitted_after_late": false,
+        "observations": [
+          {
+            "epoch": null,
+            "up": 0.0,
+            "at_ns": 128893489218,
+            "telemetry_ready": false
+          },
+          {
+            "epoch": 2.0,
+            "up": 1.0,
+            "at_ns": 129336476623,
+            "telemetry_ready": false
+          },
+          {
+            "epoch": null,
+            "up": 0.0,
+            "at_ns": 129884059952,
+            "telemetry_ready": false
+          },
+          {
+            "epoch": 3.0,
+            "up": 1.0,
+            "at_ns": 130328971643,
+            "telemetry_ready": false
+          },
+          {
+            "epoch": 4.0,
+            "up": 1.0,
+            "at_ns": 130883579222,
+            "telemetry_ready": true
+          }
+        ],
+        "telemetry_ready_ns": 130883595296,
+        "lease_at_recovery": "denied",
+        "stop_reviewed_ns": 130887458844,
+        "lease_after_review": "denied",
+        "auto_restored_ns": 130890985474,
+        "trainer_active_ns": 132277240421,
+        "resumed_ns": 132282301107,
+        "owner": "304",
+        "epoch": 5
+      }
+    },
+    "training_service": {
+      "trainer": "304",
+      "epoch": 5,
+      "actor": "173",
+      "windows": [
+        {
+          "step": 3,
+          "method": "direct",
+          "training_event": "replacement",
+          "begin_ns": 132289852033,
+          "baseline_ready_ns": 133336667366,
+          "commit_ack_ns": 133373438267,
+          "arrival_count": 21,
+          "carried_in": [],
+          "carried_out": [],
+          "complete_batches": [
+            169,
+            170,
+            171,
+            172,
+            173,
+            174,
+            175,
+            176,
+            177,
+            178,
+            179,
+            180,
+            181,
+            182,
+            183,
+            184,
+            185,
+            186,
+            187,
+            188,
+            189
+          ],
+          "complete_commands": 84,
+          "baseline_complete_count": 20,
+          "late_batches": [],
+          "arrival_usage": {
+            "commands": 84,
+            "on_time": 84,
+            "input_tokens": 336,
+            "output_tokens": 168,
+            "max_latency_ns": 4711327
+          },
+          "candidate_check": {
+            "begin_ns": 133336667366,
+            "end_ns": 133367375555,
+            "overlapping_batches": [
+              189
+            ],
+            "complete_batches": []
+          }
+        },
+        {
+          "step": 4,
+          "method": "full",
+          "training_event": "step-4",
+          "begin_ns": 133374038989,
+          "baseline_ready_ns": 133571486068,
+          "commit_ack_ns": 133577590702,
+          "arrival_count": 4,
+          "carried_in": [],
+          "carried_out": [],
+          "complete_batches": [
+            190,
+            191,
+            192,
+            193
+          ],
+          "complete_commands": 16,
+          "baseline_complete_count": 4,
+          "late_batches": [],
+          "arrival_usage": {
+            "commands": 16,
+            "on_time": 16,
+            "input_tokens": 64,
+            "output_tokens": 32,
+            "max_latency_ns": 3712574
+          }
+        }
+      ],
+      "status": "on_time",
+      "complete_commands": 100,
+      "outside_arrivals": {
+        "batches": 208,
+        "commands": 832,
+        "on_time": 808,
+        "input_tokens": 3328,
+        "output_tokens": 1664,
+        "max_latency_ns": 225896308
+      }
+    },
+    "next_action": "review_dispatch_delays",
+    "read_only": true
+  },
+  "engine_trial": "hold",
+  "missing": [
+    "site_binding",
+    "pool_history",
+    "pool_health",
+    "usable_link_gbps",
+    "experiment_authorization",
+    "isolated_lease",
+    "model_profile"
+  ],
+  "dispatch": {
+    "next_action": "review_dispatch_delays",
+    "service": "retain_existing_service",
+    "execution": {
+      "decision_sha256": "d3c83dc86743313728deb34e6a6a794baab8b95d0f5d1a11a779a64ae5033a0a",
+      "actor": "173",
+      "action": "retain_existing_service",
+      "issued_ns": 135319795630,
+      "installed_ns": 135328765577,
+      "effective_ns": 135329290367,
+      "first_due_ns": 135334999142,
+      "batches": [
+        229,
+        230,
+        231,
+        232
+      ],
+      "last_receipt_ns": 135488446656,
+      "commands": 16,
+      "on_time": 16,
+      "input_tokens": 64,
+      "output_tokens": 32,
+      "max_latency_ns": 3728118,
+      "site": {
+        "admission_sha256": "9d960e49fbd522ea2134399a64293cde7f4e1efdff5cefbb422569fc8968aa98",
+        "boot": "02516715bf997c59a783be80b28655b8ec91db9cf285f977858e9e007e972420",
+        "host_cpus": 4,
+        "host_available_ram": 15688445952,
+        "container": {
+          "affinity_cpus": 4,
+          "quota_us": 200000,
+          "period_us": 100000,
+          "memory_bytes": 6442450944
+        },
+        "ray_cpu_slots": 3,
+        "occupied_slots": 1,
+        "cpu_ceiling_milli": 2000,
+        "spare_cpu_slots": 0,
+        "memory_ceiling_bytes": 6442450944,
+        "blocked_by": {
+          "change_route": [
+            "network_element_path",
+            "usable_link_gbps"
+          ],
+          "move_volume": [
+            "volume_binding",
+            "mount_binding"
+          ],
+          "move_to_vm": [
+            "vm_binding"
+          ],
+          "move_to_accelerator": [
+            "accelerator_binding"
+          ],
+          "deploy": [
+            "node_binding",
+            "device_binding",
+            "memory_headroom",
+            "network_element_path",
+            "usable_link_gbps",
+            "cpu_headroom",
+            "deployment_permission"
+          ]
+        },
+        "resource_eligible": [
+          "retain_existing_service"
+        ],
+        "allowed_actions": [
+          "retain_existing_service"
+        ]
+      }
+    },
+    "retained_service": "on_time",
+    "commands": 16,
+    "on_time": 16,
+    "trial_slots": 0,
+    "applied": 0,
+    "actor": "173",
+    "epoch": 5,
+    "frame": "frame-6",
+    "protected_cpu_slots": 1,
+    "free": 2,
+    "returning": 0,
+    "reviewable_slots": 1,
+    "additional_slots": 0,
+    "deployment": "hold",
+    "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
+    "delays": {
+      "late_commands": 24,
+      "dominant_late_batches": {
+        "before_send": 6
+      },
+      "slowest": {
+        "batch": 106,
+        "elapsed_ns": 225896308,
+        "spans_ns": {
+          "before_send": 222468695,
+          "first_dispatch": 999892,
+          "first_compute": 820091,
+          "first_return": 414388,
+          "next_dispatch": 466438,
+          "next_compute": 449444,
+          "last_return": 277360
+        }
+      },
+      "alarm_headroom_ms": 158.169679,
+      "investigate": "before_send",
+      "automatic_action": false,
+      "late_batches": [
+        {
+          "batch": 52,
+          "dominant": "before_send",
+          "spans_ns": {
+            "before_send": 116830104,
+            "first_dispatch": 1121801,
+            "first_compute": 842204,
+            "first_return": 495878,
+            "next_dispatch": 526102,
+            "next_compute": 501641,
+            "last_return": 304856
+          },
+          "sender_ns": {
+            "previous_response": 0,
+            "to_handoff": 0,
+            "capacity_check": 116738518,
+            "submit": 18367,
+            "to_wait": 61401,
+            "wait_return": 9995,
+            "to_send": 1823
+          },
+          "previous_received_by_due": true,
+          "previous_committed_by_due": false,
+          "capacity_overlap_ns": 116582583,
+          "pending_at_send": [
+            50,
+            51
+          ]
+        },
+        {
+          "batch": 53,
+          "dominant": "before_send",
+          "spans_ns": {
+            "before_send": 70708042,
+            "first_dispatch": 524760,
+            "first_compute": 364157,
+            "first_return": 289513,
+            "next_dispatch": 443170,
+            "next_compute": 392139,
+            "last_return": 306859
+          },
+          "sender_ns": {
+            "previous_response": 70622586,
+            "to_handoff": 2513,
+            "capacity_check": 5488,
+            "submit": 17526,
+            "to_wait": 50966,
+            "wait_return": 7170,
+            "to_send": 1793
+          },
+          "previous_received_by_due": false,
+          "previous_committed_by_due": false,
+          "capacity_overlap_ns": 0,
+          "pending_at_send": [
+            52
+          ]
+        },
+        {
+          "batch": 106,
+          "dominant": "before_send",
+          "spans_ns": {
+            "before_send": 222468695,
+            "first_dispatch": 999892,
+            "first_compute": 820091,
+            "first_return": 414388,
+            "next_dispatch": 466438,
+            "next_compute": 449444,
+            "last_return": 277360
+          },
+          "sender_ns": {
+            "previous_response": 0,
+            "to_handoff": 0,
+            "capacity_check": 222386674,
+            "submit": 15102,
+            "to_wait": 57555,
+            "wait_return": 7892,
+            "to_send": 1472
+          },
+          "previous_received_by_due": true,
+          "previous_committed_by_due": false,
+          "capacity_overlap_ns": 222262861,
+          "pending_at_send": [
+            104,
+            105
+          ]
+        },
+        {
+          "batch": 107,
+          "dominant": "before_send",
+          "spans_ns": {
+            "before_send": 175973372,
+            "first_dispatch": 474661,
+            "first_compute": 358750,
+            "first_return": 301395,
+            "next_dispatch": 410887,
+            "next_compute": 376616,
+            "last_return": 287656
+          },
+          "sender_ns": {
+            "previous_response": 175896308,
+            "to_handoff": 2504,
+            "capacity_check": 4897,
+            "submit": 13831,
+            "to_wait": 49503,
+            "wait_return": 5328,
+            "to_send": 1001
+          },
+          "previous_received_by_due": false,
+          "previous_committed_by_due": false,
+          "capacity_overlap_ns": 0,
+          "pending_at_send": [
+            106
+          ]
+        },
+        {
+          "batch": 108,
+          "dominant": "before_send",
+          "spans_ns": {
+            "before_send": 128252809,
+            "first_dispatch": 427712,
+            "first_compute": 443585,
+            "first_return": 266614,
+            "next_dispatch": 389755,
+            "next_compute": 407943,
+            "last_return": 260155
+          },
+          "sender_ns": {
+            "previous_response": 128183337,
+            "to_handoff": 1802,
+            "capacity_check": 3976,
+            "submit": 11207,
+            "to_wait": 47770,
+            "wait_return": 3676,
+            "to_send": 1041
+          },
+          "previous_received_by_due": false,
+          "previous_committed_by_due": false,
+          "capacity_overlap_ns": 0,
+          "pending_at_send": [
+            107
+          ]
+        },
+        {
+          "batch": 109,
+          "dominant": "before_send",
+          "spans_ns": {
+            "before_send": 80517304,
+            "first_dispatch": 435944,
+            "first_compute": 454571,
+            "first_return": 280285,
+            "next_dispatch": 409053,
+            "next_compute": 373051,
+            "last_return": 252334
+          },
+          "sender_ns": {
+            "previous_response": 80448573,
+            "to_handoff": 1582,
+            "capacity_check": 3776,
+            "submit": 9904,
+            "to_wait": 48922,
+            "wait_return": 3796,
+            "to_send": 751
+          },
+          "previous_received_by_due": false,
+          "previous_committed_by_due": false,
+          "capacity_overlap_ns": 0,
+          "pending_at_send": [
+            108
+          ]
+        }
+      ],
+      "cause": "unverified",
+      "next_action": "review_dispatch_delays"
+    },
+    "metering": {
+      "committed_batches": 233,
+      "capacity": 2,
+      "readback_sha256": "116c80fe2994b7f862e3fb6d7443c1e657310e8682a81920caa46675799c6927",
+      "sent_before_previous_commit": 16,
+      "max_handoff_ns": 269210992,
+      "max_transaction_ns": 368668696,
+      "capacity_overlap_batches": 3,
+      "max_capacity_overlap_ns": 269072077,
+      "commits_after_stop": 0,
+      "drain_ns": 11297,
+      "retry_close_readback_ns": 924746,
+      "after_stop_ns": 1276261,
+      "after_last_receipt_ns": 31133236
+    }
+  },
+  "training_feedback": {
+    "summary": {
+      "scope": "synthetic_cpu_table",
+      "harness": "table-harness/v1",
+      "cpu_scope": "worker_process_sample_through_update",
+      "logp_check": "worker_report_only",
+      "attempted": {
+        "updates": 6,
+        "samples": 2304,
+        "tool_calls": 2304,
+        "tools": {
+          "sum": 568,
+          "span": 591,
+          "min": 602,
+          "max": 543
+        },
+        "reward_sum": 1410,
+        "update_cpu_ns": 101537200
+      },
+      "effective": {
+        "updates": 4,
+        "samples": 1536,
+        "tool_calls": 1536,
+        "tools": {
+          "sum": 372,
+          "span": 403,
+          "min": 402,
+          "max": 359
+        },
+        "reward_sum": 924,
+        "update_cpu_ns": 67659202
+      },
+      "credited_events": [
+        "step-1",
+        "step-2",
+        "replacement",
+        "step-4"
+      ],
+      "model_improvement": "unverified",
+      "recursive_gain": "unverified",
+      "release": false
+    },
+    "attempts": [
+      {
+        "scope": [
+          "blue",
+          "train-1",
+          "52435826737-1"
+        ],
+        "revision": "cac9f64cc85b268c4ab04eebcaf7090e2ee2509b",
+        "owner": "172",
+        "epoch": 1,
+        "step": 1,
+        "source_sha256": null,
+        "method": "full",
+        "outcome": "committed",
+        "feedback_sha256": "84bc29dde9207f9ad75ad16f990d727306a9982f9f8e9bf795fb7d86ba7b71f6",
+        "checkpoint_sha256": "be140c4535cbfbee56bdcc510f5b4599dc783bb3c1dbd748db5551bff3d14e4a",
+        "cpu_ns": 17439691,
+        "input_model": "1e380cc32cc5f49298698675345bb1e3c2299921748d3e3583d67bde419367d0",
+        "output_model": "765b3835acc0e15e4bd7d5847ba36220a0f27407dd8da4ba752e0ad8de643eaf",
+        "tool_calls": 384,
+        "net_billed_steps": 1,
+        "credited_event": "step-1",
+        "samples": 384,
+        "tools": {
+          "sum": 95,
+          "span": 99,
+          "min": 105,
+          "max": 85
+        },
+        "reward_sum": 205,
+        "reported_logp_error": 0.0
+      },
+      {
+        "scope": [
+          "blue",
+          "train-1",
+          "52435826737-1"
+        ],
+        "revision": "cac9f64cc85b268c4ab04eebcaf7090e2ee2509b",
+        "owner": "172",
+        "epoch": 1,
+        "step": 2,
+        "source_sha256": "be140c4535cbfbee56bdcc510f5b4599dc783bb3c1dbd748db5551bff3d14e4a",
+        "method": "full",
+        "outcome": "committed",
+        "feedback_sha256": "0df048ad74d10de532a5d053d012c26e495617125c47bff1d8dbb1124bf6dacc",
+        "checkpoint_sha256": "dba05f54fc9a6d87b991a9be516e7543ab8bdcad936209d82a565fd743007fe6",
+        "cpu_ns": 16200114,
+        "input_model": "765b3835acc0e15e4bd7d5847ba36220a0f27407dd8da4ba752e0ad8de643eaf",
+        "output_model": "8f59e6436670c666402ddd5a454af0927174e729615b807e07a603b71b1e07ca",
+        "tool_calls": 384,
+        "net_billed_steps": 1,
+        "credited_event": "step-2",
+        "samples": 384,
+        "tools": {
+          "sum": 88,
+          "span": 103,
+          "max": 87,
+          "min": 106
+        },
+        "reward_sum": 224,
+        "reported_logp_error": 0.0
+      },
+      {
+        "scope": [
+          "blue",
+          "train-1",
+          "52435826737-1"
+        ],
+        "revision": "cac9f64cc85b268c4ab04eebcaf7090e2ee2509b",
+        "owner": "172",
+        "epoch": 1,
+        "step": 3,
+        "source_sha256": "dba05f54fc9a6d87b991a9be516e7543ab8bdcad936209d82a565fd743007fe6",
+        "method": "full",
+        "outcome": "denied",
+        "feedback_sha256": "93873e01e6b5b6290bf29ce03156ce72b8b2483ebc67bdc65817812eeef74e44",
+        "checkpoint_sha256": "f086a9362335d9f2ff357f7d001a925845a6cb2f5d7e63b2431531ed8c238679",
+        "cpu_ns": 17132977,
+        "input_model": "8f59e6436670c666402ddd5a454af0927174e729615b807e07a603b71b1e07ca",
+        "output_model": "f029c5d4e2dde78bd869a09a5b1f1fb5255bfb60c3fb9bf86130d18d3dd8b794",
+        "tool_calls": 384,
+        "net_billed_steps": 0,
+        "credited_event": null,
+        "samples": 384,
+        "tools": {
+          "sum": 98,
+          "min": 100,
+          "span": 94,
+          "max": 92
+        },
+        "reward_sum": 243,
+        "reported_logp_error": 0.0,
+        "reversed_event": "step-3",
+        "reversal_event": "cancel"
+      },
+      {
+        "scope": [
+          "blue",
+          "train-1",
+          "52435826737-1"
+        ],
+        "revision": "cac9f64cc85b268c4ab04eebcaf7090e2ee2509b",
+        "owner": "304",
+        "epoch": 5,
+        "step": 3,
+        "source_sha256": "dba05f54fc9a6d87b991a9be516e7543ab8bdcad936209d82a565fd743007fe6",
+        "method": "full",
+        "outcome": "comparison_only",
+        "feedback_sha256": "96ff23a5b87ff080e77ad896f11683b951626d1226bc70b9ce0dee0565fd4c52",
+        "checkpoint_sha256": "f086a9362335d9f2ff357f7d001a925845a6cb2f5d7e63b2431531ed8c238679",
+        "cpu_ns": 16745021,
+        "input_model": "8f59e6436670c666402ddd5a454af0927174e729615b807e07a603b71b1e07ca",
+        "output_model": "f029c5d4e2dde78bd869a09a5b1f1fb5255bfb60c3fb9bf86130d18d3dd8b794",
+        "tool_calls": 384,
+        "net_billed_steps": 0,
+        "credited_event": null,
+        "samples": 384,
+        "tools": {
+          "sum": 98,
+          "min": 100,
+          "span": 94,
+          "max": 92
+        },
+        "reward_sum": 243,
+        "reported_logp_error": 0.0
+      },
+      {
+        "scope": [
+          "blue",
+          "train-1",
+          "52435826737-1"
+        ],
+        "revision": "cac9f64cc85b268c4ab04eebcaf7090e2ee2509b",
+        "owner": "304",
+        "epoch": 5,
+        "step": 3,
+        "source_sha256": "dba05f54fc9a6d87b991a9be516e7543ab8bdcad936209d82a565fd743007fe6",
+        "method": "direct",
+        "outcome": "committed",
+        "feedback_sha256": "bd85421aa825d65ed37010f69cb2a875d08a94918da0290bddd413924b19c459",
+        "checkpoint_sha256": "f086a9362335d9f2ff357f7d001a925845a6cb2f5d7e63b2431531ed8c238679",
+        "cpu_ns": 16613777,
+        "input_model": "8f59e6436670c666402ddd5a454af0927174e729615b807e07a603b71b1e07ca",
+        "output_model": "f029c5d4e2dde78bd869a09a5b1f1fb5255bfb60c3fb9bf86130d18d3dd8b794",
+        "tool_calls": 384,
+        "net_billed_steps": 1,
+        "credited_event": "replacement",
+        "samples": 384,
+        "tools": {
+          "sum": 98,
+          "min": 100,
+          "span": 94,
+          "max": 92
+        },
+        "reward_sum": 243,
+        "reported_logp_error": 0.0
+      },
+      {
+        "scope": [
+          "blue",
+          "train-1",
+          "52435826737-1"
+        ],
+        "revision": "cac9f64cc85b268c4ab04eebcaf7090e2ee2509b",
+        "owner": "304",
+        "epoch": 5,
+        "step": 4,
+        "source_sha256": "f086a9362335d9f2ff357f7d001a925845a6cb2f5d7e63b2431531ed8c238679",
+        "method": "full",
+        "outcome": "committed",
+        "feedback_sha256": "961cfbd66c2d22e84ddfe1236e32a8798c36b40c611a4c29e995a1b5de9b8248",
+        "checkpoint_sha256": "735acb9fc38c81f7a0b46bf42463bddaa0568c480e6f43f371e10fe1ae977352",
+        "cpu_ns": 17405620,
+        "input_model": "f029c5d4e2dde78bd869a09a5b1f1fb5255bfb60c3fb9bf86130d18d3dd8b794",
+        "output_model": "3dfa6fbc87acef2d5cec2f110e8c721ffe066b7f8fe354a202b38d1743937bfd",
+        "tool_calls": 384,
+        "net_billed_steps": 1,
+        "credited_event": "step-4",
+        "samples": 384,
+        "tools": {
+          "sum": 91,
+          "max": 95,
+          "min": 91,
+          "span": 107
+        },
+        "reward_sum": 252,
+        "reported_logp_error": 0.0
+      }
+    ]
+  },
+  "business_closeout": {
+    "decision": "hold",
+    "provider": "pending",
+    "recipient": "unverified",
+    "external_invoice": "unverified",
+    "resend_allowed": false,
+    "pending_tools": [
+      "repair"
+    ]
+  },
+  "archive_only": {
+    "engine_comparison": "unverified",
+    "independent_cutover": "unverified",
+    "checkpoint_migration": "unverified",
+    "remote_metering": "unverified"
+  }
+}

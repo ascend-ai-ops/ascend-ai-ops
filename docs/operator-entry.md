@@ -2,6 +2,23 @@
 
 入口是总控仓的 [operator_entry.py](../operator_entry.py)。客户想同时保住告警响应、企业助手授权和训练进度。值班人需要知道这张订单能否结算、当前由谁控制，以及能否开展下一次部署。
 
+## 订单 52435826737 的拒收证据
+
+[GitHub CPU 合成订单 52435826737-1](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52435826737) 在 `cac9f64` 完成执行，审核与复算一致拒收。8/8 条告警按时，最长 91.830321 ms。普通命令 908/932 按时，其中决定生效后的批次 229–232 全部 16 条按时。全单仍有 24 条迟到，下一步保持 `review_dispatch_delays`。
+
+[主机准入](../examples/order-52435826737/admission.json) · [原始订单](../examples/order-52435826737/order.json) · [交付回执](../examples/order-52435826737/delivery.json) · [调度决策](../examples/order-52435826737/decision.json) · [外层复核记录](../examples/order-52435826737/verified.json)
+
+容器内同一进程读回全部 233 批，16 批在前一笔写完前发出，关窗后计量耗时 1.276261 ms。三次交接遇到两笔写入未确认。外层核对发现，迟到批次 52 和 106 发送前的容量检查分别约 116.7 和 222.4 ms，与批次 49 和 103 未完成的写事务重叠。批次 103 写事务耗时约 368.67 ms。另四个迟到批次 53、107、108、109 主要等待前一批返回。可见满额等待传递到发送端，无法据此确定物理磁盘根因或改动收益。该单没有宿主独立收件证据。
+
+归档按外层记录核对四份摘要及原文件字节。需复算时在仓根使用原版本，预期 **非零退出**。须先核对版本、运行号、输出摘要、`recomputed=true` 和 `lab_accepted=false`，再确认 `recomputed rejection: deadline or metering failure`。其他异常不能复现本次拒收。
+
+```sh
+rev=cac9f64cc85b268c4ab04eebcaf7090e2ee2509b
+code=$(mktemp -d)
+git archive "$rev" -- '*.py' | tar -x -C "$code"
+(cd examples/order-52435826737 && python3 -B "$code/operator_entry.py" verify "$rev" 52435826737-1)
+```
+
 ## 订单 52432617007 的拒收证据
 
 [GitHub CPU 合成订单 52432617007-1](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52432617007) 在 `8577610` 完成执行，独立审核与复算一致拒收。保护告警 8/8 按时，最长 178.187256 ms。普通命令仅 908/952 按时，其中保留原服务生效后的批次 234–237 仅 8/16 按时。下一步为 `review_dispatch_delays`，客户关单保持 `hold`。
