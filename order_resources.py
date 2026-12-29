@@ -11,7 +11,7 @@ from placement_handoff import replacement_plan, review as review_candidate, trai
 from pool_review import LIMIT, RESOURCES
 from tenant_drill import JOB, reconcile_return
 from tool_receipts import review as review_tools
-from training_receipts import review as review_training
+from training_receipts import review as review_training, review_feedback
 from training_service import review as review_training_service
 
 # The pinned ascend-serving lab policy retains one logical CPU for failover.
@@ -242,6 +242,7 @@ def assess(site, order, report, hashes, evidence, *, include_history=False, clos
     result = dict(resources=resources, engine_trial=mode, missing=missing)
     if not include_history:
         result["dispatch"] = dispatch_decision(order, resources)
+        result["training_feedback"] = review_feedback(order, report, training)
         # The two inputs carry neither provider receipts nor a customer ledger.
         result["business_closeout"] = dict(decision="hold", provider=closeout["status"],
                                            recipient="unverified", external_invoice="unverified",

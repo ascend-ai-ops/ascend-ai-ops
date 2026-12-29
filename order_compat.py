@@ -6,13 +6,14 @@ import sys
 from alarm_review import require,same
 
 
-# Ray-Ascend dbdc8aec and the controller sources used by the joint order.
+# Retain the original source set for frozen orders. Only the controller worker changed.
 PINNED = {
     "cpu_sequence.py": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
     "cpu_harness.py": "33c6f1d368af010b18fb9cb0f2d2027abb59f7608e0d69122fedd40abd71eb2e",
     "lease_worker.py": "452194e3803f9fe1d5824b598cbf96b15e75138273e41a93cba2170a27095e23",
     "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee",
 }
+FEEDBACK_SOURCES = {**PINNED, "lease_worker.py": "ea853c286b266709b469ac2a45ef4efe29a3f31f4517aa265664fe84c41ace37"}
 
 
 def valid(value):
@@ -22,7 +23,7 @@ def valid(value):
 def validate(machine):
     require(valid(machine["boot"]) and machine["cpu"] and machine["threads"]==1
             and machine["torch"]=="2.7.1+cpu" and machine["dispatch"],"runtime identity")
-    require(machine["source"]==PINNED,"runtime source")
+    require(machine["source"] in (PINNED, FEEDBACK_SOURCES),"runtime source")
     rows = machine["baseline"]
     require(len(rows)==4,"incomplete host trial")
     for n,row in enumerate(rows,2):

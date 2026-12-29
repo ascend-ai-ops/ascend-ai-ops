@@ -309,7 +309,8 @@ def exercise(root, desk, monitor=None, order=None):
         journal = path,scope
     service, peer = Service.remote(monitor is not None,journal), Peer.remote()
     factory = Trainer.options(resources={"training":1})
-    a = factory.remote(str(root))
+    worker_args = (str(root), order.run) if order and SPLIT else (str(root),)
+    a = factory.remote(*worker_args)
     owners = get([service.pid.remote(),peer.pid.remote(),a.identity.remote()])
     old = owners[-1]
     d = dict(commit=os.environ["GITHUB_SHA"],auto_promote=False,owners=owners,
@@ -372,7 +373,7 @@ def exercise(root, desk, monitor=None, order=None):
                 monitor.release(desk)
             if order:
                 order.manual(desk,ledger)
-            b = factory.remote(str(root))
+            b = factory.remote(*worker_args)
             new = get(b.identity.remote())
             owners.append(new)
             snapshot(d,new,[1,0,0],True,False)
@@ -411,6 +412,7 @@ def exercise(root, desk, monitor=None, order=None):
         live.result()
         if route:
             d["routing"] = route.trace
+            d["training_feedback"] = ledger.feedback_receipts()
     d["steps"] = ledger.receipts()
     d["leases"] = ledger.db.execute("SELECT owner,epoch,closed FROM leases ORDER BY rowid").fetchall()
     if order:

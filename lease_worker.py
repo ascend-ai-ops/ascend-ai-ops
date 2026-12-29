@@ -1,20 +1,30 @@
 """Ray worker methods also exercised directly in the local CPU smoke test."""
 from contextlib import closing
+from hashlib import sha256
 from io import BytesIO
 import os
+from time import monotonic_ns, process_time_ns
 
 import torch
 from assistant_drill import Desk
 from cpu_harness import execute
 from cpu_sequence import SequencePolicy
-from lease_ledger import Ledger
+from lease_ledger import Ledger, SCOPE
 
 
-def train(policy):
+def train(policy, *, feedback=None):
+    if feedback is not None:
+        begin, cpu = monotonic_ns(), process_time_ns()
     batch, behavior = policy.sample()
-    result = policy.update(batch, execute(batch), behavior)
+    trace = execute(batch)
+    result = policy.update(batch, trace, behavior)
     if result[0] != "updated":
         raise RuntimeError("invalid on-policy update")
+    if feedback is not None:
+        used, end = process_time_ns()-cpu, monotonic_ns()
+        from cpu_sequence import fingerprint
+        feedback.update(begin_ns=begin, end_ns=end, cpu_ns=used, batch=batch, trace=trace,
+                        update=result, output_version=policy.version, output_model=fingerprint(policy.model))
 
 
 def initial():
@@ -61,21 +71,32 @@ def restore(policy,state,step):
 
 
 class Worker:
-    def __init__(self, directory):
+    def __init__(self, directory, feedback_run=None):
         self.directory = directory
         self.owner = str(os.getpid())
         self.pending = None
+        self.feedback_run = feedback_run
+        self.pending_feedback = None
 
     def identity(self):
         return self.owner
 
     def prepare(self, token):
+        feedback = None
         with closing(Desk(self.directory)) as desk:
             try:
                 step, payload = Ledger(desk).read(token, self.owner)
             except PermissionError:
                 return "denied"
+            if self.feedback_run is not None:
+                epoch, = desk.control.execute("SELECT epoch FROM leases WHERE token=? AND owner=?",
+                                              (token, self.owner)).fetchone()
+                binding = dict(scope=[*SCOPE, self.feedback_run], revision=os.environ["GITHUB_SHA"],
+                               owner=self.owner, epoch=epoch, step=step+1,
+                               source_sha256=sha256(payload).hexdigest() if payload is not None else None)
+                feedback = dict(binding=binding, method="full")
         self.pending=None
+        self.pending_feedback = None
         policy = initial()
         if payload is not None:
             state = torch.load(BytesIO(payload), map_location="cpu", weights_only=True)
@@ -83,11 +104,14 @@ class Worker:
             # Optimizer tensors may alias the input state after loading.
             reference=torch.load(BytesIO(payload), map_location="cpu", weights_only=True)
             validate_loaded(policy,reference)
-        train(policy)
+        train(policy, feedback=feedback)
         buf = BytesIO()
         torch.save(dict(version=policy.version, model=policy.model.state_dict(),
                         adam=policy.optimizer.state_dict(), rng=torch.get_rng_state()), buf)
         self.pending = token, step+1, buf.getvalue()
+        if feedback is not None:
+            feedback["checkpoint_sha256"] = sha256(self.pending[2]).hexdigest()
+            self.pending_feedback = feedback
         return step+1
 
     def publish(self):
@@ -96,7 +120,7 @@ class Worker:
         token, step, payload = self.pending
         with closing(Desk(self.directory)) as desk:
             try:
-                return Ledger(desk).commit(token, self.owner, step, payload)
+                return Ledger(desk).commit(token, self.owner, step, payload, feedback=self.pending_feedback)
             except PermissionError:
                 return "denied"
 

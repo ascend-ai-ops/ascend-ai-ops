@@ -38,8 +38,11 @@ class Trainer(Worker):
             when = time.monotonic_ns()
             (root/"publishing").touch()
             status = self.publish()
-            return dict(owner=self.owner,step=step,digest=sha256(self.pending[2]).hexdigest(),
-                        start=when,finish=time.monotonic_ns(),status=status)
+            attempt = dict(owner=self.owner,step=step,digest=sha256(self.pending[2]).hexdigest(),
+                           start=when,finish=time.monotonic_ns(),status=status)
+            if self.pending_feedback is not None:
+                attempt["feedback"] = self.pending_feedback
+            return attempt
         if case == "stop":
             return self.publish()
         if case == "lost":

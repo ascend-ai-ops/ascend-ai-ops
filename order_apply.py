@@ -12,13 +12,13 @@ from lease_ledger import Ledger
 from lease_worker import restore,validate_loaded,train
 
 
-def direct(blob):
+def direct(blob, *, feedback=None):
     def read():
         return torch.load(BytesIO(blob),map_location="cpu",weights_only=True)
     policy = empty_policy()
     restore(policy,read(),2)
     validate_loaded(policy,read())
-    train(policy)
+    train(policy, feedback=feedback)
     stream = BytesIO()
     torch.save(dict(version=policy.version,model=policy.model.state_dict(),
                     adam=policy.optimizer.state_dict(),rng=torch.get_rng_state()),stream)
@@ -40,29 +40,41 @@ def prepare(worker,token,step,*,candidate=direct):
         raise PermissionError("baseline unavailable")
     # An exception during verification must not leave a publishable proposal behind.
     _,_,baseline = worker.pending
+    selected = worker.pending_feedback
     worker.pending = None
+    worker.pending_feedback = None
     at = monotonic_ns()
     chosen = baseline
     proposal = None
     cpu = 0
     method = "full"
+    comparison = None
     if step==3:
+        trial = dict(binding=selected["binding"], method="direct") if selected is not None else None
         start = process_time_ns()
-        proposed = candidate(blob)
+        proposed = candidate(blob) if trial is None else candidate(blob, feedback=trial)
         cpu = process_time_ns()-start
         proposal = sha256(proposed).hexdigest()
+        if trial is not None:
+            trial["checkpoint_sha256"] = proposal
         if proposed==baseline:
             chosen,method = proposed,"direct"
+            selected,comparison = trial,selected
         else:
             method = "fallback"
+            comparison = trial
     with closing(Desk(worker.directory)) as desk:
         if Ledger(desk).read(token,worker.owner)!=(prior,blob):
             raise ValueError("source changed during comparison")
     worker.pending = token,step,chosen
-    return dict(owner=worker.owner,step=step,method=method,source=sha256(blob).hexdigest(),
-                baseline=sha256(baseline).hexdigest(),candidate=proposal,chosen=sha256(chosen).hexdigest(),
-                begin=begin,compared_at=at,ready=monotonic_ns(),candidate_cpu_ns=cpu,
-                program=sha256(Path(__file__).with_name("checkpoint_start.py").read_bytes()).hexdigest())
+    worker.pending_feedback = selected
+    result = dict(owner=worker.owner,step=step,method=method,source=sha256(blob).hexdigest(),
+                  baseline=sha256(baseline).hexdigest(),candidate=proposal,chosen=sha256(chosen).hexdigest(),
+                  begin=begin,compared_at=at,ready=monotonic_ns(),candidate_cpu_ns=cpu,
+                  program=sha256(Path(__file__).with_name("checkpoint_start.py").read_bytes()).hexdigest())
+    if comparison is not None:
+        result["comparison_feedback"] = comparison
+    return result
 
 
 def negative_cases():

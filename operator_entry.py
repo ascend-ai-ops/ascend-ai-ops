@@ -98,6 +98,7 @@ def review_order(revision, run):
     report["sha256"] = {k: sha256(v).hexdigest() for k, v in inputs.items()}
     assessment = assess(site, order, report, report["sha256"], evidence)
     report["execution"] = assessment["dispatch"]["execution"]
+    report["training_feedback"] = assessment["training_feedback"]["summary"]
     resources = assessment["resources"]
     training = resources["training_review"]
     usage = report["inference"]
@@ -144,6 +145,13 @@ def write_review(revision, run, summary):
         print(f"\n接替续训从第 {result['verified_direct_step']} 步开始，第 {result['rollback_step']} 步回退，"
               f"合成对账 {training['status']}，净计 {training['net_units']} 步。"
               f"租约已归还，客户关单 {result['business_closeout']['decision']}，外部账单未核实。", file=f)
+        feedback = report["training_feedback"]
+        for label, key in (("全部尝试", "attempted"), ("有效进度", "effective")):
+            totals = feedback[key]
+            print(f"\nCPU Harness {label}共 {totals['updates']} 次更新，{totals['samples']} 个样本，"
+                  f"调用工具 {totals['tool_calls']} 次，任务奖励合计 {totals['reward_sum']}，"
+                  f"采样至更新消耗进程 CPU {totals['update_cpu_ns']/1e6:.2f} ms。", file=f)
+        print("被拒写入与恢复比较只计尝试。模型提升和递归收益均未核实。", file=f)
         execution = dispatch["execution"]
         print(f"\n第 {dispatch['epoch']} 代在线决定 `{execution['action']}` 已由原 actor "
               f"{execution['actor']} 执行。生效后新到批次 {execution['batches']}，"
