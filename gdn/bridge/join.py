@@ -6,11 +6,13 @@ import hashlib
 import importlib.metadata
 import importlib.util
 import json
+import os
 from pathlib import Path
 import platform
 import subprocess
 import sys
 import tempfile
+from time import perf_counter_ns
 from types import SimpleNamespace as NS
 from unittest.mock import patch
 
@@ -27,6 +29,9 @@ sys.path[:0] = [str(HERE.parent), str(HERE.parent / "ascendc")]
 from build import ARM_FLAGS, SOURCES
 from lower import FILE, tl
 from replay import advance, build, data, digest, gate_reference
+from timing import measure
+
+STREAMS = (17, 23, 23, 17)
 
 
 def load(name, path):
@@ -85,6 +90,7 @@ class Target:
 
 
 def check(work, candidate, native, io, replay, cases, change):
+    start = perf_counter_ns()
     stub = Target(io.unpack, replay)
     fake_driver = NS(active=NS(get_current_device=lambda: 0, get_current_stream=lambda dev: stub.stream,
                                get_current_target=lambda: GPUTarget("npu", "Ascend910B2", 0)))
@@ -108,7 +114,7 @@ def check(work, candidate, native, io, replay, cases, change):
         fn = mod.fused_gdn_gating_kernel
         # Let the original create_binder build the backend, handler, scalar
         # policy and caches. Substitute the target only at the compile boundary.
-        kernels, keys, _, backend, _ = fn.device_caches[0]
+        kernels, keys, _, backend, binder = fn.device_caches[0]
         assert type(backend) is AscendBackend
         keys["block_auto_vector_cores"] = 48
         def prepare(key, signature, *rest, **kwargs):
@@ -121,13 +127,16 @@ def check(work, candidate, native, io, replay, cases, change):
             stub.current, stub.stream = args, stream
             return mod.fused_gdn_gating_patch(*args)
         # First call installs the executable, second binds the plan.
-        for _ in range(2):
+        cold = dict(setup=perf_counter_ns() - start)
+        for phase in ("install_and_launch", "plan_and_launch"):
+            start = perf_counter_ns()
             invoke(cases[0], 1)
+            cold[phase] = perf_counter_ns() - start
         assert len(kernels) == 1 and len(stub.launches) == 2
         stub.launches.clear()
         profiler = cProfile.Profile()
         profiler.enable()
-        outputs = [invoke(args, stream) for args, stream in zip(cases, (17, 23, 23, 17))]
+        outputs = [invoke(args, stream) for args, stream in zip(cases, STREAMS)]
         profiler.disable()
         counts = {key: sum(e.callcount for e in profiler.getstats() if key in
                           (e.code if isinstance(e.code, str) else e.code.co_name))
@@ -149,15 +158,21 @@ def check(work, candidate, native, io, replay, cases, change):
             for got, want in ((g[0].double(), ref[0]), (readout, expected), (state, reference)):
                 torch.testing.assert_close(got, want, atol=3e-6, rtol=3e-6)
             checks.append(dict(input_sha256=digest(*args), result_sha256=digest(g[0], beta[0], readout, state)))
-        return dict(profile=counts, launches=stub.launches, checks=checks, cache_entries=len(kernels))
+        hot = measure(stub, io, invoke, cases, STREAMS, checks, backend, binder, change)
+        assert len(kernels) == 1
+        return dict(profile=counts, launches=stub.launches, checks=checks, cache_entries=len(kernels),
+                    cold_wall_ns=cold, hot=hot)
 
 
 def main(work, output):
+    start = perf_counter_ns()
     torch.set_num_threads(1)
     arch = platform.machine()
     manifest = json.loads((HERE.parent / "evidence" / arch / "ascendc.json").read_text())
     native = load("_gdn_native", work / "_gdn_native.so")
+    loaded = perf_counter_ns()
     io = packet(work)
+    packed = perf_counter_ns()
     path = work / "vllm" / FILE
     assert hashlib.sha256(path.read_bytes()).hexdigest() == SOURCES["vllm"]["sha256"][FILE]
     subprocess.run(["git", "apply", HERE.parent / "ascend-grid.patch"], cwd=work / "vllm", check=True)
@@ -167,9 +182,16 @@ def main(work, output):
         cases.append((torch.nn.Parameter(w, False), a, b, torch.nn.Parameter(d, False)))
     assert len({x.data_ptr() for case in cases for x in case}) == 16
     result = dict(arch=arch, backend=importlib.metadata.version("triton-ascend"),
+                  commit=os.getenv("GITHUB_SHA"), run=os.getenv("GITHUB_RUN_ID"),
+                  torch=torch.__version__, python=platform.python_version(), tilelang=manifest["version"],
+                  target="Ascend910B2", device_compile=False,
+                  clocks=dict(cpu="thread_time_ns", wall="perf_counter_ns"),
                   live_sha256=manifest["live"]["sha256"], device=False, simulated_streams=True)
     with tempfile.TemporaryDirectory() as tmp:
+        ready = perf_counter_ns()
         replay = build(HERE / arch, Path(tmp), "live", manifest["live"])
+        result["cold_wall_ns"] = dict(init_and_native_load=loaded - start, packet_build_load=packed - loaded,
+                                      fixture=ready - packed, replay_build_load=perf_counter_ns() - ready)
         for name in ("stock", "prefix"):
             result[name] = check(work, path, native, io, replay, cases, name == "prefix")
     for field in ("checks", "launches"):
