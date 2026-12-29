@@ -1,0 +1,33 @@
+--- a/third_party/ascend/backend/block_batching.py
++++ b/third_party/ascend/backend/block_batching.py
+@@ -435,16 +435,20 @@
+         if factor == 1:
+             return jit_tail(args, kwargs, grid, warmup, device, stream)
+         if factor == "auto" and type(grid) is tuple and 1 <= len(grid) <= 3:
+-            # Invalid grids keep the fallback so the original path reports them.
+-            if not all(type(extent) is int and extent >= 0 for extent in grid):
+-                return fallback(args, kwargs, grid, warmup, device, stream)
+-            # A zero extent launches no program, so it needs no policy work.
+-            if 0 not in grid:
+-                blocks = 1
+-                for extent in grid:
+-                    blocks *= extent
+-                    if blocks > vector_cores:
+-                        return fallback(args, kwargs, grid, warmup, device, stream)
++            # For a positive (x, 1) within this binding's limit, the product is x.
++            # Keep initialization, option handling and all other grids unchanged.
++            if not (len(grid) == 2 and type(grid[0]) is int and type(grid[1]) is int and grid[1] == 1
++                    and type(vector_cores) is int and 0 < grid[0] <= vector_cores):
++                # Invalid grids keep the fallback so the original path reports them.
++                if not all(type(extent) is int and extent >= 0 for extent in grid):
++                    return fallback(args, kwargs, grid, warmup, device, stream)
++                # A zero extent launches no program, so it needs no policy work.
++                if 0 not in grid:
++                    blocks = 1
++                    for extent in grid:
++                        blocks *= extent
++                        if blocks > vector_cores:
++                            return fallback(args, kwargs, grid, warmup, device, stream)
+             if "block_batching_factor" in kwargs or "block_auto_contract" in kwargs:
+                 kwargs = _baseline_options(kwargs)
+             return jit_tail(args, kwargs, grid, warmup, device, stream)
