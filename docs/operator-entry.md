@@ -2,6 +2,25 @@
 
 入口是总控仓的 [operator_entry.py](../operator_entry.py)。客户想同时保住告警响应、企业助手授权和训练进度。值班人需要知道这张订单能否结算、当前由谁控制，以及能否开展下一次部署。
 
+## 订单 52432617007 的拒收证据
+
+[GitHub CPU 合成订单 52432617007-1](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52432617007) 在 `8577610` 完成执行，独立审核与复算一致拒收。保护告警 8/8 按时，最长 178.187256 ms。普通命令仅 908/952 按时，其中保留原服务生效后的批次 234–237 仅 8/16 按时。下一步为 `review_dispatch_delays`，客户关单保持 `hold`。
+
+[主机准入](../examples/order-52432617007/admission.json) · [原始订单](../examples/order-52432617007/order.json) · [交付回执](../examples/order-52432617007/delivery.json) · [调度决策](../examples/order-52432617007/decision.json) · [外层复核记录](../examples/order-52432617007/verified.json)
+
+同单宿主可见 4 核，容器上限 2,000 毫核和 6 GiB。Ray 三槽空二，扣除在用一槽和保底一槽后可新增零槽。CPU 表格 Harness 六次尝试共 2,304 样本、任务奖励 1,410。四个持久生效步对应 1,536 样本、任务奖励 924。该记录不证明真实 AgentRL 框架接入、性能提升、递归收益或发布资格。
+
+外层分段核对发现，迟到批次 41、51、52、98、99、100、227、228、229、236、237 的最长时段都是 `before_send`。五组首批的前一批回执均早于本批到期。最慢的 227 发送前约 140.7 ms，全程约 144.2 ms。原时钟无法区分 SQLite 提交、线程唤醒或其他停顿。旧单不补写这些时钟。
+
+归档只核对原文件字节与四份摘要。按原提交复算时，从总控仓根目录运行以下命令，预期 **非零退出**。须先看到 `recomputed=true`、`lab_accepted=false`、同一版本与运行号及匹配的两份输出摘要，再看到 `recomputed rejection: deadline or metering failure`。文件不符、缺件或其他异常均不算复现拒收。
+
+```sh
+rev=8577610de4b33eeaa8436d50973bb14efe0c1646
+code=$(mktemp -d)
+git archive "$rev" -- '*.py' | tar -x -C "$code"
+(cd examples/order-52432617007 && python3 -B "$code/operator_entry.py" verify "$rev" 52432617007-1)
+```
+
 ## 订单 52426247524 的在线执行证据
 
 [GitHub CPU 合成订单 52426247524-1](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52426247524) 在 `c25660d` 通过执行和独立审核。8/8 条保护告警按时，最长 102.552412 ms，其中 4 条由备用观测交付。普通命令 1,012/1,012 按时。第 5 代保留原服务的决定生效后，原执行器按决定处理新到批次 249–252，16/16 条按时，已包含在全单用量内。合成训练净计四步，部署和专项试验均为零，客户关单保持 `hold`。
