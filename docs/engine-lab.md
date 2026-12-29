@@ -2,7 +2,7 @@
 
 ## 新单跨引擎容量评审
 
-[单订单入口](operator-entry.md#订单-52450972517-的三类交付)在 `review` 和 `verify` 中从同单输入重建 `resources.work_bounds`、`resources.trial.hardware` 和 `resources.engine_review`。交付与调度共用 `capacity_review` 摘要。[52450972517-1 的原始决策](../examples/order-52450972517/decision.json)给出最紧 actor 预算 42.761415 ms、最少交付余量 39.614977 ms。两模型均需核对本地 KV 驻留条件，排在计量交接复核之后。实机可比组合为零。末步检查点的同机应用读回速率不能代入可用链路带宽。早期 [52438731757 的容量结论](operator-entry.md#用同一输入派生容量审核)来自后加的审核规则。
+[单订单入口](operator-entry.md#订单-52459599721-的三类交付)在 `review` 和 `verify` 中从同单输入重建 `resources.work_bounds`、`resources.trial.hardware` 和 `resources.engine_review`。交付与调度共用 `capacity_review` 摘要。[52459599721-1 的原始决策](../examples/order-52459599721/decision.json)给出最紧 actor 预算 29.502158 ms、最少交付余量 27.974579 ms。[旧单 52450972517-1](../examples/order-52450972517/decision.json) 的 42.761415 ms 和 39.614977 ms 仅属 `096d10d`。两模型均需核对本地 KV 驻留条件，排在计量交接复核之后。实机可比组合为零。末步 Agent Lightning 轨迹交换独立计时，不能折算成引擎吞吐或通信上界。末步检查点的同机应用读回速率不能代入可用链路带宽。早期 [52438731757 的容量结论](operator-entry.md#用同一输入派生容量审核)来自后加的审核规则。
 
 **同单控制路径**　CPU 工具策略 C 按实际批次、两次完整前缀调用（长度 4、5）和客户端末帧核账。[工作量计算](../order_work.py)按一次稠密乘加折两次浮点运算，排除归一化、激活、框架及调度开销。每批估算量除以到达周期得到持续算力需求。逐批从时限扣除该批两段 actor 区间外的全部时间，最小值用于计算其余开销不变时的算力要求。另用时限减去最慢端到端耗时，得到增加串行工作可用的最少余量。两项可能来自不同批次。非正预算不给有限需求率。任何告警或普通命令迟到都先交接 `review_dispatch_delays`，暂停候选评审。账本未交付也先冻结结算。
 

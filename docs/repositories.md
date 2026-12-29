@@ -11,14 +11,14 @@
 | 责任 | 仓与固定版本 | 变更后核对 | 当前证据范围 |
 |---|---|---|---|
 | 推理部署 | [ascend-serving](https://github.com/ascend-ai-ops/ascend-serving/tree/fa951f87b014aa2045694051c9488ce3c5fba8e6) | 端点复用、工单授权、双入口共享配额、接管与排空 | [kind CPU 实测与边界](order-serving.md) |
-| 调度、设备与训推 | [ray-ascend](https://github.com/ascend-ai-ops/ray-ascend/tree/17a96663801503e9ecc458a6c31462a819ef40d4) | Ray 环境、Actor 身份、工具租约、训练版本 | 公开分支 codex/site-harness 的 [CPU 基线](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50637177030)。分批解码 575285d 仍是候选 |
+| 调度、设备与训推 | [ray-ascend](https://github.com/ascend-ai-ops/ray-ascend/tree/17a96663801503e9ecc458a6c31462a819ef40d4) | Ray 环境、Actor 身份、工具租约、训练版本 | 公开分支 codex/site-harness 的 [CPU 基线](https://github.com/ascend-ai-ops/ray-ascend/actions/runs/50637177030)。[最新合成单](operator-entry.md#第-4-步的-cpu-轨迹交接)另用 `b03b26a` 采样、执行表格工具和更新权重 |
 | 跨引擎评测 | [inference-rsi](https://github.com/ascend-ai-ops/inference-rsi/actions/runs/50563853661) | 只保留 9d7c7e5 的历史索引 | 暂停。禁止取源码、调度或以新清单解除限制 |
 | 任务、工具与策略 | [RSI-Harness](https://github.com/ascend-ai-ops/RSI-Harness/tree/c62a2eeb615eef61f4b55f13426370a3aa384afe) | 固定模型，复测电信任务、候选筛选、封存留出集与沙箱接口 | 脚本模型本地复跑两次。历史 [x86 和 Arm 作业](https://github.com/ascend-ai-ops/RSI-Harness/actions/runs/46339671946) |
 | 沙箱制品 | [RSI-Infra](https://github.com/ascend-ai-ops/RSI-Infra/tree/ab4a9e704b10941ab58b7289c2bb5202ae07ff6a) | 将 v0.4.1 包与 Harness 的 Docker 使用方配对，复核生命周期、隔离和清理 | 已核对 Git LFS 指针与脚本。历史 [Docker 作业](https://github.com/ascend-ai-ops/RSI-Harness/actions/runs/46339671946/job/141588097732)使用测试负载 |
 | 昇腾推理引擎 | [vllm-ascend](https://github.com/ascend-ai-ops/vllm-ascend/tree/6fd6ea161b904ee4b379f6a18bc29d3e076cf25a) | 复测插件、模型精度、算子与服务时延 | 团队 fork，记载[上游](https://github.com/vllm-project/vllm-ascend)，尚无本组合实机结论 |
 | 图下发实验 | [vllm-ascend-dispatch-ab](https://github.com/ascend-ai-ops/vllm-ascend-dispatch-ab/tree/bc2f051b79034da94a8a7554731bc61d982ecd8b) | 核对目标源码版本、主机调用开销和 A/B 条件 | 主机模拟参考，不能跨版本沿用性能结论。保留原实机暂停 |
 
-5 个配套仓均以 ascend-ai-ops 组织下的 main 提交、仓库 ID 及用途锁定。新增团队仓时须说明本项目实际使用的代码、制品、接口或验证记录，并给出可复核的来源。仅研究方向相近的仓不进入清单。总控仓与 7 个团队仓均已公开。外部 SGLang、MindSpeed-RL、CANN 等仍按[供应链准入](AI-Ops.md)管理。尚未选择独立的 AgentRL 实现。Ray 的微型模型训练、表格任务 Harness 与电信 RSI-Harness 分别保留自己的评测口径。
+5 个配套仓均以 ascend-ai-ops 组织下的 main 提交、仓库 ID 及用途锁定。新增团队仓时须说明本项目实际使用的代码、制品、接口或验证记录，并给出可复核的来源。仅研究方向相近的仓不进入清单。总控仓与 7 个团队仓均已公开。外部 SGLang、MindSpeed-RL、CANN 等仍按[供应链准入](AI-Ops.md)管理。[Agent Lightning 1.0.4](upstreams.md) 已用于 CPU 末步轨迹管理，完整外部训练后端仍待选型。Ray 的微型模型训练、表格任务 Harness 与电信 RSI-Harness 分别保留自己的评测口径。
 
 ## 一次变更如何传递
 

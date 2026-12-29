@@ -1,6 +1,7 @@
 """Delivery metrics for the paired ledger trials and the independently verified order archive."""
 from collections import Counter
 import json
+from math import isfinite
 import sys
 from delivery_pressure import ARMS,SITES,pressure_schedule
 from pathlib import Path
@@ -80,7 +81,61 @@ USAGE_STAGES = ("writer", "prepare_order", "writer_exit_and_wait", "copy_order",
                 "remove_sidecars", "remove_writer", "to_host_read", "host_read")
 
 
-def order_text(report, decision):
+def trajectory_readings(order, report, decision):
+    """Join the verified replacement, its one charged update and the recipient's actual load."""
+    from inference_receipt import digest
+
+    summary = report["training_feedback"]["trajectory"]
+    prior, last = order["training_feedback"][-2:]
+    update = last["feedback"]
+    bridge = update["trajectory"]
+    origin = report["checkpoint_delivery"]["origin"]
+    charge = origin["charge"]
+    loaded = order["table_task"]["model"]["events"][0]
+    need(summary == decision["training_feedback"]["summary"]["trajectory"]
+         and digest(update) == last["sha256"] == summary["feedback_sha256"]
+         and digest(bridge) == summary["trajectory_sha256"] == origin["trajectory_sha256"]
+         and origin == order["table_task"]["permit"]["origin"], "unrelated trajectory or task")
+    # The original verifier reconciled retries and reversals. Count each event once.
+    meter = {row["line"]["event"]: row for row in order["order"]["meter"]}
+    billed = meter[charge["event"]]
+    extra = sum(row["line"]["units"] for row in meter.values()
+                if row["line"]["step"] == charge["step"]) - charge["units"]
+    need(billed["epoch"] == charge["epoch"] and all(billed["line"][k] == charge[k]
+         for k in ("step", "owner", "units")) and extra == summary["extra_billed_units"],
+         "unreconciled trajectory billing")
+    need(prior["step"] == 3 and last["step"] == charge["step"] == 4
+         and prior["feedback"]["checkpoint_sha256"] == update["binding"]["source_sha256"] == summary["source_sha256"]
+         and prior["feedback"]["output_model"] == update["batch"][1] == summary["input_model"]
+         and prior["feedback"]["output_version"] == update["batch"][0] == summary["model_version"]
+         and all(charge[k] == summary[k] for k in ("owner", "epoch", "event", "step", "checkpoint_sha256"))
+         and charge["event"] == report["training_feedback"]["credited_events"][-1] and charge["units"] == 1
+         and loaded["kind"] == "loaded" and loaded["readonly"] is True
+         and loaded["checkpoint"] == charge["checkpoint_sha256"] == update["checkpoint_sha256"]
+         and loaded["model"] == origin["model_sha256"] == update["output_model"] == summary["output_model"]
+         and loaded["version"] == origin["model_version"] == update["output_version"],
+         "trajectory source, charge or loaded checkpoint mismatch")
+
+    # The pinned verifier already checked every slot, event and sampling logit.
+    rows = bridge["rollouts"]
+    events = sum(len(row["events"]) for row in rows)
+    tokens = sum(len(row["events"][0]["data"]["response_log_probs"]) for row in rows)
+    reward = sum(row["events"][2]["data"]["value"] for row in rows)
+    elapsed = bridge["returned_ns"] - bridge["enqueue_ns"]
+    need(len(rows) == summary["rollouts"] == len(update["batch"][2]) and events == 3 * len(rows)
+         and tokens == summary["logp_tokens"] and reward == summary["reward"] == update["update"][2]
+         and summary["update_logp_error_reported"] == update["update"][3]
+         and summary["model_forward_replayed"] is False and elapsed > 0, "trajectory totals mismatch")
+    return dict(
+        trajectory=dict(rollouts=len(rows), events=events, logp_tokens=tokens, reward=reward,
+                        extra_billed_units=extra),
+        trajectory_link=dict(source_step=prior["step"], input_version=update["batch"][0],
+                             charged_step=charge["step"], loaded_version=loaded["version"]),
+        trajectory_logp_error=dict(sampling=summary["max_sampling_logp_error"], update=update["update"][3]),
+        trajectory_seconds=dict(exchange=elapsed))
+
+
+def order_text(report, decision, order):
     """Render one historical gauge set after operator_entry has checked the original four files."""
     resources = decision["resources"]
     evolution = decision["evolution"]
@@ -121,12 +176,15 @@ def order_text(report, decision):
         nonlocal samples
         lines.append(f"# TYPE {prefix}{name} gauge")
         for kind, value in values.items():
-            need(type(value) in (int, bool), "non-numeric historical reading")
-            if name.endswith("_seconds"):
-                need(value >= 0, "invalid interval")
+            if name == "trajectory_logp_error":
+                need(type(value) is float and isfinite(value) and value >= 0, "invalid logp error")
+                number = repr(value)
+            elif name.endswith("_seconds"):
+                need(type(value) is int and value >= 0, "invalid interval")
                 seconds, ns = divmod(value, 10**9)
                 number = f"{seconds}.{ns:09d}"
             else:
+                need(type(value) in (int, bool), "non-numeric historical reading")
                 number = str(int(value))
             lines.append(f'{prefix}{name}{{kind="{kind}"}} {number}')
             samples += 1
@@ -138,6 +196,9 @@ def order_text(report, decision):
     gauges("training", attempts=training["attempts"], steps=training["effective_steps"],
            samples=training["samples"], effective_samples=training["effective_samples"],
            effective_reward=training["effective_reward"])
+    if "trajectory" in report["training_feedback"]:
+        for name, readings in trajectory_readings(order, report, decision).items():
+            gauges(name, **readings)
     gauges("usage_seconds", **{k: spans[k] for k in USAGE_STAGES})
     gauges("task_seconds", read=transfer["payload_interval_ns"], development=table["elapsed_ns"])
     gauges("handoff", checkpoint=gates["checkpoint_delivery"], loaded=table["loaded"],

@@ -2,11 +2,13 @@
 
 ## 单订单验收索引
 
-先看[三类业务交付与按原提交复算的方法](docs/operator-entry.md)。各行只对本次运行和尝试有效。复算以文件摘要和业务结论同时匹配为准。两笔拒收单应输出 `recomputed=true`、`lab_accepted=false` 并非零退出。不同宿主和窗口不能直接比较提速。
+先看[三类业务交付与原版复算](docs/operator-entry.md)。结论只对当次提交、运行和尝试有效。两笔业务拒收应复算一致、输出 `lab_accepted=false` 并非零退出。未生成原单的中断不计入业务验收。不同宿主和窗口不能直接比较提速。
 
 | GitHub CPU 订单 | 版本与结论 | 证据范围 |
 | --- | --- | --- |
-| [52450972517-1](examples/order-52450972517/verified.json) | `096d10d` 最新通过 | [交付](examples/order-52450972517/delivery.json)与[决策](examples/order-52450972517/decision.json)覆盖在线派发、宿主核账、末步传输、独立容器推理、Linux 客体工具与回收。客户关单仍挂起。 |
+| [52459599721-1](examples/order-52459599721/verified.json) | `5e70cd3` 最新通过 | [交付](examples/order-52459599721/delivery.json)与[决策](examples/order-52459599721/decision.json)核对末步 384 条轨迹、768 个生成 token 的行为对数概率、净四步计费、独立加载与客体回收。客户关单挂起。 |
+| [52457746059-1](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52457746059) | `f7c1b90` 中断 | 导入失败，只有准入制品，无原单、交付或审核结论。更新数与计费未知。 |
+| [52450972517-1](examples/order-52450972517/verified.json) | `096d10d` 通过 | [交付](examples/order-52450972517/delivery.json)与[决策](examples/order-52450972517/decision.json)覆盖在线派发、宿主核账、末步传输、容器推理和 Linux 客体回收。未采集 Agent Lightning 轨迹。 |
 | [52438731757-1](examples/order-52438731757/verified.json) | `b3fd3da` 通过 | 宿主独立收回 208 批账目。后续容量和双层审核为离线派生，原单无末步传输。 |
 | [52435826737-1](examples/order-52435826737/verified.json) | `cac9f64` 拒收 | 908/932 条普通命令按时。决定后 16/16 按时，全单仍有 24 条迟到，观测到计量队列满额等待。 |
 | [52432617007-1](examples/order-52432617007/verified.json) | `8577610` 拒收 | 908/952 条普通命令按时。站点限制和训练反馈可核对，发送前停顿原因未知。 |
@@ -260,7 +262,7 @@ python3 -B control.py --candidate
 python3 -B control.py --candidate --archive /path/to/candidate-cpu-report.zip
 ```
 
-[候选组合](examples/trajectory-candidate.json)只在内存中覆盖原组合。省略 --candidate 即核对 17a9666。两轮留出均为 32/32，训练成功数均为 4,746。初始模型摘要一致，监督训练结束时摘要已有差异，早于轨迹传输。保留原基线，待同机同权重复测。未接入真实 AgentRL，未验证昇腾硬件。
+[候选组合](examples/trajectory-candidate.json)只在内存中覆盖原组合。省略 --candidate 即核对 17a9666。两轮留出均为 32/32，训练成功数均为 4,746。初始模型摘要一致，监督训练结束时摘要已有差异，早于轨迹传输。保留原基线，待同机同权重复测。这两轮未使用外部轨迹管理，未验证昇腾硬件。
 
 ## 同机训练对照
 

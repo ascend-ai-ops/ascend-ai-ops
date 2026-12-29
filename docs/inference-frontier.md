@@ -2,7 +2,7 @@
 
 2026 年 12 月 27 日 · Ascend AI Ops · 技术评审版
 
-**12 月 29 日补充**　[两模型两引擎的证据与条件容量](engine-lab.md#新单跨引擎容量评审)区分文本主干 KV、一次整份传输与实测每单位搬运量，并说明如何按同单客户端余量筛选评审动作。下列 PDF 和离线 HTML 仍为 12 月 27 日版。
+**12 月 29 日补充**　[新单 52459599721-1](operator-entry.md#订单-52459599721-的三类交付) 在 `5e70cd3` 完成 CPU 末步轨迹交接和隔离加载，964/964 条普通命令按时。不同运行不能直接比较提速。[两模型两引擎的条件容量](engine-lab.md#新单跨引擎容量评审)仍缺同条件硬件实测。下列 PDF、离线 HTML 和第 8 节数据保留 12 月 27 日版本。
 
 [下载八页 PDF](https://github.com/ascend-ai-ops/ascend-ai-ops/raw/refs/heads/codex/platform/docs/inference-frontier.pdf)　·　[下载含容量计算器的离线 HTML](https://github.com/ascend-ai-ops/ascend-ai-ops/raw/refs/heads/codex/platform/docs/inference-frontier.html)　·　[查看数据与原始日志](inference-frontier.csv)
 
@@ -16,7 +16,7 @@
 
 **37.2%**　vLLM Ascend 披露，64 卡昇腾 910C 上，DeepSeek-R1 W8A8 处理 128k 输入时，改变预填充并行布局后首字等待从 73.2 降为 46.0 秒，但逐 token 时间从 82 增至 83 ms。长文分析可受益，在线客服仍需控制输入长度。[原始条件](https://docs.vllm.ai/projects/ascend/en/v0.13.0/user_guide/feature_guide/context_parallel.html)
 
-**246.95 ms**　单机 CPU 订单遇到 Grafana 停顿和人工接管，最慢保护告警距 250 ms 门槛只剩 3.05 ms。普通命令按演练门槛有 24 条迟到。暂缓发布。昇腾吞吐与客户降本幅度尚待实测。[运行记录](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52092437509)
+**246.95 ms**　12 月 27 日串行订单 `52092437509-1` 遇到 Grafana 停顿和人工接管，最慢保护告警距 250 ms 门槛只剩 3.05 ms。普通命令按演练门槛有 24 条迟到。暂缓发布。昇腾吞吐与客户降本幅度尚待实测。[运行记录](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52092437509)
 
 ### 建议本次评审拍板的三件事
 
@@ -164,7 +164,7 @@ Qwen 的预填充调整使用 DCP2。对长工单、合同和网元日志，先�
 
 ## 08　我们已有的证据与下一次验收
 
-**当前能证明一笔 CPU 合成订单在故障与接管期间完成了交付。** 还需要取得同条件的昇腾数据，才能回答每台机器卖多少并发、可以节约多少成本。[执行与审核](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52092437509) · [可复算回执](../examples/order-52092437509/delivery.json)
+**以下为 12 月 27 日串行订单 52092437509-1（`d004853`）的故障与接管记录。** 还需要取得同条件的昇腾数据，才能回答每台机器卖多少并发、可以节约多少成本。[执行与审核](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52092437509) · [可复算回执](../examples/order-52092437509/delivery.json)
 
 | 环节 | 本轮已观察 | 未覆盖 |
 |---|---|---|
@@ -187,4 +187,4 @@ Qwen 的预填充调整使用 DCP2。对长工单、合同和网元日志，先�
 
 ### 复算与追溯
 
-在总控仓运行 `python3 -B operator_entry.py` 即可离线校验 GitHub 订单。运行 `python3 tools/inference_frontier.py` 读取固定版本的公开汇总表和四份性能日志，输出带来源链接的 CSV。记录使用每个场景的原始系统吞吐，展示值按需四舍五入。[复算工具](../tools/inference_frontier.py) · [数据表](inference-frontier.csv)
+在总控仓运行 `python3 -B operator_entry.py serial` 核对上述串行订单。[最新合成单](operator-entry.md#按原版本复算-52459599721)按自己的提交复算。运行 `python3 tools/inference_frontier.py` 读取固定版本的公开汇总表和四份性能日志，输出带来源链接的 CSV。记录使用每个场景的原始系统吞吐，展示值按需四舍五入。[复算工具](../tools/inference_frontier.py) · [数据表](inference-frontier.csv)

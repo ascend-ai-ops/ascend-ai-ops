@@ -1,0 +1,2019 @@
+{
+  "schema": "operator-decision-v2",
+  "order": "train-1",
+  "run": "52459599721-1",
+  "revision": "5e70cd33b2d4b4c12707dd80a0b1fa78ab6d7816",
+  "receipt_sha256": "0d5446e51858a92dd5341e2a326ef6043ffd47d82f926bc4e40ab255f885b440",
+  "lab_accepted": true,
+  "protected_in_budget": true,
+  "ordinary_on_time": 964,
+  "commands": 964,
+  "metering_matched": true,
+  "verified_direct_step": 3,
+  "rollback_step": 4,
+  "live_authority": false,
+  "release": false,
+  "resources": {
+    "source": {
+      "evidence": "github-cpu",
+      "run": "52459599721-1",
+      "revision": "5e70cd33b2d4b4c12707dd80a0b1fa78ab6d7816",
+      "boot": "9a93dd108d93770573efce04d21b426bbe3c492bdcdb8f7499373f2828007dbf",
+      "sources": {
+        "ray-source": "b03b26af4bcfdb02ccf431b1e0574b4e1805fc9a",
+        "serving-source": "fa951f87b014aa2045694051c9488ce3c5fba8e6"
+      },
+      "sha256": {
+        "order": "141d38a4ce17148a6968eef997f81e5bd06faa389fd36b57047d1e8c33f5b831",
+        "admission": "6ffe37e4c07fdec4ed5fb33992091b1c06702172a5f63acaf235e1c234b0a7fb"
+      }
+    },
+    "contract": {
+      "tenant": "blue",
+      "number": "train-1",
+      "product": "managed",
+      "volume": "disk-B",
+      "device": "cpu-B"
+    },
+    "host": {
+      "cpus": 4,
+      "available_ram": 15655149568,
+      "root_type": "ext4",
+      "available_bytes": 90904653824,
+      "available_inodes": 18407436,
+      "block_inventory": {
+        "other": 1,
+        "virtual": 8
+      },
+      "interfaces": {
+        "down": 1,
+        "unknown": 1,
+        "up": 2
+      },
+      "mapping": "unverified",
+      "write_allowed": false
+    },
+    "workload": {
+      "window_ns": 12044387537,
+      "batches": 241,
+      "torch": "2.7.1+cpu",
+      "protected_requests": 8,
+      "alarm_budget_ms": 250.0,
+      "alarm_max_ms": 108.499448,
+      "alarm_late": 0,
+      "inference": {
+        "model": "1e380cc32cc5f49298698675345bb1e3c2299921748d3e3583d67bde419367d0",
+        "batches": 241,
+        "commands": 964,
+        "input_tokens": 3856,
+        "output_tokens": 1928,
+        "p99_ms": {
+          "ttft": 4.727093,
+          "tpot": 1.841102,
+          "request": 6.212219,
+          "queue_to_actor": 2.532449
+        },
+        "synthetic_deadline_ms": 50.0,
+        "on_time_commands": 964,
+        "duplicate_charge": 0,
+        "scope": "local-ray-client"
+      },
+      "primary_exceptions": {
+        "other_free": "timeout",
+        "moving": "busy"
+      },
+      "command_late": 0,
+      "training_steps": 4,
+      "bill": "matched",
+      "released_epochs": [
+        1,
+        5
+      ],
+      "final_policy": [
+        "v1",
+        1,
+        "auto",
+        5,
+        0
+      ]
+    },
+    "placement": {
+      "logical_capacity": {
+        "CPU": 3.0,
+        "training": 1.0,
+        "online": 1.0
+      },
+      "protected_cpu_slots": 1,
+      "decisions": {
+        "open": {
+          "free": 0,
+          "returning": 0,
+          "spare": 0,
+          "action": "capacity",
+          "reviewable_slots": 0
+        },
+        "frozen": {
+          "free": 1,
+          "returning": 0,
+          "spare": 0,
+          "action": "hold",
+          "reviewable_slots": 0,
+          "training": {
+            "action": "wait_for_return"
+          }
+        },
+        "takeover": {
+          "free": 1,
+          "returning": 0,
+          "spare": 0,
+          "action": "hold",
+          "reviewable_slots": 0,
+          "training": {
+            "action": "wait_for_return"
+          }
+        },
+        "telemetry_restored": {
+          "free": 2,
+          "returning": 1,
+          "spare": 0,
+          "action": "hold",
+          "reviewable_slots": 0,
+          "training": {
+            "action": "reserve"
+          }
+        },
+        "reviewed": {
+          "free": 2,
+          "returning": 1,
+          "spare": 0,
+          "action": "hold",
+          "reviewable_slots": 0,
+          "training": {
+            "action": "reserve"
+          }
+        },
+        "rollback": {
+          "free": 2,
+          "returning": 1,
+          "spare": 0,
+          "action": "capacity",
+          "reviewable_slots": 0,
+          "training": {
+            "action": "resume",
+            "epoch": 5,
+            "from_step": 2,
+            "source_sha256": "dba05f54fc9a6d87b991a9be516e7543ab8bdcad936209d82a565fd743007fe6",
+            "next_step": 3,
+            "prepared_committed": false
+          }
+        },
+        "resumed": {
+          "free": 1,
+          "returning": 0,
+          "spare": 0,
+          "action": "capacity",
+          "reviewable_slots": 0
+        },
+        "released": {
+          "free": 2,
+          "returning": 0,
+          "spare": 1,
+          "action": "hold",
+          "reviewable_slots": 0
+        },
+        "frame-5": {
+          "free": 2,
+          "returning": 0,
+          "spare": 1,
+          "action": "hold",
+          "reviewable_slots": 0
+        },
+        "frame-6": {
+          "free": 2,
+          "returning": 0,
+          "spare": 1,
+          "action": "candidate",
+          "reviewable_slots": 1
+        }
+      },
+      "training_return": {
+        "step": 4,
+        "owner": "304",
+        "epoch": 5,
+        "checkpoint_sha256": "735acb9fc38c81f7a0b46bf42463bddaa0568c480e6f43f371e10fe1ae977352",
+        "lease": "released",
+        "active_observed_ns": 107922345339,
+        "commit_ack_ns": 109561428076,
+        "exit_and_free_observed_ns": 110606525922,
+        "released_plan_start_ns": 110607457565,
+        "commit_to_observation_ns": 1045097846,
+        "released_plan_end_ns": 110607869244,
+        "free_before": [
+          1.0,
+          0,
+          0
+        ],
+        "free_after": [
+          2.0,
+          1.0,
+          0
+        ],
+        "free_delta": {
+          "CPU": 1.0,
+          "training": 1.0,
+          "online": 0
+        }
+      },
+      "recovery_epochs": [
+        5.0,
+        6.0
+      ],
+      "recovery_observed_ns": [
+        110941737372,
+        111378853289
+      ],
+      "recovery_span_ns": 437115917,
+      "candidates": [
+        {
+          "at": "frame-6",
+          "tenant": "blue",
+          "service": "assistant",
+          "epoch": 5,
+          "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
+          "run": "52459599721-1",
+          "order": "train-1",
+          "decided_ns": 111379929158,
+          "same_digest_snapshot_only": [
+            "rollback",
+            "released",
+            "frame-5",
+            "frame-6"
+          ],
+          "replicas": 1,
+          "container_resources": {
+            "requests": {
+              "cpu": "100m",
+              "memory": "64Mi"
+            },
+            "limits": {
+              "cpu": "500m",
+              "memory": "128Mi"
+            }
+          },
+          "declared_route": {
+            "namespace": "serving-lab",
+            "service_type": "ClusterIP",
+            "port": 8000,
+            "deployment": "assistant-stable",
+            "selector": {
+              "app": "assistant",
+              "revision": "stable"
+            },
+            "container": "engine",
+            "image": "ops-fixture:ci",
+            "target_port": 8000,
+            "readiness_path": "/health",
+            "readiness_period_s": 2,
+            "termination_grace_s": 30
+          },
+          "node_selector": {
+            "kubernetes.io/os": "linux"
+          },
+          "volume_mounts": [],
+          "auto_apply": false,
+          "dependencies": {
+            "deployment": "hold",
+            "blockers": [
+              "node_binding",
+              "device_binding",
+              "network_element_path",
+              "usable_link_gbps",
+              "deployment_permission"
+            ],
+            "apply": false,
+            "compute": {
+              "training_device": "cpu-B",
+              "cpu": "AMD EPYC 9V74 80-Core Processor",
+              "training_leases_released": true,
+              "unverified": [
+                "node_binding",
+                "device_binding"
+              ]
+            },
+            "network": {
+              "host_interfaces_up": 2,
+              "unverified": [
+                "network_element_path",
+                "usable_link_gbps"
+              ]
+            },
+            "storage": {
+              "training_volume": "disk-B",
+              "root_block_link": true,
+              "root_type": "ext4",
+              "unverified": [
+                "volume_binding",
+                "mount_binding"
+              ]
+            }
+          },
+          "retained_service": "on_time",
+          "retained_delivery": {
+            "path": "local-ray-client",
+            "actor": "174",
+            "batches": [
+              237,
+              238,
+              239,
+              240
+            ],
+            "commands": 16,
+            "on_time": 16,
+            "input_tokens": 64,
+            "output_tokens": 32,
+            "max_latency_ns": 10311969,
+            "last_receipt_ns": 111539370903
+          }
+        }
+      ],
+      "applied": 0
+    },
+    "trial": {
+      "limits": {
+        "stable_s": 1800,
+        "gap_s": 300,
+        "run_s": 300,
+        "drain_s": 60,
+        "slots": 2,
+        "min_link_gbps": 10,
+        "tolerance_pct": 10
+      },
+      "snapshot": {
+        "at": 111,
+        "pool": null,
+        "chip": "AMD EPYC 9V74 80-Core Processor",
+        "topology": null,
+        "deployment": null,
+        "workload": "8 alarms@250.0ms/964 commands@50.0ms/4 steps",
+        "slots": 2,
+        "reserved": 2,
+        "link_gbps": null,
+        "lease_until": null,
+        "healthy": null,
+        "authorized": null,
+        "isolated": null
+      },
+      "pool_coverage_s": 0,
+      "slot_deficit": 2,
+      "admission": {
+        "mode": "hold",
+        "reason": "inventory",
+        "slots": 0,
+        "drain": false,
+        "auto_promote": false
+      },
+      "evidence": {
+        "site_binding": false,
+        "pool_history": false,
+        "pool_health": false,
+        "usable_link_gbps": false,
+        "experiment_authorization": false,
+        "isolated_lease": false,
+        "command_metering": true,
+        "model_profile": false
+      },
+      "hardware": {
+        "profile_bound": false,
+        "unit": "output_token",
+        "missing_inputs": [
+          "flops_s",
+          "memory_Bps",
+          "flops",
+          "memory_bytes",
+          "link_bytes",
+          "measured",
+          "link_gbps"
+        ],
+        "ceiling": null,
+        "unverified_identity": [
+          "deployment",
+          "topology",
+          "pool",
+          "precision"
+        ],
+        "profile_mismatches": [],
+        "status": "incomplete"
+      }
+    },
+    "tool_review": {
+      "run": "52459599721-1",
+      "tenant": "blue",
+      "project": "train-1",
+      "current_version": "v1",
+      "current_epoch": 5,
+      "confirmed": [
+        {
+          "request": "prior",
+          "version": "v1",
+          "epoch": 1,
+          "receipt": 1,
+          "ticket_asset": "valve"
+        },
+        {
+          "request": "fresh",
+          "version": "v1",
+          "epoch": 5,
+          "receipt": 3,
+          "ticket_asset": "pump"
+        }
+      ],
+      "all_confirmed": false,
+      "repair": {
+        "pre_projection_policy": [
+          "v1",
+          1,
+          "auto",
+          1,
+          0
+        ],
+        "before_projection": "denied",
+        "projection_gap_ns": 839797525,
+        "frozen": "denied",
+        "telemetry_restored": "denied",
+        "rollback": "hold"
+      },
+      "prior": {
+        "initial": "pending",
+        "lookup": "confirmed",
+        "replay": "duplicate"
+      },
+      "read_only": true
+    },
+    "pending_tool_intents": [
+      {
+        "request": "repair",
+        "version": "v1",
+        "epoch": 1,
+        "status": "queued",
+        "receipt": null,
+        "excluded_other_projects": [
+          {
+            "project": "west",
+            "receipt": 2
+          }
+        ],
+        "reason": "superseded_epoch",
+        "action": "manual_review",
+        "resend_allowed": false
+      }
+    ],
+    "training_review": {
+      "run": "52459599721-1",
+      "tenant": "blue",
+      "project": "train-1",
+      "status": "matched",
+      "net_units": 4,
+      "distinct_events": 6,
+      "history": [
+        {
+          "received_lines": 4,
+          "last_event": "step-4",
+          "last_event_units": 1,
+          "net_units": 4,
+          "status": "pending"
+        },
+        {
+          "received_lines": 5,
+          "last_event": "replacement",
+          "last_event_units": 1,
+          "net_units": 5,
+          "status": "pending"
+        },
+        {
+          "received_lines": 6,
+          "last_event": "cancel",
+          "last_event_units": -1,
+          "net_units": 4,
+          "status": "matched"
+        },
+        {
+          "received_lines": 7,
+          "last_event": "cancel",
+          "last_event_units": 0,
+          "net_units": 4,
+          "status": "matched"
+        }
+      ],
+      "adjustment": {
+        "step": 3,
+        "original_event": "step-3",
+        "owner": "173",
+        "epoch": 1,
+        "write_status": "denied",
+        "attempted_sha256": "f086a9362335d9f2ff357f7d001a925845a6cb2f5d7e63b2431531ed8c238679",
+        "source_step": 2,
+        "reversal_event": "cancel",
+        "original_net_units": 0,
+        "replacement_event": "replacement",
+        "replacement_committed_at_ns": 109017921127
+      },
+      "charges": [
+        {
+          "step": 1,
+          "owner": "173",
+          "epoch": 1,
+          "checkpoint_sha256": "be140c4535cbfbee56bdcc510f5b4599dc783bb3c1dbd748db5551bff3d14e4a",
+          "event": "step-1",
+          "units": 1
+        },
+        {
+          "step": 2,
+          "owner": "173",
+          "epoch": 1,
+          "checkpoint_sha256": "dba05f54fc9a6d87b991a9be516e7543ab8bdcad936209d82a565fd743007fe6",
+          "event": "step-2",
+          "units": 1
+        },
+        {
+          "step": 3,
+          "owner": "304",
+          "epoch": 5,
+          "checkpoint_sha256": "f086a9362335d9f2ff357f7d001a925845a6cb2f5d7e63b2431531ed8c238679",
+          "event": "replacement",
+          "units": 1
+        },
+        {
+          "step": 4,
+          "owner": "304",
+          "epoch": 5,
+          "checkpoint_sha256": "735acb9fc38c81f7a0b46bf42463bddaa0568c480e6f43f371e10fe1ae977352",
+          "event": "step-4",
+          "units": 1
+        }
+      ]
+    },
+    "reversed_training_events": [
+      "step-3"
+    ],
+    "resource_closeout": {
+      "job": "finished",
+      "final_event": "step-4",
+      "unverified_bindings": {
+        "cpu-B": [
+          "node_binding",
+          "device_binding"
+        ],
+        "disk-B": [
+          "volume_binding",
+          "mount_binding"
+        ]
+      },
+      "status": "pending",
+      "device_review": {
+        "target": {
+          "order": {
+            "tenant": "blue",
+            "number": "train-1",
+            "product": "managed",
+            "volume": "disk-B",
+            "device": "cpu-B"
+          },
+          "run": "52459599721-1",
+          "boot": "9a93dd108d93770573efce04d21b426bbe3c492bdcdb8f7499373f2828007dbf",
+          "order_sha256": "141d38a4ce17148a6968eef997f81e5bd06faa389fd36b57047d1e8c33f5b831",
+          "event": "step-4",
+          "step": 4,
+          "owner": "304",
+          "epoch": 5,
+          "checkpoint_sha256": "735acb9fc38c81f7a0b46bf42463bddaa0568c480e6f43f371e10fe1ae977352",
+          "lease": "released",
+          "commit_ack_ns": 109561428076,
+          "exit_and_free_observed_ns": 110606525922,
+          "released_plan_start_ns": 110607457565
+        },
+        "return_sha256": "f6038c1d757a2392e9a583e771279bfeaf0ec641346ac004666fe64e96d972fc",
+        "missing": [
+          "node_binding",
+          "device_binding",
+          "allocation_id",
+          "provider_release_receipt"
+        ],
+        "conflicts": [],
+        "receipt_id": null,
+        "physical_release": null,
+        "decision": "hold"
+      },
+      "network_review": {
+        "run": "52459599721-1",
+        "return_sha256": "f6038c1d757a2392e9a583e771279bfeaf0ec641346ac004666fe64e96d972fc",
+        "allocation_id": null,
+        "missing": [
+          "bound_device_release",
+          "device_network_due",
+          "network_element_path",
+          "meter_clock_and_windows",
+          "metered_bytes",
+          "approved_tariff",
+          "network_charge_receipt"
+        ],
+        "conflicts": [],
+        "receipt_id": null,
+        "metered_bytes": null,
+        "network_due": null,
+        "decision": "hold"
+      },
+      "volume_review": {
+        "run": "52459599721-1",
+        "volume": "disk-B",
+        "return_sha256": "f6038c1d757a2392e9a583e771279bfeaf0ec641346ac004666fe64e96d972fc",
+        "retained_bytes": null,
+        "storage_due": null,
+        "missing": [
+          "volume_binding",
+          "mount_binding",
+          "filesystem_identity",
+          "published_inventory",
+          "retention_interval",
+          "approved_storage_tariff",
+          "retention_receipt",
+          "storage_charge_binding"
+        ],
+        "conflicts": [],
+        "decision": "hold"
+      },
+      "compute_review": {
+        "basis": {
+          "return_sha256": "f6038c1d757a2392e9a583e771279bfeaf0ec641346ac004666fe64e96d972fc",
+          "meter_sha256": "212f0e4eed6ca647d26dab650414c0602199c9548b2bc3496c9d5f2f986f1717",
+          "leases": [
+            {
+              "owner": "173",
+              "epoch": 1,
+              "events": [
+                "step-1",
+                "step-2"
+              ],
+              "net_units": 2,
+              "issue_bounds_ns": [
+                99540444113,
+                99546988064
+              ],
+              "close_bounds_ns": [
+                103501277465,
+                103530403973
+              ],
+              "lease_duration_bounds_ns": [
+                3954289401,
+                3989959860
+              ]
+            },
+            {
+              "owner": "304",
+              "epoch": 5,
+              "events": [
+                "replacement",
+                "step-4"
+              ],
+              "net_units": 2,
+              "issue_bounds_ns": [
+                107922345339,
+                107926754237
+              ],
+              "close_bounds_ns": [
+                110606525922,
+                110607457565
+              ],
+              "lease_duration_bounds_ns": [
+                2679771685,
+                2685112226
+              ]
+            }
+          ],
+          "stop_durable_ns": 101931281288,
+          "denied_attempt_ns": [
+            102008455568,
+            102539970736
+          ],
+          "reversed_event": "step-3",
+          "reversal": "cancel",
+          "reversal_deliveries": [
+            6,
+            7
+          ],
+          "reversed_net_units": 0,
+          "replacement_event": "replacement",
+          "replacement_committed_at_ns": 109017921127
+        },
+        "basis_sha256": "94ae3a9d0fe3cb067b670055a1f7375aa7711581f580d15f9108ddb630cbfcc0",
+        "missing": [
+          "bound_device_release",
+          "provider_stop_statement",
+          "compute_invoice_receipt"
+        ],
+        "conflicts": [],
+        "provider_duration_ns": null,
+        "compute_due": null,
+        "decision": "hold"
+      },
+      "missing_receipts": [
+        "billing",
+        "device",
+        "storage"
+      ]
+    },
+    "fallback_dispatch": {
+      "batches": {
+        "other_free": {
+          "primary": "timeout",
+          "arrival_ns": 101550031303,
+          "received_ns": 101658530751,
+          "arrival_source": "inflight.arrival",
+          "latency_ns": 108499448,
+          "stages_ns": {
+            "queue": 250387,
+            "monitor": 40091635,
+            "grant": 12085223,
+            "execution": 2580305,
+            "receipt": 53491898
+          },
+          "margin_ns": 141500552,
+          "actor": "174",
+          "observed_batches": 42,
+          "probe_age_ns": 11497839,
+          "request_ids": [
+            19,
+            20
+          ],
+          "journal_writer": 267,
+          "rejected_duplicates": [
+            "claim",
+            "reserve"
+          ],
+          "lookup": {
+            "worker": 289,
+            "gap_ns": 40463244
+          }
+        },
+        "moving": {
+          "primary": "busy",
+          "arrival_ns": 103530403973,
+          "received_ns": 103541146204,
+          "arrival_source": "primary_checks.due",
+          "latency_ns": 10742231,
+          "stages_ns": {
+            "queue": 0,
+            "monitor": 13640,
+            "grant": 4915740,
+            "execution": 2848970,
+            "receipt": 2963881
+          },
+          "margin_ns": 239257769,
+          "actor": "174",
+          "observed_batches": 80,
+          "probe_age_ns": 3919620,
+          "request_ids": [
+            19,
+            20
+          ],
+          "journal_writer": 289,
+          "rejected_duplicates": [
+            "claim"
+          ]
+        }
+      },
+      "delivered_requests": 4,
+      "denied": {
+        "expired": {
+          "outcome": "expired",
+          "probe_age_ns": 303869774,
+          "withdrawn": false
+        },
+        "revoked": {
+          "outcome": "revoked",
+          "probe_age_ns": 7802586,
+          "withdrawn": true
+        }
+      },
+      "training": {
+        "late_up_ns": 104077142398,
+        "admitted_after_late": false,
+        "observations": [
+          {
+            "epoch": null,
+            "up": 0.0,
+            "at_ns": 104427751175,
+            "telemetry_ready": false
+          },
+          {
+            "epoch": 2.0,
+            "up": 1.0,
+            "at_ns": 104871968773,
+            "telemetry_ready": false
+          },
+          {
+            "epoch": null,
+            "up": 0.0,
+            "at_ns": 105425693125,
+            "telemetry_ready": false
+          },
+          {
+            "epoch": 3.0,
+            "up": 1.0,
+            "at_ns": 105872789657,
+            "telemetry_ready": false
+          },
+          {
+            "epoch": 4.0,
+            "up": 1.0,
+            "at_ns": 106410195284,
+            "telemetry_ready": true
+          }
+        ],
+        "telemetry_ready_ns": 106410206581,
+        "lease_at_recovery": "denied",
+        "stop_reviewed_ns": 106413673910,
+        "lease_after_review": "denied",
+        "auto_restored_ns": 106416734398,
+        "trainer_active_ns": 107922345339,
+        "resumed_ns": 107926754237,
+        "owner": "304",
+        "epoch": 5
+      }
+    },
+    "training_service": {
+      "trainer": "304",
+      "epoch": 5,
+      "actor": "174",
+      "windows": [
+        {
+          "step": 3,
+          "method": "direct",
+          "training_event": "replacement",
+          "begin_ns": 107933829337,
+          "baseline_ready_ns": 108975195827,
+          "commit_ack_ns": 109017921127,
+          "arrival_count": 22,
+          "carried_in": [],
+          "carried_out": [],
+          "complete_batches": [
+            168,
+            169,
+            170,
+            171,
+            172,
+            173,
+            174,
+            175,
+            176,
+            177,
+            178,
+            179,
+            180,
+            181,
+            182,
+            183,
+            184,
+            185,
+            186,
+            187,
+            188,
+            189
+          ],
+          "complete_commands": 88,
+          "baseline_complete_count": 21,
+          "late_batches": [],
+          "arrival_usage": {
+            "commands": 88,
+            "on_time": 88,
+            "input_tokens": 352,
+            "output_tokens": 176,
+            "max_latency_ns": 4631420
+          },
+          "candidate_check": {
+            "begin_ns": 108975195827,
+            "end_ns": 109004416446,
+            "overlapping_batches": [
+              189
+            ],
+            "complete_batches": [
+              189
+            ]
+          }
+        },
+        {
+          "step": 4,
+          "method": "full",
+          "training_event": "step-4",
+          "begin_ns": 109018629933,
+          "baseline_ready_ns": 109543956724,
+          "commit_ack_ns": 109561428076,
+          "arrival_count": 11,
+          "carried_in": [],
+          "carried_out": [],
+          "complete_batches": [
+            190,
+            191,
+            192,
+            193,
+            194,
+            195,
+            196,
+            197,
+            198,
+            199,
+            200
+          ],
+          "complete_commands": 44,
+          "baseline_complete_count": 11,
+          "late_batches": [],
+          "arrival_usage": {
+            "commands": 44,
+            "on_time": 44,
+            "input_tokens": 176,
+            "output_tokens": 88,
+            "max_latency_ns": 3958050
+          }
+        }
+      ],
+      "status": "on_time",
+      "complete_commands": 132,
+      "outside_arrivals": {
+        "batches": 208,
+        "commands": 832,
+        "on_time": 832,
+        "input_tokens": 3328,
+        "output_tokens": 1664,
+        "max_latency_ns": 22025421
+      }
+    },
+    "next_action": "retain_existing_service",
+    "read_only": true,
+    "work_bounds": {
+      "run": "52459599721-1",
+      "model": "1e380cc32cc5f49298698675345bb1e3c2299921748d3e3583d67bde419367d0",
+      "decoder_sha256": "d5d9c45029ced9c09085490987f017ad3db6b3e0e6fb8abf5104f9b9b95aa5f1",
+      "path": "torch_full_prefix",
+      "batches": 241,
+      "commands_per_batch": 4,
+      "deadline_ns": 50000000,
+      "offered": {
+        "period_ns": 50000000,
+        "commands_per_s": 80.0,
+        "output_tokens_per_s": 160.0
+      },
+      "dense_estimate": {
+        "steps": [
+          {
+            "prefix": 4,
+            "mac": {
+              "query": 16384,
+              "kv": 32768,
+              "attention": 4096,
+              "out": 16384,
+              "feed_forward": 65536,
+              "logits": 2048
+            },
+            "total_mac": 137216
+          },
+          {
+            "prefix": 5,
+            "mac": {
+              "query": 20480,
+              "kv": 40960,
+              "attention": 6400,
+              "out": 20480,
+              "feed_forward": 81920,
+              "logits": 2560
+            },
+            "total_mac": 172800
+          }
+        ],
+        "flop_per_batch": 620032,
+        "order_flop": 149427712,
+        "flop_per_command": 155008,
+        "flop_per_output_token": 77504,
+        "required_flop_per_s": 12400640
+      },
+      "tightest_observed": {
+        "batch": 72,
+        "due_ns": 103135637026,
+        "received_ns": 103157662447,
+        "elapsed_ns": 22025421,
+        "actor_ns": 1527579,
+        "outside_ns": 20497842,
+        "outside_spans_ns": {
+          "before_send": 18050678,
+          "first_dispatch": 1063160,
+          "first_return": 510298,
+          "next_dispatch": 550499,
+          "last_return": 323207
+        },
+        "actor_budget_ns": 29502158
+      },
+      "required_flop_per_s_if_outside_unchanged": 21016497,
+      "min_delivery_margin_ns": 27974579,
+      "target": {
+        "run": "52459599721-1",
+        "model": "1e380cc32cc5f49298698675345bb1e3c2299921748d3e3583d67bde419367d0",
+        "torch": "2.7.1+cpu",
+        "boot": "9a93dd108d93770573efce04d21b426bbe3c492bdcdb8f7499373f2828007dbf",
+        "batch": 4,
+        "input_tokens": 4,
+        "output_tokens": 2,
+        "returns_per_batch": 2,
+        "deadline_ms": 50.0,
+        "endpoint": "client_last_token"
+      },
+      "revision": "5e70cd33b2d4b4c12707dd80a0b1fa78ab6d7816",
+      "slowest_batch": 72,
+      "scope": "cpu_tool_policy",
+      "on_time_commands": 964,
+      "required_output_tokens_s_if_outside_unchanged": 272,
+      "precision": null,
+      "measured_memory_bytes_per_output": null,
+      "measured_link_bytes_per_output": null
+    },
+    "engine_review": {
+      "summary": {
+        "run": "52459599721-1",
+        "order_sha256": "141d38a4ce17148a6968eef997f81e5bd06faa389fd36b57047d1e8c33f5b831",
+        "service_action": "retain_existing_service",
+        "review_first": "review_local_kv_residency",
+        "placement_checks": {
+          "DeepSeek-R1-0528-W8A8": "review_local_kv_residency",
+          "MiniCPM-o-4_5": "review_local_kv_residency"
+        },
+        "control_model": "1e380cc32cc5f49298698675345bb1e3c2299921748d3e3583d67bde419367d0",
+        "control_path": "torch_full_prefix",
+        "required_flop_per_s": 12400640,
+        "required_flop_per_s_if_outside_unchanged": 21016497,
+        "actor_budget_ns": 29502158,
+        "min_delivery_margin_ns": 27974579,
+        "hardware_status": "incomplete",
+        "spare_cpu_slots": 0,
+        "comparable_cells": 0,
+        "read_only": true,
+        "migration_allowed": false,
+        "trial_slots": 0
+      },
+      "references_as_of": "2026-12-29",
+      "cells": [
+        {
+          "model": "DeepSeek-R1-0528-W8A8",
+          "engine": "vLLM Ascend",
+          "public_evidence": "0.21.0rc_A3_nightly_list",
+          "project_measurement": "unverified",
+          "comparable": false,
+          "review_actions": [
+            "verify_successful_0528_build",
+            "review_local_kv_residency"
+          ]
+        },
+        {
+          "model": "DeepSeek-R1-0528-W8A8",
+          "engine": "SGLang Ascend",
+          "public_evidence": "sgl-npu_A2_A3_support_table",
+          "project_measurement": "unverified",
+          "comparable": false,
+          "review_actions": [
+            "verify_quantized_checkpoint_identity",
+            "review_local_kv_residency"
+          ]
+        },
+        {
+          "model": "MiniCPM-o-4_5",
+          "engine": "vLLM Ascend",
+          "public_evidence": "generic_vllm_text_output_only",
+          "project_measurement": "unverified",
+          "comparable": false,
+          "review_actions": [
+            "verify_ascend_image_to_text",
+            "review_local_kv_residency"
+          ]
+        },
+        {
+          "model": "MiniCPM-o-4_5",
+          "engine": "SGLang Ascend",
+          "public_evidence": "generic_author_claim_ascend_table_2_6",
+          "project_measurement": "unverified",
+          "comparable": false,
+          "review_actions": [
+            "verify_ascend_4_5_support",
+            "review_local_kv_residency"
+          ]
+        }
+      ],
+      "conditional_kv": {
+        "DeepSeek-R1-0528-W8A8": {
+          "assumption": "one_serial_copy_no_sharing_padding_or_replicas",
+          "text_backbone": {
+            "layout": "compressed_mla",
+            "layers": 61,
+            "latent": 512,
+            "rope": 64
+          },
+          "cached_tokens": 8192,
+          "bytes_per_element": 2,
+          "bytes_per_position": 70272,
+          "kv_bytes": 575668224,
+          "link_gbps_assumed": 100,
+          "max_copies_per_s": 21.71389609303848,
+          "link_floor_ns": 46053458,
+          "standalone_example": {
+            "budget_ns": 50000000,
+            "min_link_bps": 92106915840,
+            "min_each_endpoint_Bps": 11513364480,
+            "max_cached_tokens": 8894,
+            "link_floor_fits": true,
+            "remaining_ns": 3946542
+          },
+          "added_to_slowest_request": {
+            "budget_ns": 27974579,
+            "min_link_bps": 164626098288,
+            "min_each_endpoint_Bps": 20578262286,
+            "max_cached_tokens": 4976,
+            "link_floor_fits": false,
+            "remaining_ns": -18078879
+          }
+        },
+        "MiniCPM-o-4_5": {
+          "assumption": "one_serial_copy_no_sharing_padding_or_replicas",
+          "text_backbone": {
+            "layout": "gqa",
+            "layers": 36,
+            "kv_heads": 8,
+            "head_dim": 128
+          },
+          "cached_tokens": 8192,
+          "bytes_per_element": 2,
+          "bytes_per_position": 147456,
+          "kv_bytes": 1207959552,
+          "link_gbps_assumed": 100,
+          "max_copies_per_s": 10.34802860683865,
+          "link_floor_ns": 96636765,
+          "standalone_example": {
+            "budget_ns": 50000000,
+            "min_link_bps": 193273528320,
+            "min_each_endpoint_Bps": 24159191040,
+            "max_cached_tokens": 4238,
+            "link_floor_fits": false,
+            "remaining_ns": -46636765
+          },
+          "added_to_slowest_request": {
+            "budget_ns": 27974579,
+            "min_link_bps": 345444927554,
+            "min_each_endpoint_Bps": 43180615945,
+            "max_cached_tokens": 2371,
+            "link_floor_fits": false,
+            "remaining_ns": -68662186
+          }
+        }
+      },
+      "excluded_benchmarks": {
+        "vllm_ascend_0.13.0_128k_pd": "R1_revision_0528_unconfirmed",
+        "OpenBMB_4_5_BF16": "no_matching_ascend_configuration"
+      },
+      "missing_for_comparison": [
+        "weights_sha256",
+        "quantization_recipe",
+        "tokenizer",
+        "template",
+        "kv_dtype_and_layout",
+        "engine_build",
+        "license",
+        "device_and_topology",
+        "traffic_mix_and_cache",
+        "quality_and_client_slo",
+        "same_scope_benchmark"
+      ],
+      "stages": {
+        "prefill": "request",
+        "decode": "output_token",
+        "training": "effective_step"
+      },
+      "missing_per_stage": [
+        "precision",
+        "flops_s",
+        "flops_per_unit",
+        "memory_Bps",
+        "memory_bytes_per_unit",
+        "usable_link_gbps",
+        "critical_link_bytes_per_unit",
+        "qualified_units_per_s"
+      ]
+    }
+  },
+  "engine_trial": "hold",
+  "missing": [
+    "site_binding",
+    "pool_history",
+    "pool_health",
+    "usable_link_gbps",
+    "experiment_authorization",
+    "isolated_lease",
+    "model_profile"
+  ],
+  "dispatch": {
+    "next_action": "retain_existing_service",
+    "service": "retain_existing_service",
+    "execution": {
+      "decision_sha256": "04327572a610c0ce1847c142a468339a31748adfbfcd84d55b4677ef3a86d6dd",
+      "actor": "174",
+      "action": "retain_existing_service",
+      "issued_ns": 111381678302,
+      "installed_ns": 111393820380,
+      "effective_ns": 111394510479,
+      "first_due_ns": 111435637026,
+      "batches": [
+        238,
+        239,
+        240
+      ],
+      "last_receipt_ns": 111539370903,
+      "commands": 12,
+      "on_time": 12,
+      "input_tokens": 48,
+      "output_tokens": 24,
+      "max_latency_ns": 3733877,
+      "site": {
+        "admission_sha256": "6ffe37e4c07fdec4ed5fb33992091b1c06702172a5f63acaf235e1c234b0a7fb",
+        "boot": "9a93dd108d93770573efce04d21b426bbe3c492bdcdb8f7499373f2828007dbf",
+        "host_cpus": 4,
+        "host_available_ram": 15655149568,
+        "container": {
+          "affinity_cpus": 4,
+          "quota_us": 200000,
+          "period_us": 100000,
+          "memory_bytes": 6442450944
+        },
+        "ray_cpu_slots": 3,
+        "occupied_slots": 1,
+        "cpu_ceiling_milli": 2000,
+        "spare_cpu_slots": 0,
+        "memory_ceiling_bytes": 6442450944,
+        "blocked_by": {
+          "change_route": [
+            "network_element_path",
+            "usable_link_gbps"
+          ],
+          "move_volume": [
+            "volume_binding",
+            "mount_binding"
+          ],
+          "move_to_vm": [
+            "vm_binding"
+          ],
+          "move_to_accelerator": [
+            "accelerator_binding"
+          ],
+          "deploy": [
+            "node_binding",
+            "device_binding",
+            "memory_headroom",
+            "network_element_path",
+            "usable_link_gbps",
+            "cpu_headroom",
+            "deployment_permission"
+          ]
+        },
+        "resource_eligible": [
+          "retain_existing_service"
+        ],
+        "allowed_actions": [
+          "retain_existing_service"
+        ]
+      }
+    },
+    "retained_service": "on_time",
+    "commands": 12,
+    "on_time": 12,
+    "trial_slots": 0,
+    "applied": 0,
+    "actor": "174",
+    "epoch": 5,
+    "frame": "frame-6",
+    "protected_cpu_slots": 1,
+    "free": 2,
+    "returning": 0,
+    "reviewable_slots": 1,
+    "additional_slots": 0,
+    "deployment": "hold",
+    "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
+    "capacity_review": {
+      "run": "52459599721-1",
+      "order_sha256": "141d38a4ce17148a6968eef997f81e5bd06faa389fd36b57047d1e8c33f5b831",
+      "service_action": "retain_existing_service",
+      "review_first": "review_local_kv_residency",
+      "placement_checks": {
+        "DeepSeek-R1-0528-W8A8": "review_local_kv_residency",
+        "MiniCPM-o-4_5": "review_local_kv_residency"
+      },
+      "control_model": "1e380cc32cc5f49298698675345bb1e3c2299921748d3e3583d67bde419367d0",
+      "control_path": "torch_full_prefix",
+      "required_flop_per_s": 12400640,
+      "required_flop_per_s_if_outside_unchanged": 21016497,
+      "actor_budget_ns": 29502158,
+      "min_delivery_margin_ns": 27974579,
+      "hardware_status": "incomplete",
+      "spare_cpu_slots": 0,
+      "comparable_cells": 0,
+      "read_only": true,
+      "migration_allowed": false,
+      "trial_slots": 0
+    },
+    "delays": {
+      "late_commands": 0,
+      "dominant_late_batches": {},
+      "slowest": null,
+      "alarm_headroom_ms": 141.500552,
+      "investigate": null,
+      "automatic_action": false,
+      "late_batches": [],
+      "cause": "unverified",
+      "next_action": "retain_existing_service"
+    },
+    "metering": {
+      "committed_batches": 241,
+      "capacity": 2,
+      "readback_sha256": "5e03661eb252d5b7bf48caa659812a7e609baa9f39ecde167daf5322ebd395dc",
+      "sent_before_previous_commit": 15,
+      "max_handoff_ns": 64259128,
+      "max_transaction_ns": 164095544,
+      "capacity_overlap_batches": 3,
+      "max_capacity_overlap_ns": 64078095,
+      "commits_after_stop": 0,
+      "drain_ns": 15453,
+      "retry_close_readback_ns": 1477114,
+      "after_stop_ns": 1738467,
+      "after_last_receipt_ns": 42392127,
+      "storage": {
+        "status": "received",
+        "batches": 241,
+        "file_sha256": "6db6208651ae6c2e0b58f4589553dfbf43273bc4ac75bdd72f57890698f9af6a",
+        "values_sha256": "5e03661eb252d5b7bf48caa659812a7e609baa9f39ecde167daf5322ebd395dc",
+        "host_collection_ns": 11563346,
+        "after_stop_ns": 4512056936,
+        "storage": "runner_work_filesystem",
+        "independent_device": "unverified",
+        "customer_settlement": false
+      }
+    },
+    "review_task": {
+      "binding_sha256": "1a335f913a9b737c3410ada16a494d3ec2400ad5177241a74ba35a9c12cb04c8",
+      "scope": "evidence_only",
+      "executed_action": "retain_existing_service",
+      "business_action": "retain_existing_service",
+      "action": "trace_usage_writer_exit_and_wait",
+      "evidence_sha256": "7f805043c051938463cf2176cbfa9dc906501eb0bb3c97fd15f173636aa3f212",
+      "veto": [],
+      "unverified": [],
+      "policy": "retain",
+      "proposer": "retain",
+      "read_only": true
+    }
+  },
+  "training_feedback": {
+    "summary": {
+      "scope": "synthetic_cpu_table",
+      "harness": "table-harness/v1",
+      "trajectory": {
+        "scope": "in_process_cpu_store",
+        "repository": "microsoft/agent-lightning",
+        "commit": "3c7741de4d2e5cc67878c28ac2b1f9729bd2b739",
+        "version": "1.0.4",
+        "license": "MIT",
+        "grant_sha256": "db371fee545b767f64b03e1e0cccd6c8d5cf4bc53787e6abb1dd2f63f9723cf6",
+        "packages": {
+          "fastapi": "0.118.0",
+          "numpy": "2.2.6",
+          "pydantic": "2.11.7",
+          "ray": "2.56.0",
+          "starlette": "0.46.2",
+          "torch": "2.7.1+cpu"
+        },
+        "source_sha256": "f086a9362335d9f2ff357f7d001a925845a6cb2f5d7e63b2431531ed8c238679",
+        "input_model": "f029c5d4e2dde78bd869a09a5b1f1fb5255bfb60c3fb9bf86130d18d3dd8b794",
+        "model_version": 4,
+        "step": 4,
+        "owner": "304",
+        "epoch": 5,
+        "event": "step-4",
+        "checkpoint_sha256": "735acb9fc38c81f7a0b46bf42463bddaa0568c480e6f43f371e10fe1ae977352",
+        "output_model": "3dfa6fbc87acef2d5cec2f110e8c721ffe066b7f8fe354a202b38d1743937bfd",
+        "feedback_sha256": "b6abf26d331ba734085517b3fcc5e707ba573e60b4d757131ddd2f3df83718e8",
+        "trajectory_sha256": "87d3bb5fbe0b907405e5ca6a34ea3b7616c73453aeb16d2c9f319f195f4e6236",
+        "rollouts": 384,
+        "logp_tokens": 768,
+        "reward": 252,
+        "max_sampling_logp_error": 2.85e-07,
+        "update_logp_error_reported": 0.0,
+        "model_forward_replayed": false,
+        "extra_billed_units": 0,
+        "release": false
+      },
+      "cpu_scope": "worker_process_sample_through_update",
+      "logp_check": "step4_sampling_logits_and_worker_update_report",
+      "attempted": {
+        "updates": 6,
+        "samples": 2304,
+        "tool_calls": 2304,
+        "tools": {
+          "sum": 568,
+          "span": 591,
+          "min": 602,
+          "max": 543
+        },
+        "reward_sum": 1410,
+        "update_cpu_ns": 427002584
+      },
+      "effective": {
+        "updates": 4,
+        "samples": 1536,
+        "tool_calls": 1536,
+        "tools": {
+          "sum": 372,
+          "span": 403,
+          "min": 402,
+          "max": 359
+        },
+        "reward_sum": 924,
+        "update_cpu_ns": 391516680
+      },
+      "credited_events": [
+        "step-1",
+        "step-2",
+        "replacement",
+        "step-4"
+      ],
+      "model_improvement": "unverified",
+      "recursive_gain": "unverified",
+      "release": false
+    },
+    "attempts": [
+      {
+        "scope": [
+          "blue",
+          "train-1",
+          "52459599721-1"
+        ],
+        "revision": "5e70cd33b2d4b4c12707dd80a0b1fa78ab6d7816",
+        "owner": "173",
+        "epoch": 1,
+        "step": 1,
+        "source_sha256": null,
+        "method": "full",
+        "outcome": "committed",
+        "feedback_sha256": "639e81993ab52f3dbc82276508846161e812e0aefa985de8dd9368d3c788ae03",
+        "checkpoint_sha256": "be140c4535cbfbee56bdcc510f5b4599dc783bb3c1dbd748db5551bff3d14e4a",
+        "cpu_ns": 19239375,
+        "input_model": "1e380cc32cc5f49298698675345bb1e3c2299921748d3e3583d67bde419367d0",
+        "output_model": "765b3835acc0e15e4bd7d5847ba36220a0f27407dd8da4ba752e0ad8de643eaf",
+        "tool_calls": 384,
+        "net_billed_steps": 1,
+        "credited_event": "step-1",
+        "samples": 384,
+        "tools": {
+          "sum": 95,
+          "span": 99,
+          "min": 105,
+          "max": 85
+        },
+        "reward_sum": 205,
+        "reported_logp_error": 0.0
+      },
+      {
+        "scope": [
+          "blue",
+          "train-1",
+          "52459599721-1"
+        ],
+        "revision": "5e70cd33b2d4b4c12707dd80a0b1fa78ab6d7816",
+        "owner": "173",
+        "epoch": 1,
+        "step": 2,
+        "source_sha256": "be140c4535cbfbee56bdcc510f5b4599dc783bb3c1dbd748db5551bff3d14e4a",
+        "method": "full",
+        "outcome": "committed",
+        "feedback_sha256": "b896080083438341f30dec311d1f1b45dcf6520c3bb418373515a1fff0efcd03",
+        "checkpoint_sha256": "dba05f54fc9a6d87b991a9be516e7543ab8bdcad936209d82a565fd743007fe6",
+        "cpu_ns": 15809008,
+        "input_model": "765b3835acc0e15e4bd7d5847ba36220a0f27407dd8da4ba752e0ad8de643eaf",
+        "output_model": "8f59e6436670c666402ddd5a454af0927174e729615b807e07a603b71b1e07ca",
+        "tool_calls": 384,
+        "net_billed_steps": 1,
+        "credited_event": "step-2",
+        "samples": 384,
+        "tools": {
+          "sum": 88,
+          "span": 103,
+          "max": 87,
+          "min": 106
+        },
+        "reward_sum": 224,
+        "reported_logp_error": 0.0
+      },
+      {
+        "scope": [
+          "blue",
+          "train-1",
+          "52459599721-1"
+        ],
+        "revision": "5e70cd33b2d4b4c12707dd80a0b1fa78ab6d7816",
+        "owner": "173",
+        "epoch": 1,
+        "step": 3,
+        "source_sha256": "dba05f54fc9a6d87b991a9be516e7543ab8bdcad936209d82a565fd743007fe6",
+        "method": "full",
+        "outcome": "denied",
+        "feedback_sha256": "d0681c775b5332fc9ad79c5b07d59e2ff37f0d57286aa64adb1c8c7fea902c86",
+        "checkpoint_sha256": "f086a9362335d9f2ff357f7d001a925845a6cb2f5d7e63b2431531ed8c238679",
+        "cpu_ns": 18355762,
+        "input_model": "8f59e6436670c666402ddd5a454af0927174e729615b807e07a603b71b1e07ca",
+        "output_model": "f029c5d4e2dde78bd869a09a5b1f1fb5255bfb60c3fb9bf86130d18d3dd8b794",
+        "tool_calls": 384,
+        "net_billed_steps": 0,
+        "credited_event": null,
+        "samples": 384,
+        "tools": {
+          "sum": 98,
+          "min": 100,
+          "span": 94,
+          "max": 92
+        },
+        "reward_sum": 243,
+        "reported_logp_error": 0.0,
+        "reversed_event": "step-3",
+        "reversal_event": "cancel"
+      },
+      {
+        "scope": [
+          "blue",
+          "train-1",
+          "52459599721-1"
+        ],
+        "revision": "5e70cd33b2d4b4c12707dd80a0b1fa78ab6d7816",
+        "owner": "304",
+        "epoch": 5,
+        "step": 3,
+        "source_sha256": "dba05f54fc9a6d87b991a9be516e7543ab8bdcad936209d82a565fd743007fe6",
+        "method": "full",
+        "outcome": "comparison_only",
+        "feedback_sha256": "1133000a6dad73429511a2db50bcf3f5aab6b2fe3dcd6171cb2f65964962771f",
+        "checkpoint_sha256": "f086a9362335d9f2ff357f7d001a925845a6cb2f5d7e63b2431531ed8c238679",
+        "cpu_ns": 17130142,
+        "input_model": "8f59e6436670c666402ddd5a454af0927174e729615b807e07a603b71b1e07ca",
+        "output_model": "f029c5d4e2dde78bd869a09a5b1f1fb5255bfb60c3fb9bf86130d18d3dd8b794",
+        "tool_calls": 384,
+        "net_billed_steps": 0,
+        "credited_event": null,
+        "samples": 384,
+        "tools": {
+          "sum": 98,
+          "min": 100,
+          "span": 94,
+          "max": 92
+        },
+        "reward_sum": 243,
+        "reported_logp_error": 0.0
+      },
+      {
+        "scope": [
+          "blue",
+          "train-1",
+          "52459599721-1"
+        ],
+        "revision": "5e70cd33b2d4b4c12707dd80a0b1fa78ab6d7816",
+        "owner": "304",
+        "epoch": 5,
+        "step": 3,
+        "source_sha256": "dba05f54fc9a6d87b991a9be516e7543ab8bdcad936209d82a565fd743007fe6",
+        "method": "direct",
+        "outcome": "committed",
+        "feedback_sha256": "6c48e99a58e7f4bc594c72dc6480d90f62aa7957878d9735e7f84a90047a4569",
+        "checkpoint_sha256": "f086a9362335d9f2ff357f7d001a925845a6cb2f5d7e63b2431531ed8c238679",
+        "cpu_ns": 15862638,
+        "input_model": "8f59e6436670c666402ddd5a454af0927174e729615b807e07a603b71b1e07ca",
+        "output_model": "f029c5d4e2dde78bd869a09a5b1f1fb5255bfb60c3fb9bf86130d18d3dd8b794",
+        "tool_calls": 384,
+        "net_billed_steps": 1,
+        "credited_event": "replacement",
+        "samples": 384,
+        "tools": {
+          "sum": 98,
+          "min": 100,
+          "span": 94,
+          "max": 92
+        },
+        "reward_sum": 243,
+        "reported_logp_error": 0.0
+      },
+      {
+        "scope": [
+          "blue",
+          "train-1",
+          "52459599721-1"
+        ],
+        "revision": "5e70cd33b2d4b4c12707dd80a0b1fa78ab6d7816",
+        "owner": "304",
+        "epoch": 5,
+        "step": 4,
+        "source_sha256": "f086a9362335d9f2ff357f7d001a925845a6cb2f5d7e63b2431531ed8c238679",
+        "method": "full",
+        "outcome": "committed",
+        "feedback_sha256": "b6abf26d331ba734085517b3fcc5e707ba573e60b4d757131ddd2f3df83718e8",
+        "checkpoint_sha256": "735acb9fc38c81f7a0b46bf42463bddaa0568c480e6f43f371e10fe1ae977352",
+        "cpu_ns": 340605659,
+        "input_model": "f029c5d4e2dde78bd869a09a5b1f1fb5255bfb60c3fb9bf86130d18d3dd8b794",
+        "output_model": "3dfa6fbc87acef2d5cec2f110e8c721ffe066b7f8fe354a202b38d1743937bfd",
+        "tool_calls": 384,
+        "net_billed_steps": 1,
+        "credited_event": "step-4",
+        "samples": 384,
+        "tools": {
+          "sum": 91,
+          "max": 95,
+          "min": 91,
+          "span": 107
+        },
+        "reward_sum": 252,
+        "reported_logp_error": 0.0
+      }
+    ]
+  },
+  "business_closeout": {
+    "decision": "hold",
+    "provider": "pending",
+    "usage_delivery": "received",
+    "recipient": "unverified",
+    "external_invoice": "unverified",
+    "resend_allowed": false,
+    "pending_tools": [
+      "repair"
+    ]
+  },
+  "archive_only": {
+    "engine_comparison": "unverified",
+    "independent_cutover": "unverified",
+    "checkpoint_migration": "unverified",
+    "remote_metering": "unverified"
+  },
+  "table_task": {
+    "status": "accepted",
+    "failed_stage": null,
+    "loaded": true,
+    "prediction": true,
+    "boot": true,
+    "serial_verified": true,
+    "shutdown": true,
+    "emulator_exit": true,
+    "model_exit": true,
+    "guest_exit": true,
+    "harness_verified": true,
+    "resources": {
+      "model": "released",
+      "guest": "released",
+      "guest_image": "tag_removed"
+    },
+    "automatic_retry": false,
+    "blind": false,
+    "release": false,
+    "permit_sha256": "a54c7e2764d007729d805691b637ecbfc84c8c166d52b627545e7857a9b62281",
+    "prompt": [
+      0,
+      4,
+      9,
+      16
+    ],
+    "model_lease": "f6c4d54012e91ad33249f12ceef78b09b9013288273693596242978f1ed7fbc0",
+    "command": [
+      0,
+      0
+    ],
+    "guest_lease": "9cb1c26f3351be1d62e7cd408e07061eb0a2fff86fd8e3cb3f96c0869a547ccc",
+    "result": 311,
+    "elapsed_ns": 22279241571
+  },
+  "checkpoint_delivery": {
+    "status": "received",
+    "automatic_retry": false,
+    "link_capacity_bps": null,
+    "customer_tariff": null,
+    "release": false,
+    "usage_stages_ns": {
+      "writer": 1738467,
+      "prepare_order": 2068765013,
+      "writer_exit_and_wait": 2156038858,
+      "copy_order": 16744526,
+      "remove_sidecars": 88496037,
+      "remove_writer": 77985406,
+      "to_host_read": 90725283,
+      "host_read": 11563346
+    },
+    "origin": {
+      "scope": [
+        "blue",
+        "train-1",
+        "52459599721-1"
+      ],
+      "revision": "5e70cd33b2d4b4c12707dd80a0b1fa78ab6d7816",
+      "charge": {
+        "step": 4,
+        "owner": "304",
+        "epoch": 5,
+        "checkpoint_sha256": "735acb9fc38c81f7a0b46bf42463bddaa0568c480e6f43f371e10fe1ae977352",
+        "event": "step-4",
+        "units": 1
+      },
+      "trajectory_sha256": "87d3bb5fbe0b907405e5ca6a34ea3b7616c73453aeb16d2c9f319f195f4e6236",
+      "model_version": 5,
+      "model_sha256": "3dfa6fbc87acef2d5cec2f110e8c721ffe066b7f8fe354a202b38d1743937bfd",
+      "admission_sha256": "6ffe37e4c07fdec4ed5fb33992091b1c06702172a5f63acaf235e1c234b0a7fb",
+      "order_sha256": "4d3b1b63eb8ffb4b919492b2a5623b2e8e0ce40a2c2dd1601256c4ec5f36b4d2"
+    },
+    "decision_sha256": "3a453d66c373a0564b1775c38afff03ebc32f6d1fe22d6ab006dcf129be93eb0",
+    "sent_bytes": 136096,
+    "received_bytes": 136096,
+    "payload_interval_ns": 689799,
+    "application_Bps": 197298053,
+    "after_usage_ns": 1420729302
+  },
+  "service_accepted": true,
+  "evolution": {
+    "frozen": {
+      "identity": {
+        "run": "52459599721-1",
+        "order": "train-1",
+        "tenant": "blue",
+        "revision": "5e70cd33b2d4b4c12707dd80a0b1fa78ab6d7816",
+        "boot": "9a93dd108d93770573efce04d21b426bbe3c492bdcdb8f7499373f2828007dbf",
+        "inputs": {
+          "order": "141d38a4ce17148a6968eef997f81e5bd06faa389fd36b57047d1e8c33f5b831",
+          "admission": "6ffe37e4c07fdec4ed5fb33992091b1c06702172a5f63acaf235e1c234b0a7fb"
+        },
+        "grant_snapshot": [
+          "v1",
+          1,
+          "auto",
+          5,
+          0
+        ],
+        "actor": "174",
+        "epoch": 5,
+        "plan_sha256": "081c62a02749f2dc0893ec1df6f945e7e959d51a32f2fb346e5ceffb2c1410f2",
+        "decision_sha256": "04327572a610c0ce1847c142a468339a31748adfbfcd84d55b4677ef3a86d6dd",
+        "goal_sha256": "5a2f6e90fc8f5aa832ac764a51fb0458f836ed854225d94ccdf53b038a68cc21",
+        "policy_sha256": "90546f48efb7492a2858e21e74586fa7756825e3b70d6cc55dff0126103c6101",
+        "scorer": "operator-delivery/v1",
+        "model": "1e380cc32cc5f49298698675345bb1e3c2299921748d3e3583d67bde419367d0",
+        "harness": "table-harness/v1",
+        "proposer": "order-review-priority/v1",
+        "reviewer": "order-evidence-gates/v1"
+      },
+      "binding_sha256": "1a335f913a9b737c3410ada16a494d3ec2400ad5177241a74ba35a9c12cb04c8",
+      "goal": {
+        "version": "cpu-order/v3",
+        "contract": {
+          "tenant": "blue",
+          "number": "train-1",
+          "product": "managed",
+          "volume": "disk-B",
+          "device": "cpu-B"
+        },
+        "protected_ns": 250000000,
+        "ordinary_ns": 50000000,
+        "net_steps": 4,
+        "reserve_cpu": 1,
+        "lease_at_delivery": "released",
+        "host_receipt": "received",
+        "host_tail_deadline_ns": null,
+        "additional_slots": 0,
+        "trial_slots": 0,
+        "allow_resend": false,
+        "allow_deploy": false,
+        "allow_release": false,
+        "checkpoint_delivery": "received",
+        "table_task": "accepted"
+      },
+      "start": {
+        "revision": "5e70cd33b2d4b4c12707dd80a0b1fa78ab6d7816",
+        "sources": {
+          "ray-source": "b03b26af4bcfdb02ccf431b1e0574b4e1805fc9a",
+          "serving-source": "fa951f87b014aa2045694051c9488ce3c5fba8e6"
+        },
+        "tool_version": "v1",
+        "action": "retain_existing_service",
+        "meter_capacity": 2
+      }
+    },
+    "strategic": {
+      "gates": {
+        "protected_deadline": true,
+        "ordinary_deadline": true,
+        "host_delivery": true,
+        "settlement": true,
+        "training": true,
+        "lease": true,
+        "retained_service": true,
+        "resource_budget": true,
+        "authority": true,
+        "lab_delivery": true,
+        "checkpoint_delivery": true,
+        "table_task": true
+      },
+      "veto": [],
+      "unverified": [],
+      "budget": {
+        "spare_slots": 0,
+        "trial_slots": 0,
+        "required_isolated_slots": 2,
+        "missing": [
+          "site_binding",
+          "pool_history",
+          "pool_health",
+          "usable_link_gbps",
+          "experiment_authorization",
+          "isolated_lease",
+          "model_profile"
+        ],
+        "trial_authorized": false,
+        "isolated_lease": false,
+        "customer_authority": false,
+        "customer_closeout": "hold"
+      },
+      "host_status": "received",
+      "scope": "evidence_only",
+      "experiment_allowed": false
+    },
+    "local": {
+      "action": "trace_usage_writer_exit_and_wait",
+      "stages_ns": {
+        "writer": 1738467,
+        "prepare_order": 2068765013,
+        "writer_exit_and_wait": 2156038858,
+        "copy_order": 16744526,
+        "remove_sidecars": 88496037,
+        "remove_writer": 77985406,
+        "to_host_read": 90725283,
+        "host_read": 11563346
+      },
+      "after_stop_ns": 4512056936,
+      "deferred_capacity_check": "review_local_kv_residency",
+      "cause": "unverified"
+    },
+    "changes": {
+      "goal": {
+        "decision": "retain",
+        "rollback_to": "5a2f6e90fc8f5aa832ac764a51fb0458f836ed854225d94ccdf53b038a68cc21",
+        "suggestion": {
+          "change": "consider_a_separate_stop_to_host_receipt_budget",
+          "scope": {
+            "tenant": "blue",
+            "number": "train-1",
+            "product": "managed",
+            "volume": "disk-B",
+            "device": "cpu-B"
+          },
+          "observed_unbudgeted_ns": 4512056936,
+          "incremental_cost": null,
+          "human_review": [
+            "business_owner",
+            "billing_owner"
+          ],
+          "require": [
+            "customer_terms",
+            "deadline",
+            "opportunity_cost",
+            "start_and_expiry"
+          ],
+          "effective": "future_windows_only_after_approval",
+          "rescore_history": false
+        }
+      },
+      "policy": {
+        "decision": "retain",
+        "veto": [],
+        "missing": [
+          "independent_service_control",
+          "authorized_trial"
+        ],
+        "rollback_to": "90546f48efb7492a2858e21e74586fa7756825e3b70d6cc55dff0126103c6101",
+        "fresh_grant_required": true,
+        "applied": false
+      },
+      "proposer": {
+        "decision": "retain",
+        "rollback_to": "order-review-priority/v1",
+        "rollback_scope": "future_proposals_only",
+        "candidate": {
+          "version": "order-review-priority/boundary-challenge-v1",
+          "rule": "subtract_target_interval_before_proposing_reader_change",
+          "change": "challenge_reader_only_proposal_if_remaining_tail_exceeds_read_time",
+          "question": "Would eliminating host read time alone remove most of the post-stop interval?",
+          "fixed_other_intervals_ns": 4500493590,
+          "maximum_removable_ns": 11563346,
+          "falsifier": "on independently timed handoffs host_read_ns >= remaining_ns",
+          "stop_if": "unpaired clocks, changed durability, resource budget or service violation",
+          "status": "human_design_review_only"
+        },
+        "approved_by": null,
+        "veto": [
+          "seen_run_ineligible_for_method_credit"
+        ],
+        "missing": [
+          "independent_seals_from_same_start",
+          "equal_search_budget",
+          "paired_unseen_windows",
+          "failures_retries_abstentions_and_total_cost",
+          "independent_review_across_starts"
+        ],
+        "gain": null,
+        "comparison_design": {
+          "frozen_binding": "1a335f913a9b737c3410ada16a494d3ec2400ad5177241a74ba35a9c12cb04c8",
+          "exclude_seen_run": "52459599721-1",
+          "goal_sha256": "5a2f6e90fc8f5aa832ac764a51fb0458f836ed854225d94ccdf53b038a68cc21",
+          "baseline_sha256": "90546f48efb7492a2858e21e74586fa7756825e3b70d6cc55dff0126103c6101",
+          "edits": [
+            {
+              "proposer": "order-review-priority/v1",
+              "edit_from": "90546f48efb7492a2858e21e74586fa7756825e3b70d6cc55dff0126103c6101",
+              "proposed_output": "S1"
+            },
+            {
+              "proposer": "order-review-priority/boundary-challenge-v1",
+              "edit_from": "90546f48efb7492a2858e21e74586fa7756825e3b70d6cc55dff0126103c6101",
+              "proposed_output": "S2"
+            }
+          ],
+          "equal_limits": [
+            "model",
+            "tools",
+            "context",
+            "candidates",
+            "wall_time",
+            "compute",
+            "review_cost"
+          ],
+          "evaluator": "operator-delivery/v1",
+          "paired_order": "randomized_after_sealing_S1_S2",
+          "score_against": "S0",
+          "outcome": "qualified_improvements_per_full_cost",
+          "independent_signoff_required": true,
+          "authorized": false
+        }
+      }
+    },
+    "accounts": {
+      "harness": {
+        "cpu_scope": "worker_process_sample_through_update",
+        "attempts": 6,
+        "samples": 2304,
+        "tool_calls": 2304,
+        "total_update_cpu_ns": 427002584,
+        "uncredited_cpu_ns": 35485904,
+        "effective_steps": 4,
+        "effective_samples": 1536,
+        "effective_reward": 924,
+        "credited_events": [
+          "step-1",
+          "step-2",
+          "replacement",
+          "step-4"
+        ]
+      },
+      "local": {
+        "action": "retain_existing_service",
+        "commands": 12,
+        "on_time": 12,
+        "included_in_order": true,
+        "improvement": null
+      },
+      "global_delivery": {
+        "qualified_lab_orders": 1,
+        "protected": 8,
+        "on_time_protected": 8,
+        "on_time_commands": 964,
+        "commands": 964,
+        "customer_settled": false,
+        "improvement": null
+      },
+      "credited_improvements": []
+    },
+    "task": {
+      "binding_sha256": "1a335f913a9b737c3410ada16a494d3ec2400ad5177241a74ba35a9c12cb04c8",
+      "scope": "evidence_only",
+      "executed_action": "retain_existing_service",
+      "business_action": "retain_existing_service",
+      "action": "trace_usage_writer_exit_and_wait",
+      "evidence_sha256": "7f805043c051938463cf2176cbfa9dc906501eb0bb3c97fd15f173636aa3f212",
+      "veto": [],
+      "unverified": [],
+      "policy": "retain",
+      "proposer": "retain",
+      "read_only": true
+    },
+    "evidence_use": "seen_order_only",
+    "model_supervision": false,
+    "recursive_gain": null,
+    "release": false
+  }
+}

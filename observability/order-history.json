@@ -213,6 +213,74 @@
         ]
       },
       "options": {"reduceOptions":{"values":false,"calcs":["last"],"fields":""},"colorMode":"none","graphMode":"none","textMode":"value_and_name","justifyMode":"center"}
+    },
+    {
+      "id": 13, "title": "Agent Lightning · 末步轨迹", "type": "stat",
+      "description": "轨迹管理在本地 CPU 进程完成。末步奖励已含在有效总额内，额外计费只计新增训练单位。",
+      "gridPos": {"x":0,"y":27,"w":12,"h":5},
+      "datasource": {"type":"prometheus","uid":"ops-prom"},
+      "targets": [{"refId":"A","expr":"((ascend_ops_order_history_trajectory or on(job,instance) label_replace(ascend_ops_order_history_verified_series * 0 - 2, \"kind\", \"coverage\", \"job\", \".*\")) and on(job,instance) (up == 1) and on(job,instance) (node_textfile_scrape_error == 0) and on(job,instance) (count by(job,instance) ({__name__=~\"ascend_ops_order_history_.+\"}) == on(job,instance) ascend_ops_order_history_verified_series) and on() (count(ascend_ops_order_history_verified_series) == 1)) or on() vector(-1)","instant":true,"range":false,"legendFormat":"{{kind}}"}],
+      "fieldConfig": {
+        "defaults": {"color":{"mode":"fixed","fixedColor":"blue"},"unit":"none","decimals":0,"noValue":"未知","mappings":[{"type":"value","options":{"-2":{"text":"未采集"},"-1":{"text":"未知"}}}]},
+        "overrides": [
+          {"matcher":{"id":"byName","options":"rollouts"},"properties":[{"id":"displayName","value":"实际消费轨迹"}]},
+          {"matcher":{"id":"byName","options":"events"},"properties":[{"id":"displayName","value":"返回事件"}]},
+          {"matcher":{"id":"byName","options":"logp_tokens"},"properties":[{"id":"displayName","value":"核对 token 数"}]},
+          {"matcher":{"id":"byName","options":"reward"},"properties":[{"id":"displayName","value":"其中末步奖励"}]},
+          {"matcher":{"id":"byName","options":"extra_billed_units"},"properties":[{"id":"displayName","value":"额外计费单位"}]},
+          {"matcher":{"id":"byName","options":"coverage"},"properties":[{"id":"displayName","value":"轨迹证据"}]}
+        ]
+      },
+      "options": {"reduceOptions":{"values":false,"calcs":["last"],"fields":""},"colorMode":"none","graphMode":"none","textMode":"value_and_name","justifyMode":"center"}
+    },
+    {
+      "id": 14, "title": "接替者 · 从来源到加载", "type": "stat",
+      "description": "同一接替者从已提交的来源步恢复。按计费事件、检查点摘要及模型指纹核对收件端只读加载。",
+      "gridPos": {"x":12,"y":27,"w":12,"h":5},
+      "datasource": {"type":"prometheus","uid":"ops-prom"},
+      "targets": [{"refId":"A","expr":"((ascend_ops_order_history_trajectory_link or on(job,instance) label_replace(ascend_ops_order_history_verified_series * 0 - 2, \"kind\", \"coverage\", \"job\", \".*\")) and on(job,instance) (up == 1) and on(job,instance) (node_textfile_scrape_error == 0) and on(job,instance) (count by(job,instance) ({__name__=~\"ascend_ops_order_history_.+\"}) == on(job,instance) ascend_ops_order_history_verified_series) and on() (count(ascend_ops_order_history_verified_series) == 1)) or on() vector(-1)","instant":true,"range":false,"legendFormat":"{{kind}}"}],
+      "fieldConfig": {
+        "defaults": {"color":{"mode":"fixed","fixedColor":"blue"},"unit":"none","decimals":0,"noValue":"未知","mappings":[{"type":"value","options":{"-2":{"text":"未采集"},"-1":{"text":"未知"}}}]},
+        "overrides": [
+          {"matcher":{"id":"byName","options":"source_step"},"properties":[{"id":"displayName","value":"来源步"}]},
+          {"matcher":{"id":"byName","options":"input_version"},"properties":[{"id":"displayName","value":"输入模型版本"}]},
+          {"matcher":{"id":"byName","options":"charged_step"},"properties":[{"id":"displayName","value":"计费步"}]},
+          {"matcher":{"id":"byName","options":"loaded_version"},"properties":[{"id":"displayName","value":"收件加载版本"}]},
+          {"matcher":{"id":"byName","options":"coverage"},"properties":[{"id":"displayName","value":"轨迹证据"}]}
+        ]
+      },
+      "options": {"reduceOptions":{"values":false,"calcs":["last"],"fields":""},"colorMode":"none","graphMode":"none","textMode":"value_and_name","justifyMode":"center"}
+    },
+    {
+      "id": 15, "title": "行为对数概率 · 最大绝对误差", "type": "stat",
+      "description": "第一项依据记录的采样 logits 独立复算，第二项由 Ray-Ascend 更新时报告。审核没有重新执行模型前向。",
+      "gridPos": {"x":0,"y":32,"w":12,"h":5},
+      "datasource": {"type":"prometheus","uid":"ops-prom"},
+      "targets": [{"refId":"A","expr":"((ascend_ops_order_history_trajectory_logp_error or on(job,instance) label_replace(ascend_ops_order_history_verified_series * 0 - 2, \"kind\", \"coverage\", \"job\", \".*\")) and on(job,instance) (up == 1) and on(job,instance) (node_textfile_scrape_error == 0) and on(job,instance) (count by(job,instance) ({__name__=~\"ascend_ops_order_history_.+\"}) == on(job,instance) ascend_ops_order_history_verified_series) and on() (count(ascend_ops_order_history_verified_series) == 1)) or on() vector(-1)","instant":true,"range":false,"legendFormat":"{{kind}}"}],
+      "fieldConfig": {
+        "defaults": {"color":{"mode":"fixed","fixedColor":"blue"},"unit":"none","decimals":9,"noValue":"未知","mappings":[{"type":"value","options":{"-2":{"text":"未采集"},"-1":{"text":"未知"}}}]},
+        "overrides": [
+          {"matcher":{"id":"byName","options":"sampling"},"properties":[{"id":"displayName","value":"采样记录复算"}]},
+          {"matcher":{"id":"byName","options":"update"},"properties":[{"id":"displayName","value":"更新时执行者报告"}]},
+          {"matcher":{"id":"byName","options":"coverage"},"properties":[{"id":"displayName","value":"轨迹证据"}]}
+        ]
+      },
+      "options": {"reduceOptions":{"values":false,"calcs":["last"],"fields":""},"colorMode":"none","graphMode":"none","textMode":"value_and_name","justifyMode":"center"}
+    },
+    {
+      "id": 16, "title": "进程内轨迹交换（秒）", "type": "stat",
+      "description": "按末步执行者的单调时钟，从入队开始计至取回。包含在该次训练尝试中，不能推断加速或链路带宽。",
+      "gridPos": {"x":12,"y":32,"w":12,"h":5},
+      "datasource": {"type":"prometheus","uid":"ops-prom"},
+      "targets": [{"refId":"A","expr":"((ascend_ops_order_history_trajectory_seconds or on(job,instance) label_replace(ascend_ops_order_history_verified_series * 0 - 2, \"kind\", \"coverage\", \"job\", \".*\")) and on(job,instance) (up == 1) and on(job,instance) (node_textfile_scrape_error == 0) and on(job,instance) (count by(job,instance) ({__name__=~\"ascend_ops_order_history_.+\"}) == on(job,instance) ascend_ops_order_history_verified_series) and on() (count(ascend_ops_order_history_verified_series) == 1)) or on() vector(-1)","instant":true,"range":false,"legendFormat":"{{kind}}"}],
+      "fieldConfig": {
+        "defaults": {"color":{"mode":"fixed","fixedColor":"blue"},"unit":"none","decimals":9,"noValue":"未知","mappings":[{"type":"value","options":{"-2":{"text":"未采集"},"-1":{"text":"未知"}}}]},
+        "overrides": [
+          {"matcher":{"id":"byName","options":"exchange"},"properties":[{"id":"displayName","value":"入队至取回"}]},
+          {"matcher":{"id":"byName","options":"coverage"},"properties":[{"id":"displayName","value":"轨迹证据"}]}
+        ]
+      },
+      "options": {"reduceOptions":{"values":false,"calcs":["last"],"fields":""},"colorMode":"none","graphMode":"none","textMode":"value_and_name","justifyMode":"center"}
     }
   ]
 }

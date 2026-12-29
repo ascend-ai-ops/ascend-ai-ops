@@ -12,9 +12,9 @@
 
 </div>
 
-**[从一笔订单看三类业务交付、责任人和复算方法](docs/operator-entry.md)**　[GitHub CPU 合成订单 52450972517-1](examples/order-52450972517/delivery.json) 已通过独立审核。8/8 条保护告警、868/868 条普通命令按时交付。训练净计四步，末步原件在隔离容器加载，Linux 客体完成一次表格工具调用并归还资源。
+**[一笔订单的三类交付与复算](docs/operator-entry.md)**　[GitHub CPU 合成订单 52459599721-1](examples/order-52459599721/verified.json) 通过独立审核。8/8 条保护告警、964/964 条普通命令按时。第 4 步使用 Agent Lightning 管理的 384 条轨迹，Ray-Ascend 完成更新。收件端加载原件，Linux 客体完成表格任务并回收。
 
-保留原服务，下一项只读复核是原单就绪至开始复制的等待。客户关单挂起，未授权生产变更或发布。[现场接入条件](docs/operator-scope.md) · [基线与拒收反例](VALIDATION.md)
+保留原服务，平台与计量负责人只读核查原单就绪至复制开始的等待。客户关单挂起，未授权生产变更或发布。[历史快照](observability/README.md#单订单交付历史快照) · [现场接入条件](docs/operator-scope.md) · [验收索引](VALIDATION.md#单订单验收索引)
 
 **[推理性能前沿与运营商容量决策](docs/inference-frontier.md)**　·　[八页 PDF](docs/inference-frontier.pdf)　·　[离线容量计算器](https://github.com/ascend-ai-ops/ascend-ai-ops/raw/refs/heads/codex/platform/docs/inference-frontier.html)
 
@@ -41,7 +41,7 @@
 
 [跨仓实验](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/outage.yml) · [早期双容器观测](examples/peer-candidate.json) · [总控回归](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/contract.yml)
 
-当前验证使用合成任务。昇腾实机性能与客户现场运行效果仍待验证。
+合成订单只验证了进程内轨迹管理。完整外部训练后端、昇腾实机性能和客户现场仍待验证。
 
 <!-- repository-map -->
 ## 全部仓库

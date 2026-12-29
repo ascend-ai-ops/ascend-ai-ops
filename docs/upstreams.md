@@ -43,7 +43,7 @@ flowchart TB
 |---|---|---|
 | 引擎、缓存和传输 | vLLM、vLLM-Ascend、SGLang、Mooncake、llama.cpp | 批量、抢占、KV 布局、跨机传输和图回放。固定模型、权重、请求与预算，比较首字时延、逐字时延和训练干扰 |
 | 运行时、编译与算子 | PyTorch、Ascend/pytorch、Triton、Triton-Ascend、SGL Kernel NPU、CUTLASS、FlashAttention、AITER、oneDNN | 先核对卡型、数据类型、形状和回退分支，再改调度代码、算子实现、分块与编译。逐设备做参考输出、误差、内存和吞吐对照 |
-| 训练、采样与评估 | MindSpeed-RL、verl、Agent Lightning | 复核模型版本、轨迹时效、更新后重新加载及留出集。它们是跟踪对象，AgentRL 的正式实现与接入仍待评审 |
+| 训练、采样与评估 | MindSpeed-RL、verl、Agent Lightning | [单订单末步](operator-entry.md#第-4-步的-cpu-轨迹交接)已使用 Agent Lightning 1.0.4（`3c7741d`，MIT）的进程内轨迹管理。Ray-Ascend 执行梯度更新。完整外部训练选型、MindSpeed-RL 和独立留出仍待验证。 |
 
 每次提出代码修改时记录上游基点、团队补丁、构建依赖、模型及分词器、设备型号、网卡与链路实测、输入输出长度、并发分布、租户保底和回退版本。先对单项补丁做正确性回归，再检查引擎、算子、拓扑、容器和在线服务与训练的组合。策略不能越过授权，单项提速不能抵消服务质量或训练进度下降。当前 CLI 只筛选设备族和任务类别，实际测量需另在目标机完成。
 

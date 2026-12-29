@@ -376,15 +376,26 @@ def verify(revision, run):
     require(report["lab_accepted"], "recomputed rejection: service, checkpoint delivery or table task failure")
 
 
+# Manifest SHA-256 -> trusted verifier commit, run-attempt and trajectory contract.
+# A supplied path or JSON revision must never select executable code.
+APPROVED_HISTORY = {
+    "903e8092dd929ceb836e99bd95c16773475403fecbaca9dde9108f34c105c38b":
+        ("096d10da2263dcd0a1421fbc9cf700fb949737b4", "52450972517-1", False),
+    "a63633d8b58b5b346e6978e1ea1de7cf99a6fea484ab79b602938c57f3ceb275":
+        ("5e70cd33b2d4b4c12707dd80a0b1fa78ab6d7816", "52459599721-1", True),
+}
+
+
 def checked_history(folder):
     """Verify the exact approved bytes with their original reviewer, never today's scoring rules."""
     from tempfile import TemporaryDirectory
 
     raw = (folder / "verified.json").read_bytes()
-    require(sha256(raw).hexdigest() == "903e8092dd929ceb836e99bd95c16773475403fecbaca9dde9108f34c105c38b",
-            "unapproved operator receipt manifest")
+    approved = APPROVED_HISTORY.get(sha256(raw).hexdigest())
+    require(approved is not None, "unapproved operator receipt manifest")
+    revision, run, has_trajectory = approved
     manifest = json.loads(raw, object_pairs_hook=unique)
-    revision, run = manifest["revision"], manifest["run"]
+    require((manifest["revision"], manifest["run"]) == (revision, run), "wrong historical release")
     files = {name: (folder / (name + ".json")).read_bytes()
              for name in ("admission", "order", "delivery", "decision")}
     hashes = {name: sha256(data).hexdigest() for name, data in files.items()}
@@ -414,7 +425,11 @@ def checked_history(folder):
             and decision["receipt_sha256"] == hashes["delivery"]
             and proof["review_task"] == report["review_task"] == decision["dispatch"]["review_task"],
             "unverified historical delivery")
-    return report, decision
+    order = json.loads(files["order"], object_pairs_hook=unique)
+    require(all(("trajectory" in item) == has_trajectory for item in (
+        report["training_feedback"], decision["training_feedback"]["summary"],
+        order["training_feedback"][-1]["feedback"])), "wrong historical trajectory coverage")
+    return report, decision, order
 
 
 def snapshot(source, directory):
@@ -424,9 +439,9 @@ def snapshot(source, directory):
     require(directory and Path(directory).is_dir(), "supply an existing local textfile directory")
     target = Path(directory) / "ascend_ops_order_history.prom"
     target.unlink(missing_ok=True)
-    report, decision = checked_history(Path(source))
+    report, decision, order = checked_history(Path(source))
     from handoff_metrics import order_text
-    data = order_text(report, decision)
+    data = order_text(report, decision, order)
     with TemporaryDirectory(dir=target.parent) as staging:
         pending = Path(staging) / "snapshot.tmp"
         with pending.open("xb") as stream:
