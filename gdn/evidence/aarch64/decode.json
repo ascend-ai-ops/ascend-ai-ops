@@ -1,0 +1,901 @@
+{
+  "arch": "aarch64",
+  "backend": "3.6.0.post3",
+  "commit": "b83b71585f4da818e72a6da54bd28ae1bd31fd2d",
+  "run": "52459526980",
+  "torch": "2.10.0+cpu",
+  "python": "3.12.16",
+  "tilelang": "0.1.4+ubuntu.24.3.cann910",
+  "target": "Ascend910B2",
+  "device_compile": false,
+  "clocks": {
+    "cpu": "thread_time_ns",
+    "wall": "perf_counter_ns"
+  },
+  "live_sha256": "0e986f600b8966b96ea6a6c63d34f9a91535edee9b5c6684a8a1fc50f0203ae5",
+  "device": false,
+  "simulated_streams": true,
+  "cold_wall_ns": {
+    "init_and_native_load": 631598,
+    "packet_build_load": 8348645185,
+    "fixture": 6033859,
+    "replay_build_load": 1132949273
+  },
+  "prefix": {
+    "profile": {
+      "native_match_tensor_prefix": 4,
+      "compute_cache_key": 0
+    },
+    "launches": [
+      {
+        "rows": 64,
+        "stream": 17,
+        "triton_programs": 8,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          50
+        ]
+      },
+      {
+        "rows": 1,
+        "stream": 23,
+        "triton_programs": 1,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          30
+        ]
+      },
+      {
+        "rows": 17,
+        "stream": 23,
+        "triton_programs": 3,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          62
+        ]
+      },
+      {
+        "rows": 1,
+        "stream": 17,
+        "triton_programs": 1,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          30
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "input_sha256": "57ef3cebf7adf86eeb5ba781870555f74b3e2b9522eca17f3fd8b2f9ca6dfcd1",
+        "result_sha256": "603e1ed29a4e25490d29ad784e6d54c69d8ef56ec6f95d1b9ff59b22b1d59883"
+      },
+      {
+        "input_sha256": "5663e1d441cc50472c5b0da5bb993830449a9cea478ac7475d541a577268c017",
+        "result_sha256": "b93bdd4fe09111857e11b3c9fe668b22e8af2685afbf9136b04af54f44c7e330"
+      },
+      {
+        "input_sha256": "2c49cccf9c8c0239e8a528cf458f1eac3a4d74d327e4eeb39173a2458a0dd515",
+        "result_sha256": "083d7ea52e677c5ef185113ad336bba21a88a2c5bc3ae4630ee765487bb99991"
+      },
+      {
+        "input_sha256": "5663e1d441cc50472c5b0da5bb993830449a9cea478ac7475d541a577268c017",
+        "result_sha256": "5b72c26d5c06ae9b3d4ef7fd8435cf517301e1578eb8a865be5ae4cc47d14c28"
+      }
+    ],
+    "cache_entries": 1,
+    "cold_wall_ns": {
+      "setup": 12349510,
+      "install_and_launch": 29132850,
+      "plan_and_launch": 394405
+    }
+  },
+  "diagnostic": {
+    "prefix": {
+      "rows": [
+        [
+          569784,
+          132335152,
+          132368515
+        ],
+        [
+          477496,
+          3165856,
+          3174514
+        ],
+        [
+          402864,
+          34530912,
+          34544504
+        ],
+        [
+          442224,
+          3692360,
+          3702300
+        ]
+      ],
+      "replay_ns": [
+        163672,
+        111112,
+        90808,
+        95296,
+        161880,
+        108880,
+        112048,
+        97784
+      ]
+    },
+    "decode": {
+      "rows": [
+        [
+          650264,
+          134334440,
+          134366414
+        ],
+        [
+          383704,
+          3069840,
+          3079919
+        ],
+        [
+          458176,
+          34535424,
+          34549119
+        ],
+        [
+          382072,
+          3695104,
+          3705613
+        ]
+      ],
+      "replay_ns": [
+        195088,
+        62920,
+        108328,
+        54112,
+        192512,
+        64416,
+        108552,
+        52904
+      ]
+    }
+  },
+  "cycles": 4,
+  "pairs": [
+    {
+      "order": [
+        "prefix",
+        "decode"
+      ],
+      "prefix": [
+        [
+          1019232,
+          261036936,
+          261158342
+        ],
+        [
+          911728,
+          6355976,
+          6373181
+        ],
+        [
+          765648,
+          69117192,
+          69141689
+        ],
+        [
+          872160,
+          5946136,
+          5965856
+        ]
+      ],
+      "decode": [
+        [
+          1123608,
+          259409584,
+          259466660
+        ],
+        [
+          757016,
+          6240216,
+          6260337
+        ],
+        [
+          883824,
+          69302800,
+          69327544
+        ],
+        [
+          708360,
+          5861680,
+          5878693
+        ]
+      ]
+    },
+    {
+      "order": [
+        "decode",
+        "prefix"
+      ],
+      "decode": [
+        [
+          1155992,
+          261862872,
+          262200095
+        ],
+        [
+          751432,
+          6154968,
+          6172208
+        ],
+        [
+          825344,
+          70776400,
+          70804544
+        ],
+        [
+          713536,
+          5906800,
+          5924518
+        ]
+      ],
+      "prefix": [
+        [
+          1014488,
+          259518144,
+          259578184
+        ],
+        [
+          956968,
+          6350424,
+          6370518
+        ],
+        [
+          818160,
+          70167856,
+          70235246
+        ],
+        [
+          925864,
+          6016592,
+          6081803
+        ]
+      ]
+    },
+    {
+      "order": [
+        "prefix",
+        "decode"
+      ],
+      "prefix": [
+        [
+          1000616,
+          258075768,
+          258138385
+        ],
+        [
+          929736,
+          6308096,
+          6326820
+        ],
+        [
+          741464,
+          69404784,
+          69431011
+        ],
+        [
+          894248,
+          5943136,
+          5960976
+        ]
+      ],
+      "decode": [
+        [
+          1098928,
+          254097744,
+          254152415
+        ],
+        [
+          733240,
+          6079976,
+          6100797
+        ],
+        [
+          819216,
+          69219392,
+          69259253
+        ],
+        [
+          706896,
+          5709016,
+          5727936
+        ]
+      ]
+    },
+    {
+      "order": [
+        "decode",
+        "prefix"
+      ],
+      "decode": [
+        [
+          1142360,
+          255782320,
+          255847925
+        ],
+        [
+          736624,
+          6061824,
+          6084579
+        ],
+        [
+          815288,
+          68808808,
+          68836216
+        ],
+        [
+          748208,
+          5765112,
+          5782545
+        ]
+      ],
+      "prefix": [
+        [
+          994888,
+          258856832,
+          258920940
+        ],
+        [
+          955144,
+          6315976,
+          6335779
+        ],
+        [
+          778840,
+          70123864,
+          70151915
+        ],
+        [
+          887576,
+          6079688,
+          6097323
+        ]
+      ]
+    },
+    {
+      "order": [
+        "prefix",
+        "decode"
+      ],
+      "prefix": [
+        [
+          996784,
+          259371736,
+          259413829
+        ],
+        [
+          934392,
+          6507064,
+          6525050
+        ],
+        [
+          794704,
+          70073920,
+          70101202
+        ],
+        [
+          923504,
+          6058832,
+          6079059
+        ]
+      ],
+      "decode": [
+        [
+          1176224,
+          262337464,
+          262447131
+        ],
+        [
+          829352,
+          6390560,
+          6421030
+        ],
+        [
+          854432,
+          71367600,
+          71413303
+        ],
+        [
+          737832,
+          5981512,
+          6003192
+        ]
+      ]
+    },
+    {
+      "order": [
+        "decode",
+        "prefix"
+      ],
+      "decode": [
+        [
+          1176008,
+          258411288,
+          258444371
+        ],
+        [
+          756040,
+          6404936,
+          6438269
+        ],
+        [
+          854728,
+          70432040,
+          70477782
+        ],
+        [
+          716224,
+          5761488,
+          5780873
+        ]
+      ],
+      "prefix": [
+        [
+          1000912,
+          255568080,
+          255639247
+        ],
+        [
+          986200,
+          6358288,
+          6377557
+        ],
+        [
+          744360,
+          69553784,
+          69580553
+        ],
+        [
+          918456,
+          6001272,
+          6020825
+        ]
+      ]
+    },
+    {
+      "order": [
+        "prefix",
+        "decode"
+      ],
+      "prefix": [
+        [
+          1047248,
+          259275576,
+          259376091
+        ],
+        [
+          951280,
+          6775616,
+          6796219
+        ],
+        [
+          841840,
+          70195992,
+          70223231
+        ],
+        [
+          929256,
+          6149040,
+          6168628
+        ]
+      ],
+      "decode": [
+        [
+          1184624,
+          256040256,
+          256084972
+        ],
+        [
+          740304,
+          6125960,
+          6144221
+        ],
+        [
+          826824,
+          69567528,
+          69593057
+        ],
+        [
+          719072,
+          5759944,
+          5778184
+        ]
+      ]
+    },
+    {
+      "order": [
+        "decode",
+        "prefix"
+      ],
+      "decode": [
+        [
+          1168392,
+          262632328,
+          262703459
+        ],
+        [
+          796048,
+          6580800,
+          6604429
+        ],
+        [
+          906136,
+          71192256,
+          71222798
+        ],
+        [
+          694168,
+          5820200,
+          5840849
+        ]
+      ],
+      "prefix": [
+        [
+          1041888,
+          264740576,
+          264818921
+        ],
+        [
+          941720,
+          6843024,
+          6891749
+        ],
+        [
+          798176,
+          72838800,
+          72881463
+        ],
+        [
+          894568,
+          6128912,
+          6147766
+        ]
+      ]
+    },
+    {
+      "order": [
+        "prefix",
+        "decode"
+      ],
+      "prefix": [
+        [
+          1053440,
+          263607064,
+          263642018
+        ],
+        [
+          940544,
+          6370144,
+          6392278
+        ],
+        [
+          828304,
+          71287040,
+          71315332
+        ],
+        [
+          910096,
+          6051576,
+          6071706
+        ]
+      ],
+      "decode": [
+        [
+          1129192,
+          264171504,
+          264231877
+        ],
+        [
+          776024,
+          6509304,
+          6528163
+        ],
+        [
+          849976,
+          71778120,
+          71807569
+        ],
+        [
+          736640,
+          5976224,
+          5993025
+        ]
+      ]
+    },
+    {
+      "order": [
+        "decode",
+        "prefix"
+      ],
+      "decode": [
+        [
+          1177800,
+          264546472,
+          264630106
+        ],
+        [
+          761040,
+          6325592,
+          6344172
+        ],
+        [
+          860160,
+          71046384,
+          71073250
+        ],
+        [
+          703536,
+          5855968,
+          5875148
+        ]
+      ],
+      "prefix": [
+        [
+          1061312,
+          264220088,
+          264264463
+        ],
+        [
+          941120,
+          6406336,
+          6424792
+        ],
+        [
+          798224,
+          70605072,
+          70632604
+        ],
+        [
+          868496,
+          5935896,
+          5956694
+        ]
+      ]
+    },
+    {
+      "order": [
+        "prefix",
+        "decode"
+      ],
+      "prefix": [
+        [
+          1048728,
+          257770232,
+          257835239
+        ],
+        [
+          920504,
+          6317144,
+          6334693
+        ],
+        [
+          755952,
+          70096216,
+          70510631
+        ],
+        [
+          879960,
+          5987312,
+          6007946
+        ]
+      ],
+      "decode": [
+        [
+          1174264,
+          255924112,
+          255995051
+        ],
+        [
+          802632,
+          6307072,
+          6325229
+        ],
+        [
+          815336,
+          69696872,
+          69773800
+        ],
+        [
+          715224,
+          5793744,
+          5814506
+        ]
+      ]
+    },
+    {
+      "order": [
+        "decode",
+        "prefix"
+      ],
+      "decode": [
+        [
+          1152952,
+          263859192,
+          263917419
+        ],
+        [
+          818264,
+          6324352,
+          6343597
+        ],
+        [
+          865720,
+          71490448,
+          71517657
+        ],
+        [
+          718584,
+          6060768,
+          6078810
+        ]
+      ],
+      "prefix": [
+        [
+          1060384,
+          258614272,
+          258660476
+        ],
+        [
+          950344,
+          6582464,
+          6602605
+        ],
+        [
+          830136,
+          71505120,
+          71548044
+        ],
+        [
+          885952,
+          6310448,
+          6331242
+        ]
+      ]
+    }
+  ],
+  "columns": [
+    "gate_ns",
+    "total_ns",
+    "wall_ns"
+  ],
+  "result_sha256": [
+    "603e1ed29a4e25490d29ad784e6d54c69d8ef56ec6f95d1b9ff59b22b1d59883",
+    "b93bdd4fe09111857e11b3c9fe668b22e8af2685afbf9136b04af54f44c7e330",
+    "083d7ea52e677c5ef185113ad336bba21a88a2c5bc3ae4630ee765487bb99991",
+    "5b72c26d5c06ae9b3d4ef7fd8435cf517301e1578eb8a865be5ae4cc47d14c28"
+  ],
+  "independent_outputs": 16,
+  "decode_launches": [
+    {
+      "rows": 64,
+      "stream": 17,
+      "triton_programs": 8,
+      "tilelang_blocks": 1,
+      "counters": [
+        0,
+        4,
+        4,
+        54
+      ]
+    },
+    {
+      "rows": 1,
+      "stream": 23,
+      "triton_programs": 1,
+      "tilelang_blocks": 1,
+      "counters": [
+        2,
+        4,
+        4,
+        33
+      ]
+    },
+    {
+      "rows": 17,
+      "stream": 23,
+      "triton_programs": 3,
+      "tilelang_blocks": 1,
+      "counters": [
+        0,
+        4,
+        4,
+        64
+      ]
+    },
+    {
+      "rows": 1,
+      "stream": 17,
+      "triton_programs": 1,
+      "tilelang_blocks": 1,
+      "counters": [
+        2,
+        4,
+        4,
+        33
+      ]
+    }
+  ],
+  "decode": {
+    "sha256": "e6996c0fa849a86a53062a46c10421d44288db303b640045eafa2cc7f6922bfa",
+    "source_sites": [
+      "KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_MIX_AIC_1_2);",
+      "auto cid = AscendC::GetBlockIdx();",
+      "cid = cid / 2;",
+      "auto tmp_ub = ascend_ub.GetWithOffset<uint8_t>(4096, 256);",
+      "auto vid = AscendC::GetSubBlockIdx();",
+      "tl::ascend::copy_gm_to_ub<float, 32, 1>(A_log_ub[0], A_log[0], 32, 1, 32, 0.000000e+00f);",
+      "tl::ascend::copy_gm_to_ub<float, 32, 1>(dt_bias_base_ub[0], dt_bias[0], 32, 1, 32, 0.000000e+00f);",
+      "tl::ascend::Broadcast<float, 2, 0, false>(neg_exp_A_ub[0],A_log_ub[0],tmp_ub[0],(uint32_t[]){32, 32}, (uint32_t[]){1, 32});",
+      "tl::ascend::Broadcast<float, 2, 0, false>(dt_bias_ub[0],dt_bias_base_ub[0],tmp_ub[0],(uint32_t[]){32, 32}, (uint32_t[]){1, 32});",
+      "tl::ascend::copy_gm_to_ub<bfloat16_t, 32, 32>(a_half_ub[0], a[(((((cid * 2) + vid) * ((num_batches + 3071) / 3072)) * 1024) + (chunk_idx * 1024))], 32, ((1 <= ((8192 - (((cid * 2) + vid) * ((num_batches + 3071) / 3072))) - chunk_idx)) ? 32 : ((((((cid * 2) + vid) * ((num_batches + 3071) / 3072)) + chunk_idx) < 8192) ? ((262144 - ((((cid * 2) + vid) * ((num_batches + 3071) / 3072)) * 32)) - (chunk_idx * 32)) : 0)), 32, bfloat16_t(0.000000e+00f));",
+      "tl::ascend::copy_gm_to_ub<bfloat16_t, 32, 32>(b_half_ub[0], b[(((((cid * 2) + vid) * ((num_batches + 3071) / 3072)) * 1024) + (chunk_idx * 1024))], 32, ((1 <= ((8192 - (((cid * 2) + vid) * ((num_batches + 3071) / 3072))) - chunk_idx)) ? 32 : ((((((cid * 2) + vid) * ((num_batches + 3071) / 3072)) + chunk_idx) < 8192) ? ((262144 - ((((cid * 2) + vid) * ((num_batches + 3071) / 3072)) * 32)) - (chunk_idx * 32)) : 0)), 32, bfloat16_t(0.000000e+00f));",
+      "tl::ascend::copy_gm_to_ub<bfloat16_t, 32, 1>(a_half_ub[(r * 32)], a[((((((cid * 2) + vid) * ((num_batches + 3071) / 3072)) * 1024) + (chunk_idx * 1024)) + (r * 32))], 8388608, ((-262143 <= (((0 - r) - ((((cid * 2) + vid) * ((num_batches + 3071) / 3072)) * 32)) - (chunk_idx * 32))) ? 1 : 0), 32, bfloat16_t(0.000000e+00f));",
+      "tl::ascend::copy_gm_to_ub<bfloat16_t, 32, 1>(b_half_ub[(r * 32)], b[((((((cid * 2) + vid) * ((num_batches + 3071) / 3072)) * 1024) + (chunk_idx * 1024)) + (r * 32))], 8388608, ((-262143 <= (((0 - r) - ((((cid * 2) + vid) * ((num_batches + 3071) / 3072)) * 32)) - (chunk_idx * 32))) ? 1 : 0), 32, bfloat16_t(0.000000e+00f));",
+      "tl::ascend::copy_ub_to_ub<bfloat16_t, bfloat16_t, 32>(a_half_ub[32], a_half_ub[0], 1, 32, 32, 1, 32, 32);",
+      "tl::ascend::copy_ub_to_ub<bfloat16_t, bfloat16_t, 32>(b_half_ub[32], b_half_ub[0], 1, 32, 32, 1, 32, 32);",
+      "fused_gdn_gating_kernel_kernel<<<(((0 > (num_batches - 1) ? 0 : (num_batches - 1)) / ((1 > ((num_batches + 3071) / 3072) ? 1 : ((num_batches + 3071) / 3072)) * 64)) + 1), nullptr, stream>>>(A_log_handle, a_handle, b_handle, dt_bias_handle, g_out_handle, beta_out_handle, num_batches, softplus_beta, softplus_threshold, fftsAddr);"
+    ],
+    "launch": [
+      "(((0>(num_batches-1)?0:(num_batches-1))/((1>((num_batches+3071)/3072)?1:((num_batches+3071)/3072))*64))+1)"
+    ],
+    "capacity": 262144,
+    "ratio_1_2": true,
+    "sub_block": true,
+    "divides_block": true,
+    "row_copy_sites": 2,
+    "broadcast_sites": 2,
+    "broadcast_tmp": 2,
+    "bf16_tiles": 2,
+    "release": "89a9364e47a341fffdd65ed94786b1d4f9b6a78c",
+    "patches": {
+      "tilelang-tasks": "a217ab79edac56fa52fd6961aa843b16ac21d0dbfb3787d4fd501fe6b84e31ac",
+      "ascendc/tilelang-broadcast": "7510bb011d4655cb4cffbc25adc1005f8dff2840d68e1e518dd69609c88030d1",
+      "ascendc/tilelang-live-grid": "64b8bdf64747dbd086e72f0bc94ad7ecce845b968bea69b70772c24d090169e1",
+      "ascendc/tilelang-decode": "2599929512e55993974952d8f2a2e942365fea0933ac724ffd5eb6ab23deb291"
+    },
+    "version": "0.1.4+ubuntu.24.3.cann910",
+    "kernel_sha256": "ae29d5bbb906b69967817c3523b54698114b4056d96afe6e26061827cd0c4e33"
+  },
+  "boundary": {
+    "rows": 3073,
+    "blocks": 25,
+    "counters": {
+      "prefix": [
+        0,
+        100,
+        148,
+        2286
+      ],
+      "decode": [
+        0,
+        100,
+        148,
+        2480
+      ]
+    },
+    "result_sha256": "49ab8ae46aaddc3a34c4d86c353d47bdac619b0e8c99365c9bd1d3b223901ba9"
+  },
+  "grid_sha256": "9b65b8194c96e9740261977e8c796e662147bc1bee2f13b2cd91b0d8c0c1f699",
+  "prefix_sha256": "fda9dff454836bc7bc4760efdd3dc8dc1e44c0b864ac848536784af431cf8abf"
+}
