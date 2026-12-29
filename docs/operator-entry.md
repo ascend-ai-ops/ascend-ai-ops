@@ -2,6 +2,23 @@
 
 入口是总控仓的 [operator_entry.py](../operator_entry.py)。客户想同时保住告警响应、企业助手授权和训练进度。值班人需要知道这张订单能否结算、当前由谁控制，以及能否开展下一次部署。
 
+## 订单 52426247524 的在线执行证据
+
+[GitHub CPU 合成订单 52426247524-1](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52426247524) 在 `c25660d` 通过执行和独立审核。8/8 条保护告警按时，最长 102.552412 ms，其中 4 条由备用观测交付。普通命令 1,012/1,012 按时。第 5 代保留原服务的决定生效后，原执行器按决定处理新到批次 249–252，16/16 条按时，已包含在全单用量内。合成训练净计四步，部署和专项试验均为零，客户关单保持 `hold`。
+
+[主机准入](../examples/order-52426247524/admission.json) · [原始订单](../examples/order-52426247524/order.json) · [交付回执](../examples/order-52426247524/delivery.json) · [调度决策](../examples/order-52426247524/decision.json) · [外层复核记录](../examples/order-52426247524/verified.json)
+
+归档时仅按复核记录的 `sha256` 核对四份文件。`artifacts` 保留 GitHub 制品编号和归档包摘要。需要复算时，从包含上述归档的总控仓根目录提取原提交的审核代码，在这笔订单的目录执行只读校验。
+
+```sh
+rev=c25660d2b54537cc73febb4232ca0a6245de0ef3
+code=$(mktemp -d)
+git archive "$rev" -- '*.py' | tar -x -C "$code"
+(cd examples/order-52426247524 && python3 -B "$code/operator_entry.py" verify "$rev" 52426247524-1)
+```
+
+本单证明了在线决定被消费。旧单 `52215406551-1` 的 16 条命令只能证明候选形成后的交付，两单各自核算。本次主机探查用于启动准入与离线审核，尚未验证其对在线动作的限制。`fe3d236` 新增的逐次训练反馈、客户资源映射与现场授权均未在本单验证。
+
 ## 同一笔新订单怎样验收
 
 [单订单工作流](../.github/workflows/operator-entry.yml) 的 `order` 作业执行 `python3 -B operator_entry.py run`，只跑一笔 GitHub CPU 合成订单。`review` 作业下载同次 `order-inputs` 中的 `admission.json` 和 `order.json`，由 `python3 -B operator_entry.py review` 独立审核，用同一份审核结果生成 `delivery.json` 与 `decision.json`，一起交付到 `delivery` 制品。摘要列出验收结论、调度动作、关单限制和文件摘要。
@@ -20,7 +37,7 @@
 
 在新单的 `decision.json` 中，`resources.source` 绑定探查与订单，`receipt_sha256` 绑定交付回执。`dispatch.execution` 与交付回执的 `execution` 同源。按在线决定摘要回查原订单的 `routing`、`lanes.route` 和两次返回的计量凭据。`dispatch.next_action` 是审核后的下一步。资源波动或授权不全时维持原服务。部署与发布关闭。`business_closeout` 保留客户关单限制，合成对账不授予关单权。`archive_only` 列出本次未核实的历史能力。
 
-**本地交接模拟**　用内存账本和模拟的 Ray 传输、模型返回核对生效前后各一批，只有后一批计入执行反馈。缺决定、无新到请求或派发时刻与返回凭据不符均拒收。另用模拟的两份拒收输出核对 `verify`，复算一致仍返回失败。真实 CPU 订单、作业条件和制品交付待同一次 CI 验收。
+**本地交接模拟**　用内存账本和模拟的 Ray 传输、模型返回核对生效前后各一批，只有后一批计入执行反馈。缺决定、无新到请求或派发时刻与返回凭据不符均拒收。另用模拟的两份拒收输出核对 `verify`，复算一致仍返回失败。上述成功订单没有触发迟到拒收分支。
 
 **首轮离线验收记录**　提交 `24f6902` 仅在临时目录用 [52215406551-1 的原始输入](../examples/order-52215406551/) 调用 `write_review`，再由独立进程运行 `verify`。交付回执与冻结文件逐字节一致，当时的决策 SHA-256 为 `3df01f6294c4f39b07e738df1fb8b04929e6d1c0d2866071fbbba13800cd527d`。候选形成后原服务按时返回 16/16 条命令，仅证明交付。旧单没有在线决定消费记录，只走原回放入口。新单的执行反馈待 CI 验收。
 
@@ -1005,7 +1022,7 @@
 
 用 `python3 -B operator_entry.py decision | diff -u examples/order-52215406551/decision.json -` 比对归档，完全一致时没有差异输出。
 
-## 12 月 28 日最新交付
+## 12 月 28 日分组交付
 
 [跨仓演练与独立审核](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52215406551)在一台 GitHub CPU 主机上运行。训练中断后恢复，四步模拟账单匹配，重复投递没有重复计费。人工审核后助手退回 v1，恢复自动模式。生成一个部署候选，实际部署零个。
 

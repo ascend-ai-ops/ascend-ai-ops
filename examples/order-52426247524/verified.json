@@ -1,0 +1,21 @@
+{
+  "url": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52426247524",
+  "revision": "c25660d2b54537cc73febb4232ca0a6245de0ef3",
+  "run": "52426247524-1",
+  "artifacts": {
+    "delivery": {
+      "id": 18106890013,
+      "digest": "sha256:d6a36f4a3d2144444cea97076627cc75dd78a14e8892e679e5000bc5912e506b"
+    },
+    "order-inputs": {
+      "id": 18105294375,
+      "digest": "sha256:5c727943c8481577b8483d55bee371795807cd620c08e1b36646d29778519378"
+    }
+  },
+  "sha256": {
+    "delivery.json": "6ac34a5f716a579ffebcc1448f834a97f42acfae5e822de629243719f1981a1c",
+    "decision.json": "4daffba2fa39016f919fa09807b2d0fbaa3d32886f3a204773828eb8e53000a3",
+    "admission.json": "2231ace65584c008402a213fd8e1e1a299f9bdfb1d2e9987671426b597a8247f",
+    "order.json": "39f5cf59e4ee3b81443a9b9698c710109461b7e4a5391a4bad90816d524eb782"
+  }
+}
