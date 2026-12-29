@@ -30,6 +30,9 @@ jobs:
           path: serving-source
           persist-credentials: false
       - run: python3 -B operator_entry.py run
+        env:
+          OPS_CHECKPOINT_GRANT: internal-step4-once
+          OPS_CHECKPOINT_MAX_BYTES: '8388608'
       - uses: actions/upload-artifact@v4
         id: inputs
         if: always()

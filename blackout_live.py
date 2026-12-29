@@ -108,6 +108,10 @@ def run(order=None, review=audit, output="/tmp/blackout.json", monitor_factory=M
                     raw = json.dumps(exercise(Path(directory),desk,monitor_factory(server),order))
                     # Retain the raw evidence even if the independent checks reject this run.
                     Path(output).write_text(raw)
+                    if os.environ.get("OPS_ADMISSION_SHA256"):
+                        from hashlib import sha256
+                        ready = dict(ready_ns=clock(), writer_sha256=sha256(raw.encode()).hexdigest())
+                        Path("/signals/order-ready").write_text(json.dumps(ready))
                     print(review(json.loads(raw),os.environ["GITHUB_SHA"]))
             finally:
                 server.shutdown()

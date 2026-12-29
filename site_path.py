@@ -10,6 +10,19 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
+def mount_info(root, scope, *, strict=False):
+    stat, fs = root.stat(), os.statvfs(root)
+    dev = f"{os.major(stat.st_dev)}:{os.minor(stat.st_dev)}"
+    mount, = [line.split() for line in Path("/proc/self/mountinfo").read_text().splitlines()
+              if line.split()[4] == str(root)]
+    readonly = "ro" in mount[5].split(",")
+    if strict and readonly != bool(fs.f_flag & os.ST_RDONLY):
+        raise ValueError("inconsistent mount flags")
+    return dict(matches=mount[2] == dev, readonly=readonly and bool(fs.f_flag & os.ST_RDONLY),
+                kind=mount[mount.index("-")+1], group=digest((scope+"/"+dev).encode()),
+                inodes=fs.f_favail, available=fs.f_bavail*fs.f_frsize)
+
+
 def probe(config):
     ports = {}
     for path in Path("/sys/class/net").iterdir():
@@ -24,16 +37,7 @@ def probe(config):
     report = dict(ports=ports)
     if config["server"]:
         root = Path("/copy")
-        stat,fs = root.stat(),os.statvfs(root)
-        dev = f"{os.major(stat.st_dev)}:{os.minor(stat.st_dev)}"
-        lines = [line.split() for line in Path("/proc/self/mountinfo").read_text().splitlines()
-                 if line.split()[4]=="/copy"]
-        mount, = lines
-        report["mount"] = dict(matches=mount[2]==dev,
-            readonly="ro" in mount[5].split(",") and bool(fs.f_flag & os.ST_RDONLY),
-            kind=mount[mount.index("-")+1],group=digest((config["scope"]+"/"+dev).encode()),
-            inodes=fs.f_favail,available=fs.f_bavail*fs.f_frsize,
-            object=digest((root/"receipt").read_bytes()))
+        report["mount"] = dict(mount_info(root, config["scope"]), object=digest((root/"receipt").read_bytes()))
     return report
 
 

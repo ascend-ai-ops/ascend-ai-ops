@@ -46,6 +46,10 @@ if [[ "${OPS_STREAM:-0}" == 1 && "${OPS_TOKEN_LANE:-serial}" == split ]]; then
   [[ -z "$volume" && -z "${METER_LAYOUT:-}" && "${METER_BOUNDED:-0}" != 1 ]]
   mount+=(--mount "type=bind,src=$PWD/admission.json,dst=/lab/admission.json,readonly" -e OPS_ADMISSION_SHA256)
   mount+=(--mount "type=bind,src=$usage,dst=/ordinary-usage")
+  if [[ "${OPS_CHECKPOINT_EXPORT:-0}" == 1 ]]; then
+    [[ -f "$OPS_RECEIVE_DIR/source/receipt" ]]
+    mount+=(--mount "type=bind,src=$OPS_RECEIVE_DIR/source,dst=/copy" -e OPS_CHECKPOINT_EXPORT)
+  fi
 fi
 docker build -f order.Dockerfile -t "$name" .
 cpus=2
@@ -63,6 +67,9 @@ docker run -d --name "$name" "${mount[@]}" -v "$signals:/signals" -e METER_LAYOU
 if [[ -n "$usage" ]]; then
   binding='{{range .Mounts}}{{if eq .Destination "/ordinary-usage"}}{{.Type}}:{{.RW}}:{{.Source}}{{end}}{{end}}'
   [[ "$(docker inspect --format "$binding" "$name")" == "bind:true:$usage" ]]
+  if [[ "${OPS_CHECKPOINT_EXPORT:-0}" == 1 ]]; then
+    docker inspect --format '{{.Image}}' "$name" > "$OPS_RECEIVE_DIR/image"
+  fi
 fi
 docker run -d --name "$name-prom" --network "container:$name" \
   -v "$PWD/evening.yml:/etc/prom.yml:ro" prom/prometheus:v3.5.0 \
@@ -77,6 +84,9 @@ if [[ "${ORDER_OUTAGE:-0}" != 0 ]]; then
   review=outage_review.py
   docker exec "$name" python -B order_apply.py
   if ! python3 -B outage_host.py "$name" "$signals" "$ORDER_OUTAGE"; then
+    if [[ -n "$usage" ]]; then
+      docker cp "$name:/tmp/order.json" "$order_file" || true
+    fi
     if [[ -n "${METER_WAIT:-}" ]]; then
       docker cp "$name:/tmp/refusal.json" "results/refusal-$METER_WAIT.json" || true
     elif [[ "${METER_PROTOCOL:-}" == slices && -d results ]]; then
@@ -89,9 +99,24 @@ else
 fi
 if [[ -n "$usage" ]]; then
   # The runner may collect only after Docker has released the sole writable bind.
-  docker cp "$name:/tmp/order.json" "$order_file.pending"
-  docker rm -f "$name-grafana" "$name-prom" >/dev/null
-  docker rm -f "$name" >/dev/null
+  python3 -B - "$name" "$signals" "$order_file" <<'PY'
+import json, subprocess, sys
+from pathlib import Path
+from time import monotonic_ns
+name, signals, output = sys.argv[1:]
+clocks = dict(copy_start_ns=monotonic_ns())
+subprocess.run(["docker", "cp", name+":/tmp/order.json", output+".pending"], check=True)
+clocks["copied_ns"] = monotonic_ns()
+subprocess.run(["docker", "rm", "-f", name+"-grafana", name+"-prom"], check=True, stdout=subprocess.DEVNULL)
+clocks["sidecars_removed_ns"] = monotonic_ns()
+subprocess.run(["docker", "rm", "-f", name], check=True, stdout=subprocess.DEVNULL)
+clocks["removed_ns"] = monotonic_ns()
+ready = Path(signals) / "order-ready"
+if ready.is_file():
+    row = json.loads(ready.read_bytes())
+    clocks.update(ready_ns=row["ready_ns"], writer_sha256=row["writer_sha256"])
+Path(output).with_name("clocks").write_text(json.dumps(clocks))
+PY
   removed=1
   mv "$order_file.pending" "$order_file"
 else

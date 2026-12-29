@@ -25,6 +25,8 @@ def freeze(report, decision):
                 net_steps=4, reserve_cpu=PROTECTED_CPU_SLOTS, lease_at_delivery="released",
                 host_receipt="received", host_tail_deadline_ns=None, additional_slots=0, trial_slots=0,
                 allow_resend=False, allow_deploy=False, allow_release=False)
+    if "checkpoint_delivery" in report:
+        goal.update(version="cpu-order/v2", checkpoint_delivery="received")
     # Freeze reproducible policy inputs separately from this run's non-transferable grant.
     start = dict(revision=source["revision"], sources=source["sources"], tool_version=report["final_policy"][0],
                  action=execution["action"], meter_capacity=report["metering"]["capacity"])
@@ -74,7 +76,9 @@ def strategy(report, decision, goal):
                   and closeout["decision"] == "hold"
                   and tools["repair"]["before_projection"] == "denied" and tools["repair"]["rollback"] == "hold"
                   and all(t["resend_allowed"] is goal["allow_resend"] for t in r["pending_tool_intents"]),
-        lab_delivery=report["lab_accepted"])
+        lab_delivery=report.get("service_accepted", report["lab_accepted"]))
+    if "checkpoint_delivery" in goal:
+        gates["checkpoint_delivery"] = report["checkpoint_delivery"]["status"] == goal["checkpoint_delivery"]
     veto = [k for k, passed in gates.items() if passed is False]
     unknown = [k for k, passed in gates.items() if passed is None]
     budget = dict(spare_slots=site["spare_cpu_slots"], trial_slots=d["trial_slots"],
@@ -99,14 +103,18 @@ def local_review(report, dispatch, strategic):
         if first in ("host_delivery", "settlement"):
             return dict(action="reconcile_usage_receipts", storage=strategic["host_status"],
                         committed=meter["committed_batches"], resend=False)
+        if first == "checkpoint_delivery":
+            return dict(action="audit_checkpoint_delivery", resend=False)
         return dict(action="audit_" + first)
 
     host = meter["storage"]
     tail = host["after_stop_ns"]
     gap = tail - meter["after_stop_ns"] - host["host_collection_ns"]
-    spans = dict(writer=meter["after_stop_ns"], before_collection=gap,
-                 host_read=host["host_collection_ns"])
-    require(min(spans.values()) >= 0, "unreconciled usage delivery clock")
+    if "checkpoint_delivery" in report:
+        spans = report["checkpoint_delivery"]["usage_stages_ns"]
+    else:
+        spans = dict(writer=meter["after_stop_ns"], before_collection=gap, host_read=host["host_collection_ns"])
+    require(min(spans.values()) >= 0 and sum(spans.values()) == tail, "unreconciled usage delivery clock")
     capacity = dispatch["capacity_review"]
     if capacity["review_first"] in ("review_profile_attribution", "review_deadline_headroom"):
         return dict(action=capacity["review_first"])

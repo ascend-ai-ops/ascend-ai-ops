@@ -16,3 +16,4 @@ COPY checkpoint_start.py order_apply.py slot_gate.py returned_slot_live.py reent
 COPY meter_volume.py meter_takeover.py inference_store.py ./
 COPY meter_batch.py meter_overlap.py meter_review.py ./
 COPY handover_stop.py inflight_live.py inflight_review.py ./
+COPY checkpoint_peer.py site_path.py ./

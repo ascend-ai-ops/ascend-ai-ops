@@ -34,7 +34,9 @@ def admission(site):
 
 
 def collect():
+    from checkpoint_route import deliver
     from inference_store import reserve, receive
+    from order_checkpoint import reserve as reserve_checkpoint, target as checkpoint_target
 
     revision, run = identity()
     sources = {folder: subprocess.check_output(["git", "-C", folder, "rev-parse", "HEAD"],
@@ -48,27 +50,47 @@ def collect():
     output = Path("order.json")
     require(not output.exists(), "stale receipt")
     with reserve(site) as (staging, path, pinned):
+        authorized = reserve_checkpoint(site, staging)
         raw = json.dumps(site, sort_keys=True).encode()
         Path("admission.json").write_bytes(raw)
         admission_sha256 = sha256(raw).hexdigest()
         result = subprocess.run(["bash", "order.sh"],
                                 env=dict(os.environ, OPS_ADMISSION_SHA256=admission_sha256,
-                                         OPS_RECEIVE_DIR=str(staging), OPS_STREAM="1", OPS_TOKEN_LANE="split",
+                                         OPS_RECEIVE_DIR=str(staging), OPS_CHECKPOINT_EXPORT=str(int(authorized)),
+                                         OPS_STREAM="1", OPS_TOKEN_LANE="split",
                                          ORDER_OUTAGE="2", INFLIGHT="1", STOP_PATH="parallel",
                                          METER_LAYOUT="", SLOT_TRIAL="0", SLOT_SITE=""))
         # An alarm rejection may still have a complete ledger. Preserve the original failure.
         captured = staging / "writer.json"
+        if not captured.exists() and result.returncode:
+            captured = staging / "writer.json.pending"
         if captured.is_file():
             order = json.loads(captured.read_bytes(), object_pairs_hook=unique)
-            require("usage_delivery" not in order, "host receipt supplied by writer")
+            require("usage_delivery" not in order and "checkpoint_delivery" not in order,
+                    "host receipt supplied by writer")
+            log = {}
+            phase = "usage_collection"
             try:
                 order["usage_delivery"] = receive(path, pinned, site, admission_sha256, order)
-            except (OSError, sqlite3.Error, KeyError, TypeError, ValueError):
-                raise SystemExit("runner usage collection failed, settlement held") from None
+                phase = "writer_removal"
+                log["clocks"] = json.loads((staging/"clocks").read_bytes(), object_pairs_hook=unique)
+                phase = "service_review"
+                result.check_returncode()
+                # The same service and billing checks gate the actual read and its later review.
+                report, decision = audit_service(site, order, revision, run,
+                    dict(admission=admission_sha256, order=sha256(encode(order)).hexdigest()))
+                phase = "checkpoint_admission"
+                item = checkpoint_target(site, order, log["clocks"], report, decision)
+                phase = "isolated_route"
+                deliver(staging, item, log)
+            except (OSError, sqlite3.Error, KeyError, TypeError, ValueError, subprocess.SubprocessError):
+                log.setdefault("failure", phase)
             finally:
-                # Keep the producer evidence for review even if the host cannot accept the book.
+                # Preserve the order and any partial receipts, including when a send was uncertain.
+                order["checkpoint_delivery"] = log
                 with output.open("x") as target:
                     json.dump(order, target, allow_nan=False)
+            require("failure" not in log and "disk" in log, "delivery held, do not replay")
         result.check_returncode()
         require(output.is_file(), "missing order after storage handoff")
 
@@ -107,22 +129,18 @@ def encode(record):
     return (json.dumps(record, indent=2, allow_nan=False) + "\n").encode()
 
 
-def review_order(revision, run):
-    """Derive both files from one input snapshot, without consulting a retained order."""
+def audit_service(site, order, revision, run, hashes):
+    """Review the original writer and host receipts independently of the later transfer."""
     from inference_receipt import proposal, review as review_inference, review_lanes, review_persistence
     from inference_store import review as review_store
-    from order_evolution import review as review_evolution
     from order_resources import assess
 
-    inputs = {k: Path(k + ".json").read_bytes() for k in ("order", "admission")}
-    site = json.loads(inputs["admission"], object_pairs_hook=unique)
-    order = json.loads(inputs["order"], object_pairs_hook=unique)
     report, evidence = audited_delivery(order, revision, run, site)
     require("inference" in order and "lanes" in order, "missing client or lane records")
     report["inference"] = review_inference(order, run)
     report["lanes"] = review_lanes(order, report)
     report["metering"] = review_persistence(order)
-    report["sha256"] = {k: sha256(v).hexdigest() for k, v in inputs.items()}
+    report["sha256"] = hashes
     try:
         storage = review_store(site, report["sha256"]["admission"], order)
     except (KeyError, ValueError, TypeError):
@@ -159,6 +177,33 @@ def review_order(revision, run):
                   commands=usage["commands"], metering_matched=matched,
                   verified_direct_step=evidence["verified_direct_step"], rollback_step=evidence["rollback_step"],
                   live_authority=False, release=False, **assessment)
+    return report, result
+
+
+def review_order(revision, run):
+    """Derive both files from one input snapshot, without consulting a retained order."""
+    from order_checkpoint import review as review_checkpoint
+    from order_evolution import review as review_evolution
+    from order_resources import capacity_review
+
+    inputs = {k: Path(k + ".json").read_bytes() for k in ("order", "admission")}
+    site = json.loads(inputs["admission"], object_pairs_hook=unique)
+    order = json.loads(inputs["order"], object_pairs_hook=unique)
+    # The independent usage collector sealed the order before this envelope existed.
+    log = order.pop("checkpoint_delivery", {})
+    hashes = {k: sha256(v).hexdigest() for k, v in inputs.items()}
+    report, result = audit_service(site, order, revision, run, hashes)
+    dispatch, resources = result["dispatch"], result["resources"]
+    outcome = review_checkpoint(site, order, report, result, log)
+    result["checkpoint_delivery"] = report["checkpoint_delivery"] = outcome
+    report["service_accepted"] = report["lab_accepted"]
+    if outcome["status"] != "received":
+        report["lab_accepted"] = result["lab_accepted"] = False
+        if dispatch["next_action"] == "retain_existing_service":
+            resources["next_action"] = dispatch["next_action"] = "hold_checkpoint_delivery"
+            dispatch["delays"]["next_action"] = report["dispatch_delays"]["next_action"] = dispatch["next_action"]
+            resources["engine_review"] = capacity_review(resources, dispatch["execution"]["site"])
+            dispatch["capacity_review"] = report["capacity_review"] = resources["engine_review"]["summary"]
     # The verified service keeps its own decision. Only the read-only follow-up is routed here.
     evolution = review_evolution(report, result)
     result["evolution"] = evolution
@@ -199,6 +244,15 @@ def write_review(revision, run, summary):
                   f"文件 SHA-256 `{store['file_sha256']}`。同一工作盘，独立设备与客户卷未核实。", file=f)
         else:
             print("宿主收件缺失或不一致，冻结普通计量结算，禁止重建或自动重送。", file=f)
+        checkpoint = report["checkpoint_delivery"]
+        if "usage_stages_ns" in checkpoint:
+            print("原计量从关窗至宿主收件的分段时钟（ns）", checkpoint["usage_stages_ns"], file=f)
+        if checkpoint["status"] == "received":
+            print(f"第 4 步原件已在隔离收件端落盘。发送 {checkpoint['sent_bytes']} 字节，"
+                  f"收到 {checkpoint['received_bytes']} 字节。请求至读完的应用层速率 "
+                  f"{checkpoint['application_Bps']} B/s。可用带宽与客户资费未知，禁止发布。", file=f)
+        else:
+            print("训练成果未获交付确认，本单拒收，不自动重发。", file=f)
         print(f"普通命令账本关闭后回读 {meter['committed_batches']} 批，"
               f"前一批提交确认前已发送 {meter['sent_before_previous_commit']} 批，"
               f"交接时仍达容量上限 {meter['capacity_overlap_batches']} 批，"
@@ -250,7 +304,7 @@ def write_review(revision, run, summary):
                   f"{local['waiting_for_previous']}。仅复核时钟，不推断原因。", file=f)
         elif "stages_ns" in local:
             spans = local["stages_ns"]
-            print(f"容器计量完成至宿主开始收件 {spans['before_collection']/1e6:.6f} ms，"
+            print(f"原计量交付最长区间 `{max(spans, key=spans.get)}` 为 {max(spans.values())/1e6:.6f} ms，"
                   f"宿主读取核对 {spans['host_read']/1e6:.6f} ms。"
                   "尚无这段交付时间的独立时限，目标调整须另行人审。", file=f)
         capacity = report["capacity_review"]
@@ -268,7 +322,7 @@ def write_review(revision, run, summary):
             print(f"- {name}.json SHA-256 `{digest}`", file=f)
         for name, data in outputs.items():
             print(f"- {name}.json SHA-256 `{sha256(data).hexdigest()}`", file=f)
-    require(report["lab_accepted"], "deadline or metering failure")
+    require(report["lab_accepted"], "deadline, metering or checkpoint delivery failure")
 
 
 def verify(revision, run):
@@ -279,7 +333,7 @@ def verify(revision, run):
     print(json.dumps(dict(run=run, revision=revision, recomputed=True, lab_accepted=report["lab_accepted"],
                           review_task=report["review_task"], live_authority=False,
                           sha256={k: sha256(v).hexdigest() for k, v in outputs.items()})))
-    require(report["lab_accepted"], "recomputed rejection: deadline or metering failure")
+    require(report["lab_accepted"], "recomputed rejection: deadline, metering or checkpoint delivery failure")
 
 
 def verified(run, *, closeout_evidence=None):

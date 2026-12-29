@@ -2,6 +2,7 @@
 from hashlib import sha256
 from io import BytesIO
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -33,7 +34,22 @@ def inspect_order(desk):
         restore(policy,torch.load(BytesIO(payload),map_location="cpu",weights_only=True),step)
         validate_loaded(policy,torch.load(BytesIO(payload),map_location="cpu",weights_only=True))
         committed.append(dict(step=step,digest=digest,state=observation(policy)))
-    return dict(machine=machine,committed=committed)
+    result = dict(machine=machine,committed=committed)
+    if os.environ.get("OPS_CHECKPOINT_EXPORT") == "1":
+        from checkpoint_peer import persist
+        try:
+            # The progress row and its writing lease, never a serialized reconstruction.
+            owner, epoch, status = desk.control.execute(
+                "SELECT l.owner,l.epoch,l.closed FROM progress p JOIN leases l ON p.token=l.token "
+                "WHERE p.step=4 AND p.digest=?", (digest,)).fetchone()
+            if step != 4 or status != "released":
+                raise ValueError("unreleased final checkpoint")
+            grant = json.loads(Path("/lab/admission.json").read_bytes())["checkpoint_grant"]
+            proof = persist(payload, machine["boot"], grant["source"])
+            result["export"] = dict(proof, step=step, owner=owner, epoch=epoch, lease=status)
+        except (OSError, TypeError, KeyError, ValueError):
+            result["export"] = None
+    return result
 
 
 if __name__=="__main__":
