@@ -403,6 +403,27 @@ def history_files(folder, *, expected_manifest=None):
     return approved, files, hashes
 
 
+def rsi_review():
+    """Read only the two sealed reviews. No verifier checkout or historical scoring."""
+    from order_evolution import priority_case, priority_review
+
+    examples = Path(__file__).resolve().parent / "examples"
+    cases = []
+    for number in ("52450972517", "52459599721"):
+        run = number + "-1"
+        pin, = (key for key, approved in APPROVED_HISTORY.items() if approved[1] == run)
+        (revision, _, _), files, hashes = history_files(examples / ("order-" + number), expected_manifest=pin)
+        order, report, decision = (json.loads(files[k], object_pairs_hook=unique)
+                                   for k in ("order", "delivery", "decision"))
+        identity = decision["evolution"]["frozen"]["identity"]
+        require(run == order["order"]["run"] == report["run"] == decision["run"] == identity["run"]
+                and revision == report["revision"] == decision["revision"] == identity["revision"]
+                and identity["inputs"] == report["sha256"] == {k: hashes[k] for k in ("admission", "order")}
+                and decision["receipt_sha256"] == hashes["delivery"], "unrelated review feedback")
+        cases.append(priority_case(order, report, decision, pin))
+    print(json.dumps(priority_review(cases), ensure_ascii=False, allow_nan=False, indent=2))
+
+
 def engine_capacity():
     """Use the accepted CPU decision as data only. Never run a historical reviewer or probe a host."""
     from order_capacity import screen
@@ -721,6 +742,11 @@ if __name__ == "__main__":
         sys.exit(snapshot(*sys.argv[2:]))
     if len(sys.argv) == 3 and sys.argv[1] == "opinion":
         sys.exit(opinion(sys.argv[2]))
+    if sys.argv[1:] == ["rsi-review"]:
+        try:
+            sys.exit(rsi_review())
+        except (OSError, KeyError, TypeError, ValueError) as error:
+            raise SystemExit("两单复核拒收，原件、时钟或审核绑定不一致。") from error
     if sys.argv[1:] == ["engine-capacity"]:
         try:
             sys.exit(engine_capacity())
@@ -733,7 +759,8 @@ if __name__ == "__main__":
             raise SystemExit("检查点路径拒收，缺少同单原件或交接证据不一致。") from error
     if sys.argv[1:] not in ([], ["run"], ["review"], ["serial"], ["first"], ["legacy"], ["decision"], ["closeout"]):
         raise SystemExit("usage: operator_entry.py [run|review|verify SHA RUN-ATTEMPT|snapshot ARCHIVE TEXTFILE_DIR"
-                         "|opinion ARCHIVE < OPINION.json|engine-capacity|checkpoint-path|serial|first|legacy|decision|closeout]")
+                         "|opinion ARCHIVE < OPINION.json|rsi-review|engine-capacity|checkpoint-path"
+                         "|serial|first|legacy|decision|closeout]")
     commands = {"run": collect, "review": review, "legacy": replay, "decision": decision, "closeout": closeout,
                 "serial": lambda: retained("52092437509"),
                 "first": lambda: retained("52090489318"), "replay": retained}

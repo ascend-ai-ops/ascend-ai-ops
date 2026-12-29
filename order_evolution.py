@@ -229,8 +229,6 @@ def review(report, decision):
 
 def opinion_facts(order, report, decision):
     """Recount the original client receipts, including the intake before the second probe."""
-    from order_checkpoint import timeline
-
     review = decision["evolution"]
     goal = review["frozen"]["goal"]
     protected, fallback = [], 0
@@ -256,22 +254,29 @@ def opinion_facts(order, report, decision):
                     ordinary_on_time=ordinary, ordinary_deadline_ns=goal["ordinary_ns"],
                     host_batches=len(order["api"]), net_steps=sum(units.values()),
                     spare_slots=budget["spare_slots"], required_isolated_slots=budget["required_isolated_slots"])
+    bound, spans = receipt_bound(order, report, decision)
+    return delivery, bound, spans
+
+
+def receipt_bound(order, report, decision):
+    """Reconcile the eight original intervals with the archived longest-interval task."""
+    from order_checkpoint import timeline
 
     # Restore the writer's original hash boundary. Neither the later fetch nor the guest belongs here.
+    review = decision["evolution"]
     original = {k: v for k, v in order.items() if k not in ("checkpoint_delivery", "table_task")}
     spans = timeline(original, order["checkpoint_delivery"]["clocks"])
-    tail = host["received_ns"] - order["stop_ns"]
+    tail = order["usage_delivery"]["received_ns"] - order["stop_ns"]
     gap = spans["writer_exit_and_wait"]
     require(spans == review["local"]["stages_ns"] == report["checkpoint_delivery"]["usage_stages_ns"]
             and tail == sum(spans.values()) == review["local"]["after_stop_ns"]
             and gap == max(spans.values()), "wrong review interval")
     bound = dict(after_stop_ns=tail, host_read_ns=spans["host_read"], max_effect_ns=gap,
                  remaining_ns=tail-gap, can_halve_total=2*gap >= tail)
-    return delivery, bound, spans
+    return bound, spans
 
 
-def check_opinion(note, report, decision, order, manifest_sha256):
-    """Check one proposed split of a verified historical interval. Never execute or score it."""
+def review_binding(report, decision, manifest_sha256):
     evolution = decision["evolution"]
     frozen, strategy, task = (evolution[k] for k in ("frozen", "strategic", "task"))
     ids = frozen["identity"]
@@ -284,9 +289,16 @@ def check_opinion(note, report, decision, order, manifest_sha256):
             and task["binding_sha256"] == frozen["binding_sha256"] == digest(ids)
             and ids["goal_sha256"] == digest(frozen["goal"]) and ids["policy_sha256"] == digest(frozen["start"]),
             "not the verified read-only task")
-    binding = dict(run=report["run"], revision=report["revision"], manifest_sha256=manifest_sha256,
-                   binding_sha256=task["binding_sha256"], goal_sha256=ids["goal_sha256"],
-                   policy_sha256=ids["policy_sha256"], task=task["action"], evidence_sha256=task["evidence_sha256"])
+    return dict(run=report["run"], revision=report["revision"], manifest_sha256=manifest_sha256,
+                binding_sha256=task["binding_sha256"], goal_sha256=ids["goal_sha256"],
+                policy_sha256=ids["policy_sha256"], task=task["action"], evidence_sha256=task["evidence_sha256"])
+
+
+def check_opinion(note, report, decision, order, manifest_sha256):
+    """Check one proposed split of a verified historical interval. Never execute or score it."""
+    evolution = decision["evolution"]
+    strategy, task = evolution["strategic"], evolution["task"]
+    binding = review_binding(report, decision, manifest_sha256)
     # Interior boundaries on the successful path of blackout_live.run -> outage_host.control -> order.sh.
     # Neither return time is in the archive. The proposer chooses the cut and which side to challenge.
     require(report["revision"] == "5e70cd33b2d4b4c12707dd80a0b1fa78ab6d7816", "unreviewed execution path")
@@ -326,6 +338,21 @@ def check_opinion(note, report, decision, order, manifest_sha256):
                     fixed_other_intervals=bound)
     require(same(note, expected), "unsupported request or mismatched evidence")
 
+    reviews = seen_reviews(report, decision)
+    return dict(status="pending_human_review", opinion_sha256=digest(note), binding=binding,
+                delivery=delivery, fixed_other_intervals=bound, closeout=closeout,
+                missing_trial_grants=blockers["missing_trial_grants"],
+                service=task["executed_action"], trial_authorized=strategy["budget"]["trial_authorized"],
+                test=expected["question"], observed_ns=None, cause=evolution["local"]["cause"],
+                later_stages_ns={name: spans[name] for name in outside},
+                hypothesis=f"仅比较就绪至复制开始。若{labels[0]}的用时不超过{labels[1]}，否决假设。",
+                reviews=reviews, historical_model_supervision=evolution["model_supervision"],
+                holdout_eligible=False, credited_improvements=[], recursive_gain=None,
+                live_authority=False, release=False)
+
+
+def seen_reviews(report, decision):
+    evolution = decision["evolution"]
     changes = evolution["changes"]
     require(evolution["evidence_use"] == "seen_order_only"
             and changes["proposer"]["comparison_design"]["exclude_seen_run"] == report["run"]
@@ -338,13 +365,61 @@ def check_opinion(note, report, decision, order, manifest_sha256):
         original = changes[kind]
         reviews[kind] = dict(decision=original["decision"], rollback_to=original["rollback_to"],
                              veto=original.get("veto", []), human_review=people)
-    return dict(status="pending_human_review", opinion_sha256=digest(note), binding=binding,
-                delivery=delivery, fixed_other_intervals=bound, closeout=closeout,
-                missing_trial_grants=blockers["missing_trial_grants"],
-                service=task["executed_action"], trial_authorized=strategy["budget"]["trial_authorized"],
-                test=expected["question"], observed_ns=None, cause=evolution["local"]["cause"],
-                later_stages_ns={name: spans[name] for name in outside},
-                hypothesis=f"仅比较就绪至复制开始。若{labels[0]}的用时不超过{labels[1]}，否决假设。",
-                reviews=reviews, historical_model_supervision=evolution["model_supervision"],
-                holdout_eligible=False, credited_improvements=[], recursive_gain=None,
-                live_authority=False, release=False)
+    return reviews
+
+
+def priority_case(order, report, decision, manifest_sha256):
+    """Challenge a proposed saving, without changing the original choice of what to observe."""
+    binding = review_binding(report, decision, manifest_sha256)
+    bound, spans = receipt_bound(order, report, decision)
+    reviews = seen_reviews(report, decision)
+    evolution = decision["evolution"]
+    changes = evolution["changes"]
+    method = changes["proposer"]
+    reader = method["candidate"]
+    reviews["goal"].update(require=changes["goal"]["suggestion"]["require"],
+                           deadline_ns=evolution["frozen"]["goal"]["host_tail_deadline_ns"])
+    reviews["policy"].update(missing=changes["policy"]["missing"],
+                             fresh_grant_required=changes["policy"]["fresh_grant_required"])
+    reviews["proposer"].update(missing=method["missing"], rollback_scope=method["rollback_scope"],
+                               original_candidate=reader["version"], original_rule=reader["rule"])
+
+    # On an odd-length interval a saving rounded down would miss the diagnostic target by 1 ns.
+    required = (bound["after_stop_ns"] + 1) // 2
+    longest = max(spans, key=spans.get)
+    gap = max(0, required - bound["max_effect_ns"])
+    others = {k: ns for k, ns in spans.items() if gap and k != longest and ns >= gap}
+    return dict(binding=binding, reviews=reviews, service=evolution["task"]["executed_action"],
+                stages_ns=spans, longest=longest,
+                after_stop_ns=bound["after_stop_ns"], minimum_saving_ns=required,
+                maximum_saving_ns=bound["max_effect_ns"], remaining_if_zero_ns=bound["remaining_ns"],
+                shortfall_ns=gap, verdict="impossible" if gap else "not_ruled_out_by_arithmetic",
+                next_evidence=dict(scope="existing_records_only", new_marks_allowed=0,
+                                   question="identify_required_work_in_other_intervals" if gap
+                                   else "verify_removable_share_of_longest_and_cost",
+                                   single_other_intervals_covering_shortfall_ns=others),
+                cause=evolution["local"]["cause"], measured_saving_ns=None, incremental_cost=None,
+                holdout_eligible=False)
+
+
+def priority_review(cases):
+    """Seen counterexamples can veto a promise. They cannot select a better proposer."""
+    first, second = (c["binding"] for c in cases)
+    counterexamples = [c["binding"]["run"] for c in cases if c["shortfall_ns"]]
+    same_start = first["policy_sha256"] == second["policy_sha256"]
+    return dict(
+        read_only=True, diagnostic="halve_stop_to_receipt_with_other_intervals_fixed", customer_target=False,
+        same_goal=first["goal_sha256"] == second["goal_sha256"],
+        same_policy_start=same_start,
+        same_longest=cases[0]["longest"] == cases[1]["longest"],
+        longest_only_promise="reject" if counterexamples else "unproven", counterexamples=counterexamples,
+        cases=cases,
+        candidate=dict(version="order-review-priority/target-bound-v1", status="human_design_review_only",
+                       rule="screen_longest_against_required_saving_per_order_before_selecting_evidence",
+                       stop_if=["unpaired_clocks", "other_intervals_change", "service_or_durability_change"],
+                       falsifier="no increase in qualified improvements per full cost on independently sealed, "
+                                 "equal-budget unseen pairs from the same start"),
+        method_review=dict(excluded_seen_runs=[first["run"], second["run"]], equal_budget_holdout=False,
+                           veto=["seen_orders"] + ([] if same_start else ["different_policy_starts"]),
+                           promotion_allowed=False, decision="retain", credited_improvements=[], recursive_gain=None),
+        change_observation_scope=False, experiment_allowed=False, live_authority=False, release=False)
