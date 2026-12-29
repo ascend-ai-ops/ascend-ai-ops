@@ -1,0 +1,210 @@
+{
+  "evidence": "github-cpu",
+  "run": "52438731757-1",
+  "revision": "b3fd3dac42a6735e330de042ee38b69e8f3e3f81",
+  "site_bound": true,
+  "order": "train-1",
+  "max_alarm_ms": 77.036737,
+  "late": 0,
+  "billed_steps": 4,
+  "synthetic_bill": "matched",
+  "policy_path": [
+    "open",
+    "frozen",
+    "takeover",
+    "telemetry_restored",
+    "reviewed",
+    "rollback",
+    "resumed"
+  ],
+  "final_policy": [
+    "v1",
+    1,
+    "auto",
+    5,
+    0
+  ],
+  "api_p95_ms": 4.371903,
+  "placement_candidates": 1,
+  "applied": 0,
+  "release": false,
+  "lab_accepted": true,
+  "inference": {
+    "model": "3e9117285c604fb88576be242d2f70fb1abbc919c4e771b6e4ef00613a4c7b75",
+    "batches": 208,
+    "commands": 832,
+    "input_tokens": 3328,
+    "output_tokens": 1664,
+    "p99_ms": {
+      "ttft": 3.166071,
+      "tpot": 1.824817,
+      "request": 4.864695,
+      "queue_to_actor": 1.567234
+    },
+    "synthetic_deadline_ms": 50.0,
+    "on_time_commands": 832,
+    "duplicate_charge": 0,
+    "scope": "local-ray-client"
+  },
+  "lanes": {
+    "shared_actor": true,
+    "completed_while_confirming": {
+      "busy": [],
+      "other_free": [],
+      "moving": [],
+      "resumed": []
+    },
+    "overlap_observed": false,
+    "ordinary_late": 0,
+    "release": false
+  },
+  "metering": {
+    "committed_batches": 208,
+    "capacity": 2,
+    "readback_sha256": "feec5b05533ca77053667752c6bb1664a1713e10a5c6c6b949c8e724245cfa27",
+    "sent_before_previous_commit": 0,
+    "max_handoff_ns": 49222,
+    "max_transaction_ns": 870069,
+    "capacity_overlap_batches": 0,
+    "max_capacity_overlap_ns": 0,
+    "commits_after_stop": 0,
+    "drain_ns": 10867,
+    "retry_close_readback_ns": 1495223,
+    "after_stop_ns": 1942198,
+    "after_last_receipt_ns": 41677784,
+    "storage": {
+      "status": "received",
+      "batches": 208,
+      "file_sha256": "4d4d543ea4505356e73f09053895a7bd5b362f11f02db65c44d9ff112e8d94dc",
+      "values_sha256": "feec5b05533ca77053667752c6bb1664a1713e10a5c6c6b949c8e724245cfa27",
+      "host_collection_ns": 3878957,
+      "after_stop_ns": 3624335621,
+      "storage": "runner_work_filesystem",
+      "independent_device": "unverified",
+      "customer_settlement": false
+    }
+  },
+  "sha256": {
+    "order": "f2a5fc3119cff93e92d1581503d1942d7d89a678e19878c1e801985ac0152d0d",
+    "admission": "6c798fc42a7cf90f1871ada7528cb7b873c17b74c0396b212b9c56d4605cb251"
+  },
+  "execution": {
+    "decision_sha256": "9cbc76d0f7b3419c1161e078cc7c3ff9e2e1b558caf65a40b1b29ee13e84922c",
+    "actor": "173",
+    "action": "retain_existing_service",
+    "issued_ns": 1289626727967,
+    "installed_ns": 1289634859684,
+    "effective_ns": 1289635316771,
+    "first_due_ns": 1289682238581,
+    "batches": [
+      205,
+      206,
+      207
+    ],
+    "last_receipt_ns": 1289785644306,
+    "commands": 12,
+    "on_time": 12,
+    "input_tokens": 48,
+    "output_tokens": 24,
+    "max_latency_ns": 3457329,
+    "site": {
+      "admission_sha256": "6c798fc42a7cf90f1871ada7528cb7b873c17b74c0396b212b9c56d4605cb251",
+      "boot": "a952da13a1b92bf65aca159eb16baa2c461cfe29884e85e1684dfd076e845700",
+      "host_cpus": 4,
+      "host_available_ram": 15449088000,
+      "container": {
+        "affinity_cpus": 4,
+        "quota_us": 200000,
+        "period_us": 100000,
+        "memory_bytes": 6442450944
+      },
+      "ray_cpu_slots": 3,
+      "occupied_slots": 1,
+      "cpu_ceiling_milli": 2000,
+      "spare_cpu_slots": 0,
+      "memory_ceiling_bytes": 6442450944,
+      "blocked_by": {
+        "change_route": [
+          "network_element_path",
+          "usable_link_gbps"
+        ],
+        "move_volume": [
+          "volume_binding",
+          "mount_binding"
+        ],
+        "move_to_vm": [
+          "vm_binding"
+        ],
+        "move_to_accelerator": [
+          "accelerator_binding"
+        ],
+        "deploy": [
+          "node_binding",
+          "device_binding",
+          "memory_headroom",
+          "network_element_path",
+          "usable_link_gbps",
+          "cpu_headroom",
+          "deployment_permission"
+        ]
+      },
+      "resource_eligible": [
+        "retain_existing_service"
+      ],
+      "allowed_actions": [
+        "retain_existing_service"
+      ]
+    }
+  },
+  "dispatch_delays": {
+    "late_commands": 0,
+    "dominant_late_batches": {},
+    "slowest": null,
+    "alarm_headroom_ms": 172.963263,
+    "investigate": null,
+    "automatic_action": false,
+    "cause": "unverified",
+    "next_action": "retain_existing_service"
+  },
+  "training_feedback": {
+    "scope": "synthetic_cpu_table",
+    "harness": "table-harness/v1",
+    "cpu_scope": "worker_process_sample_through_update",
+    "logp_check": "worker_report_only",
+    "attempted": {
+      "updates": 6,
+      "samples": 2304,
+      "tool_calls": 2304,
+      "tools": {
+        "sum": 568,
+        "span": 591,
+        "min": 602,
+        "max": 543
+      },
+      "reward_sum": 1410,
+      "update_cpu_ns": 84704573
+    },
+    "effective": {
+      "updates": 4,
+      "samples": 1536,
+      "tool_calls": 1536,
+      "tools": {
+        "sum": 372,
+        "span": 403,
+        "min": 402,
+        "max": 359
+      },
+      "reward_sum": 924,
+      "update_cpu_ns": 56295799
+    },
+    "credited_events": [
+      "step-1",
+      "step-2",
+      "replacement",
+      "step-4"
+    ],
+    "model_improvement": "unverified",
+    "recursive_gain": "unverified",
+    "release": false
+  }
+}
