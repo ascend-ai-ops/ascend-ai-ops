@@ -1,0 +1,23 @@
+--- a/vllm_ascend/ops/triton/fused_gdn_gating.py
++++ b/vllm_ascend/ops/triton/fused_gdn_gating.py
+@@ -86,12 +86,18 @@
+     # A short 32-head prefill otherwise gives only program 0 valid rows.
+     # Keep a full contiguous row in each tile and let the existing mask
+     # handle a partial last tile. Stay within one wave of vector cores.
+-    short_32 = seq_len == 1 and num_heads == 32 and 0 < batch <= min(64, 8 * num_cores)
++    if type(batch) is int and type(num_heads) is int and type(num_cores) is int:
++        # For positive n, ceil(n / 8) <= cores iff n <= 8 * cores.
++        progs = (batch + 7) // 8
++        short_32 = seq_len == 1 and num_heads == 32 and 0 < batch <= 64 and progs <= num_cores
++    else:
++        short_32 = seq_len == 1 and num_heads == 32 and 0 < batch <= min(64, 8 * num_cores)
++        if short_32:
++            progs = triton.cdiv(batch, 8)
+     if short_32:
+         BLK_HEADS = 32
+         BLK_BATCHES = 8
+-        progs = triton.cdiv(batch, BLK_BATCHES)
+         ROW_ITER = 1
+     else:
+         BLK_HEADS = 8
+         BLK_BATCHES = 64
