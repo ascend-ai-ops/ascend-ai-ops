@@ -13,6 +13,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       inputs: ${{ steps.inputs.outputs.artifact-id }}
+      input_pair: ${{ steps.input_pair.outcome }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -52,9 +53,23 @@ jobs:
           OPS_CHECKPOINT_MAX_BYTES: '8388608'
           OPS_TABLE_GRANT: isolated-table-tcg-once
           OPS_TABLE_SECONDS: '240'
+      - name: Check for both inputs even if the order was rejected
+        id: input_pair
+        if: ${{ !cancelled() }}
+        run: |
+          if [[ ! -s order.json ]]; then
+            reason="未生成有效的 order.json，无法审核、复算或交付。准入记录不能证明更新或计量。"
+          elif [[ ! -s admission.json ]]; then
+            reason="缺少有效的 admission.json，无法核实订单归属或交付。"
+          else
+            exit 0
+          fi
+          echo "::error::$reason"
+          echo "$reason" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
       - uses: actions/upload-artifact@v4
         id: inputs
-        if: always()
+        if: ${{ !cancelled() && hashFiles('./admission.json', './order.json') != '' }}
         with:
           name: order-inputs
           path: |
@@ -64,8 +79,10 @@ jobs:
           retention-days: 14
   review:
     needs: order
-    # A protection timeout fails the runner after it has saved the order.
-    if: ${{ !cancelled() && (needs.order.result == 'success' || needs.order.outputs.inputs != '') }}
+    # A timeout can leave a complete order. An admission-only artifact cannot be reviewed.
+    if: >-
+      ${{ !cancelled() && needs.order.outputs.input_pair == 'success' &&
+          (needs.order.result == 'success' || needs.order.outputs.inputs != '') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
@@ -76,11 +93,15 @@ jobs:
         with:
           name: order-inputs
       - run: python3 -B operator_entry.py review
-      - name: Recompute delivery and scheduling decision from the same order
+      - name: Require both receipts even on a business rejection
+        id: receipts
         if: ${{ !cancelled() && (success() || (hashFiles('./delivery.json') != '' && hashFiles('./decision.json') != '')) }}
+        run: '[[ -s delivery.json && -s decision.json ]]'
+      - name: Recompute delivery and scheduling decision from the same order
+        if: ${{ !cancelled() && steps.receipts.outcome == 'success' }}
         run: python3 -B operator_entry.py verify "$GITHUB_SHA" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ !cancelled() && steps.receipts.outcome == 'success' }}
         with:
           name: delivery
           path: |

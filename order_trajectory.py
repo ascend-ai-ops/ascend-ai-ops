@@ -30,7 +30,7 @@ FILES = {
     "agentlightning/server/routes/events.py": "ae2d9fccef015136267164b8d2fd883a9b11aac062f94f82896ccc11433d0cb6",
     "agentlightning/server/routes/rollouts.py": "0a4e4b48e9e9a73f21c68a141dc1a1183e95155996e73d56741034fc650f31b2"
 }
-PACKAGES = {"fastapi": "0.115.12", "pydantic": "2.11.7", "torch": "2.7.1+cpu",
+PACKAGES = {"fastapi": "0.118.0", "starlette": "0.46.2", "pydantic": "2.11.7", "torch": "2.7.1+cpu",
             "ray": "2.56.0", "numpy": "2.2.6"}
 
 
@@ -63,7 +63,7 @@ def authorize(site):
 
 
 def runtime():
-    """Check the mounted launch and image before importing any of the eight pinned files."""
+    """Verify the image and import the pinned routes in this process only."""
     root = Path(__file__).resolve().parent / "trajectory-source"
     files_sha256 = check_files(root)
     packages = {name: version(name) for name in PACKAGES}

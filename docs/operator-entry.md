@@ -43,6 +43,10 @@
 
 ## 新单第 4 步的 CPU 轨迹交接（待验收）
 
+**中断复盘**　[52457746059-1 的执行日志](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52457746059/job/162278978912)显示，`f7c1b90` 在第 4 步导入 Agent Lightning 时，FastAPI 0.115.12 将删除路由的延迟 `None` 注解判为 204 响应体，注册失败。只留下准入制品。[后续审核](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52457746059/job/162279600419)因缺少 `order.json` 中止，无法确认更新数、计量或交付。该版本不重跑。
+
+**新单前置检查**　轨迹镜像锁定 FastAPI [0.118.0](https://github.com/fastapi/fastapi/blob/0.118.0/fastapi/dependencies/utils.py#L237-L253) 和 Starlette 0.46.2。训练前用同一镜像的独立无网进程调用一次 `runtime()`，只验证导入，失败即停。第 4 步执行者仍须自行加载，审核将其实际包版本与准入的 `trajectory_grant.packages` 核对，结果随 `training_feedback.trajectory.packages` 交付。缺原单时保留准入、整单失败，跳过审核、复算和交付上传。输入完整的业务拒收单仍须审核，生成两份回执后独立复算并保留拒收结论。
+
 入口仍为 [单订单工作流](../.github/workflows/operator-entry.yml) → `operator_entry.py run / review / verify`。仅在本次 GitHub CPU 合成单显式授予 `OPS_TRAJECTORY_GRANT=local-step4-once`、原准入和接替租约有效时，允许接替者用第 3 步原件做一次第 4 步更新。仅该入口使用 Python 3.12 构建目标，按[上游锁](../upstreams.lock.json)核对 [Microsoft Agent Lightning 1.0.4](https://github.com/microsoft/agent-lightning/tree/3c7741de4d2e5cc67878c28ac2b1f9729bd2b739) 的七个源文件和 MIT 许可。容器保持无网，不启动服务。取消许可即暂停新单，不能静默切换后端。旧单按各自原提交复算。
 
 Ray-Ascend `b03b26a` 继续采样、执行表格工具和训练。接替者在同一进程将 384 个训练槽位逐个绑定到本单、租约和输入模型，交给外部组件管理轨迹，按原顺序取回模型、两个动作 token、采样时的 logp、工具回执和奖励。只有逐项相符且仍持有该步租约才使用返回批次更新一次。缺件、重复、错序、撤权、过期或导入失败均禁止提交，不重试。

@@ -59,6 +59,19 @@ fi
 docker build "${build[@]}" -f order.Dockerfile -t "$name" .
 cpus=2
 memory=6144m
+image="$name"
+if [[ -n "$usage" ]]; then
+  # Import in a disposable process before any training. No mounts, grants or worker receipts.
+  image=$(docker image inspect --format '{{.Id}}' "$name")
+  if ! docker run --rm --pull=never --network none --read-only --user 65534:65534 \
+      --cap-drop=ALL --security-opt=no-new-privileges --cpus="$cpus" --memory="$memory" \
+      "$image" python -B -c 'from order_trajectory import runtime; print("Trajectory import only", runtime()[-1])'; then
+    reason="Agent Lightning 轨迹镜像导入预检失败，训练未启动。请查看上方 runtime() 日志。"
+    echo "::error::$reason"
+    echo "$reason" >> "$GITHUB_STEP_SUMMARY"
+    exit 1
+  fi
+fi
 spare=""
 if [[ "${METER_BOUNDED:-}" == 1 && "$METER_RECOVERY" == warm ]]; then
   cpus=1.75
@@ -68,7 +81,7 @@ if [[ "${METER_BOUNDED:-}" == 1 && "$METER_RECOVERY" == warm ]]; then
   mount+=(-e METER_ISOLATED=1)
 fi
 docker run -d --name "$name" "${mount[@]}" -v "$signals:/signals" -e METER_LAYOUT="${METER_LAYOUT:-}" -e METER_WAIT="${METER_WAIT:-}" -e STOP_PATH="${STOP_PATH:-}" -e INFLIGHT="${INFLIGHT:-0}" -e ORDER_OUTAGE="${ORDER_OUTAGE:-0}" --network none --init --cpus="$cpus" --memory="$memory" --shm-size=512m \
-  -e OPS_TOKEN_LANE="${OPS_TOKEN_LANE:-serial}" -e OPS_STREAM="${OPS_STREAM:-0}" -e SLOT_SITE="${SLOT_SITE:-}" -e SLOT_TRIAL="${SLOT_TRIAL:-0}" -e ORDER_RUN="$key" -e GITHUB_SHA="$GITHUB_SHA" -e GF_SECURITY_ADMIN_PASSWORD="$secret" "$name" sleep 540
+  -e OPS_TOKEN_LANE="${OPS_TOKEN_LANE:-serial}" -e OPS_STREAM="${OPS_STREAM:-0}" -e SLOT_SITE="${SLOT_SITE:-}" -e SLOT_TRIAL="${SLOT_TRIAL:-0}" -e ORDER_RUN="$key" -e GITHUB_SHA="$GITHUB_SHA" -e GF_SECURITY_ADMIN_PASSWORD="$secret" "$image" sleep 540
 if [[ -n "$usage" ]]; then
   binding='{{range .Mounts}}{{if eq .Destination "/ordinary-usage"}}{{.Type}}:{{.RW}}:{{.Source}}{{end}}{{end}}'
   [[ "$(docker inspect --format "$binding" "$name")" == "bind:true:$usage" ]]

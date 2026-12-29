@@ -159,6 +159,7 @@ def review_trajectory(data, report, site, charges, record):
     error = validate_logp(bridge["prefixes"], batch, behavior)
     return dict(scope="in_process_cpu_store", repository=grant["repository"], commit=grant["commit"],
                 version=grant["version"], license=grant["license"], grant_sha256=bridge["grant_sha256"],
+                packages=bridge["runtime"]["packages"],
                 source_sha256=previous["checkpoint_sha256"], input_model=batch[1], model_version=batch[0],
                 step=charge["step"], owner=actor, epoch=charge["epoch"], event=charge["event"],
                 checkpoint_sha256=charge["checkpoint_sha256"], output_model=record["output_model"],

@@ -21,7 +21,7 @@ COPY checkpoint_peer.py site_path.py ./
 
 # Only operator_entry selects this stage. The default image keeps its original runtime.
 FROM service AS trajectory
-RUN pip install --only-binary=:all: --no-cache-dir fastapi==0.115.12 starlette==0.46.2 \
+RUN pip install --only-binary=:all: --no-cache-dir fastapi==0.118.0 starlette==0.46.2 \
     pydantic==2.11.7 pydantic-core==2.33.2 annotated-types==0.7.0 typing-inspection==0.4.1 \
     typing-extensions==4.14.1 anyio==4.9.0 sniffio==1.3.1 idna==3.10 && pip check
 COPY order_trajectory.py ./
