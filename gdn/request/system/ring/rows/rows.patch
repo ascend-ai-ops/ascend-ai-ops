@@ -1,0 +1,90 @@
+--- a/fla/ops/ascendc/gdn/gdn_preprocess/causal_conv1d/op_kernel/causal_conv1d.h
++++ b/fla/ops/ascendc/gdn/gdn_preprocess/causal_conv1d/op_kernel/causal_conv1d.h
+@@ -234,6 +234,23 @@
+     const CausalConv1dTilingData *tilingData_{nullptr};
+     int32_t tileStep_{0};
+
++    // On the single-row UPDATE the active ring window never wraps.
++    __aicore__ inline bool UseUpdateRowCopies(int32_t baseDim) const
++    {
++#if defined(FLA_GDN_A2_RING_ROWS) && FLA_GDN_A2_RING_ROWS == 1 && \
++    defined(__NPU_ARCH__) && __NPU_ARCH__ == 2201
++        return kIsUpdateMode && std::is_same<T, bfloat16_t>::value && MAX_WIDTH == 4 &&
++               TileStep() == 4096 && baseDim == 512 && tilingData_->dim == 8192 &&
++               tilingData_->width == 4 && !HasBias() && tilingData_->batch == 1 &&
++               tilingData_->seqLen == 1 && tilingData_->inputMode == 2 &&
++               tilingData_->hasNumAcceptedTokens == 0 && tilingData_->numCacheLines > 0 &&
++               tilingData_->stateLen == 3 && tilingData_->convStateStride1 == 8192 &&
++               tilingData_->convStateStride0 == 24576;
++#else
++        return false;
++#endif
++    }
++
+     __aicore__ inline int32_t TileStep() const
+     {
+         if constexpr (kIsUpdateMode) {
+@@ -354,14 +371,20 @@
+         biasT = weightT[MAX_WIDTH * TileStep()];
+     }
+
+-    for (int32_t j = 0; j < width; ++j) {
+-        const int32_t jDst = jStart + j;
+-        const int64_t weightOffset = static_cast<int64_t>(j) * dim + channelStart;
+-
+-        if constexpr (std::is_same<T, float>::value) {
+-            DataCopy(weightF[jDst * TileStep()], weightGm[weightOffset], baseDim);
+-        } else {
+-            DataCopy(weightT[jDst * TileStep()], weightGm[weightOffset], baseDim);
++    if (UseUpdateRowCopies(baseDim)) {
++        // In units of 32 bytes: 512 BF16 active, 8192 GM pitch, 4096 UB pitch.
++        const DataCopyParams weights{4, 32, 480, 224};
++        DataCopy(weightT[0], weightGm[channelStart], weights);
++    } else {
++        for (int32_t j = 0; j < width; ++j) {
++            const int32_t jDst = jStart + j;
++            const int64_t weightOffset = static_cast<int64_t>(j) * dim + channelStart;
++
++            if constexpr (std::is_same<T, float>::value) {
++                DataCopy(weightF[jDst * TileStep()], weightGm[weightOffset], baseDim);
++            } else {
++                DataCopy(weightT[jDst * TileStep()], weightGm[weightOffset], baseDim);
++            }
+         }
+     }
+
+@@ -407,11 +430,17 @@
+     LocalTensor<T> ring = inBuf.Get<T>();
+
+     if (hasInit) {
+-        for (int32_t i = 0; i < (width - 1); ++i) {
+-            const int32_t pos = stateTokenOffset + i;
+-            const int64_t stateOffset = static_cast<int64_t>(cacheIdx) * convStateStride0 +
+-                                        static_cast<int64_t>(pos) * convStateStride1 + channelStart;
+-            DataCopy(ring[(ringStart + i) * TileStep()], convStatesGm[stateOffset], baseDim);
++        if (UseUpdateRowCopies(baseDim) && len == 1 && stateTokenOffset == 0) {
++            const int64_t offset = static_cast<int64_t>(cacheIdx) * convStateStride0 + channelStart;
++            const DataCopyParams history{3, 32, 480, 224};
++            DataCopy(ring[0], convStatesGm[offset], history);
++        } else {
++            for (int32_t i = 0; i < (width - 1); ++i) {
++                const int32_t pos = stateTokenOffset + i;
++                const int64_t stateOffset = static_cast<int64_t>(cacheIdx) * convStateStride0 +
++                                            static_cast<int64_t>(pos) * convStateStride1 + channelStart;
++                DataCopy(ring[(ringStart + i) * TileStep()], convStatesGm[stateOffset], baseDim);
++            }
+         }
+
+         // For the opted-in single-row UPDATE, the later input flag covers all
+@@ -1031,6 +1060,11 @@
+     const int32_t lastSlot = SlotCurr(lastT);
+     const int64_t stateBaseOffset = static_cast<int64_t>(cacheIdx) * convStateStride0 + channelStart;
+
++    if (UseUpdateRowCopies(baseDim) && len == 1 && lastSlot == 3) {
++        const DataCopyParams nextHistory{3, 32, 224, 480};
++        DataCopy(convStatesGm[stateBaseOffset], ring[TileStep()], nextHistory);
++        return;
++    }
+     for (int32_t pos = 0; pos < (width - 1); ++pos) {
+         const int32_t tap = (width - 2) - pos;
+         const int32_t slot = RetreatRingSlot(lastSlot, tap);

@@ -1,0 +1,115 @@
+--- a/ring.cc
++++ b/ring.cc
+@@ -27,7 +27,8 @@
+ enum Count {
+     Tasks, XBytes, WeightBytes, HistoryBytes, Outputs, StateWrites, ZReads,
+     Sets, Waits, M2Sets, M2Waits, StateSets, StateWaits, InputSets, InputWaits,
+-    Slots, Elements, HistoryOnInput, M2Copies, M3Copies, CountSize
++    Slots, Elements, HistoryOnInput, M2Copies, M3Copies,
++    M2Calls, M3Calls, WeightBatches, ReadBatches, WriteBatches, CountSize
+ };
+
+ void check(bool ok, const char* message) {
+@@ -234,7 +235,9 @@
+ template<class... A> void Add(A...) { throw std::runtime_error("unexpected FN add"); }
+ template<class... A> void Adds(A...) { throw std::runtime_error("unexpected bias"); }
+
+-void DataCopy(B dst, G src, int n) {
++// Keep one move in the ordered queue per logical row, including rows
++// submitted by a single DataCopyParams call. Each move uses the old checks.
++void submitRow(B dst, G src, int n) {
+     auto& t = *current;
+     const int i = t.m2.issued, slot = i % 4;
+     check(n == tile && dst.size >= n && dst.ptr == t.ring + slot * step, "wrong DMA slot");
+@@ -255,7 +258,7 @@
+     ++t.counts[M2Copies];
+ }
+
+-void DataCopy(G dst, B src, int n) {
++void submitRow(G dst, B src, int n) {
+     auto& t = *current;
+     const int i = t.m3.issued;
+     check(t.storesReady && t.m2.done == 8 && n == tile && src.size >= n, "premature MTE3 read");
+@@ -271,7 +274,49 @@
+     ++t.counts[M3Copies];
+ }
+
+-void Cast(F dst, B src, RoundMode mode, int n) {
++void DataCopy(B dst, G src, int n) {
++    ++current->counts[M2Calls];
++    submitRow(dst, src, n);
++}
++
++void DataCopy(G dst, B src, int n) {
++    ++current->counts[M3Calls];
++    submitRow(dst, src, n);
++}
++
++// GM views may already start at a nonzero channel and physical page.
++// For both endpoints the next start advances by the length plus the gap.
++constexpr int perBlock = 32 / sizeof(BF);
++void DataCopy(B dst, G src, DataCopyParams p) {
++    auto& t = *current;
++    const bool weights = src.base == t.w && t.m2.issued == 0 && p.count == 4;
++    const bool history = src.base == t.state && t.m2.issued == 4 && p.count == 3;
++    check((weights || history) && p.length == 32 && p.srcGap == 480 && p.dstGap == 224,
++          "unexpected multi-row GM to UB descriptor");
++    ++t.counts[M2Calls];
++    ++t.counts[weights ? WeightBatches : ReadBatches];
++    for (int i = 0; i < p.count; ++i) {
++        const int64_t gm = src.offset + i * (p.length + p.srcGap) * perBlock;
++        const int ub = i * (p.length + p.dstGap) * perBlock;
++        submitRow(dst[ub], G{src.base, gm}, p.length * perBlock);
++    }
++}
++
++void DataCopy(G dst, B src, DataCopyParams p) {
++    auto& t = *current;
++    check(dst.base == t.state && t.m3.issued == 1 && p.count == 3 &&
++          p.length == 32 && p.srcGap == 224 && p.dstGap == 480,
++          "unexpected multi-row UB to GM descriptor");
++    ++t.counts[M3Calls];
++    ++t.counts[WriteBatches];
++    for (int i = 0; i < p.count; ++i) {
++        const int ub = i * (p.length + p.srcGap) * perBlock;
++        const int64_t gm = dst.offset + i * (p.length + p.dstGap) * perBlock;
++        submitRow(G{dst.base, gm}, src[ub], p.length * perBlock);
++    }
++}
++
++void Cast(F dst, B src, RoundMode mode, int n) {
+     auto& t = *current;
+     check(n == tile && mode == RoundMode::CAST_NONE && dst.size >= n && src.size >= n,
+           "invalid BF16 expansion");
+--- a/bridge.py
++++ b/bridge.py
+@@ -18,7 +18,8 @@
+             "set_flags", "wait_flags", "mte2_v_sets", "mte2_v_waits",
+             "state_sets", "state_waits", "input_sets", "input_waits",
+             "ring_slots_checked", "ring_elements_checked", "history_slots_on_input_wait",
+-            "mte2_copies", "mte3_copies")
++            "mte2_copies", "mte3_copies", "mte2_calls", "mte3_calls",
++            "weight_batches", "history_read_batches", "history_write_batches")
+
+
+ def _compile(header: Path, tmp: Path, candidate: bool):
+@@ -48,7 +49,7 @@
+         path = work / name
+         path.parent.mkdir(parents=True, exist_ok=True)
+         path.write_text(code)
+-    flags = ["-DFLA_GDN_A2_MERGE_RING_EVENT=1"] if candidate else []
++    flags = ["-DFLA_GDN_A2_MERGE_RING_EVENT=1", "-DFLA_GDN_A2_RING_ROWS=1"] if candidate else []
+     target = work / "ring.so"
+     subprocess.run(["g++", "-std=c++20", "-O2", "-fno-fast-math", "-ffp-contract=off",
+                     "-fPIC", "-shared", "-Wl,-Bsymbolic", "-Wl,-z,defs", "-D__NPU_ARCH__=2201",
+@@ -95,7 +96,9 @@
+         flags, m2 = 6 * tasks + state, 2 * tasks + state
+         expected = [tasks, x.nbytes, w.nbytes, history.nbytes, y.numel(), history.numel(), 0,
+                     flags, flags, m2, m2, state, state, tasks, tasks, 4 * tasks, 4 * CHANNELS,
+-                    3 * (tasks - state), 8 * tasks, 4 * tasks]
++                    3 * (tasks - state), 8 * tasks, 4 * tasks]
++        expected += ([3 * tasks, 2 * tasks, tasks, tasks, tasks] if candidate else
++                     [8 * tasks, 4 * tasks, 0, 0, 0])
+         if list(counts) != expected:
+             raise RuntimeError(f"unexpected FLA UPDATE transfers or events {list(counts)}")
+         history.copy_(pages[3:])
