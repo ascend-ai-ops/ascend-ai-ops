@@ -1,0 +1,178 @@
+{
+  "arch": "x86_64",
+  "triton": "89e4bfea95e050244baa9240811e497c7df1461b",
+  "input_sha256": "95601a4918e0e76ab175581cdb0b4fac84022b167dbe3e905cebc2cbdf2a566c",
+  "output_sha256": "c190f1a037ece4bec3ef55d883aa94bb85c29e62b9665a0ed6bb43a6763c7cac",
+  "widths": {
+    "original": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "coalesced": [
+      1,
+      4,
+      1,
+      6,
+      2,
+      1,
+      1,
+      1
+    ]
+  },
+  "native": {
+    "archive_sha256": "0eed00a33e4cea17c758f4fde765c6ef64aac0e50f9cc180b623a31b43cb8170",
+    "compiled": {
+      "original": {
+        "source": "95601a4918e0e76ab175581cdb0b4fac84022b167dbe3e905cebc2cbdf2a566c",
+        "host": "fc1bc2bb102bf0042c31691cd7159adf44988d8e445abf28a53cec06e9a6bd73",
+        "llvm_dialect": "a7fa1354e01393631b22fba6199a78e49ac2b8de221a375aa5ebb8dd7168da3f",
+        "llvm_ir": "dbec57ce0782f21ad4c0922e5cb14346d0715284acfed1f80b703e2cab1b00b7",
+        "shared_library": "e5434b9beb8b6427150b0596302a141bd72c59c920e9f2e8b78d16e1ae16edd2"
+      },
+      "coalesced": {
+        "source": "c190f1a037ece4bec3ef55d883aa94bb85c29e62b9665a0ed6bb43a6763c7cac",
+        "host": "a51cc74b2c1c8a1aed3d045a65dbba7bfb4c75bdbf811cc74b7678930f63c0b9",
+        "llvm_dialect": "4d6308d25e0a84e65db09f3542cd9ac2f855384bd541833e99bc997c97d2fd4f",
+        "llvm_ir": "cf1f895d09ebd1b420d7e92c5a7da851f7ba77ccc6b4591546569c0dc09d14b8",
+        "shared_library": "60ce96d15354ef5b531a14fc6386565714e537194b6837efafd87fe4b286b539"
+      }
+    },
+    "passes": [
+      "empty-tensor-to-alloc-tensor",
+      "one-shot-bufferize",
+      "promote-buffers-to-stack",
+      "convert-linalg-to-loops",
+      "expand-strided-metadata",
+      "lower-affine",
+      "convert-scf-to-cf",
+      "llvm-request-c-wrappers",
+      "finalize-memref-to-llvm",
+      "convert-arith-to-llvm",
+      "convert-cf-to-llvm",
+      "convert-func-to-llvm",
+      "reconcile-unrealized-casts"
+    ],
+    "guard_bytes_each_side": 64,
+    "guarded_memrefs": 14,
+    "calls_per_version": 16,
+    "decode": [
+      {
+        "prior": 64,
+        "sampled": 1468,
+        "fields": "34cab637cf66490e4e8d3b876e67f743e7d9fe061b37bd94c2c159901dc86e2d",
+        "input_id": 1468
+      },
+      {
+        "prior": 65,
+        "sampled": 3846,
+        "fields": "2c682c2326f3099c7648eb4635fc400c9b544ca3c0b0b1fd99a9bc986c03c6f2",
+        "input_id": 3846
+      },
+      {
+        "prior": 66,
+        "sampled": 1576,
+        "fields": "08156b82a07ddf9bd736756a7d639e842de7593c9fcbf39e531ce81047a56b17",
+        "input_id": 1576
+      },
+      {
+        "prior": 67,
+        "sampled": 1547,
+        "fields": "937bf2fc188025cf03c73919e7b398f0958b6bfbd02213497ba2208f31d6ed53",
+        "input_id": 1547
+      },
+      {
+        "prior": 68,
+        "sampled": 1601,
+        "fields": "e2bd8e07c6afbbbc89ca3b1095b254b350b1cfc4c475056687e56d658d0e4c72",
+        "input_id": 1601
+      },
+      {
+        "prior": 69,
+        "sampled": 1572,
+        "fields": "002c749610b03531daee3f93ae8ee821e60a04f088d0f3a75b0a4c181d7cee61",
+        "input_id": 1572
+      },
+      {
+        "prior": 70,
+        "sampled": 1543,
+        "fields": "e41f03d38bc6ffa7b37ef7fcea0866c16a5c91fe9473b7839c61ccf318320e73",
+        "input_id": 1543
+      },
+      {
+        "prior": 71,
+        "sampled": 850,
+        "fields": "22cd70e5e4c6fa21f4fff3b78308c1b18098583bc3073c73f9a355a75ca53e5e",
+        "input_id": 850
+      },
+      {
+        "prior": 72,
+        "sampled": 1568,
+        "fields": "c5a01dfdb45d2144c81cc53b85be7df0eff1341158cdcdaee0d56de29651b46f",
+        "input_id": 1568
+      },
+      {
+        "prior": 73,
+        "sampled": 1539,
+        "fields": "ed0e695b1beb6302c8c0dec44b88034c17532858e9007a8b05226e9f359e9070",
+        "input_id": 1539
+      },
+      {
+        "prior": 74,
+        "sampled": 1593,
+        "fields": "dcbd464e786dffbc3828ebe0478bd85ff2e0c900aeb9d0336a9da701d0cea2f3",
+        "input_id": 1593
+      },
+      {
+        "prior": 75,
+        "sampled": 1564,
+        "fields": "af23b1f21f07d49fad13235af86f6ab437d515ab05c7e113f86488c31592a2ee",
+        "input_id": 1564
+      },
+      {
+        "prior": 76,
+        "sampled": 3918,
+        "fields": "5021ef08271b4686e2479c6ea20bb19f117362bc3634f50bd1c1b70fa3425e7d",
+        "input_id": 3918
+      },
+      {
+        "prior": 77,
+        "sampled": 1589,
+        "fields": "1809dc121b6c55e888678a7c33ae829b2d0df0e250fe4bd276c6ea1def5b19f3",
+        "input_id": 1589
+      },
+      {
+        "prior": 78,
+        "sampled": 1560,
+        "fields": "c77e62a282e55e160e66abe0d3a4b839e9fb39696ec76f2b3941f4929f2dfcd4",
+        "input_id": 1560
+      }
+    ],
+    "prompt_guard": {
+      "prior": 63,
+      "sampled": 1468,
+      "fields": "3c63548328179d8a072c856db4e55a65667a2191d42edc5a2a6b2a62ac435037",
+      "input_id": 123456
+    }
+  },
+  "pass_unchanged": [
+    "off",
+    "Ascend910B1",
+    "interrupted"
+  ],
+  "device_compiled": false
+}

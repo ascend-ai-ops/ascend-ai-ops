@@ -37,3 +37,19 @@ MLIR 交给这段变换。MLIR 必须通过验证，写回位置由 17 降为 8�
 `enable_single_decode_stores=True`。原版及其他内核不传该选项。
 [验证脚本](verify.py)检查补丁应用和开关类型，用相同头文件构建独立 C++ 驱动。
 未构建完整 Triton Python 扩展和设备编译器。
+
+## 结果
+
+[GitHub 52479673131](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52479673131)
+在 [Neoverse-V3](evidence/aarch64/coalesce.json) 与 [Xeon 6975P-C](evidence/x86_64/coalesce.json)
+通过。实际 C++ 变换产生[相同的适配器 IR](evidence/ir/coalesced.mlir)。
+按顺序的写回宽度从十七个 1 变为 `[1,4,1,6,2,1,1,1]`，采样判断分支与四处读取仍在。
+关闭、改为 910B1 或在最后一组插入读取时整份 IR 均保持原样。
+
+[原生验证](native.md)在两端对变换前后各执行 16 次。每一步都验证 14 个参数两端各
+64 字节的哨兵。15 步输入字段与先前解释器归档的完整摘要逐一吻合。
+在位置 63、提示长 64 的分支校验中，两版都保留已有 token 123456。
+这一步已验证 CPU 编译后的行为，不包含 A2 上的指令选择、缓存可见性或性能。
+
+为符合仓库行尾约定，[归档文件](evidence/ir/coalesced.mlir)去除一个结尾空行。
+[格式清单](evidence/source-format.json)保存恢复内容和原始摘要。
