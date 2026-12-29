@@ -1,0 +1,56 @@
+{
+  "arch": "aarch64",
+  "source": "d1c87a487f6075b1299dcbc7c4864b23ef76630e",
+  "chunk_o_sha256": "c0eaca1a4d3d440744da22c3761070966e4f3d6f90ae423eabe5e0d07189385c",
+  "inputs": [
+    "5d79629dc93bf0001a19f7d0b4000aa9832a46ebeb09b5cb302915ff1aed10f3",
+    "22b8792baec6aa41fc75d91953dddbf406b07d9eef9a7c5250858fa0d4a5a9f6",
+    "f435cf03c6865b99634450d6cd7827ecc3d86f985d7ce4a3babeda64108107c0",
+    "bc4708b47b58201c33ca8f62bda9d8abb24a54c927432198d107e93757969a7b",
+    "37c81870d285e25a633d3970d389cd447a9015192f46e2bd2a513b0e74a17b9c"
+  ],
+  "variants": {
+    "original": {
+      "events_and_bytes": {
+        "scratch_write_bytes": 458752,
+        "history_write_bytes": 458752,
+        "final_write_bytes": 65536,
+        "state_read_bytes": 524288,
+        "events": 64
+      },
+      "hashes": {
+        "history": "42eb6f46f3c0c4c4f15e530d590c2b00e8368f4b859f213b66a9fc5c80af3a0d",
+        "new_v": "473ea2b7257722ff2303fea1a63957d983cc10b16a795479bb2f01b846ee0cd8",
+        "final": "e761474ff4f3304f7c4e0a1e694ff4032320d7e9ffdecc438966b17bdab7f3e0",
+        "output": "543e7bba4d48cf351241a20ddf485369980852ebf1b6ac63c88b9d2acfa79bcf"
+      },
+      "reference_max_abs": {
+        "history": 1.52587890625e-05,
+        "new_v": 6.103515625e-05,
+        "final": 1.52587890625e-05,
+        "output": 7.62939453125e-06
+      }
+    },
+    "candidate": {
+      "events_and_bytes": {
+        "scratch_write_bytes": 0,
+        "history_write_bytes": 458752,
+        "final_write_bytes": 65536,
+        "state_read_bytes": 524288,
+        "events": 64
+      },
+      "hashes": {
+        "history": "42eb6f46f3c0c4c4f15e530d590c2b00e8368f4b859f213b66a9fc5c80af3a0d",
+        "new_v": "473ea2b7257722ff2303fea1a63957d983cc10b16a795479bb2f01b846ee0cd8",
+        "final": "e761474ff4f3304f7c4e0a1e694ff4032320d7e9ffdecc438966b17bdab7f3e0",
+        "output": "543e7bba4d48cf351241a20ddf485369980852ebf1b6ac63c88b9d2acfa79bcf"
+      },
+      "reference_max_abs": {
+        "history": 1.52587890625e-05,
+        "new_v": 6.103515625e-05,
+        "final": 1.52587890625e-05,
+        "output": 7.62939453125e-06
+      }
+    }
+  }
+}

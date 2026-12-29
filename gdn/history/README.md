@@ -30,3 +30,28 @@ UB 中的 FP32 状态更新、所有转换、末块 FS 和外部参数顺序不�
   同一临时区更慢。此优化只针对 TileLang 示例，不能据此推断 vLLM 的 FLA 路径收益。
 
 补丁及生成代码沿用上游 [Tile-AI MIT 许可](../LICENSE.tilelang)。
+
+## 已验证的写入变化
+
+[两端代码生成](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52469417677)
+得到逐字节相同的 TIR 与 AscendC。[原始](generated/original.cc)与[单写](generated/candidate.cc)内核
+只有矩阵核读取的地址以及向量核的临时写回不同。两份源文件按 [生成记录](generated/index.json) 锁定。
+
+[消费者回放](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52470623336)
+在 [Arm](evidence/aarch64/replay.json) 和 [x86](evidence/x86_64/replay.json) 编译以上原始函数体。
+每头一个矩阵线程和两个向量线程，按实际指针、指令长度和事件顺序检查两半页的生产与消费。
+输入为确定性合成的 FP16 Q/K/W/U 与 FP32 累计门控，不含上游投影。
+调用上游 ref_chunk_h 作数值参考，ref_chunk_o 消费两版状态及 V，仅将参考函数的分配留在 CPU。
+
+| 2 头 × 8 块，状态相关逻辑搬运 | 原版 | 单写 |
+| --- | ---: | ---: |
+| 临时状态写 | 448 KiB | 0 |
+| 历史页与最终状态写 | 512 KiB | 512 KiB |
+| 矩阵核读入状态 | 512 KiB | 512 KiB |
+| 已完成的跨核同步点 | 64 | 64 |
+
+同架构两版 S、V、FS 及读出逐位一致。Arm 回放对上游参考的最大绝对误差分别为
+1.53e-5、6.11e-5、1.53e-5、7.63e-6 以内，x86 对参考均为零。跨架构不要求浮点哈希相同。
+本次只减少指定状态写回，保留其他三个工作区和临时页分配。CPU 的三方会合强于设备异步通知。
+上机先核对第 0 页、每块交接的可见性和最终输出，再比较 MTE3 写事务、缓存命中、等待周期和总时延。
+只有确认实际负载走这个多块内核，才有理由把它排进租卡验证。

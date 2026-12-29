@@ -39,3 +39,12 @@ Triton-Ascend 源码应用[补丁](cold-fill.patch)，把补丁中的 C++ 代码
 CPU 驱动使用系统 MLIR，保留无法识别的 Ascend 专属属性，不解释其设备语义。
 它没有构建完整的 Triton Python 扩展、BiShengIR 或 npubin。这里验收已归档的张量 IR 和
 补丁中实际使用的 C++ 逻辑，不能由此断言 NPU 有性能增益。
+
+## 执行证据
+
+[52470483361](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52470483361)
+在 [Arm](evidence/aarch64/sink.json) 和 [x86](evidence/x86_64/sink.json) 使用 Ubuntu MLIR 19.1.1。
+两个候选均通过 MLIR 验证，输出与标准 pass 相同。还原被移动的常量、空张量和填充后与输入 IR 一致。
+原版、关闭开关以及其他目标均未变动。两端同名 IR 摘要相同。
+[FP32 结果](evidence/ir/candidate-fp32-gather.mlir)和 [BF16 结果](evidence/ir/candidate-cast-gather.mlir)
+的填零均只在冷行分支。该证据限定于 C++ 变换及适配器输出，不能证明上机收益。

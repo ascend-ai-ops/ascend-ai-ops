@@ -1,0 +1,221 @@
+{
+  "arch": "aarch64",
+  "vllm": "82b186332050086d6d5abc711168eef352d83d9a",
+  "ascend": "5275f4bf77327d27259ec55a613039cce1b95772",
+  "receipts": {
+    "original": [
+      {
+        "phase": "PrefillNoCache",
+        "rows": [
+          19,
+          3
+        ],
+        "native": false,
+        "snapshot": [
+          64,
+          17,
+          0
+        ],
+        "computed": [
+          0,
+          0
+        ],
+        "output_sha256": "3033a29ac90860f56e690ced0fa2ae8d42e214d38b3ecd9225be4ba6a19586ba"
+      },
+      {
+        "phase": "DecodeOnly",
+        "rows": [
+          3,
+          19
+        ],
+        "native": false,
+        "snapshot": [
+          18,
+          65,
+          0,
+          0
+        ],
+        "computed": [
+          17,
+          64
+        ],
+        "output_sha256": "e44c5658eaa9863bf95c6d69f0e0c586e52d9acff7c476b0ec46c1ad85aee481"
+      },
+      {
+        "phase": "DecodeOnly",
+        "rows": [
+          19,
+          3
+        ],
+        "native": false,
+        "snapshot": [
+          66,
+          19,
+          0,
+          0
+        ],
+        "computed": [
+          65,
+          18
+        ],
+        "output_sha256": "a3f29caa456fb24d5bf83b46bb4b1587b4d05958f3daa425fda288e3e90caf8f"
+      }
+    ],
+    "candidate": [
+      {
+        "phase": "PrefillNoCache",
+        "rows": [
+          19,
+          3
+        ],
+        "native": true,
+        "snapshot": [
+          64,
+          17,
+          0
+        ],
+        "computed": [
+          0,
+          0
+        ],
+        "output_sha256": "3033a29ac90860f56e690ced0fa2ae8d42e214d38b3ecd9225be4ba6a19586ba"
+      },
+      {
+        "phase": "DecodeOnly",
+        "rows": [
+          3,
+          19
+        ],
+        "native": true,
+        "snapshot": [
+          18,
+          65,
+          0,
+          0
+        ],
+        "computed": [
+          17,
+          64
+        ],
+        "output_sha256": "e44c5658eaa9863bf95c6d69f0e0c586e52d9acff7c476b0ec46c1ad85aee481"
+      },
+      {
+        "phase": "DecodeOnly",
+        "rows": [
+          19,
+          3
+        ],
+        "native": false,
+        "snapshot": [
+          66,
+          19,
+          0,
+          0
+        ],
+        "computed": [
+          65,
+          18
+        ],
+        "output_sha256": "a3f29caa456fb24d5bf83b46bb4b1587b4d05958f3daa425fda288e3e90caf8f"
+      }
+    ]
+  },
+  "timing": {
+    "scope": "host prepare_inputs_impl, 2 decode rows padded to 4, no device launches",
+    "clock": "thread_time_ns",
+    "calls_per_sample": 400,
+    "pairs": [
+      {
+        "original": 105677.08,
+        "candidate": 100816.66
+      },
+      {
+        "candidate": 101079.66,
+        "original": 105722.62
+      },
+      {
+        "original": 106157.96,
+        "candidate": 101909.7
+      },
+      {
+        "candidate": 101258.76,
+        "original": 106330.8
+      },
+      {
+        "original": 105392.4,
+        "candidate": 100956.34
+      },
+      {
+        "candidate": 102590.36,
+        "original": 105180.54
+      },
+      {
+        "original": 105614.12,
+        "candidate": 101640.6
+      },
+      {
+        "candidate": 101297.76,
+        "original": 105665.32
+      },
+      {
+        "original": 104186.38,
+        "candidate": 101409.62
+      },
+      {
+        "candidate": 100641.0,
+        "original": 105282.0
+      },
+      {
+        "original": 105081.72,
+        "candidate": 102126.74
+      },
+      {
+        "candidate": 101542.7,
+        "original": 104985.58
+      },
+      {
+        "original": 104911.36,
+        "candidate": 101257.48
+      },
+      {
+        "candidate": 101700.74,
+        "original": 105757.04
+      },
+      {
+        "original": 106075.3,
+        "candidate": 100893.6
+      },
+      {
+        "candidate": 101677.54,
+        "original": 104761.4
+      },
+      {
+        "original": 105453.92,
+        "candidate": 101209.94
+      },
+      {
+        "candidate": 100835.6,
+        "original": 105357.64
+      },
+      {
+        "original": 105805.6,
+        "candidate": 100286.52
+      },
+      {
+        "candidate": 99957.52,
+        "original": 106758.2
+      },
+      {
+        "original": 106951.38,
+        "candidate": 100297.26
+      }
+    ],
+    "saved_ns": 4367.560000000012,
+    "faster_pairs": 21,
+    "paired_percent": 4.133390217339059,
+    "median_ns": {
+      "original": 105614.12,
+      "candidate": 101257.48
+    }
+  }
+}
