@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52493757969",
+  "artifacts": [
+    {
+      "id": 18131839381,
+      "name": "gdn-update-tile-x86_64",
+      "digest": "sha256:018829ac66b712a94fa580e794cf961b2fddc73af6696e97a0ef82b0ead45a00",
+      "size_in_bytes": 14469,
+      "sha": "3a41caa05839ff9a9d3da93206f25bca06767639"
+    },
+    {
+      "id": 18131664848,
+      "name": "gdn-update-tile-aarch64",
+      "digest": "sha256:f246a0a465df8c6d586f29dbeb3e8cc58635c0c63c56e52c44f025fe36b8cae6",
+      "size_in_bytes": 13913,
+      "sha": "3a41caa05839ff9a9d3da93206f25bca06767639"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "arch": "aarch64",
+  "target": "Ascend910B2",
+  "backend": "3.6.0.post3",
+  "grid": [
+    1
+  ],
+  "assumed_cann_version": "9.2.1",
+  "last_stage": "ttadapter",
+  "signature": {
+    "row": "i32",
+    "idx_mapping": "*i64",
+    "computed": "*i32",
+    "prefill": "*i32",
+    "sampled": "*i64",
+    "positions": "*i64",
+    "seq_lens": "*i32",
+    "query_offsets": "*i32",
+    "input_ids": "*i32",
+    "cu_logits": "*i32",
+    "local_pos": "*i32",
+    "logits_indices": "*i64",
+    "padding": "*u1"
+  },
+  "observed_signature": true,
+  "row": 2,
+  "row_one_dynamic": true,
+  "ttir": {
+    "arith.constant": 8,
+    "arith.extsi": 2,
+    "tt.store": 18,
+    "tt.addptr": 12,
+    "tt.load": 3,
+    "arith.addi": 1,
+    "arith.cmpi": 1,
+    "arith.trunci": 1,
+    "scf.yield": 1,
+    "scf.if": 1,
+    "tt.bitcast": 1,
+    "tt.return": 1,
+    "tt.func": 1,
+    "builtin.module": 1
+  },
+  "device_compile": false,
+  "ttir_sha256": "a4743a5cce2fcc0fe789bf96921817daf4c1d785f45bfc7bb09c1e071b9819fe",
+  "adapter_sha256": "1d4871340aac8507aa05b13afe0d4035abf091b204a6f599459e84cb3c4468c4"
+}

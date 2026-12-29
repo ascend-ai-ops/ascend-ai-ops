@@ -16,3 +16,15 @@ GitHub 两端的组合回放比较预填充和后续 15 步。必须在真实单
 保持全部输入、行号、物理页和反馈通道一致，旧快照不得改变。
 捕获候选的实参和编译器签名，核对 910B2 的动态参数，特别是值 1 不得折叠成常数。
 每次解码应去掉一次映射复制，预填充仍复制。实际启动成本、设备标量 ABI 和模型图仍须上机核验。
+
+## 组合回放
+
+[GitHub 52494358265](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52494358265)
+使用[观测补丁](observe.patch)检查生产补丁的实参、每步分配、数据和调用计数。
+[Neoverse-N2](evidence/aarch64/request.json) 和 [Xeon 6973P-C](evidence/x86_64/request.json)
+都只在预填充时提交一次行映射复制，15 次解码直接将主机行号 2 传给单行核。
+加载时给映射填入 −1，写回后逐步核对旧快照和当前物理页 3。16 步全部同机相同。
+[真实绑定](evidence/aarch64/lower.json)保留 i32 的动态参数，值 1 与 2 同签名。
+[TTIR](evidence/single.ttir) 从四处加载、十七处存储变为三处加载、十八处存储。
+[910B2 适配器](evidence/single.mlir)仍需由设备编译器验证。缩减的是独立提交次数，
+行号仍通过启动参数传入。

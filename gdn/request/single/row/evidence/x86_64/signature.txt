@@ -1,0 +1,1 @@
+[2, [[1], "torch.int64"], [[4], "torch.int32"], [[4], "torch.int32"], [[4, 1], "torch.int64"], [[512], "torch.int64"], [[4], "torch.int32"], [[6], "torch.int32"], [[512], "torch.int32"], [[2], "torch.int32"], [[1], "torch.int32"], [[1], "torch.int64"], [[512], "torch.bool"]]
