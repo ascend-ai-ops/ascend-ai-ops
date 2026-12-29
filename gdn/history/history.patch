@@ -1,0 +1,26 @@
+--- a/examples/linear_attention_and_rnn/opt_gdn/opt_gdn_chunk_h.py
++++ b/examples/linear_attention_and_rnn/opt_gdn/opt_gdn_chunk_h.py
+@@ -18 +18 @@
+-def chunk_h_ker(B, H, L, DK, DV, C, BK = None, BV = None, dtype="float16", accum_dtype="float"):
++def chunk_h_ker(B, H, L, DK, DV, C, BK = None, BV = None, dtype="float16", accum_dtype="float", single_history=False):
+@@ -22,0 +23,5 @@
++	# Opt-in contract: dense S, S[:, :, 0] and workspace_3 initially zero,
++	# no aliasing, and workspace_3 is scratch with no external reader.
++	use_history = (single_history and dtype == "float16" and accum_dtype == "float"
++	               and DK == DV == C == BK == BV == 128 and L > C and L % C == 0)
++	keep_scratch = not use_history
+@@ -68 +73,4 @@
+-					T.copy(workspace_3[cid, 0, 0], s_l1) # Previous S
++					if use_history:
++						T.copy(S[bz, by, i, 0, 0], s_l1)
++					else:
++						T.copy(workspace_3[cid, 0, 0], s_l1) # Previous S
+@@ -159 +167,2 @@
+-						T.copy(s_ub_half, workspace_3[cid, vid * DK // VEC_NUM, 0])
++						if keep_scratch:
++							T.copy(s_ub_half, workspace_3[cid, vid * DK // VEC_NUM, 0])
+--- a/examples/linear_attention_and_rnn/opt_gdn_full.py
++++ b/examples/linear_attention_and_rnn/opt_gdn_full.py
+@@ -65 +65 @@
+-	ker5 = chunk_h_ker(B, H, L, DK, DV, C, BK, BV)
++	ker5 = chunk_h_ker(B, H, L, DK, DV, C, BK, BV, single_history=True)
