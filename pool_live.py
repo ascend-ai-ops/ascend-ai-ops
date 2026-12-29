@@ -75,11 +75,18 @@ class Service:
 
     def install_route(self, decision):
         from inference_receipt import digest
+        from site_probe import dispatch_boundary, dispatch_inputs
         if (not SPLIT or not self.dispatch or decision["scope"] != self.dispatch.scope
                 or decision["actor"] != self.identity or decision["revision"] != os.environ["GITHUB_SHA"]
                 or decision["action"] != "retain_existing_service" or decision["additional_slots"] != 0
                 or decision["deployment"] != "hold" or self.route is not None):
             raise PermissionError("unbound service decision")
+        # Re-read the mount and limits at the receiving actor before acknowledging this route.
+        inputs = dispatch_inputs(self.dispatch.scope[-1], decision["revision"])
+        boundary = dispatch_boundary(*inputs, decision["site"]["ray_cpu_slots"], decision["free"],
+                                     decision["protected_cpu_slots"], decision["returning"])
+        if boundary != decision["site"] or boundary["allowed_actions"] != [decision["action"]]:
+            raise PermissionError("different site or disallowed action")
         with self.completion_lock:
             self.route = dict(actor=self.identity, decision_sha256=digest(decision),
                               installed_ns=clock(), completed=self.count)

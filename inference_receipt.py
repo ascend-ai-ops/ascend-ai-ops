@@ -25,7 +25,10 @@ class OnlineRoute:
         self.trace = None
 
     def install(self, decision, get):
+        site = decision["site"]
         require(decision["action"] == "retain_existing_service" and decision["additional_slots"] == 0
+                and site["allowed_actions"] == [decision["action"]]
+                and decision["additional_slots"] <= site["spare_cpu_slots"] <= decision["reviewable_slots"]
                 and decision["deployment"] == "hold" and self.trace is None, "unsupported dispatch")
         target = self.targets[decision["actor"]]
         # Do not block the traffic thread on the actor acknowledgement.

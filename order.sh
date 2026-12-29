@@ -34,6 +34,10 @@ if [[ -n "${METER_RECOVERY:-}" ]]; then
   volume=$(docker volume create)
   mount=(--mount "type=volume,src=$volume,dst=/meter" -e METER_RECOVERY="$METER_RECOVERY")
 fi
+if [[ "${OPS_STREAM:-0}" == 1 && "${OPS_TOKEN_LANE:-serial}" == split ]]; then
+  [[ "${OPS_ADMISSION_SHA256:-}" =~ ^[0-9a-f]{64}$ ]]
+  mount+=(--mount "type=bind,src=$PWD/admission.json,dst=/lab/admission.json,readonly" -e OPS_ADMISSION_SHA256)
+fi
 docker build -f order.Dockerfile -t "$name" .
 cpus=2
 memory=6144m

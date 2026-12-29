@@ -9,6 +9,7 @@ from inference_receipt import review_execution
 from order_planning import confirmed_after_return
 from placement_handoff import replacement_plan, review as review_candidate, training_return
 from pool_review import LIMIT, RESOURCES
+from site_probe import dispatch_boundary
 from tenant_drill import JOB, reconcile_return
 from tool_receipts import review as review_tools
 from training_receipts import review as review_training, review_feedback
@@ -113,11 +114,14 @@ def workload(order, report, training, fallback):
                 final_policy=report["final_policy"])
 
 
-def pool_snapshot(site, order, load, schedule):
+def pool_snapshot(site, order, load, schedule, boundary=None):
     last = order["planning"]["track"][-1]
     machine = order["state_audit"]["machine"]
     spare = schedule["decisions"][last["name"]]["reviewable_slots"]
     slots = int(schedule["logical_capacity"]["CPU"])
+    if boundary is not None:
+        slots = boundary["cpu_ceiling_milli"] // 1000
+        spare = min(spare, boundary["spare_cpu_slots"])
     # One partial snapshot. Neither the two recovery frames nor the released
     # training leases certify pool health, isolation or an experiment grant.
     binding = site if site["mapping"] == "verified" else {}
@@ -179,7 +183,35 @@ def trial_review(point, load, profile, *, history=()):
                 slot_deficit=limits.slot_deficit(point), admission=gate, evidence=checks, hardware=hardware)
 
 
-def dispatch_decision(order, resources):
+def review_site(site, admission_sha256, order, schedule):
+    """Reconstruct the decision using the raw admission and the audited return, never routing totals."""
+    plan, = schedule["candidates"]
+    frame = schedule["decisions"][plan["at"]]
+    require(type(order.get("container_limits")) is dict and type(order.get("routing")) is dict,
+            "missing live container observation or dispatch")
+    limits = dict(order["container_limits"])
+    observed = limits.pop("at")
+    require(type(observed) is int and plan["decided_ns"] < observed < order["routing"]["decision"]["issued_ns"],
+            "container limits outside decision")
+    slots = int(schedule["logical_capacity"]["CPU"])
+    boundary = dispatch_boundary(site, admission_sha256, limits, slots, frame["free"],
+                                 schedule["protected_cpu_slots"], frame["returning"])
+    dependencies = plan["dependencies"]
+    blockers = boundary["blocked_by"]
+    require(None not in limits.values() and limits["quota_us"] <= 2 * limits["period_us"]
+            and limits["memory_bytes"] <= 6144 * 1024**2, "unconfirmed container limits")
+    whole = min(slots, site["cpus"], limits["affinity_cpus"], limits["quota_us"] // limits["period_us"])
+    spare = max(0, frame["reviewable_slots"] - (slots - whole))
+    require(boundary["spare_cpu_slots"] == spare and ("cpu_headroom" in blockers["deploy"]) == (spare == 0)
+            and set(dependencies["blockers"]) <= set(blockers["deploy"])
+            and dependencies["network"]["unverified"] == blockers["change_route"]
+            and dependencies["storage"]["unverified"] == blockers["move_volume"]
+            and boundary["resource_eligible"] == boundary["allowed_actions"] == ["retain_existing_service"],
+            "unsafe site dispatch")
+    return boundary
+
+
+def dispatch_decision(order, resources, boundary):
     """Rebuild the live instruction from the audited lease, plan and reservations."""
     placement = resources["placement"]
     plan, = placement["candidates"]
@@ -194,10 +226,12 @@ def dispatch_decision(order, resources):
                    returning=frame["returning"], reviewable_slots=frame["reviewable_slots"],
                    additional_slots=0, deployment=plan["dependencies"]["deployment"], plan_sha256=plan["plan_sha256"])
     expected = dict(scope=order["dispatch"]["scope"], revision=resources["source"]["revision"],
+                    site=boundary, observed_ns=order["container_limits"]["at"],
                     action="retain_existing_service", planned_ns=plan["decided_ns"],
                     returned={k: returned[k] for k in ("step", "owner", "epoch", "lease",
                                                        "checkpoint_sha256", "exit_and_free_observed_ns")}, **binding)
     execution = review_execution(order, expected)
+    execution["site"] = boundary
     status = "on_time" if execution["commands"] == execution["on_time"] else "late"
     return dict(next_action=resources["next_action"], service=execution["action"], execution=execution,
                 retained_service=status, commands=execution["commands"], on_time=execution["on_time"],
@@ -214,7 +248,8 @@ def assess(site, order, report, hashes, evidence, *, include_history=False, clos
     service = review_training_service(order, report, training, fallback["training"])
     closeout = resource_closeout(order, training, schedule, site, hashes["order"])
     load = workload(order, report, training, fallback)
-    point = pool_snapshot(site, order, load, schedule)
+    boundary = None if include_history else review_site(site, hashes["admission"], order, schedule)
+    point = pool_snapshot(site, order, load, schedule, boundary)
     trial = trial_review(point, load, order["state_audit"]["machine"].get("model_profile"))
     missing = [name for name, present in trial["evidence"].items() if not present]
     mode = "hold" if missing else trial["admission"]["mode"]
@@ -241,7 +276,7 @@ def assess(site, order, report, hashes, evidence, *, include_history=False, clos
                      next_action=action, read_only=True)
     result = dict(resources=resources, engine_trial=mode, missing=missing)
     if not include_history:
-        result["dispatch"] = dispatch_decision(order, resources)
+        result["dispatch"] = dispatch_decision(order, resources, boundary)
         result["training_feedback"] = review_feedback(order, report, training)
         # The two inputs carry neither provider receipts nor a customer ledger.
         result["business_closeout"] = dict(decision="hold", provider=closeout["status"],

@@ -7,6 +7,7 @@ from time import monotonic_ns
 
 from lease_ledger import SCOPE
 from order_flow import OrderFlow
+from site_probe import dispatch_boundary, dispatch_inputs
 
 
 def stable(points,now,*,start_epoch=5):
@@ -127,8 +128,14 @@ class LiveOrder(OrderFlow):
                 and isinstance(plan, dict) and plan["tenant"] == SCOPE[0]
                 and plan["epoch"] == epoch and plan["auto_apply"] is False):
             raise PermissionError("unconfirmed plan, policy or training return")
+        host, digest, limits = dispatch_inputs(self.run, data["commit"])
+        data["container_limits"] = dict(at=monotonic_ns(), **limits)
+        boundary = dispatch_boundary(host, digest, limits, int(data["capacity"][0]), free,
+                                     reserve, frame["returning"])
+        action, = boundary["allowed_actions"]
         return dict(scope=[*SCOPE, self.run], revision=data["commit"], epoch=epoch,
-                    action="retain_existing_service", actor=data["owners"][0], additional_slots=0,
+                    site=boundary, observed_ns=data["container_limits"]["at"],
+                    action=action, actor=data["owners"][0], additional_slots=0,
                     frame=frame["name"], planned_ns=frame["end"], plan_sha256=identity(plan),
                     protected_cpu_slots=reserve, free=free, returning=frame["returning"],
                     reviewable_slots=free-reserve, deployment="hold",

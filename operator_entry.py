@@ -41,11 +41,13 @@ def collect():
     site = dict(read_site(), cpus=len(os.sched_getaffinity(0)), available_ram=int(memory.split()[1])*1024,
                 boot=sha256(Path("/proc/sys/kernel/random/boot_id").read_bytes()).hexdigest(),
                 revision=revision, run=run, sources=sources)
-    Path("admission.json").write_text(json.dumps(site, sort_keys=True))
+    raw = json.dumps(site, sort_keys=True).encode()
+    Path("admission.json").write_bytes(raw)
     admission(site)
     require(not Path("order.json").exists(), "stale receipt")
     subprocess.run(["bash", "order.sh"], check=True,
-                   env=dict(os.environ, OPS_STREAM="1", OPS_TOKEN_LANE="split", ORDER_OUTAGE="2", INFLIGHT="1", STOP_PATH="parallel",
+                   env=dict(os.environ, OPS_ADMISSION_SHA256=sha256(raw).hexdigest(),
+                            OPS_STREAM="1", OPS_TOKEN_LANE="split", ORDER_OUTAGE="2", INFLIGHT="1", STOP_PATH="parallel",
                             METER_LAYOUT="", SLOT_TRIAL="0", SLOT_SITE=""))
 
 
@@ -153,6 +155,11 @@ def write_review(revision, run, summary):
                   f"采样至更新消耗进程 CPU {totals['update_cpu_ns']/1e6:.2f} ms。", file=f)
         print("被拒写入与恢复比较只计尝试。模型提升和递归收益均未核实。", file=f)
         execution = dispatch["execution"]
+        boundary = execution["site"]
+        print(f"\n宿主可见 {boundary['host_cpus']} CPU，Ray 逻辑 {boundary['ray_cpu_slots']} 槽，"
+              f"容器约束后上限 {boundary['cpu_ceiling_milli']} 毫核、{boundary['memory_ceiling_bytes']} 字节。"
+              f"扣除占用和保底后余量 {boundary['spare_cpu_slots']} 槽。"
+              "网元路径与带宽、卷与文件系统映射、虚机和加速设备归属未核实。", file=f)
         print(f"\n第 {dispatch['epoch']} 代在线决定 `{execution['action']}` 已由原 actor "
               f"{execution['actor']} 执行。生效后新到批次 {execution['batches']}，"
               f"按时 {execution['on_time']}/{execution['commands']} 条。"
