@@ -3,8 +3,8 @@ on:
   push:
     branches: [codex/gdn-state-cpu]
     paths:
-      - '.github/workflows/gdn-normalize.yml'
-      - 'gdn/request/norm/**/*.py'
+      - 'gdn/request/norm/*.py'
+      - 'gdn/request/norm/tile/*.py'
       - 'gdn/request/norm/triton.patch'
       - 'gdn/request/norm/tile/*.h'
   workflow_dispatch:
