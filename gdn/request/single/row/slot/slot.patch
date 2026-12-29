@@ -1,0 +1,87 @@
+--- a/vllm_ascend/worker/v2/block_table.py
++++ b/vllm_ascend/worker/v2/block_table.py
+@@ -16,6 +16,8 @@
+ # limitations under the License.
+ # This file is a part of the vllm-ascend project.
+ #
++import os
++
+ import torch
+ from vllm.triton_utils import triton
+ from vllm.v1.attention.backends.utils import PAD_SLOT_ID
+@@ -23,9 +25,11 @@
+
+ from vllm_ascend.ops.triton.block_table.compute_slot_mappings import (
+     _compute_slot_mappings_kernel,
++    _one_slot_kernel,
+ )
+
+ _SLOT_MAPPING_VIEW_CACHE_SIZE = 32
++_SINGLE_SLOT = os.getenv("VLLM_ASCEND_SINGLE_SLOT", "0") == "1"
+
+
+ class AscendBlockTables(BlockTables):
+@@ -112,6 +116,32 @@
+         if num_groups == 0:
+             return view
+         slot_mapping_enabled = self.slot_mapping_enabled
++        if (
++            _SINGLE_SLOT
++            and out is None
++            and self.cp_size == 1
++            and num_reqs == num_tokens_padded == 1
++            and positions.shape == (1,)
++            and query_start_loc.shape == (2,)
++            and idx_mapping.ndim == 1
++            and idx_mapping.dtype == torch.int64
++            and slot_mappings.shape == (num_groups, 512)
++            and slot_mappings.dtype == torch.int32
++            and slot_mappings.is_contiguous()
++            and query_start_loc.is_contiguous()
++        ):
++            _one_slot_kernel[(num_groups,)](
++                idx_mapping,
++                query_start_loc,
++                positions,
++                self.block_table_ptrs,
++                self.block_table_strides,
++                self.block_sizes_tensor,
++                slot_mapping_enabled,
++                slot_mappings,
++                PAD_ID=PAD_SLOT_ID,
++            )
++            return view
+         _compute_slot_mappings_kernel[(num_groups, num_reqs + 1)](
+             slot_mappings.shape[1],
+             idx_mapping,
+--- a/vllm_ascend/ops/triton/block_table/compute_slot_mappings.py
++++ b/vllm_ascend/ops/triton/block_table/compute_slot_mappings.py
+@@ -3,6 +3,28 @@
+
+ from vllm.triton_utils import tl, triton
+ from vllm.v1.worker.gpu.block_table import _load_ptr
++
++# Ascend V2 synchronous single-row decode. Keep all graph padding deterministic.
++@triton.jit
++def _one_slot_kernel(idx_mapping, query_start_loc, pos, tables, strides, sizes, enabled, slots,
++                     PAD_ID: tl.constexpr):
++    group = tl.program_id(0)
++    row = tl.load(idx_mapping)
++    end = tl.load(query_start_loc + 1)
++    slot = tl.full((), PAD_ID, tl.int32)
++    if (row >= 0) & (end == 1) & tl.load(enabled + group):
++        table = _load_ptr(tables + group, tl.int32)
++        pitch = tl.load(strides + group)
++        size = tl.load(sizes + group)
++        position = tl.load(pos).to(tl.int32)
++        page = position // size
++        offset = position - page * size
++        # Match the original FP32 table window followed by conversion to i32.
++        block = tl.load(table + row * pitch + page, mask=page < pitch, other=0)
++        slot = block.to(tl.float32).to(tl.int32) * size + offset
++    lanes = tl.arange(0, 512)
++    tl.store(slots + group * 512 + lanes, tl.where(lanes == 0, slot, PAD_ID))
++
+
+ # vLLM #56734 ([Bugfix][Spec Decode] Stop dummy draft decode steps from writing
+ # KV through stale block-table rows) marks dummy draft decode runs with
