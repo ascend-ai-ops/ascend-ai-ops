@@ -1,6 +1,19 @@
 # Ascend AI Ops · 联调与验证记录
 
-[12 月 28 日现场准入与订单回执](docs/operator-entry.md)通过同机分组演练。896 条命令全部按时，保护告警最慢 83.82 ms。用 `python3 -B operator_entry.py` 核对第 41 批与告警查回窗口。加 `serial` 可追溯上一笔的 24 条迟到。运行器不同，禁止用两笔差值承诺收益。
+## 单订单验收索引
+
+先看[三类业务交付与按原提交复算的方法](docs/operator-entry.md)。各行只对本次运行和尝试有效。复算以文件摘要和业务结论同时匹配为准。两笔拒收单应输出 `recomputed=true`、`lab_accepted=false` 并非零退出。不同宿主和窗口不能直接比较提速。
+
+| GitHub CPU 订单 | 版本与结论 | 证据范围 |
+| --- | --- | --- |
+| [52450972517-1](examples/order-52450972517/verified.json) | `096d10d` 最新通过 | [交付](examples/order-52450972517/delivery.json)与[决策](examples/order-52450972517/decision.json)覆盖在线派发、宿主核账、末步传输、独立容器推理、Linux 客体工具与回收。客户关单仍挂起。 |
+| [52438731757-1](examples/order-52438731757/verified.json) | `b3fd3da` 通过 | 宿主独立收回 208 批账目。后续容量和双层审核为离线派生，原单无末步传输。 |
+| [52435826737-1](examples/order-52435826737/verified.json) | `cac9f64` 拒收 | 908/932 条普通命令按时。决定后 16/16 按时，全单仍有 24 条迟到，观测到计量队列满额等待。 |
+| [52432617007-1](examples/order-52432617007/verified.json) | `8577610` 拒收 | 908/952 条普通命令按时。站点限制和训练反馈可核对，发送前停顿原因未知。 |
+| [52426247524-1](examples/order-52426247524/verified.json) | `c25660d` 通过 | 在线决定生效后，原执行器交付 16/16 条新到命令。 |
+| [52215406551-1](examples/order-52215406551/delivery.json) | 12 月 28 日旧基线 | 分组交付 896/896。无参数 `python3 -B operator_entry.py` 复核第 41 批，`decision` 查看旧单调度评审，`serial` 对应另一笔串行记录。 |
+
+## 各项独立验证
 
 [回流时的训练槽转交](docs/reentry.md)用 `python3 -B reentry_evidence.py` 核对两机四次回流、七段用时和计量。两机分别提前约 51 和 6 毫秒交付结果，监控确认空闲均变晚。
 
@@ -455,7 +468,7 @@ python3 -B control.py --sandbox
 python3 -B control.py --sandbox --archive /path/to/sandbox-cpu-report.zip
 ```
 
-当前后端在同一个 CPU 工作容器内执行固定的合成工具。测试验证了进程生命周期，尚未覆盖不受信任程序的安全隔离、每租户独立容器或虚机。下一步验证父执行者异常退出后，由独立监管组件核对未归还租约与已消耗额度。
+这次 Ray 子仓试验只覆盖同一 CPU 工作容器中的子进程回收。[后续单订单](docs/operator-entry.md)另行验证了非特权容器内的 QEMU Linux 客体执行固定工具并关机。每租户生产隔离、不受信任程序和宿主故障后的独立回收仍待验收。
 
 ## 运行中采集沙箱指标
 

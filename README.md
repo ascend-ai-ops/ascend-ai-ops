@@ -6,15 +6,17 @@
 
 **统一运营网络、存储、文件系统、异构算力与 AI 业务，持续提升每笔订单的交付质量与资源效率。**
 
-优先适配昇腾。覆盖[资源调度、训练、推理、Agent 与成本治理](docs/business-ops.md)。权限、租户隔离和审计贯穿各层。当前处于分项验证阶段。
+优先适配昇腾。覆盖[资源调度、训练、推理、Agent 与成本治理](docs/business-ops.md)。权限、租户隔离和审计贯穿各层。
 
 [跨域架构与六层 RSI](docs/domain-evolution.md)　·　[系统架构](docs/global-ops.md)　·　[全部仓库](#全部仓库)　·　[验证记录](VALIDATION.md)　·　[项目路线](docs/AI-Ops.md)
 
 </div>
 
-**[推理性能前沿与运营商容量决策](docs/inference-frontier.md)**　·　[八页 PDF](docs/inference-frontier.pdf)　·　[离线容量计算器](https://github.com/ascend-ai-ops/ascend-ai-ops/raw/refs/heads/codex/platform/docs/inference-frontier.html)
+**[从一笔订单看三类业务交付、责任人和复算方法](docs/operator-entry.md)**　[GitHub CPU 合成订单 52450972517-1](examples/order-52450972517/delivery.json) 已通过独立审核。8/8 条保护告警、868/868 条普通命令按时交付。训练净计四步，末步原件在隔离容器加载，Linux 客体完成一次表格工具调用并归还资源。
 
-**[一笔订单从现场探查到对账](docs/operator-entry.md)**　·　[运行一次 CPU 演练](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/operator-entry.yml)
+保留原服务，下一项只读复核是原单就绪至开始复制的等待。客户关单挂起，未授权生产变更或发布。[现场接入条件](docs/operator-scope.md) · [基线与拒收反例](VALIDATION.md)
+
+**[推理性能前沿与运营商容量决策](docs/inference-frontier.md)**　·　[八页 PDF](docs/inference-frontier.pdf)　·　[离线容量计算器](https://github.com/ascend-ai-ops/ascend-ai-ops/raw/refs/heads/codex/platform/docs/inference-frontier.html)
 
 ## 七层架构
 
@@ -35,9 +37,9 @@
 
 ## 晚高峰联合演练
 
-Grafana 查询阻塞 2.54 秒期间，两批受保护告警分别在 **96.03 和 10.81 毫秒**内取得推理回执。训练等待主监控恢复和独立复核后才续跑。四步训练的模拟账单经冲正后对平。另一次[跨机恢复实验](docs/migration.md)中，两台 Intel 候选机都拒绝了不匹配的 AMD 原生订单，成功续跑了单独建立的固定指令集实验订单。
+[单订单工作流](.github/workflows/operator-entry.yml)串联监控中断、备用观测、助手回退、接替训练、计量与独立收件。[早期 Grafana 阻塞演练](docs/outage.md)和[跨机恢复实验](docs/migration.md)各自保留原始条件与结论。
 
-[查看时序与验收边界](docs/outage.md) · [重放跨仓实验](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/outage.yml) · [早期双容器观测](examples/peer-candidate.json) · [总控回归](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/contract.yml)
+[跨仓实验](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/outage.yml) · [早期双容器观测](examples/peer-candidate.json) · [总控回归](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/workflows/contract.yml)
 
 当前验证使用合成任务。昇腾实机性能与客户现场运行效果仍待验证。
 

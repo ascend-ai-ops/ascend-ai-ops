@@ -1,0 +1,327 @@
+{
+  "evidence": "github-cpu",
+  "run": "52450972517-1",
+  "revision": "096d10da2263dcd0a1421fbc9cf700fb949737b4",
+  "site_bound": true,
+  "order": "train-1",
+  "max_alarm_ms": 77.306424,
+  "late": 0,
+  "billed_steps": 4,
+  "synthetic_bill": "matched",
+  "policy_path": [
+    "open",
+    "frozen",
+    "takeover",
+    "telemetry_restored",
+    "reviewed",
+    "rollback",
+    "resumed"
+  ],
+  "final_policy": [
+    "v1",
+    1,
+    "auto",
+    5,
+    0
+  ],
+  "api_p95_ms": 4.038049,
+  "placement_candidates": 1,
+  "applied": 0,
+  "release": false,
+  "lab_accepted": true,
+  "inference": {
+    "model": "1e380cc32cc5f49298698675345bb1e3c2299921748d3e3583d67bde419367d0",
+    "batches": 217,
+    "commands": 868,
+    "input_tokens": 3472,
+    "output_tokens": 1736,
+    "p99_ms": {
+      "ttft": 2.948905,
+      "tpot": 1.615092,
+      "request": 4.212747,
+      "queue_to_actor": 1.212869
+    },
+    "synthetic_deadline_ms": 50.0,
+    "on_time_commands": 868,
+    "duplicate_charge": 0,
+    "scope": "local-ray-client"
+  },
+  "lanes": {
+    "shared_actor": true,
+    "completed_while_confirming": {
+      "busy": [],
+      "other_free": [
+        34
+      ],
+      "moving": [],
+      "resumed": []
+    },
+    "overlap_observed": true,
+    "ordinary_late": 0,
+    "release": false
+  },
+  "metering": {
+    "committed_batches": 217,
+    "capacity": 2,
+    "readback_sha256": "6583bfaf054e7097f1fa53ce7ee975e1833a1f241eebb8dfaf58a310b371b728",
+    "sent_before_previous_commit": 0,
+    "max_handoff_ns": 56576,
+    "max_transaction_ns": 11863749,
+    "capacity_overlap_batches": 0,
+    "max_capacity_overlap_ns": 0,
+    "commits_after_stop": 0,
+    "drain_ns": 8633,
+    "retry_close_readback_ns": 1191142,
+    "after_stop_ns": 1392578,
+    "after_last_receipt_ns": 41923984,
+    "storage": {
+      "status": "received",
+      "batches": 217,
+      "file_sha256": "be4894fc736a7052e9d7f16e94887bffa4a7a5f320e6e0d4299f2fc4e1117cc2",
+      "values_sha256": "6583bfaf054e7097f1fa53ce7ee975e1833a1f241eebb8dfaf58a310b371b728",
+      "host_collection_ns": 3168452,
+      "after_stop_ns": 3887156343,
+      "storage": "runner_work_filesystem",
+      "independent_device": "unverified",
+      "customer_settlement": false
+    }
+  },
+  "sha256": {
+    "order": "135fce5f9da40bf92ef23846cb19006b8f0c327f3c260f2b1fd50b740424355d",
+    "admission": "78281c9cffe01e3463461bc5416ed5337b0e6d90ace00428f803766750a6b790"
+  },
+  "execution": {
+    "decision_sha256": "b9ac256c49c6bd25758639c5aa63cc2ed6a44a220891034c71a87b9447552bf6",
+    "actor": "172",
+    "action": "retain_existing_service",
+    "issued_ns": 250705573070,
+    "installed_ns": 250713349281,
+    "effective_ns": 250713774635,
+    "first_due_ns": 250760558891,
+    "batches": [
+      214,
+      215,
+      216
+    ],
+    "last_receipt_ns": 250863760314,
+    "commands": 12,
+    "on_time": 12,
+    "input_tokens": 48,
+    "output_tokens": 24,
+    "max_latency_ns": 3201423,
+    "site": {
+      "admission_sha256": "78281c9cffe01e3463461bc5416ed5337b0e6d90ace00428f803766750a6b790",
+      "boot": "cb45c99354773e92d8feff53738bb96f24efce1810c42e63d27f7890b8cd30ed",
+      "host_cpus": 4,
+      "host_available_ram": 15699169280,
+      "container": {
+        "affinity_cpus": 4,
+        "quota_us": 200000,
+        "period_us": 100000,
+        "memory_bytes": 6442450944
+      },
+      "ray_cpu_slots": 3,
+      "occupied_slots": 1,
+      "cpu_ceiling_milli": 2000,
+      "spare_cpu_slots": 0,
+      "memory_ceiling_bytes": 6442450944,
+      "blocked_by": {
+        "change_route": [
+          "network_element_path",
+          "usable_link_gbps"
+        ],
+        "move_volume": [
+          "volume_binding",
+          "mount_binding"
+        ],
+        "move_to_vm": [
+          "vm_binding"
+        ],
+        "move_to_accelerator": [
+          "accelerator_binding"
+        ],
+        "deploy": [
+          "node_binding",
+          "device_binding",
+          "memory_headroom",
+          "network_element_path",
+          "usable_link_gbps",
+          "cpu_headroom",
+          "deployment_permission"
+        ]
+      },
+      "resource_eligible": [
+        "retain_existing_service"
+      ],
+      "allowed_actions": [
+        "retain_existing_service"
+      ]
+    }
+  },
+  "capacity_review": {
+    "run": "52450972517-1",
+    "order_sha256": "135fce5f9da40bf92ef23846cb19006b8f0c327f3c260f2b1fd50b740424355d",
+    "service_action": "retain_existing_service",
+    "review_first": "review_local_kv_residency",
+    "placement_checks": {
+      "DeepSeek-R1-0528-W8A8": "review_local_kv_residency",
+      "MiniCPM-o-4_5": "review_local_kv_residency"
+    },
+    "control_model": "1e380cc32cc5f49298698675345bb1e3c2299921748d3e3583d67bde419367d0",
+    "control_path": "torch_full_prefix",
+    "required_flop_per_s": 12400640,
+    "required_flop_per_s_if_outside_unchanged": 14499801,
+    "actor_budget_ns": 42761415,
+    "min_delivery_margin_ns": 39614977,
+    "hardware_status": "incomplete",
+    "spare_cpu_slots": 0,
+    "comparable_cells": 0,
+    "read_only": true,
+    "migration_allowed": false,
+    "trial_slots": 0
+  },
+  "dispatch_delays": {
+    "late_commands": 0,
+    "dominant_late_batches": {},
+    "slowest": null,
+    "alarm_headroom_ms": 172.693576,
+    "investigate": null,
+    "automatic_action": false,
+    "cause": "unverified",
+    "next_action": "retain_existing_service"
+  },
+  "training_feedback": {
+    "scope": "synthetic_cpu_table",
+    "harness": "table-harness/v1",
+    "cpu_scope": "worker_process_sample_through_update",
+    "logp_check": "worker_report_only",
+    "attempted": {
+      "updates": 6,
+      "samples": 2304,
+      "tool_calls": 2304,
+      "tools": {
+        "sum": 568,
+        "span": 591,
+        "min": 602,
+        "max": 543
+      },
+      "reward_sum": 1410,
+      "update_cpu_ns": 70962442
+    },
+    "effective": {
+      "updates": 4,
+      "samples": 1536,
+      "tool_calls": 1536,
+      "tools": {
+        "sum": 372,
+        "span": 403,
+        "min": 402,
+        "max": 359
+      },
+      "reward_sum": 924,
+      "update_cpu_ns": 47361080
+    },
+    "credited_events": [
+      "step-1",
+      "step-2",
+      "replacement",
+      "step-4"
+    ],
+    "model_improvement": "unverified",
+    "recursive_gain": "unverified",
+    "release": false
+  },
+  "table_task": {
+    "status": "accepted",
+    "failed_stage": null,
+    "loaded": true,
+    "prediction": true,
+    "boot": true,
+    "serial_verified": true,
+    "shutdown": true,
+    "emulator_exit": true,
+    "model_exit": true,
+    "guest_exit": true,
+    "harness_verified": true,
+    "resources": {
+      "model": "released",
+      "guest": "released",
+      "guest_image": "tag_removed"
+    },
+    "automatic_retry": false,
+    "blind": false,
+    "release": false,
+    "permit_sha256": "7cbb3168b60387ae8e9dd420aa374fd2a889cd594ab2338c69d89e1c0c6c26ec",
+    "prompt": [
+      0,
+      4,
+      9,
+      16
+    ],
+    "model_lease": "b3756b2ce1c97a3adfee3d1fcf690ecaf02b42f8a4318c486d01549b1ff1bf3a",
+    "command": [
+      0,
+      0
+    ],
+    "guest_lease": "02fba2501d42c5a5e2414a78752ecf6b0950d65f6d3e25a10071b82e35d2a8df",
+    "result": 311,
+    "elapsed_ns": 17947316869
+  },
+  "checkpoint_delivery": {
+    "status": "received",
+    "automatic_retry": false,
+    "link_capacity_bps": null,
+    "customer_tariff": null,
+    "release": false,
+    "usage_stages_ns": {
+      "writer": 1392578,
+      "prepare_order": 1436568479,
+      "writer_exit_and_wait": 2204201758,
+      "copy_order": 13772915,
+      "remove_sidecars": 84193230,
+      "remove_writer": 83542888,
+      "to_host_read": 60316043,
+      "host_read": 3168452
+    },
+    "origin": {
+      "scope": [
+        "blue",
+        "train-1",
+        "52450972517-1"
+      ],
+      "revision": "096d10da2263dcd0a1421fbc9cf700fb949737b4",
+      "charge": {
+        "step": 4,
+        "owner": "299",
+        "epoch": 5,
+        "checkpoint_sha256": "735acb9fc38c81f7a0b46bf42463bddaa0568c480e6f43f371e10fe1ae977352",
+        "event": "step-4",
+        "units": 1
+      },
+      "model_version": 5,
+      "model_sha256": "3dfa6fbc87acef2d5cec2f110e8c721ffe066b7f8fe354a202b38d1743937bfd",
+      "admission_sha256": "78281c9cffe01e3463461bc5416ed5337b0e6d90ace00428f803766750a6b790",
+      "order_sha256": "2f0014fbe76ec29157dabd1d48693fd9029ab3e3b52aac221788fa3a29413ec4"
+    },
+    "decision_sha256": "d848f47247531974ef266402f98d5b0db8f0e2f3eb70ad181c4b423ecb4f67ea",
+    "sent_bytes": 136096,
+    "received_bytes": 136096,
+    "payload_interval_ns": 654390,
+    "application_Bps": 207973838,
+    "after_usage_ns": 1012729133
+  },
+  "service_accepted": true,
+  "review_task": {
+    "binding_sha256": "6add273c8edb1e09471a38437a5590303f180ec2b8799bb3cadca1a97326896c",
+    "scope": "evidence_only",
+    "executed_action": "retain_existing_service",
+    "business_action": "retain_existing_service",
+    "action": "trace_usage_writer_exit_and_wait",
+    "evidence_sha256": "5832741cf88a5441fdad0cb8ce126c1486df15cded2262c518d950d989bc2f7f",
+    "veto": [],
+    "unverified": [],
+    "policy": "retain",
+    "proposer": "retain",
+    "read_only": true
+  }
+}
