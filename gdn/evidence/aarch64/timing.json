@@ -1,0 +1,1188 @@
+{
+  "arch": "aarch64",
+  "backend": "3.6.0.post3",
+  "commit": "679b412fbd93d04df1ba8349b63f0bfdbd5cf970",
+  "run": "52433707196",
+  "torch": "2.10.0+cpu",
+  "python": "3.12.16",
+  "tilelang": "0.1.4+ubuntu.24.3.cann910",
+  "target": "Ascend910B2",
+  "device_compile": false,
+  "clocks": {
+    "cpu": "thread_time_ns",
+    "wall": "perf_counter_ns"
+  },
+  "live_sha256": "0e986f600b8966b96ea6a6c63d34f9a91535edee9b5c6684a8a1fc50f0203ae5",
+  "device": false,
+  "simulated_streams": true,
+  "cold_wall_ns": {
+    "init_and_native_load": 331001,
+    "packet_build_load": 3859691220,
+    "fixture": 3285670,
+    "replay_build_load": 676358859
+  },
+  "stock": {
+    "profile": {
+      "native_match_tensor_prefix": 0,
+      "compute_cache_key": 4
+    },
+    "launches": [
+      {
+        "rows": 64,
+        "stream": 17,
+        "triton_programs": 8,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          50
+        ]
+      },
+      {
+        "rows": 1,
+        "stream": 23,
+        "triton_programs": 1,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          30
+        ]
+      },
+      {
+        "rows": 17,
+        "stream": 23,
+        "triton_programs": 3,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          62
+        ]
+      },
+      {
+        "rows": 1,
+        "stream": 17,
+        "triton_programs": 1,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          30
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "input_sha256": "57ef3cebf7adf86eeb5ba781870555f74b3e2b9522eca17f3fd8b2f9ca6dfcd1",
+        "result_sha256": "603e1ed29a4e25490d29ad784e6d54c69d8ef56ec6f95d1b9ff59b22b1d59883"
+      },
+      {
+        "input_sha256": "5663e1d441cc50472c5b0da5bb993830449a9cea478ac7475d541a577268c017",
+        "result_sha256": "b93bdd4fe09111857e11b3c9fe668b22e8af2685afbf9136b04af54f44c7e330"
+      },
+      {
+        "input_sha256": "2c49cccf9c8c0239e8a528cf458f1eac3a4d74d327e4eeb39173a2458a0dd515",
+        "result_sha256": "083d7ea52e677c5ef185113ad336bba21a88a2c5bc3ae4630ee765487bb99991"
+      },
+      {
+        "input_sha256": "5663e1d441cc50472c5b0da5bb993830449a9cea478ac7475d541a577268c017",
+        "result_sha256": "5b72c26d5c06ae9b3d4ef7fd8435cf517301e1578eb8a865be5ae4cc47d14c28"
+      }
+    ],
+    "cache_entries": 1,
+    "cold_wall_ns": {
+      "setup": 2038802,
+      "install_and_launch": 16343345,
+      "plan_and_launch": 243206
+    },
+    "hot": {
+      "diagnostic": {
+        "samples": [
+          {
+            "case": 0,
+            "gate_ns": 146152,
+            "total_ns": 54560376,
+            "wall_ns": 54559275,
+            "parts_ns": {
+              "frontend": 8024,
+              "binder": 5040,
+              "key": 2368,
+              "lookup": 0,
+              "jit_other": 7180,
+              "packet": 1144,
+              "adapter": 1472,
+              "replay": 119368,
+              "unassigned": 1556,
+              "consume": 54414224
+            }
+          },
+          {
+            "case": 1,
+            "gate_ns": 197140,
+            "total_ns": 1203872,
+            "wall_ns": 1205910,
+            "parts_ns": {
+              "frontend": 45436,
+              "binder": 19884,
+              "key": 9912,
+              "lookup": 0,
+              "jit_other": 24616,
+              "packet": 3632,
+              "adapter": 6088,
+              "replay": 84848,
+              "unassigned": 2724,
+              "consume": 1006732
+            }
+          },
+          {
+            "case": 2,
+            "gate_ns": 134524,
+            "total_ns": 14701604,
+            "wall_ns": 14702904,
+            "parts_ns": {
+              "frontend": 19880,
+              "binder": 11388,
+              "key": 5072,
+              "lookup": 0,
+              "jit_other": 11720,
+              "packet": 1920,
+              "adapter": 3164,
+              "replay": 78952,
+              "unassigned": 2428,
+              "consume": 14567080
+            }
+          },
+          {
+            "case": 3,
+            "gate_ns": 154672,
+            "total_ns": 1168728,
+            "wall_ns": 1169888,
+            "parts_ns": {
+              "frontend": 31824,
+              "binder": 16172,
+              "key": 7388,
+              "lookup": 0,
+              "jit_other": 16856,
+              "packet": 2732,
+              "adapter": 4084,
+              "replay": 73716,
+              "unassigned": 1900,
+              "consume": 1014056
+            }
+          },
+          {
+            "case": 0,
+            "gate_ns": 190496,
+            "total_ns": 54244032,
+            "wall_ns": 54244126,
+            "parts_ns": {
+              "frontend": 20712,
+              "binder": 10132,
+              "key": 4820,
+              "lookup": 0,
+              "jit_other": 12004,
+              "packet": 1788,
+              "adapter": 2968,
+              "replay": 135592,
+              "unassigned": 2480,
+              "consume": 54053536
+            }
+          },
+          {
+            "case": 1,
+            "gate_ns": 183724,
+            "total_ns": 1142848,
+            "wall_ns": 1144686,
+            "parts_ns": {
+              "frontend": 41592,
+              "binder": 19788,
+              "key": 9464,
+              "lookup": 0,
+              "jit_other": 20444,
+              "packet": 3316,
+              "adapter": 5956,
+              "replay": 81020,
+              "unassigned": 2144,
+              "consume": 959124
+            }
+          },
+          {
+            "case": 2,
+            "gate_ns": 131780,
+            "total_ns": 14502560,
+            "wall_ns": 14503536,
+            "parts_ns": {
+              "frontend": 22184,
+              "binder": 10848,
+              "key": 4392,
+              "lookup": 0,
+              "jit_other": 11536,
+              "packet": 1920,
+              "adapter": 2680,
+              "replay": 75840,
+              "unassigned": 2380,
+              "consume": 14370780
+            }
+          },
+          {
+            "case": 3,
+            "gate_ns": 134808,
+            "total_ns": 1074052,
+            "wall_ns": 1075593,
+            "parts_ns": {
+              "frontend": 25156,
+              "binder": 13412,
+              "key": 5112,
+              "lookup": 0,
+              "jit_other": 13136,
+              "packet": 1960,
+              "adapter": 3584,
+              "replay": 70708,
+              "unassigned": 1740,
+              "consume": 939244
+            }
+          },
+          {
+            "case": 0,
+            "gate_ns": 186960,
+            "total_ns": 54327616,
+            "wall_ns": 54326545,
+            "parts_ns": {
+              "frontend": 16128,
+              "binder": 9712,
+              "key": 3700,
+              "lookup": 0,
+              "jit_other": 10700,
+              "packet": 1640,
+              "adapter": 3672,
+              "replay": 138360,
+              "unassigned": 3048,
+              "consume": 54140656
+            }
+          },
+          {
+            "case": 1,
+            "gate_ns": 171168,
+            "total_ns": 1129876,
+            "wall_ns": 1131231,
+            "parts_ns": {
+              "frontend": 36488,
+              "binder": 17372,
+              "key": 8732,
+              "lookup": 0,
+              "jit_other": 19416,
+              "packet": 3552,
+              "adapter": 5444,
+              "replay": 77644,
+              "unassigned": 2520,
+              "consume": 958708
+            }
+          },
+          {
+            "case": 2,
+            "gate_ns": 118652,
+            "total_ns": 14489552,
+            "wall_ns": 14490437,
+            "parts_ns": {
+              "frontend": 17568,
+              "binder": 9484,
+              "key": 4196,
+              "lookup": 0,
+              "jit_other": 10368,
+              "packet": 2040,
+              "adapter": 2780,
+              "replay": 70092,
+              "unassigned": 2124,
+              "consume": 14370900
+            }
+          },
+          {
+            "case": 3,
+            "gate_ns": 125372,
+            "total_ns": 1045868,
+            "wall_ns": 1047091,
+            "parts_ns": {
+              "frontend": 20960,
+              "binder": 11564,
+              "key": 4984,
+              "lookup": 0,
+              "jit_other": 11872,
+              "packet": 1992,
+              "adapter": 3376,
+              "replay": 68588,
+              "unassigned": 2036,
+              "consume": 920496
+            }
+          },
+          {
+            "case": 0,
+            "gate_ns": 180664,
+            "total_ns": 54209180,
+            "wall_ns": 54208251,
+            "parts_ns": {
+              "frontend": 15120,
+              "binder": 8864,
+              "key": 4684,
+              "lookup": 0,
+              "jit_other": 9912,
+              "packet": 1528,
+              "adapter": 2568,
+              "replay": 135308,
+              "unassigned": 2680,
+              "consume": 54028516
+            }
+          },
+          {
+            "case": 1,
+            "gate_ns": 163652,
+            "total_ns": 1112212,
+            "wall_ns": 1113604,
+            "parts_ns": {
+              "frontend": 33508,
+              "binder": 16900,
+              "key": 8580,
+              "lookup": 0,
+              "jit_other": 17736,
+              "packet": 2504,
+              "adapter": 5012,
+              "replay": 77692,
+              "unassigned": 1720,
+              "consume": 948560
+            }
+          },
+          {
+            "case": 2,
+            "gate_ns": 117780,
+            "total_ns": 14379568,
+            "wall_ns": 14380451,
+            "parts_ns": {
+              "frontend": 17184,
+              "binder": 9524,
+              "key": 4220,
+              "lookup": 0,
+              "jit_other": 10528,
+              "packet": 1596,
+              "adapter": 2764,
+              "replay": 69648,
+              "unassigned": 2316,
+              "consume": 14261788
+            }
+          },
+          {
+            "case": 3,
+            "gate_ns": 118856,
+            "total_ns": 1010356,
+            "wall_ns": 1011794,
+            "parts_ns": {
+              "frontend": 18176,
+              "binder": 11228,
+              "key": 4152,
+              "lookup": 0,
+              "jit_other": 11184,
+              "packet": 1948,
+              "adapter": 3236,
+              "replay": 67320,
+              "unassigned": 1612,
+              "consume": 891500
+            }
+          },
+          {
+            "case": 0,
+            "gate_ns": 180452,
+            "total_ns": 54408984,
+            "wall_ns": 54408224,
+            "parts_ns": {
+              "frontend": 17476,
+              "binder": 9144,
+              "key": 3796,
+              "lookup": 0,
+              "jit_other": 10824,
+              "packet": 1672,
+              "adapter": 2260,
+              "replay": 132876,
+              "unassigned": 2404,
+              "consume": 54228532
+            }
+          },
+          {
+            "case": 1,
+            "gate_ns": 188936,
+            "total_ns": 1144568,
+            "wall_ns": 1145693,
+            "parts_ns": {
+              "frontend": 38908,
+              "binder": 18580,
+              "key": 22960,
+              "lookup": 0,
+              "jit_other": 20692,
+              "packet": 3824,
+              "adapter": 5404,
+              "replay": 76772,
+              "unassigned": 1796,
+              "consume": 955632
+            }
+          },
+          {
+            "case": 2,
+            "gate_ns": 125112,
+            "total_ns": 14506532,
+            "wall_ns": 14507267,
+            "parts_ns": {
+              "frontend": 16744,
+              "binder": 9448,
+              "key": 4056,
+              "lookup": 0,
+              "jit_other": 17332,
+              "packet": 1752,
+              "adapter": 2904,
+              "replay": 70776,
+              "unassigned": 2100,
+              "consume": 14381420
+            }
+          },
+          {
+            "case": 3,
+            "gate_ns": 122900,
+            "total_ns": 1050188,
+            "wall_ns": 1051295,
+            "parts_ns": {
+              "frontend": 19784,
+              "binder": 10936,
+              "key": 5296,
+              "lookup": 0,
+              "jit_other": 12548,
+              "packet": 2072,
+              "adapter": 3140,
+              "replay": 67440,
+              "unassigned": 1684,
+              "consume": 927288
+            }
+          }
+        ],
+        "result_sha256": [
+          "603e1ed29a4e25490d29ad784e6d54c69d8ef56ec6f95d1b9ff59b22b1d59883",
+          "b93bdd4fe09111857e11b3c9fe668b22e8af2685afbf9136b04af54f44c7e330",
+          "083d7ea52e677c5ef185113ad336bba21a88a2c5bc3ae4630ee765487bb99991",
+          "5b72c26d5c06ae9b3d4ef7fd8435cf517301e1578eb8a865be5ae4cc47d14c28"
+        ]
+      },
+      "unprobed": {
+        "samples": [
+          {
+            "case": 0,
+            "gate_ns": 138036,
+            "total_ns": 56016872,
+            "wall_ns": 56016683
+          },
+          {
+            "case": 1,
+            "gate_ns": 170748,
+            "total_ns": 1147224,
+            "wall_ns": 1148458
+          },
+          {
+            "case": 2,
+            "gate_ns": 114260,
+            "total_ns": 15071560,
+            "wall_ns": 15072286
+          },
+          {
+            "case": 3,
+            "gate_ns": 119676,
+            "total_ns": 1039216,
+            "wall_ns": 1040748
+          },
+          {
+            "case": 0,
+            "gate_ns": 166788,
+            "total_ns": 54226940,
+            "wall_ns": 54226082
+          },
+          {
+            "case": 1,
+            "gate_ns": 155988,
+            "total_ns": 1088792,
+            "wall_ns": 1090157
+          },
+          {
+            "case": 2,
+            "gate_ns": 108132,
+            "total_ns": 14515312,
+            "wall_ns": 14516011
+          },
+          {
+            "case": 3,
+            "gate_ns": 111580,
+            "total_ns": 1035864,
+            "wall_ns": 1036940
+          },
+          {
+            "case": 0,
+            "gate_ns": 163016,
+            "total_ns": 54570320,
+            "wall_ns": 54577954
+          },
+          {
+            "case": 1,
+            "gate_ns": 187620,
+            "total_ns": 1174516,
+            "wall_ns": 1175979
+          },
+          {
+            "case": 2,
+            "gate_ns": 112304,
+            "total_ns": 14622180,
+            "wall_ns": 14623189
+          },
+          {
+            "case": 3,
+            "gate_ns": 124972,
+            "total_ns": 1041244,
+            "wall_ns": 1042744
+          },
+          {
+            "case": 0,
+            "gate_ns": 171712,
+            "total_ns": 54251380,
+            "wall_ns": 54257853
+          },
+          {
+            "case": 1,
+            "gate_ns": 152004,
+            "total_ns": 1106904,
+            "wall_ns": 1108052
+          },
+          {
+            "case": 2,
+            "gate_ns": 107360,
+            "total_ns": 14540536,
+            "wall_ns": 14541501
+          },
+          {
+            "case": 3,
+            "gate_ns": 113420,
+            "total_ns": 1012912,
+            "wall_ns": 1014465
+          },
+          {
+            "case": 0,
+            "gate_ns": 165812,
+            "total_ns": 54294312,
+            "wall_ns": 54306942
+          },
+          {
+            "case": 1,
+            "gate_ns": 180212,
+            "total_ns": 1153172,
+            "wall_ns": 1154553
+          },
+          {
+            "case": 2,
+            "gate_ns": 116176,
+            "total_ns": 14614140,
+            "wall_ns": 14614653
+          },
+          {
+            "case": 3,
+            "gate_ns": 136296,
+            "total_ns": 1071480,
+            "wall_ns": 1072945
+          }
+        ],
+        "result_sha256": [
+          "603e1ed29a4e25490d29ad784e6d54c69d8ef56ec6f95d1b9ff59b22b1d59883",
+          "b93bdd4fe09111857e11b3c9fe668b22e8af2685afbf9136b04af54f44c7e330",
+          "083d7ea52e677c5ef185113ad336bba21a88a2c5bc3ae4630ee765487bb99991",
+          "5b72c26d5c06ae9b3d4ef7fd8435cf517301e1578eb8a865be5ae4cc47d14c28"
+        ]
+      }
+    }
+  },
+  "prefix": {
+    "profile": {
+      "native_match_tensor_prefix": 4,
+      "compute_cache_key": 0
+    },
+    "launches": [
+      {
+        "rows": 64,
+        "stream": 17,
+        "triton_programs": 8,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          50
+        ]
+      },
+      {
+        "rows": 1,
+        "stream": 23,
+        "triton_programs": 1,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          30
+        ]
+      },
+      {
+        "rows": 17,
+        "stream": 23,
+        "triton_programs": 3,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          62
+        ]
+      },
+      {
+        "rows": 1,
+        "stream": 17,
+        "triton_programs": 1,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          30
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "input_sha256": "57ef3cebf7adf86eeb5ba781870555f74b3e2b9522eca17f3fd8b2f9ca6dfcd1",
+        "result_sha256": "603e1ed29a4e25490d29ad784e6d54c69d8ef56ec6f95d1b9ff59b22b1d59883"
+      },
+      {
+        "input_sha256": "5663e1d441cc50472c5b0da5bb993830449a9cea478ac7475d541a577268c017",
+        "result_sha256": "b93bdd4fe09111857e11b3c9fe668b22e8af2685afbf9136b04af54f44c7e330"
+      },
+      {
+        "input_sha256": "2c49cccf9c8c0239e8a528cf458f1eac3a4d74d327e4eeb39173a2458a0dd515",
+        "result_sha256": "083d7ea52e677c5ef185113ad336bba21a88a2c5bc3ae4630ee765487bb99991"
+      },
+      {
+        "input_sha256": "5663e1d441cc50472c5b0da5bb993830449a9cea478ac7475d541a577268c017",
+        "result_sha256": "5b72c26d5c06ae9b3d4ef7fd8435cf517301e1578eb8a865be5ae4cc47d14c28"
+      }
+    ],
+    "cache_entries": 1,
+    "cold_wall_ns": {
+      "setup": 7877264,
+      "install_and_launch": 478244,
+      "plan_and_launch": 204164
+    },
+    "hot": {
+      "diagnostic": {
+        "samples": [
+          {
+            "case": 0,
+            "gate_ns": 137728,
+            "total_ns": 54266040,
+            "wall_ns": 54265549,
+            "parts_ns": {
+              "frontend": 7452,
+              "binder": 0,
+              "key": 0,
+              "lookup": 4560,
+              "jit_other": 3996,
+              "packet": 1032,
+              "adapter": 1336,
+              "replay": 118112,
+              "unassigned": 1240,
+              "consume": 54128312
+            }
+          },
+          {
+            "case": 1,
+            "gate_ns": 177564,
+            "total_ns": 1201748,
+            "wall_ns": 1203250,
+            "parts_ns": {
+              "frontend": 49376,
+              "binder": 0,
+              "key": 0,
+              "lookup": 22940,
+              "jit_other": 12308,
+              "packet": 3704,
+              "adapter": 5448,
+              "replay": 81824,
+              "unassigned": 1964,
+              "consume": 1024184
+            }
+          },
+          {
+            "case": 2,
+            "gate_ns": 126764,
+            "total_ns": 14747484,
+            "wall_ns": 14748926,
+            "parts_ns": {
+              "frontend": 22036,
+              "binder": 0,
+              "key": 0,
+              "lookup": 11228,
+              "jit_other": 6164,
+              "packet": 1984,
+              "adapter": 2788,
+              "replay": 80644,
+              "unassigned": 1920,
+              "consume": 14620720
+            }
+          },
+          {
+            "case": 3,
+            "gate_ns": 147684,
+            "total_ns": 1220828,
+            "wall_ns": 1222426,
+            "parts_ns": {
+              "frontend": 33784,
+              "binder": 0,
+              "key": 0,
+              "lookup": 17752,
+              "jit_other": 10104,
+              "packet": 2692,
+              "adapter": 5036,
+              "replay": 75712,
+              "unassigned": 2604,
+              "consume": 1073144
+            }
+          },
+          {
+            "case": 0,
+            "gate_ns": 181172,
+            "total_ns": 54412416,
+            "wall_ns": 54412824,
+            "parts_ns": {
+              "frontend": 19348,
+              "binder": 0,
+              "key": 0,
+              "lookup": 10384,
+              "jit_other": 7636,
+              "packet": 1584,
+              "adapter": 3228,
+              "replay": 137068,
+              "unassigned": 1924,
+              "consume": 54231244
+            }
+          },
+          {
+            "case": 1,
+            "gate_ns": 174520,
+            "total_ns": 1166008,
+            "wall_ns": 1168300,
+            "parts_ns": {
+              "frontend": 45800,
+              "binder": 0,
+              "key": 0,
+              "lookup": 24856,
+              "jit_other": 13988,
+              "packet": 2568,
+              "adapter": 5188,
+              "replay": 79928,
+              "unassigned": 2192,
+              "consume": 991488
+            }
+          },
+          {
+            "case": 2,
+            "gate_ns": 119664,
+            "total_ns": 14578720,
+            "wall_ns": 14580172,
+            "parts_ns": {
+              "frontend": 20772,
+              "binder": 0,
+              "key": 0,
+              "lookup": 11764,
+              "jit_other": 7524,
+              "packet": 1708,
+              "adapter": 2880,
+              "replay": 73448,
+              "unassigned": 1568,
+              "consume": 14459056
+            }
+          },
+          {
+            "case": 3,
+            "gate_ns": 157840,
+            "total_ns": 1118096,
+            "wall_ns": 1119719,
+            "parts_ns": {
+              "frontend": 38632,
+              "binder": 0,
+              "key": 0,
+              "lookup": 19924,
+              "jit_other": 10868,
+              "packet": 2508,
+              "adapter": 5000,
+              "replay": 79476,
+              "unassigned": 1432,
+              "consume": 960256
+            }
+          },
+          {
+            "case": 0,
+            "gate_ns": 175960,
+            "total_ns": 54491704,
+            "wall_ns": 54491223,
+            "parts_ns": {
+              "frontend": 21028,
+              "binder": 0,
+              "key": 0,
+              "lookup": 9624,
+              "jit_other": 8380,
+              "packet": 2008,
+              "adapter": 2984,
+              "replay": 129932,
+              "unassigned": 2004,
+              "consume": 54315744
+            }
+          },
+          {
+            "case": 1,
+            "gate_ns": 173176,
+            "total_ns": 1154184,
+            "wall_ns": 1155497,
+            "parts_ns": {
+              "frontend": 43168,
+              "binder": 0,
+              "key": 0,
+              "lookup": 20588,
+              "jit_other": 11904,
+              "packet": 3364,
+              "adapter": 6476,
+              "replay": 85848,
+              "unassigned": 1828,
+              "consume": 981008
+            }
+          },
+          {
+            "case": 2,
+            "gate_ns": 114556,
+            "total_ns": 14509492,
+            "wall_ns": 14520934,
+            "parts_ns": {
+              "frontend": 20148,
+              "binder": 0,
+              "key": 0,
+              "lookup": 9680,
+              "jit_other": 6524,
+              "packet": 1748,
+              "adapter": 2548,
+              "replay": 72048,
+              "unassigned": 1860,
+              "consume": 14394936
+            }
+          },
+          {
+            "case": 3,
+            "gate_ns": 138084,
+            "total_ns": 1087552,
+            "wall_ns": 1088753,
+            "parts_ns": {
+              "frontend": 28704,
+              "binder": 0,
+              "key": 0,
+              "lookup": 18404,
+              "jit_other": 10172,
+              "packet": 2196,
+              "adapter": 3588,
+              "replay": 73500,
+              "unassigned": 1520,
+              "consume": 949468
+            }
+          },
+          {
+            "case": 0,
+            "gate_ns": 168948,
+            "total_ns": 54479256,
+            "wall_ns": 54492687,
+            "parts_ns": {
+              "frontend": 16736,
+              "binder": 0,
+              "key": 0,
+              "lookup": 9512,
+              "jit_other": 6368,
+              "packet": 2956,
+              "adapter": 2520,
+              "replay": 128860,
+              "unassigned": 1996,
+              "consume": 54310308
+            }
+          },
+          {
+            "case": 1,
+            "gate_ns": 168060,
+            "total_ns": 1142420,
+            "wall_ns": 1143782,
+            "parts_ns": {
+              "frontend": 42604,
+              "binder": 0,
+              "key": 0,
+              "lookup": 22780,
+              "jit_other": 12500,
+              "packet": 3044,
+              "adapter": 6048,
+              "replay": 79288,
+              "unassigned": 1796,
+              "consume": 974360
+            }
+          },
+          {
+            "case": 2,
+            "gate_ns": 120852,
+            "total_ns": 14502444,
+            "wall_ns": 14503692,
+            "parts_ns": {
+              "frontend": 21796,
+              "binder": 0,
+              "key": 0,
+              "lookup": 12196,
+              "jit_other": 6808,
+              "packet": 2228,
+              "adapter": 2832,
+              "replay": 73196,
+              "unassigned": 1796,
+              "consume": 14381592
+            }
+          },
+          {
+            "case": 3,
+            "gate_ns": 141732,
+            "total_ns": 1090648,
+            "wall_ns": 1091893,
+            "parts_ns": {
+              "frontend": 32372,
+              "binder": 0,
+              "key": 0,
+              "lookup": 15848,
+              "jit_other": 9892,
+              "packet": 2848,
+              "adapter": 3772,
+              "replay": 75552,
+              "unassigned": 1448,
+              "consume": 948916
+            }
+          },
+          {
+            "case": 0,
+            "gate_ns": 175632,
+            "total_ns": 54209480,
+            "wall_ns": 54216332,
+            "parts_ns": {
+              "frontend": 25084,
+              "binder": 0,
+              "key": 0,
+              "lookup": 9328,
+              "jit_other": 6184,
+              "packet": 1808,
+              "adapter": 2788,
+              "replay": 128204,
+              "unassigned": 2236,
+              "consume": 54033848
+            }
+          },
+          {
+            "case": 1,
+            "gate_ns": 157692,
+            "total_ns": 1147032,
+            "wall_ns": 1148561,
+            "parts_ns": {
+              "frontend": 39020,
+              "binder": 0,
+              "key": 0,
+              "lookup": 18576,
+              "jit_other": 11224,
+              "packet": 3056,
+              "adapter": 5324,
+              "replay": 79212,
+              "unassigned": 1280,
+              "consume": 989340
+            }
+          },
+          {
+            "case": 2,
+            "gate_ns": 119164,
+            "total_ns": 14541460,
+            "wall_ns": 14542773,
+            "parts_ns": {
+              "frontend": 19796,
+              "binder": 0,
+              "key": 0,
+              "lookup": 11760,
+              "jit_other": 7800,
+              "packet": 1708,
+              "adapter": 2720,
+              "replay": 73792,
+              "unassigned": 1588,
+              "consume": 14422296
+            }
+          },
+          {
+            "case": 3,
+            "gate_ns": 130760,
+            "total_ns": 1064416,
+            "wall_ns": 1065527,
+            "parts_ns": {
+              "frontend": 26748,
+              "binder": 0,
+              "key": 0,
+              "lookup": 18696,
+              "jit_other": 9532,
+              "packet": 2444,
+              "adapter": 2980,
+              "replay": 68596,
+              "unassigned": 1764,
+              "consume": 933656
+            }
+          }
+        ],
+        "result_sha256": [
+          "603e1ed29a4e25490d29ad784e6d54c69d8ef56ec6f95d1b9ff59b22b1d59883",
+          "b93bdd4fe09111857e11b3c9fe668b22e8af2685afbf9136b04af54f44c7e330",
+          "083d7ea52e677c5ef185113ad336bba21a88a2c5bc3ae4630ee765487bb99991",
+          "5b72c26d5c06ae9b3d4ef7fd8435cf517301e1578eb8a865be5ae4cc47d14c28"
+        ]
+      },
+      "unprobed": {
+        "samples": [
+          {
+            "case": 0,
+            "gate_ns": 133504,
+            "total_ns": 55254760,
+            "wall_ns": 55262670
+          },
+          {
+            "case": 1,
+            "gate_ns": 166660,
+            "total_ns": 1172160,
+            "wall_ns": 1175032
+          },
+          {
+            "case": 2,
+            "gate_ns": 115080,
+            "total_ns": 14782092,
+            "wall_ns": 14783204
+          },
+          {
+            "case": 3,
+            "gate_ns": 125052,
+            "total_ns": 1040872,
+            "wall_ns": 1042172
+          },
+          {
+            "case": 0,
+            "gate_ns": 165984,
+            "total_ns": 54517032,
+            "wall_ns": 54517010
+          },
+          {
+            "case": 1,
+            "gate_ns": 170100,
+            "total_ns": 1138444,
+            "wall_ns": 1139774
+          },
+          {
+            "case": 2,
+            "gate_ns": 105788,
+            "total_ns": 14526660,
+            "wall_ns": 14527587
+          },
+          {
+            "case": 3,
+            "gate_ns": 121852,
+            "total_ns": 1063900,
+            "wall_ns": 1064927
+          },
+          {
+            "case": 0,
+            "gate_ns": 167020,
+            "total_ns": 54038052,
+            "wall_ns": 54049633
+          },
+          {
+            "case": 1,
+            "gate_ns": 158208,
+            "total_ns": 1135808,
+            "wall_ns": 1137166
+          },
+          {
+            "case": 2,
+            "gate_ns": 103644,
+            "total_ns": 14469088,
+            "wall_ns": 14469934
+          },
+          {
+            "case": 3,
+            "gate_ns": 113152,
+            "total_ns": 1019516,
+            "wall_ns": 1020860
+          },
+          {
+            "case": 0,
+            "gate_ns": 163460,
+            "total_ns": 54259644,
+            "wall_ns": 54258660
+          },
+          {
+            "case": 1,
+            "gate_ns": 169112,
+            "total_ns": 1137876,
+            "wall_ns": 1139002
+          },
+          {
+            "case": 2,
+            "gate_ns": 107708,
+            "total_ns": 14374968,
+            "wall_ns": 14383959
+          },
+          {
+            "case": 3,
+            "gate_ns": 118492,
+            "total_ns": 1106104,
+            "wall_ns": 1107512
+          },
+          {
+            "case": 0,
+            "gate_ns": 164808,
+            "total_ns": 54143560,
+            "wall_ns": 54142444
+          },
+          {
+            "case": 1,
+            "gate_ns": 164980,
+            "total_ns": 1166140,
+            "wall_ns": 1168184
+          },
+          {
+            "case": 2,
+            "gate_ns": 126068,
+            "total_ns": 14497776,
+            "wall_ns": 14514708
+          },
+          {
+            "case": 3,
+            "gate_ns": 122980,
+            "total_ns": 1030176,
+            "wall_ns": 1031232
+          }
+        ],
+        "result_sha256": [
+          "603e1ed29a4e25490d29ad784e6d54c69d8ef56ec6f95d1b9ff59b22b1d59883",
+          "b93bdd4fe09111857e11b3c9fe668b22e8af2685afbf9136b04af54f44c7e330",
+          "083d7ea52e677c5ef185113ad336bba21a88a2c5bc3ae4630ee765487bb99991",
+          "5b72c26d5c06ae9b3d4ef7fd8435cf517301e1578eb8a865be5ae4cc47d14c28"
+        ]
+      }
+    }
+  }
+}

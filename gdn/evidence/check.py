@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 from statistics import median
+import sys
 
 BASE = Path(__file__).resolve().parent
 ARCHES = ("aarch64", "x86_64")
@@ -16,14 +17,66 @@ def load(arch, name):
     return json.loads((BASE / arch / (name + ".json")).read_text())
 
 
-def check():
+def timing(arch, run_id, commit):
+    data = load(arch, "timing")
+    join = load(arch, "join")
+    assert (data["arch"], data["run"], data["commit"]) == (arch, run_id, commit)
+    assert data["live_sha256"] == join["live_sha256"] == sha(BASE.parent / "bridge" / arch / "live.cc")
+    assert data["backend"] == join["backend"] and data["target"] == "Ascend910B2"
+    assert not data["device"] and not data["device_compile"] and data["simulated_streams"]
+    for variant in ("stock", "prefix"):
+        path = data[variant]
+        for key in ("launches", "checks", "profile", "cache_entries"):
+            assert path[key] == join[variant][key], (arch, variant, key)
+        for mode in ("diagnostic", "unprobed"):
+            window = path["hot"][mode]
+            assert window["result_sha256"] == [x["result_sha256"] for x in path["checks"]]
+            calls = window["samples"]
+            assert [x["case"] for x in calls] == [0, 1, 2, 3] * 5
+            for x in calls:
+                assert 0 < x["gate_ns"] < x["total_ns"] and x["wall_ns"] > 0
+                if mode == "diagnostic":
+                    parts = x["parts_ns"]
+                    assert min(parts.values()) >= 0 and sum(parts.values()) == x["total_ns"]
+                    assert x["gate_ns"] == x["total_ns"] - parts["consume"]
+                    if variant == "stock":
+                        assert parts["binder"] > 0 and parts["key"] > 0 and not parts["lookup"]
+                    else:
+                        assert parts["lookup"] > 0 and not parts["binder"] and not parts["key"]
+                else:
+                    assert "parts_ns" not in x
+            for label, indices in (("64+1", (0, 1)), ("17+1", (2, 3)), ("mix", range(4))):
+                subset = [x for x in calls if x["case"] in indices]
+                requests = len(subset) // 2
+                gate, total, wall = (sum(x[k] for x in subset) for k in ("gate_ns", "total_ns", "wall_ns"))
+                unit = requests * 1000
+                print(f"{arch} {variant} {mode} {label} us/request "
+                      f"gate={gate/unit:.3f} ({gate/total:.4%}) consume={(total-gate)/unit:.3f} "
+                      f"total={total/unit:.3f} wall={wall/unit:.3f}")
+                if mode == "diagnostic" and label == "mix":
+                    for key in subset[0]["parts_ns"]:
+                        ns = sum(x["parts_ns"][key] for x in subset)
+                        share = f"{ns/gate:.2%} gate" if key != "consume" else ""
+                        print(f"  {key:12s} {ns/unit:10.3f} us {ns/total:.5%} total {share}")
+
+
+def check(timing_only=False):
     if not __debug__:
         raise RuntimeError("validation requires assertions")
-    for run in json.loads((BASE / "index.json").read_text()).values():
+    timed = set()
+    for run_id, run in json.loads((BASE / "index.json").read_text()).items():
         assert set(run["jobs"]) == set(ARCHES)
         for arch, job in run["jobs"].items():
             for filename, digest in job["files"].items():
+                if timing_only and filename not in ("join.json", "timing.json"):
+                    continue
                 assert sha(BASE / arch / filename) == digest, filename
+                if filename == "timing.json":
+                    timing(arch, run_id, run["commit"])
+                    timed.add(arch)
+    assert timed == set(ARCHES)
+    if timing_only:
+        return
 
     for arch in ARCHES:
         grids = load(arch, "grid")
@@ -81,4 +134,4 @@ def check():
 
 
 if __name__ == "__main__":
-    check()
+    check(sys.argv[1:] == ["--timing"])
