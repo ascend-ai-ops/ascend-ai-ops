@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52473108807",
+  "artifacts": [
+    {
+      "id": 18125155374,
+      "name": "gdn-sink-x86_64",
+      "digest": "sha256:393d3f602b8599b468e6041ddd436434e7168d82099a143dcb36ca402113a3f3",
+      "size_in_bytes": 6745,
+      "sha": "a668f29e25f1b99b451b0621efcec0fcab61a2e8"
+    },
+    {
+      "id": 18123269867,
+      "name": "gdn-sink-aarch64",
+      "digest": "sha256:62a8c9827b0a5d7710421a68dc1bfa889cb460490ed05ae594ecff83a752e9e3",
+      "size_in_bytes": 6316,
+      "sha": "a668f29e25f1b99b451b0621efcec0fcab61a2e8"
+    }
+  ]
+}

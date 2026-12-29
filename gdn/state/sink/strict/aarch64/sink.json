@@ -1,0 +1,48 @@
+{
+  "arch": "aarch64",
+  "rev": "89e4bfea95e050244baa9240811e497c7df1461b",
+  "target": "Ascend910B2",
+  "patch_sha256": "9d590cdf6e7e9535d4af646c690a54c7c1b9bf7a4042b283bbcefb89218855e8",
+  "pipeline": "builtin.module(func.func(control-flow-sink))",
+  "mlir": "Ubuntu LLVM version 19.1.1\n  Optimized build.",
+  "compiled": "GdnColdFillSink.h",
+  "variants": {
+    "original-fp32-gather": {
+      "input_sha256": "b4cd0f8576f6234868ed93d7b6d9d4a731d4c9a057a584317a10097a4b0a78d2",
+      "output_sha256": "b4cd0f8576f6234868ed93d7b6d9d4a731d4c9a057a584317a10097a4b0a78d2",
+      "disabled_unchanged": true,
+      "other_target_unchanged": true,
+      "fill_sunk": false,
+      "restored_ir_equal": true,
+      "matches_mlir_opt": null
+    },
+    "original-cast-gather": {
+      "input_sha256": "8b580cac7cef429f600628fc8a68adfa8c16ec9a80cfa5493459d838311a645c",
+      "output_sha256": "8b580cac7cef429f600628fc8a68adfa8c16ec9a80cfa5493459d838311a645c",
+      "disabled_unchanged": true,
+      "other_target_unchanged": true,
+      "fill_sunk": false,
+      "restored_ir_equal": true,
+      "matches_mlir_opt": null
+    },
+    "candidate-fp32-gather": {
+      "input_sha256": "e8bc4044a5e0ac3676a034fde3761c1e05207d9f8ef0b77e3ac99c8311743e13",
+      "output_sha256": "8486be5ab3a9baf648969eac2e1e5ed49a85f093738f5acd9832304eb02676eb",
+      "disabled_unchanged": true,
+      "other_target_unchanged": true,
+      "fill_sunk": true,
+      "restored_ir_equal": true,
+      "matches_mlir_opt": true
+    },
+    "candidate-cast-gather": {
+      "input_sha256": "038dd9578809acefede2b322fca896ee08d203221d78d80a36c9cd283505b1ab",
+      "output_sha256": "337fd4ef7d3eb1c407c66aee9434acb7abb764bf656054e07be4d4a971b4b690",
+      "disabled_unchanged": true,
+      "other_target_unchanged": true,
+      "fill_sunk": true,
+      "restored_ir_equal": true,
+      "matches_mlir_opt": true
+    }
+  },
+  "strict_boolean_guard": true
+}

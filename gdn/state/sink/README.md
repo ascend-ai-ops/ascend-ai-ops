@@ -52,3 +52,7 @@ CPU 驱动使用系统 MLIR，保留无法识别的 Ascend 专属属性，不解
 使用新选项时仅允许 Python 布尔值。旧选项哈希使用字符串表示，不能让字符串
 `"True"` 与布尔 `True` 复用同一个键却选择不同分支。关闭时省略启动参数。
 升级编译器二进制和选项结构后，旧磁盘缓存会首次失效，计时前应独立完成预热。
+
+[布尔守卫复测](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52473108807)
+将两种布尔值和四个错误类型交给补丁的初始化检查。两端通过，生成的四份 IR 均与之前相同。
+记录见 [Arm](strict/aarch64/sink.json)、[x86](strict/x86_64/sink.json)。
