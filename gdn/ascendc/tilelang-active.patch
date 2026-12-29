@@ -1,0 +1,36 @@
+--- a/examples/xllm_kernels/fused_gdn_gating.py
++++ b/examples/xllm_kernels/fused_gdn_gating.py
+@@ -197,16 +197,21 @@
+                 # Preamble: load constants and replicate to R rows.
+-                T.copy(A_log[0], A_log_ub[0, :num_heads])
+-                T.tile.exp(A_log_ub, A_log_ub)
+-                T.tile.mul(A_log_ub, A_log_ub, -1.0)
+-
+-                dt_bias_base_ub = T.alloc_shared((1, ub_tensor_dim), acc_dtype)
+-                T.copy(dt_bias[0], dt_bias_base_ub[0, :num_heads])
+-                if num_heads == 32 and ub_tensor_dim == 32 and rows_per_iter == 32:
+-                    # AscendC lowering supplies the temporary byte arena.
+-                    # Each full row spans four 32-byte data blocks.
+-                    T.tile.broadcast(neg_exp_A_ub, A_log_ub, axis=0)
+-                    T.tile.broadcast(dt_bias_ub, dt_bias_base_ub, axis=0)
+-                else:
++                dt_bias_base_ub = T.alloc_shared((1, ub_tensor_dim), acc_dtype)
++                if num_heads == 32 and ub_tensor_dim == 32 and rows_per_iter == 32:
++                    # The last block can have one idle AIV. Its chunk loop
++                    # is empty, so neither broadcast has a consumer.
++                    with T.If(chunk_start < total_chunks):
++                        with T.Then():
++                            T.copy(A_log[0], A_log_ub[0, :num_heads])
++                            T.tile.exp(A_log_ub, A_log_ub)
++                            T.tile.mul(A_log_ub, A_log_ub, -1.0)
++                            T.copy(dt_bias[0], dt_bias_base_ub[0, :num_heads])
++                            T.tile.broadcast(neg_exp_A_ub, A_log_ub, axis=0)
++                            T.tile.broadcast(dt_bias_ub, dt_bias_base_ub, axis=0)
++                else:
++                    T.copy(A_log[0], A_log_ub[0, :num_heads])
++                    T.tile.exp(A_log_ub, A_log_ub)
++                    T.tile.mul(A_log_ub, A_log_ub, -1.0)
++                    T.copy(dt_bias[0], dt_bias_base_ub[0, :num_heads])
+                     for r in T.serial(rows_per_iter):
+                         T.copy(
+                             A_log_ub[0, :ub_tensor_dim],

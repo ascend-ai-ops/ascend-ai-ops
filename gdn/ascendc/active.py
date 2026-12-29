@@ -1,0 +1,135 @@
+"""Change only the synchronous A2 replay behind one warm BF16 launch plan."""
+import ctypes as ct
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+from time import thread_time_ns
+
+import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bridge"))
+from join import HERE, Target, main, prepared
+from jitpath import GRID, sha
+from lookup import window
+from replay import build, data, digest, gate_reference
+
+
+def boundary(paths):
+    # 97 chunks, 49 active tasks. The final block has one idle task,
+    # while the first 48 tasks must each hand off to a second chunk.
+    n = 3073
+    args = data(n, False)
+    ref = gate_reference(args)
+    hashes, counts = set(), {}
+    for name, call in paths.items():
+        g = torch.empty((n, 32))
+        beta = torch.empty((n, 32), dtype=torch.bfloat16)
+        counters = (ct.c_uint64 * 4)()
+        assert call.blocks(n) == 25
+        assert call(*(t.data_ptr() for t in (*args, g, beta)), n, counters) == 0
+        torch.testing.assert_close(g.double(), ref[0], rtol=3e-6, atol=3e-6)
+        assert torch.equal(beta, ref[1])
+        hashes.add(digest(g, beta))
+        counts[name] = list(counters)
+        assert counters[1] == (100 if name == "prefix" else 98)
+        assert counters[2] - counters[1] == 48
+    assert len(hashes) == 1
+    return dict(rows=n, blocks=25, counters=counts, result_sha256=hashes.pop())
+
+
+def compare_replays(stub, io, run, cases, paths):
+    initial = torch.full((32, 128, 128), 1. / 128, dtype=torch.float64)
+    expected = [c["result_sha256"] for c in run.info["checks"]]
+
+    def check(outputs):
+        assert [digest(*out) for out in outputs] == expected
+
+    # Retain Target.run's assertions for the new body as well. The reference
+    # and the archived body were validated by prepared() on this same plan.
+    stub.replay = paths["active"]
+    _, outputs = window(run.invoke, cases, initial, 1)
+    check(outputs)
+    del outputs
+    active = stub.launches
+    assert len(active) == 4
+    for before, after in zip(run.info["launches"], active, strict=True):
+        assert before == dict(after, counters=before["counters"])
+        assert before["counters"][:3] == [0, 4, 4]
+        calls = 4 if after["rows"] == 64 else 2
+        assert after["counters"][:3] == [0, calls, calls]
+
+    counters = (ct.c_uint64 * 4)()
+    diagnostic = {}
+
+    def traced(x, y, z, stream, function, packed, metadata, enter, leave, *values):
+        args = io.unpack(*values)
+        start = thread_time_ns()
+        status = stub.replay(*args[2:6], *args[:2], args[8], counters)
+        samples.append(thread_time_ns() - start)
+        if status:
+            raise RuntimeError("A2 CPU replay failed")
+
+    def launch(x, y, z, stream, function, packed, metadata, enter, leave, *values):
+        args = io.unpack(*values)
+        if stub.replay(*args[2:6], *args[:2], args[8], counters):
+            raise RuntimeError("A2 CPU replay failed")
+
+    stub.run = traced
+    for name, call in paths.items():
+        stub.replay = call
+        samples = []
+        rows, outputs = window(run.invoke, cases, initial, 2)
+        check(outputs)
+        del outputs
+        assert len(samples) == 8 and min(samples) > 0
+        diagnostic[name] = dict(rows=rows, replay_ns=samples)
+
+    # Switch the body outside each window. Keep JIT, allocator, stream
+    # forwarding, native packet conversion and FP64 consumption identical.
+    stub.run = launch
+    assert sys.getprofile() is None and sys.monitoring.get_tool(sys.monitoring.PROFILER_ID) is None
+    for call in paths.values():
+        stub.replay = call
+        window(run.invoke, cases, initial, 1)
+    pairs, final = [], {}
+    cycles = 4
+    for i in range(12):
+        order = list(paths) if i % 2 == 0 else list(reversed(paths))
+        sample = dict(order=order)
+        for name in order:
+            stub.replay = paths[name]
+            sample[name], outputs = window(run.invoke, cases, initial, cycles)
+            if i == 11:
+                final[name] = outputs
+            del outputs
+        pairs.append(sample)
+    for outputs in final.values():
+        check(outputs)
+    inputs = {t.untyped_storage().data_ptr() for args in cases for t in args}
+    storage = {t.untyped_storage().data_ptr() for outputs in final.values() for out in outputs for t in out[:2]}
+    assert len(storage) == 16 and storage.isdisjoint(inputs)
+    return dict(prefix=run.info, active_launches=active, diagnostic=diagnostic, cycles=cycles, pairs=pairs,
+                columns=["gate_ns", "total_ns", "wall_ns"], result_sha256=expected, independent_outputs=len(storage))
+
+
+def compare(work, path, native, io, replay, cases):
+    subprocess.run(["git", "apply", GRID], cwd=work / "vllm", check=True)
+    folder = Path(sys.argv[2]).resolve().parent
+    item = json.loads((folder / "active-source.json").read_text())
+    stub = Target(io.unpack, replay)
+    with tempfile.TemporaryDirectory() as tmp:
+        paths = dict(prefix=replay, active=build(folder, Path(tmp), "active", item))
+        edge = boundary(paths)
+        with prepared(work, path, native, stub, cases, True) as run:
+            result = compare_replays(stub, io, run, cases, paths)
+            result.update(active=item, boundary=edge, grid_sha256=sha(GRID),
+                          prefix_sha256=sha(HERE.parent / "triton-prefix.patch"))
+            return result
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("validation requires assertions")
+    main(Path(sys.argv[1]).resolve(), Path(sys.argv[2]), compare)
