@@ -16,9 +16,11 @@ GRID = HERE / "vllm-gridprep.patch"
 
 
 class HotQuery:
-    def __init__(self, io):
-        factory = block_batching._make_warm_binding
-        self.code, = (c for c in factory.__code__.co_consts if getattr(c, "co_name", None) == "lookup")
+    def __init__(self, io, code=None):
+        if code is None:
+            factory = block_batching._make_warm_binding
+            code, = (c for c in factory.__code__.co_consts if getattr(c, "co_name", None) == "lookup")
+        self.code = code
         source = Path(self.code.co_filename)
         lines = source.read_text().splitlines()
         self.sites = dict(file=source.name, sha256=hashlib.sha256(source.read_bytes()).hexdigest(),

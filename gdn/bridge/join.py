@@ -91,7 +91,7 @@ class Target:
 
 @contextmanager
 def prepared(work, candidate, native, stub, cases, change, *, policy_file="block_batching.py", guard=None,
-             count_dispatch=False, profile_extra=()):
+             count_dispatch=False, profile_extra=(), guard_api=("native_match_ordered", "native_match_ordered")):
     start = perf_counter_ns()
     fake_driver = NS(active=NS(get_current_device=lambda: 0, get_current_stream=lambda dev: stub.stream,
                                get_current_target=lambda: GPUTarget("npu", "Ascend910B2", 0)))
@@ -105,8 +105,8 @@ def prepared(work, candidate, native, stub, cases, change, *, policy_file="block
                           work / "triton/third_party/ascend/backend" / policy_file)
             binding = policy._make_warm_binding
             if guard is not None:
-                stack.enter_context(patch.object(libtriton, "native_match_ordered",
-                                                 native.native_match_ordered, create=True))
+                export, _ = guard_api
+                stack.enter_context(patch.object(libtriton, export, getattr(native, export), create=True))
                 def binding(*args):
                     plan = policy._make_warm_binding(*args)
                     guard(plan, *args)
@@ -147,7 +147,7 @@ def prepared(work, candidate, native, stub, cases, change, *, policy_file="block
         profiler.enable()
         outputs = [invoke(args, stream) for args, stream in zip(cases, STREAMS)]
         profiler.disable()
-        matcher = "native_match_ordered" if guard is not None else "native_match_tensor_prefix"
+        matcher = guard_api[1] if guard is not None else "native_match_tensor_prefix"
         counts = {key: sum(e.callcount for e in profiler.getstats() if key in
                           (e.code if isinstance(e.code, str) else e.code.co_name))
                   for key in (matcher, "compute_cache_key", *profile_extra)}

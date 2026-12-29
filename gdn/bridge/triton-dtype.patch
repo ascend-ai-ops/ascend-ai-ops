@@ -1,0 +1,181 @@
+--- a/python/src/specialize.cc
++++ b/python/src/specialize.cc
+@@ -45,6 +45,7 @@
+ static PyObject *canonicalize_ptr_dtype_fn = nullptr;
+ static PyObject *torch_tensor_cls = nullptr;
+ static PyObject *torch_parameter_cls = nullptr;
++static PyObject *torch_dtype_cls = nullptr;
+-
++
+ static PyObject *i32_str = nullptr;
+ static PyObject *i64_str = nullptr;
+@@ -139,5 +140,6 @@
+   try {
+     torch_tensor_cls = import_from("torch", "Tensor");
+     torch_parameter_cls = import_from("torch.nn", "Parameter");
++    torch_dtype_cls = import_from("torch", "dtype");
+   } catch (py::error_already_set &e) {
+   }
+@@ -271,15 +273,7 @@
+   return {from_borrowed_ref(type_str), from_borrowed_ref(key_obj)};
+ }
+-
++
+-std::pair<py::object, py::object> handle_tensor(PyObject *backend,
+-                                                PyObject *arg, bool is_const,
+-                                                bool specialize_value,
+-                                                bool align) {
+-  // handle type_str specialization of a tensor
+-  auto dtype = from_new_ref(PyObject_GetAttr(arg, dtype_attr));
+-  if (!dtype)
+-    return {};
+-
++static py::handle tensor_type_string(py::handle dtype, bool is_const) {
+   Py_hash_t dtype_hash = PyObject_Hash(dtype.ptr());
+   if (dtype_hash == -1)
+     return {};
+@@ -299,6 +293,24 @@
+     dtype_ptr2str[dsk] = canon_res;
+     type_str = canon_res;
+   }
++  return type_str;
++}
++
++template <bool Reuse>
++static std::pair<py::object, py::object>
++tensor_specialization(PyObject *backend, PyObject *arg, bool is_const,
++                      bool specialize_value, bool align, PyObject *plan_dtype,
++                      PyObject *plan_type) {
++  auto dtype = from_new_ref(PyObject_GetAttr(arg, dtype_attr));
++  if (!dtype)
++    return {};
++  // An exact immutable dtype hit can reuse the type validated for this
++  // constness. Keep the release's address and alignment handling below.
++  py::handle type_str = Reuse && dtype.ptr() == plan_dtype
++                            ? py::handle(plan_type)
++                            : tensor_type_string(dtype, is_const);
++  if (!type_str)
++    return {};
+-
++
+   // handle alignment specialization of a tensor
+   if (!specialize_value) {
+@@ -338,6 +350,14 @@
+   }
+-
++
+   return {from_borrowed_ref(type_str), std::move(key)};
++}
++
++std::pair<py::object, py::object> handle_tensor(PyObject *backend,
++                                                PyObject *arg, bool is_const,
++                                                bool specialize_value,
++                                                bool align) {
++  return tensor_specialization<false>(backend, arg, is_const, specialize_value,
++                                      align, nullptr, nullptr);
+ }
+-
++
+ std::pair<py::object, py::object> handle_bool_type(PyObject *backend,
+@@ -575,12 +595,20 @@
+ // Batch a positional tensor prefix using the original specialization logic.
+ // Keep the complete binder key, including constness, and still query data_ptr
+ // on every specialized argument. The launcher resolves addresses separately.
+-PyObject *match_tensor_prefix(PyObject *, PyObject *const *args,
++template <bool Reuse>
++PyObject *match_tensor_prefix(PyObject *self, PyObject *const *args,
+                               Py_ssize_t nargs) {
+   if (nargs != 3 || !PyTuple_CheckExact(args[1]) ||
+       !PyTuple_CheckExact(args[2])) {
+     PyErr_SetString(PyExc_TypeError, "expected backend, args and tensor rules");
+     return nullptr;
++  }
++  PyObject *dtypes = nullptr;
++  if constexpr (Reuse) {
++    // The bound C function owns the exact validated rules, never tensors.
++    if (args[2] != PyTuple_GET_ITEM(self, 0))
++      Py_RETURN_FALSE;
++    dtypes = PyTuple_GET_ITEM(self, 1);
+   }
+   const auto n = PyTuple_GET_SIZE(args[2]);
+   if (!init_called || !torch_tensor_cls || n < 2 ||
+@@ -599,8 +627,10 @@
+     if (!PyBool_Check(is_const) || !PyTuple_CheckExact(expected) ||
+         PyTuple_GET_SIZE(expected) != 2)
+       Py_RETURN_FALSE;
+-    auto [type, key] =
+-        handle_tensor(args[0], arg, is_const == Py_True, true, false);
++    auto [type, key] = tensor_specialization<Reuse>(
++        args[0], arg, is_const == Py_True, true, false,
++        Reuse ? PyTuple_GET_ITEM(dtypes, i) : nullptr,
++        Reuse ? PyTuple_GET_ITEM(expected, 0) : nullptr);
+     if (!type || !key) {
+       if (PyErr_Occurred())
+         return nullptr;
+@@ -615,8 +645,49 @@
+   Py_RETURN_TRUE;
+ }
+-
++
++// Cold binding only. Guard the association against changes between the
++// original binder call and plan installation. A miss keeps the old matcher.
++static PyObject *bind_tensor_dtypes(PyObject *, PyObject *const *args,
++                                    Py_ssize_t nargs) {
++  if (!init_called || !torch_dtype_cls || nargs != 2 ||
++      !PyTuple_CheckExact(args[0]) || !PyTuple_CheckExact(args[1]))
++    Py_RETURN_NONE;
++  auto n = PyTuple_GET_SIZE(args[0]);
++  if (n < 2 || n != PyTuple_GET_SIZE(args[1]))
++    Py_RETURN_NONE;
++  for (Py_ssize_t i = 0; i < n; ++i) {
++    auto *rule = PyTuple_GET_ITEM(args[0], i);
++    auto *dtype = PyTuple_GET_ITEM(args[1], i);
++    if (!PyTuple_CheckExact(rule) || PyTuple_GET_SIZE(rule) != 3 ||
++        reinterpret_cast<PyObject *>(Py_TYPE(dtype)) != torch_dtype_cls)
++      Py_RETURN_NONE;
++    auto *kind = PyTuple_GET_ITEM(rule, 0);
++    auto *constant = PyTuple_GET_ITEM(rule, 1);
++    auto *expected = PyTuple_GET_ITEM(rule, 2);
++    if ((kind != torch_tensor_cls && kind != torch_parameter_cls) ||
++        !PyBool_Check(constant) || !PyTuple_CheckExact(expected) ||
++        PyTuple_GET_SIZE(expected) != 2 || PyTuple_GET_ITEM(expected, 1) != empty_str)
++      Py_RETURN_NONE;
++    Py_hash_t hash = PyObject_Hash(dtype);
++    if (hash == -1)
++      return nullptr;
++    auto it = dtype_ptr2str.find(DTypePtrKey{hash, constant == Py_True});
++    if (it == dtype_ptr2str.end() || it->second != PyTuple_GET_ITEM(expected, 0))
++      Py_RETURN_NONE;
++  }
++  static PyMethodDef method = {"native_match_dtype_prefix",
++                               (PyCFunction)match_tensor_prefix<true>,
++                               METH_FASTCALL, nullptr};
++  auto state = from_new_ref(PyTuple_Pack(2, args[0], args[1]));
++  if (!state)
++    return nullptr;
++  return PyCFunction_New(&method, state.ptr());
++}
++
+ static PyMethodDef module_methods[] = {
+-    {"native_match_tensor_prefix", (PyCFunction)match_tensor_prefix,
++    {"native_bind_tensor_dtypes", (PyCFunction)bind_tensor_dtypes,
++     METH_FASTCALL, nullptr},
++    {"native_match_tensor_prefix", (PyCFunction)match_tensor_prefix<false>,
+      METH_FASTCALL, nullptr},
+     {"native_specialize_impl", (PyCFunction)specialize_impl, METH_FASTCALL,
+      nullptr},
+--- a/third_party/ascend/backend/block_batching.py
++++ b/third_party/ascend/backend/block_batching.py
+@@ -349,6 +349,11 @@
+         return None
+     prefix = tuple(prefix) if len(prefix) >= 2 else ()
+     rules = rules[len(prefix):]
++    bind_dtypes = getattr(libtriton, "native_bind_tensor_dtypes", None)
++    if prefix and bind_dtypes is not None:
++        typed = bind_dtypes(prefix, tuple(t.dtype for t in args[:len(prefix)]))
++        if typed is not None:
++            match = typed
+-
++
+     names = (*supplied, *defaults)
+     positions = tuple(names.index(name) for name in bound)
