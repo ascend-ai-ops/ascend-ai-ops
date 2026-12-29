@@ -1,0 +1,116 @@
+--- a/vllm/third_party/flash_linear_attention/ops/fused_recurrent.py
++++ b/vllm/third_party/flash_linear_attention/ops/fused_recurrent.py
+@@ -59,6 +59,7 @@
+     IS_CONTINUOUS_BATCHING: tl.constexpr,
+     IS_SPEC_DECODING: tl.constexpr,
+     IS_KDA: tl.constexpr,
++    GROUPED_FINAL: tl.constexpr = False,
+ ):
+     i_k, i_v, i_nh = tl.program_id(0), tl.program_id(1), tl.program_id(2)
+     i_n, i_hv = i_nh // HV, i_nh % HV
+@@ -81,9 +82,21 @@
+     o_k = i_k * BK + tl.arange(0, BK)
+     o_v = i_v * BV + tl.arange(0, BV)
+
+-    p_q = q + (bos * H + i_h) * K + o_k
+-    p_k = k + (bos * H + i_h) * K + o_k
+-    p_v = v + (bos * HV + i_hv) * V + o_v
++    if GROUPED_FINAL:
++        # Each pointer already starts at its own head range in the conv output.
++        tl.static_assert(B == 1 and H == 16 and HV == 32)
++        tl.static_assert(K == 128 and V == 128)
++        tl.static_assert(USE_INITIAL_STATE and not INPLACE_FINAL_STATE)
++        tl.static_assert(not IS_VARLEN and not IS_CONTINUOUS_BATCHING)
++        tl.static_assert(not IS_SPEC_DECODING and not IS_KDA)
++        tl.static_assert(USE_QK_L2NORM_IN_KERNEL and not IS_BETA_HEADWISE)
++        p_q = q + i_h * T * K + o_k
++        p_k = k + i_h * T * K + o_k
++        p_v = v + i_hv * T * V + o_v
++    else:
++        p_q = q + (bos * H + i_h) * K + o_k
++        p_k = k + (bos * H + i_h) * K + o_k
++        p_v = v + (bos * HV + i_hv) * V + o_v
+     if IS_BETA_HEADWISE:
+         p_beta = beta + (bos * HV + i_hv) * V + o_v
+     else:
+@@ -160,20 +173,24 @@
+                 p_ht = ht + final_state_idx * stride_final_state_token
+                 p_ht = p_ht + i_hv * V * K + o_v[:, None] * K + o_k[None, :]
+                 tl.store(p_ht, b_h.to(p_ht.dtype.element_ty), mask=mask_h)
+-        else:
++        elif not GROUPED_FINAL:
+             p_ht = ht + (bos + i_t) * stride_final_state_token
+             p_ht = p_ht + i_hv * V * K + o_v[:, None] * K + o_k[None, :]
+             tl.store(p_ht, b_h.to(p_ht.dtype.element_ty), mask=mask_h)
+
+-        p_q += H * K
+-        p_k += H * K
+-        p_o += HV * V
+-        p_v += HV * V
++        p_q += K if GROUPED_FINAL else H * K
++        p_k += K if GROUPED_FINAL else H * K
++        p_o += HV * V
++        p_v += V if GROUPED_FINAL else HV * V
+         if not IS_KDA:
+             p_g += HV
+         else:
+             p_gk += HV * K
+         p_beta += HV * (V if IS_BETA_HEADWISE else 1)
++
++    if GROUPED_FINAL:
++        p_ht = ht + i_hv * V * K + o_v[:, None] * K + o_k[None, :]
++        tl.store(p_ht, b_h.to(p_ht.dtype.element_ty), mask=mask_h)
+
+
+ def fused_recurrent_gated_delta_rule_fwd(
+@@ -189,7 +206,33 @@
+     ssm_state_indices: torch.Tensor | None = None,
+     num_accepted_tokens: torch.Tensor | None = None,
+     use_qk_l2norm_in_kernel: bool = False,
++    *,
++    grouped_final: bool = False,
+ ) -> tuple[torch.Tensor, torch.Tensor]:
++    # Opt in only when the caller needs all readouts but no checkpoints.
++    if grouped_final:
++        if (
++            inplace_final_state
++            or cu_seqlens is not None
++            or ssm_state_indices is not None
++            or num_accepted_tokens is not None
++            or not use_qk_l2norm_in_kernel
++            or initial_state is None
++            or initial_state.shape != (1, 32, 128, 128)
++            or initial_state.dtype != torch.float32
++            or g.shape != (1, 64, 32)
++            or g.dtype != torch.float32
++            or beta.shape != g.shape
++            or beta.dtype != torch.bfloat16
++            or q.shape != (1, 64, 16, 128)
++            or k.shape != q.shape
++            or v.shape != (1, 64, 32, 128)
++            or any(x.device != q.device or x.layout != torch.strided or x.requires_grad or x.is_neg()
++                   for x in (q, k, v, g, beta, initial_state))
++            or any(x.dtype != torch.bfloat16 or x.stride()[1:] != (128, 8192, 1) for x in (q, k, v))
++            or any(not x.is_contiguous() for x in (g, beta, initial_state))
++        ):
++            raise ValueError("grouped_final requires a 64-token head-first 16:32 GDN prefill")
+     B, T, H, K, V = *k.shape, v.shape[-1]
+     HV = v.shape[2]
+     N = B if cu_seqlens is None else len(cu_seqlens) - 1
+@@ -203,7 +246,7 @@
+     if inplace_final_state:
+         final_state = initial_state
+     else:
+-        final_state = q.new_empty(T, HV, V, K, dtype=initial_state.dtype)
++        final_state = q.new_empty(1 if grouped_final else T, HV, V, K, dtype=initial_state.dtype)
+
+     stride_init_state_token = initial_state.stride(0)
+     stride_final_state_token = final_state.stride(0)
+@@ -246,6 +289,7 @@
+         USE_QK_L2NORM_IN_KERNEL=use_qk_l2norm_in_kernel,
+         INPLACE_FINAL_STATE=inplace_final_state,
+         IS_KDA=False,
++        GROUPED_FINAL=grouped_final,
+         num_warps=num_warps,
+         num_stages=num_stages,
+     )
