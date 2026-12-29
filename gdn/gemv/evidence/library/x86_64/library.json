@@ -1,0 +1,238 @@
+{
+  "arch": "x86_64",
+  "flags": [
+    "-mfma"
+  ],
+  "output_sha256": "8da36b43f29e5b81bf0204565ed61d8bd7d468b149b97a194e85a64927863876",
+  "torch": "2.10.0+cpu",
+  "torch_threads": 1,
+  "cpu_capability": "AVX512",
+  "summary": {
+    "cpu": {
+      "library_ns": 7609844,
+      "paired_ns": 6104425,
+      "saved_ns": 1534661,
+      "faster_pairs": 21,
+      "saved_pct": 20.319828906439646
+    },
+    "wall": {
+      "library_ns": 7611879,
+      "paired_ns": 6105928,
+      "saved_ns": 1529374,
+      "faster_pairs": 21,
+      "saved_pct": 20.20196763165483
+    }
+  },
+  "paired_ns": [
+    {
+      "library": {
+        "cpu": 7805513,
+        "wall": 7807487
+      },
+      "paired": {
+        "cpu": 6583839,
+        "wall": 6586061
+      }
+    },
+    {
+      "paired": {
+        "cpu": 6236607,
+        "wall": 6238428
+      },
+      "library": {
+        "cpu": 7656243,
+        "wall": 7658152
+      }
+    },
+    {
+      "library": {
+        "cpu": 7636703,
+        "wall": 7638470
+      },
+      "paired": {
+        "cpu": 6208780,
+        "wall": 6210453
+      }
+    },
+    {
+      "paired": {
+        "cpu": 6049818,
+        "wall": 6061497
+      },
+      "library": {
+        "cpu": 7584479,
+        "wall": 7586398
+      }
+    },
+    {
+      "library": {
+        "cpu": 7554540,
+        "wall": 7556543
+      },
+      "paired": {
+        "cpu": 5961082,
+        "wall": 5963114
+      }
+    },
+    {
+      "paired": {
+        "cpu": 6107753,
+        "wall": 6109808
+      },
+      "library": {
+        "cpu": 7580777,
+        "wall": 7582999
+      }
+    },
+    {
+      "library": {
+        "cpu": 7711997,
+        "wall": 7713278
+      },
+      "paired": {
+        "cpu": 6342452,
+        "wall": 6344350
+      }
+    },
+    {
+      "paired": {
+        "cpu": 6253097,
+        "wall": 6254828
+      },
+      "library": {
+        "cpu": 9684607,
+        "wall": 9694790
+      }
+    },
+    {
+      "library": {
+        "cpu": 10491187,
+        "wall": 10493057
+      },
+      "paired": {
+        "cpu": 7427773,
+        "wall": 7429287
+      }
+    },
+    {
+      "paired": {
+        "cpu": 7158017,
+        "wall": 7160147
+      },
+      "library": {
+        "cpu": 9236487,
+        "wall": 9238390
+      }
+    },
+    {
+      "library": {
+        "cpu": 7609844,
+        "wall": 7611879
+      },
+      "paired": {
+        "cpu": 5984035,
+        "wall": 5985937
+      }
+    },
+    {
+      "paired": {
+        "cpu": 6011657,
+        "wall": 6013607
+      },
+      "library": {
+        "cpu": 7599320,
+        "wall": 7600729
+      }
+    },
+    {
+      "library": {
+        "cpu": 7938413,
+        "wall": 7941402
+      },
+      "paired": {
+        "cpu": 6122514,
+        "wall": 6124169
+      }
+    },
+    {
+      "paired": {
+        "cpu": 5983165,
+        "wall": 5985067
+      },
+      "library": {
+        "cpu": 7546123,
+        "wall": 7547989
+      }
+    },
+    {
+      "library": {
+        "cpu": 7622290,
+        "wall": 7624161
+      },
+      "paired": {
+        "cpu": 6432879,
+        "wall": 6434884
+      }
+    },
+    {
+      "paired": {
+        "cpu": 6041040,
+        "wall": 6042970
+      },
+      "library": {
+        "cpu": 7522660,
+        "wall": 7524307
+      }
+    },
+    {
+      "library": {
+        "cpu": 7605690,
+        "wall": 7607017
+      },
+      "paired": {
+        "cpu": 6104425,
+        "wall": 6105928
+      }
+    },
+    {
+      "paired": {
+        "cpu": 5996544,
+        "wall": 5998424
+      },
+      "library": {
+        "cpu": 7556268,
+        "wall": 7558002
+      }
+    },
+    {
+      "library": {
+        "cpu": 7568565,
+        "wall": 7570421
+      },
+      "paired": {
+        "cpu": 6038711,
+        "wall": 6041047
+      }
+    },
+    {
+      "paired": {
+        "cpu": 6019432,
+        "wall": 6021247
+      },
+      "library": {
+        "cpu": 7623285,
+        "wall": 7624662
+      }
+    },
+    {
+      "library": {
+        "cpu": 7534591,
+        "wall": 7536303
+      },
+      "paired": {
+        "cpu": 6003575,
+        "wall": 6086747
+      }
+    }
+  ]
+}

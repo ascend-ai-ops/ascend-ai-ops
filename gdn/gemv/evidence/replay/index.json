@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52474884956",
+  "artifacts": [
+    {
+      "id": 18126005277,
+      "name": "gdn-gemv-replay-aarch64",
+      "digest": "sha256:3c3c4e37630c332fc92b9aa50d0d7814a09c584dde0a713c4d6f004ca4076c95",
+      "size_in_bytes": 1997,
+      "sha": "ad9791b4100bed8c1c8bf9d9ef5820bacfae5c0f"
+    },
+    {
+      "id": 18124882365,
+      "name": "gdn-gemv-replay-x86_64",
+      "digest": "sha256:d4de447d9d2e0f12aab64d5fdb4e2ed358c02becadb6225ce4debe830fa6f619",
+      "size_in_bytes": 2504,
+      "sha": "ad9791b4100bed8c1c8bf9d9ef5820bacfae5c0f"
+    }
+  ]
+}
