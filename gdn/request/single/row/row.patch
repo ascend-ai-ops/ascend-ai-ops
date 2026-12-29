@@ -1,0 +1,70 @@
+--- a/vllm_ascend/worker/v2/model_runner.py
++++ b/vllm_ascend/worker/v2/model_runner.py
+@@ -1167,7 +1167,6 @@
+
+         num_scheduled_tokens_np = batch_req_state.num_scheduled_tokens
+         idx_mapping_np = batch_req_state.idx_mapping_np
+-        idx_mapping = async_copy_to_gpu(idx_mapping_np, device=self.device)
+         num_reqs = len(req_ids)
+
+         # The batch state already assembled the per-request draft counts in
+@@ -1214,7 +1213,15 @@
+             and self.max_num_reqs == 4
+             and num_reqs == num_reqs_padded == 1
+             and self.model_state.num_new_sampled_tokens_per_step == 1
+-        )
++            and idx_mapping_np.shape == (1,)
++            and idx_mapping_np.dtype == np.int64
++            and not np.any(batch_req_state.num_computed_prefill_tokens_np < batch_req_state.prefill_len_np)
++        )
++        if single_decode:
++            # This buffer belongs to this batch, including after the next scheduler step.
++            idx_mapping = torch.empty(1, device=self.device, dtype=torch.int64)
++        else:
++            idx_mapping = async_copy_to_gpu(idx_mapping_np, device=self.device)
+
+         if num_draft_tokens_per_req is None:
+             # No draft token scheduled (common case).
+@@ -1323,7 +1330,9 @@
+         # its input still comes from all_token_ids rather than sampled tokens.
+         # Keep input preparation tied to the actual prefill progress so the
+         # prompt tail and MTP lookahead are populated even on a decode graph.
+-        if np.any(batch_req_state.num_computed_prefill_tokens_np < batch_req_state.prefill_len_np):
++        if not single_decode and np.any(
++            batch_req_state.num_computed_prefill_tokens_np < batch_req_state.prefill_len_np
++        ):
+             prepare_prefill_inputs(
+                 self.input_buffers.input_ids,
+                 self.req_states.next_prefill_tokens,
+@@ -1338,6 +1347,7 @@
+             # Write the complete graph buffers, including the unsliced tails.
+             logits_indices = torch.empty(1, dtype=torch.int64, device=self.device)
+             _single_decode[(1,)](
++                int(idx_mapping_np[0]),
+                 idx_mapping,
+                 self.req_states.num_computed_tokens.gpu,
+                 self.req_states.prefill_len.gpu,
+--- a/vllm_ascend/worker/v2/single_decode.py
++++ b/vllm_ascend/worker/v2/single_decode.py
+@@ -5,8 +5,9 @@
+ from vllm.triton_utils import tl, triton
+
+
+-@triton.jit
++@triton.jit(do_not_specialize=["row"])
+ def _prepare_single_decode(
++    row,
+     idx_mapping,
+     computed,
+     prefill,
+@@ -20,8 +21,8 @@
+     logits_indices,
+     padding,
+ ):
+-    # idx_mapping and sampled are int64. Always read the current device row.
+-    row = tl.load(idx_mapping)
++    # Runtime row comes from this batch's validated CPU snapshot.
++    tl.store(idx_mapping, row)
+     pos = tl.load(computed + row)
+     prompt = tl.load(prefill + row)
+     length = pos + 1

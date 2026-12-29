@@ -1,0 +1,83 @@
+--- a/gdn/request/single/run.py
++++ b/gdn/request/single/run.py
+@@ -26,6 +26,7 @@
+     classes, buffers = req.prepare(root)
+     host = req.extend(root, classes["candidate"])
+     subprocess.run(["git", "apply", HERE / "single.patch"], cwd=root, check=True)
++    subprocess.run(["git", "apply", "--include=" + str(RUNNER), HERE / "row/row.patch"], cwd=root, check=True)
+     parsed = ast.parse((root / RUNNER).read_text())
+     cls, = [node for node in parsed.body if getattr(node, "name", None) == "NPUModelRunner"]
+     public, = [f for f in cls.body if getattr(f, "name", None) == "prepare_inputs"]
+@@ -51,10 +52,11 @@
+         assert grid == (1,)
+         def submit(*args):
+             self.counts["fused"] += 1
+-            assert len(args) == 12
+-            assert args[0].dtype == args[3].dtype == torch.int64
+-            assert args[3].shape == (4, 1) and all(t.is_contiguous() for t in args)
+-            observed = [[list(t.shape), str(t.dtype)] for t in args]
++            assert len(args) == 13 and type(args[0]) is int and args[0] == req.ROW
++            assert args[1].dtype == args[4].dtype == torch.int64
++            assert args[4].shape == (4, 1) and all(t.is_contiguous() for t in args[1:])
++            args[1].fill_(-1)
++            observed = [args[0]] + [[list(t.shape), str(t.dtype)] for t in args[1:]]
+             if self.counts["fused"] == 1:
+                 self.signature = observed
+             assert self.signature == observed
+@@ -136,7 +138,7 @@
+             b = obj.prepare_inputs(sched, batch, desc, 0)
+             after = counts - before
+             fused = int(enabled and step > 0)
+-            assert after["fused"] == fused and after["row_copy"] == 1
++            assert after["fused"] == fused and after["row_copy"] == 1 - fused
+             assert after["query_copy"] == after["prepare_pos_seq_lens"] == 1 - fused
+             assert after["combine_sampled_and_draft_tokens"] == 1 - fused
+             assert after["_pack_gdn_lengths"] == 1 and after["_graph_query_start_loc"] == int(step > 0)
+@@ -171,7 +173,9 @@
+             prior = int(b.seq_lens.item())
+             pool.num_computed_tokens_np[req.ROW] = prior
+             pool.num_computed_tokens.gpu[req.ROW] = prior
++    assert len({b.idx_mapping.data_ptr() for _, _, b in held}) == len(held)
+     for prior, n, b in held:
++        assert b.idx_mapping.tolist() == [req.ROW] and b.expanded_idx_mapping is b.idx_mapping
+         assert b.num_computed_tokens_np.tolist() == [prior]
+         assert b.seq_lens_cpu_upper_bound.tolist() == [prior + n]
+         assert b.query_start_loc_np.tolist() == [0, n]
+--- a/gdn/request/single/lower.py
++++ b/gdn/request/single/lower.py
+@@ -32,11 +32,15 @@
+                 ((1,), torch.int32), ((1,), torch.int64), ((512,), torch.bool)]
+     args = [torch.empty(shape, dtype=dtype) for shape, dtype in expected]
+     observed = folder / "signature.txt"
+-    if observed.exists():
+-        assert json.loads(observed.read_text()) == [[list(t.shape), str(t.dtype)] for t in args]
++    row, *seen = json.loads(observed.read_text())
++    assert type(row) is int and seen == [[list(t.shape), str(t.dtype)] for t in args]
+     bind = create_function_from_signature(fn.signature, fn.params, backend)
+-    bound, specs, opts = bind(*args)
++    bound, specs, opts = bind(row, *args)
+     options, sig, constants, attrs = fn._pack_args(backend, {}, bound, specs, opts)
++    assert sig["row"] == "i32" and not constants
++    other, other_specs, other_opts = bind(1, *args)
++    _, signature, consts, other_attrs = fn._pack_args(backend, {}, other, other_specs, other_opts)
++    assert signature == sig and consts == constants and attrs == other_attrs
+     src = ASTSource(fn, sig, constexprs=constants, attrs=attrs)
+     ctx = ir.context()
+     ir.load_dialects(ctx)
+@@ -57,13 +61,13 @@
+         adapter = stages["ttadapter"](mod, meta)
+     (folder / "single.mlir").write_text(adapter)
+     assert target.arch in ttir and target.arch in adapter and "tt.store" not in adapter
+-    assert counts["tt.load"] == 4 and counts["tt.store"] == 17, counts
++    assert counts["tt.load"] == 3 and counts["tt.store"] == 18, counts
+     assert not counts["scf.for"] and "scf.for" not in adapter
+-    assert len(sig) == 12 and sig["sampled"] == sig["idx_mapping"] == sig["positions"] == "*i64"
++    assert len(sig) == 13 and sig["sampled"] == sig["idx_mapping"] == sig["positions"] == "*i64"
+     assert sig["input_ids"] == sig["seq_lens"] == sig["query_offsets"] == "*i32"
+     record = dict(arch=platform.machine(), target=target.arch, backend="3.6.0.post3", grid=[1],
+                   assumed_cann_version="9.2.1", last_stage="ttadapter", signature=sig,
+-                  observed_signature=observed.exists(), ttir=counts, device_compile=False,
++                  observed_signature=observed.exists(), row=row, row_one_dynamic=True, ttir=counts, device_compile=False,
+                   ttir_sha256=hashlib.sha256(ttir.encode()).hexdigest(),
+                   adapter_sha256=hashlib.sha256(adapter.encode()).hexdigest())
+     print(record, flush=True)
