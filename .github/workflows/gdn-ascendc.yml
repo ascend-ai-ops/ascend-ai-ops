@@ -45,6 +45,11 @@ jobs:
         run: |
           if [[ -n "$PREVIOUS" ]] && git cat-file -e "$PREVIOUS^{commit}" 2>/dev/null; then
             changed=$(git diff --name-only "$PREVIOUS" HEAD -- gdn/)
+            if grep -qx 'gdn/ascendc/route\.cc' <<< "$changed" &&
+               ! grep -Evq '^gdn/(ascendc/(route\.cc|active\.py)|README\.md)$' <<< "$changed"; then
+              echo "mode=route" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             for mode in decode active; do
               patch="^gdn/ascendc/tilelang-${mode}\.patch$"
               shared='^gdn/ascendc/(emit_active|active)\.py$'
@@ -59,16 +64,21 @@ jobs:
           python-version: '3.12'
       - name: Install only the host compiler and CPU dependencies
         env:
+          MODE: ${{ steps.affected.outputs.mode }}
           WHEEL: ${{ matrix.wheel }}
           DIGEST: ${{ matrix.digest }}
         run: |
           test "$(uname -m)" = "${{ matrix.arch }}"
           mkdir results
           { echo "$GITHUB_SHA"; lscpu; python --version; g++ --version; } > results/runner.txt
+          python -m pip install --only-binary=:all: torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          if [[ "$MODE" = route ]]; then
+            python -m pip install --only-binary=:all: numpy==2.2.6 attrs scipy decorator psutil pyyaml pybind11==3.1.0 pandas
+            exit 0
+          fi
           release=https://github.com/tile-ai/tilelang-ascend/releases/download/TileLang-ascend-v0.1.2.000-release
           curl -fsSL --max-time 90 --retry 3 "$release/${WHEEL/+/%2B}" -o "$RUNNER_TEMP/$WHEEL"
           echo "$DIGEST  $RUNNER_TEMP/$WHEEL" | sha256sum --check
-          python -m pip install --only-binary=:all: torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install --only-binary=:all: numpy==1.26.4 cloudpickle ml_dtypes psutil tqdm typing_extensions decorator attrs scipy tornado PyYAML packaging Cython pybind11 pandas pytest matplotlib absl-py
           python -m pip install --no-deps "$RUNNER_TEMP/$WHEEL"
           python -m pip freeze | grep -v 'file://' > results/packages.txt
@@ -78,12 +88,14 @@ jobs:
       - name: Replay the emitted control flow through BF16 prefill and the next token
         if: steps.affected.outputs.mode == ''
         run: python gdn/ascendc/replay.py results
-      - name: Compare one emitted A2 body behind the warm BF16 bridge
+      - name: Compare A2 launch paths behind the warm BF16 bridge
         if: steps.affected.outputs.mode
         env:
           MODE: ${{ steps.affected.outputs.mode }}
         run: |
-          python gdn/ascendc/emit_active.py results "$MODE"
+          if [[ "$MODE" != route ]]; then
+            python gdn/ascendc/emit_active.py results "$MODE"
+          fi
           python -m venv --system-site-packages "$RUNNER_TEMP/ascend"
           source "$RUNNER_TEMP/ascend/bin/activate"
           python -m pip install --only-binary=:all: triton==3.6.0 numpy==2.2.6 pyelftools

@@ -2,10 +2,11 @@
 import ctypes as ct
 import json
 from pathlib import Path
+import platform
 import subprocess
 import sys
 import tempfile
-from time import thread_time_ns
+from time import perf_counter_ns, thread_time_ns
 
 import torch
 
@@ -14,6 +15,34 @@ from join import HERE, Target, main, prepared
 from jitpath import GRID, sha
 from lookup import window
 from replay import build, data, digest, gate_reference
+
+
+def routed_paths(root, live):
+    # Keep the exact same decode shared object on both sides of the pair.
+    archive = HERE.parent / "evidence" / platform.machine()
+    prior = json.loads((archive / "decode.json").read_text())
+    item = prior["decode"]
+    original = json.loads((archive / "ascendc.json").read_text())["live"]
+    assert prior["live_sha256"] == original["sha256"]
+    assert item["launch"] == original["launch"] and item["capacity"] == original["capacity"]
+    source = Path(__file__).with_name("route.cc")
+    start = perf_counter_ns()
+    decode = build(archive, root, "decode", item)
+    built = perf_counter_ns()
+    lib = root / "route.so"
+    subprocess.run(["g++", "-std=c++20", "-O2", "-fPIC", "-shared", source, "-o", lib], check=True)
+    module = ct.CDLL(str(lib))
+    module.bind_replays.argtypes = [ct.c_void_p, ct.c_void_p]
+    module.bind_replays.restype = ct.c_bool
+    if not module.bind_replays(live, decode):
+        raise RuntimeError("could not bind the two replay entries")
+    route = module.route
+    route.argtypes, route.restype = decode.argtypes, decode.restype
+    route.blocks = live.blocks  # identical emitted grid expressions, checked above
+    meta = dict(baseline="decode", archive_run=prior["run"], decode_sha256=item["sha256"],
+                source_sha256=sha(source), decode_build_load_ns=built - start,
+                route_build_bind_ns=perf_counter_ns() - built)
+    return {"prefix": decode, "route": route}, meta, prior
 
 
 def boundary(paths):
@@ -41,7 +70,7 @@ def boundary(paths):
     return dict(rows=n, blocks=25, counters=counts, result_sha256=hashes.pop())
 
 
-def compare_replays(stub, io, run, cases, paths):
+def compare_replays(stub, io, run, cases, paths, prior=None):
     initial = torch.full((32, 128, 128), 1. / 128, dtype=torch.float64)
     expected = [c["result_sha256"] for c in run.info["checks"]]
 
@@ -57,8 +86,16 @@ def compare_replays(stub, io, run, cases, paths):
     del outputs
     launches = stub.launches
     assert len(launches) == 4
-    for before, after in zip(run.info["launches"], launches, strict=True):
+    for i, (before, after) in enumerate(zip(run.info["launches"], launches, strict=True)):
         assert before == dict(after, counters=before["counters"])
+        if variant == "route":
+            # The archived bodies have distinct barrier counts on each
+            # prefill. A single-row launch must use decode on both paths.
+            original = prior["prefix"]["launches"][i]
+            assert before == prior["decode_launches"][i]
+            assert before["counters"] != original["counters"]
+            assert after == (before if after["rows"] == 1 else original)
+            continue
         assert before["counters"][:3] == [0, 4, 4]
         if variant == "decode":
             # Two on-chip row copies initialize the padded FP32 vector.
@@ -127,14 +164,21 @@ def compare(work, path, native, io, replay, cases):
     subprocess.run(["git", "apply", GRID], cwd=work / "vllm", check=True)
     folder = Path(sys.argv[2]).resolve().parent
     variant = sys.argv[3] if len(sys.argv) > 3 else "active"
-    assert variant in ("active", "decode")
-    item = json.loads((folder / (variant + "-source.json")).read_text())
-    stub = Target(io.unpack, replay)
+    assert variant in ("active", "decode", "route")
+    prior = None
     with tempfile.TemporaryDirectory() as tmp:
-        paths = {"prefix": replay, variant: build(folder, Path(tmp), variant, item)}
+        if variant == "route":
+            paths, item, prior = routed_paths(Path(tmp), replay)
+        else:
+            item = json.loads((folder / (variant + "-source.json")).read_text())
+            paths = {"prefix": replay, variant: build(folder, Path(tmp), variant, item)}
+        stub = Target(io.unpack, paths["prefix"])
         edge = boundary(paths)
+        if variant == "route":
+            saved = prior["boundary"]["counters"]
+            assert edge["counters"] == {"prefix": saved["decode"], "route": saved["prefix"]}
         with prepared(work, path, native, stub, cases, True) as run:
-            result = compare_replays(stub, io, run, cases, paths)
+            result = compare_replays(stub, io, run, cases, paths, prior)
             result[variant] = item
             result.update(boundary=edge, grid_sha256=sha(GRID),
                           prefix_sha256=sha(HERE.parent / "triton-prefix.patch"))
