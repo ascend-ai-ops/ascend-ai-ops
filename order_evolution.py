@@ -27,6 +27,8 @@ def freeze(report, decision):
                 allow_resend=False, allow_deploy=False, allow_release=False)
     if "checkpoint_delivery" in report:
         goal.update(version="cpu-order/v2", checkpoint_delivery="received")
+    if "table_task" in report:
+        goal.update(version="cpu-order/v3", table_task="accepted")
     # Freeze reproducible policy inputs separately from this run's non-transferable grant.
     start = dict(revision=source["revision"], sources=source["sources"], tool_version=report["final_policy"][0],
                  action=execution["action"], meter_capacity=report["metering"]["capacity"])
@@ -79,6 +81,8 @@ def strategy(report, decision, goal):
         lab_delivery=report.get("service_accepted", report["lab_accepted"]))
     if "checkpoint_delivery" in goal:
         gates["checkpoint_delivery"] = report["checkpoint_delivery"]["status"] == goal["checkpoint_delivery"]
+    if "table_task" in goal:
+        gates["table_task"] = report["table_task"]["status"] == goal["table_task"]
     veto = [k for k, passed in gates.items() if passed is False]
     unknown = [k for k, passed in gates.items() if passed is None]
     budget = dict(spare_slots=site["spare_cpu_slots"], trial_slots=d["trial_slots"],
@@ -105,6 +109,10 @@ def local_review(report, dispatch, strategic):
                         committed=meter["committed_batches"], resend=False)
         if first == "checkpoint_delivery":
             return dict(action="audit_checkpoint_delivery", resend=False)
+        if first == "table_task":
+            task = report["table_task"]
+            stage = "task_release" if "unconfirmed" in task["resources"].values() else task["failed_stage"]
+            return dict(action="audit_" + stage, resources=task["resources"], resend=False)
         return dict(action="audit_" + first)
 
     host = meter["storage"]

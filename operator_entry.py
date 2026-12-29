@@ -36,7 +36,9 @@ def admission(site):
 def collect():
     from checkpoint_route import deliver
     from inference_store import reserve, receive
-    from order_checkpoint import reserve as reserve_checkpoint, target as checkpoint_target
+    from order_checkpoint import reserve as reserve_checkpoint, review as review_checkpoint, target as checkpoint_target
+    from table_runtime import perform
+    from table_task import review as review_task
 
     revision, run = identity()
     sources = {folder: subprocess.check_output(["git", "-C", folder, "rev-parse", "HEAD"],
@@ -54,8 +56,9 @@ def collect():
         raw = json.dumps(site, sort_keys=True).encode()
         Path("admission.json").write_bytes(raw)
         admission_sha256 = sha256(raw).hexdigest()
+        service_env = {k: v for k, v in os.environ.items() if k not in ("OPS_TABLE_GRANT", "OPS_TABLE_SECONDS")}
         result = subprocess.run(["bash", "order.sh"],
-                                env=dict(os.environ, OPS_ADMISSION_SHA256=admission_sha256,
+                                env=dict(service_env, OPS_ADMISSION_SHA256=admission_sha256,
                                          OPS_RECEIVE_DIR=str(staging), OPS_CHECKPOINT_EXPORT=str(int(authorized)),
                                          OPS_STREAM="1", OPS_TOKEN_LANE="split",
                                          ORDER_OUTAGE="2", INFLIGHT="1", STOP_PATH="parallel",
@@ -66,9 +69,11 @@ def collect():
             captured = staging / "writer.json.pending"
         if captured.is_file():
             order = json.loads(captured.read_bytes(), object_pairs_hook=unique)
-            require("usage_delivery" not in order and "checkpoint_delivery" not in order,
+            require(not {"usage_delivery", "checkpoint_delivery", "table_task"}.intersection(order),
                     "host receipt supplied by writer")
-            log = {}
+            log, task = {}, {}
+            accepted = False
+            preserved = False
             phase = "usage_collection"
             try:
                 order["usage_delivery"] = receive(path, pinned, site, admission_sha256, order)
@@ -85,12 +90,29 @@ def collect():
                 deliver(staging, item, log)
             except (OSError, sqlite3.Error, KeyError, TypeError, ValueError, subprocess.SubprocessError):
                 log.setdefault("failure", phase)
+            else:
+                # Freeze the original receipt. A failure in the new lease cannot invalidate a transfer.
+                checkpoint = review_checkpoint(site, order, report, decision, log)
+                if checkpoint["status"] == "received":
+                    # A hard stop during image preparation must still leave a reviewable rejection.
+                    with output.open("x") as target:
+                        json.dump(dict(order, checkpoint_delivery=log), target, allow_nan=False)
+                    preserved = True
+                    try:
+                        perform(staging, site, checkpoint, log, task)
+                        accepted = review_task(site, checkpoint, log, task)["status"] == "accepted"
+                    except (OSError, KeyError, TypeError, IndexError, ValueError, subprocess.SubprocessError):
+                        task.setdefault("failure", "task_review")
             finally:
                 # Preserve the order and any partial receipts, including when a send was uncertain.
                 order["checkpoint_delivery"] = log
-                with output.open("x") as target:
+                order["table_task"] = task
+                pending = staging/"complete.json" if preserved else output
+                with pending.open("x") as target:
                     json.dump(order, target, allow_nan=False)
-            require("failure" not in log and "disk" in log, "delivery held, do not replay")
+                if preserved:
+                    pending.replace(output)
+            require(accepted, "delivery or isolated task held, do not replay")
         result.check_returncode()
         require(output.is_file(), "missing order after storage handoff")
 
@@ -185,22 +207,27 @@ def review_order(revision, run):
     from order_checkpoint import review as review_checkpoint
     from order_evolution import review as review_evolution
     from order_resources import capacity_review
+    from table_task import review as review_task
 
     inputs = {k: Path(k + ".json").read_bytes() for k in ("order", "admission")}
     site = json.loads(inputs["admission"], object_pairs_hook=unique)
     order = json.loads(inputs["order"], object_pairs_hook=unique)
     # The independent usage collector sealed the order before this envelope existed.
+    task = order.pop("table_task", {})
     log = order.pop("checkpoint_delivery", {})
     hashes = {k: sha256(v).hexdigest() for k, v in inputs.items()}
     report, result = audit_service(site, order, revision, run, hashes)
     dispatch, resources = result["dispatch"], result["resources"]
     outcome = review_checkpoint(site, order, report, result, log)
+    task_outcome = review_task(site, outcome, log, task)
+    result["table_task"] = report["table_task"] = task_outcome
     result["checkpoint_delivery"] = report["checkpoint_delivery"] = outcome
-    report["service_accepted"] = report["lab_accepted"]
-    if outcome["status"] != "received":
+    result["service_accepted"] = report["service_accepted"] = report["lab_accepted"]
+    if outcome["status"] != "received" or task_outcome["status"] != "accepted":
         report["lab_accepted"] = result["lab_accepted"] = False
         if dispatch["next_action"] == "retain_existing_service":
-            resources["next_action"] = dispatch["next_action"] = "hold_checkpoint_delivery"
+            resources["next_action"] = dispatch["next_action"] = (
+                "hold_checkpoint_delivery" if outcome["status"] != "received" else "hold_table_task")
             dispatch["delays"]["next_action"] = report["dispatch_delays"]["next_action"] = dispatch["next_action"]
             resources["engine_review"] = capacity_review(resources, dispatch["execution"]["site"])
             dispatch["capacity_review"] = report["capacity_review"] = resources["engine_review"]["summary"]
@@ -253,6 +280,12 @@ def write_review(revision, run, summary):
                   f"{checkpoint['application_Bps']} B/s。可用带宽与客户资费未知，禁止发布。", file=f)
         else:
             print("训练成果未获交付确认，本单拒收，不自动重发。", file=f)
+        table = report["table_task"]
+        print(f"原业务通过 {report['service_accepted']}。隔离开发任务 {table['status']}，"
+              f"加载 {table['loaded']}，命令 {table.get('command')}，Linux 客体启动 {table['boot']}，"
+              f"串口结果 {table.get('result')}，Harness 核对 {table['harness_verified']}，"
+              f"客体关机 {table['shutdown']}，容器退出 {table['model_exit']}/{table['guest_exit']}，"
+              f"回收 {table['resources']}，阻断阶段 {table['failed_stage']}。不计训练、盲测或发布。", file=f)
         print(f"普通命令账本关闭后回读 {meter['committed_batches']} 批，"
               f"前一批提交确认前已发送 {meter['sent_before_previous_commit']} 批，"
               f"交接时仍达容量上限 {meter['capacity_overlap_batches']} 批，"
@@ -322,7 +355,7 @@ def write_review(revision, run, summary):
             print(f"- {name}.json SHA-256 `{digest}`", file=f)
         for name, data in outputs.items():
             print(f"- {name}.json SHA-256 `{sha256(data).hexdigest()}`", file=f)
-    require(report["lab_accepted"], "deadline, metering or checkpoint delivery failure")
+    require(report["lab_accepted"], "service, checkpoint delivery or table task failure")
 
 
 def verify(revision, run):
@@ -333,7 +366,7 @@ def verify(revision, run):
     print(json.dumps(dict(run=run, revision=revision, recomputed=True, lab_accepted=report["lab_accepted"],
                           review_task=report["review_task"], live_authority=False,
                           sha256={k: sha256(v).hexdigest() for k, v in outputs.items()})))
-    require(report["lab_accepted"], "recomputed rejection: deadline, metering or checkpoint delivery failure")
+    require(report["lab_accepted"], "recomputed rejection: service, checkpoint delivery or table task failure")
 
 
 def verified(run, *, closeout_evidence=None):
