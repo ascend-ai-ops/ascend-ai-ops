@@ -1,0 +1,513 @@
+{
+  "arch": "aarch64",
+  "target": "Ascend910B2",
+  "rev": "5275f4bf77327d27259ec55a613039cce1b95772",
+  "shape": [
+    32,
+    128,
+    128
+  ],
+  "backend": "3.6.0.post3",
+  "variants": {
+    "original-fp32-gather": {
+      "grid": [
+        512,
+        2
+      ],
+      "programs": 1024,
+      "block": 1024,
+      "signature": {
+        "state_ptr": "*fp32",
+        "indices_ptr": "*i32",
+        "has_initial_state_ptr": "*u1",
+        "output_ptr": "*fp32",
+        "stride_state_batch": "i64",
+        "stride_indices": "i32",
+        "stride_has_initial_state": "i32",
+        "row_size": "constexpr",
+        "BLOCK_SIZE": "constexpr"
+      },
+      "strides": {
+        "stride_state_batch": 524301,
+        "stride_indices": 2,
+        "stride_has_initial_state": 2
+      },
+      "mode": "simd_simt_template",
+      "ttir": {
+        "sites": {
+          "arith.constant": 6,
+          "tt.get_program_id": 2,
+          "arith.muli": 5,
+          "tt.make_range": 1,
+          "tt.splat": 4,
+          "arith.addi": 1,
+          "arith.cmpi": 2,
+          "tt.addptr": 6,
+          "tt.bitcast": 1,
+          "tt.load": 3,
+          "masked_loads": 2,
+          "arith.extsi": 1,
+          "arith.andi": 1,
+          "state_stride_mul_i64": 1,
+          "tt.store": 1,
+          "tt.return": 1,
+          "tt.func": 1,
+          "builtin.module": 1
+        },
+        "branches": []
+      },
+      "static_sites": {
+        "scf.if": 2,
+        "arith.muli": 6,
+        "arith.extsi": 1,
+        "arith.truncf": 0,
+        "arith.extf": 0,
+        "memref.load": 2,
+        "memref.copy": 1,
+        "linalg.fill": 1,
+        "bufferization.materialize_in_destination": 1
+      },
+      "ttir_sha256": "06c6d3b16cd31f70d686ae33eee82677882230c8611094ca8277d2f530b19671",
+      "adapter_sha256": "b4cd0f8576f6234868ed93d7b6d9d4a731d4c9a057a584317a10097a4b0a78d2"
+    },
+    "original-fp32-scatter": {
+      "grid": [
+        512,
+        2
+      ],
+      "programs": 1024,
+      "block": 1024,
+      "signature": {
+        "state_ptr": "*fp32",
+        "indices_ptr": "*i32",
+        "source_ptr": "*fp32",
+        "stride_state_batch": "i64",
+        "stride_indices": "i32",
+        "stride_source_batch": "i64",
+        "row_size": "constexpr",
+        "BLOCK_SIZE": "constexpr"
+      },
+      "strides": {
+        "stride_state_batch": 524301,
+        "stride_indices": 2,
+        "stride_source_batch": 524295
+      },
+      "mode": "simd_simt_template",
+      "ttir": {
+        "sites": {
+          "arith.constant": 3,
+          "tt.get_program_id": 2,
+          "arith.muli": 4,
+          "tt.make_range": 1,
+          "tt.splat": 3,
+          "arith.addi": 1,
+          "arith.cmpi": 1,
+          "tt.addptr": 5,
+          "tt.load": 2,
+          "arith.extsi": 2,
+          "masked_loads": 1,
+          "state_stride_mul_i64": 1,
+          "tt.store": 1,
+          "tt.return": 1,
+          "tt.func": 1,
+          "builtin.module": 1
+        },
+        "branches": []
+      },
+      "static_sites": {
+        "scf.if": 1,
+        "arith.muli": 4,
+        "arith.extsi": 2,
+        "arith.truncf": 0,
+        "arith.extf": 0,
+        "memref.load": 1,
+        "memref.copy": 1,
+        "linalg.fill": 1,
+        "bufferization.materialize_in_destination": 1
+      },
+      "ttir_sha256": "ebcc53304f6fed2bb9bcb06a27d1bf46ebb31a355898520faae55aafdcc344ce",
+      "adapter_sha256": "c75e83489c231ae0b520689aceaf640cbad8d790cb5bdfd2f615f188d23c07c1"
+    },
+    "original-cast-gather": {
+      "grid": [
+        512,
+        2
+      ],
+      "programs": 1024,
+      "block": 1024,
+      "signature": {
+        "state_ptr": "*fp32",
+        "indices_ptr": "*i64",
+        "has_initial_state_ptr": "*u1",
+        "output_ptr": "*bf16",
+        "stride_state_batch": "i64",
+        "stride_indices": "i32",
+        "stride_has_initial_state": "i32",
+        "row_size": "constexpr",
+        "BLOCK_SIZE": "constexpr"
+      },
+      "strides": {
+        "stride_state_batch": 524301,
+        "stride_indices": 2,
+        "stride_has_initial_state": 2
+      },
+      "mode": "simd_simt_template",
+      "ttir": {
+        "sites": {
+          "arith.constant": 6,
+          "tt.get_program_id": 2,
+          "arith.muli": 5,
+          "tt.make_range": 1,
+          "tt.splat": 4,
+          "arith.addi": 1,
+          "arith.cmpi": 2,
+          "tt.addptr": 6,
+          "tt.bitcast": 1,
+          "tt.load": 3,
+          "masked_loads": 2,
+          "arith.andi": 1,
+          "state_stride_mul_i64": 1,
+          "arith.truncf": 1,
+          "tt.store": 1,
+          "tt.return": 1,
+          "tt.func": 1,
+          "builtin.module": 1
+        },
+        "branches": []
+      },
+      "static_sites": {
+        "scf.if": 2,
+        "arith.muli": 6,
+        "arith.extsi": 0,
+        "arith.truncf": 1,
+        "arith.extf": 0,
+        "memref.load": 2,
+        "memref.copy": 1,
+        "linalg.fill": 1,
+        "bufferization.materialize_in_destination": 1
+      },
+      "ttir_sha256": "c05d16ecf12d6e8a200ebc394ecabc2df38067d0fbf144bef3ede39f386c36a6",
+      "adapter_sha256": "8b580cac7cef429f600628fc8a68adfa8c16ec9a80cfa5493459d838311a645c"
+    },
+    "original-cast-scatter": {
+      "grid": [
+        512,
+        2
+      ],
+      "programs": 1024,
+      "block": 1024,
+      "signature": {
+        "state_ptr": "*fp32",
+        "indices_ptr": "*i64",
+        "source_ptr": "*bf16",
+        "stride_state_batch": "i64",
+        "stride_indices": "i32",
+        "stride_source_batch": "i64",
+        "row_size": "constexpr",
+        "BLOCK_SIZE": "constexpr"
+      },
+      "strides": {
+        "stride_state_batch": 524301,
+        "stride_indices": 2,
+        "stride_source_batch": 524288
+      },
+      "mode": "simd_simt_template",
+      "ttir": {
+        "sites": {
+          "arith.constant": 3,
+          "tt.get_program_id": 2,
+          "arith.muli": 4,
+          "tt.make_range": 1,
+          "tt.splat": 3,
+          "arith.addi": 1,
+          "arith.cmpi": 1,
+          "tt.addptr": 5,
+          "tt.load": 2,
+          "arith.extsi": 1,
+          "masked_loads": 1,
+          "state_stride_mul_i64": 1,
+          "arith.extf": 1,
+          "tt.store": 1,
+          "tt.return": 1,
+          "tt.func": 1,
+          "builtin.module": 1
+        },
+        "branches": []
+      },
+      "static_sites": {
+        "scf.if": 1,
+        "arith.muli": 4,
+        "arith.extsi": 1,
+        "arith.truncf": 0,
+        "arith.extf": 1,
+        "memref.load": 1,
+        "memref.copy": 1,
+        "linalg.fill": 1,
+        "bufferization.materialize_in_destination": 1
+      },
+      "ttir_sha256": "e49e4a075784164336ae45f6d45c06108dd161e2523ca1c744af9d1c66e7f5e5",
+      "adapter_sha256": "0bc9a54f80e2ab2b53577993a8d7bb38ffb039b522a6fc9ca67210675da60d5d"
+    },
+    "candidate-fp32-gather": {
+      "grid": [
+        64,
+        2
+      ],
+      "programs": 128,
+      "block": 8192,
+      "signature": {
+        "state_ptr": "*fp32",
+        "indices_ptr": "*i32",
+        "has_initial_state_ptr": "*u1",
+        "output_ptr": "*fp32",
+        "stride_state_batch": "i64",
+        "stride_indices": "i32",
+        "stride_has_initial_state": "i32",
+        "row_size": "constexpr",
+        "BLOCK_SIZE": "constexpr"
+      },
+      "strides": {
+        "stride_state_batch": 524301,
+        "stride_indices": 2,
+        "stride_has_initial_state": 2
+      },
+      "mode": "simd_simt_template",
+      "ttir": {
+        "sites": {
+          "arith.constant": 4,
+          "tt.get_program_id": 2,
+          "arith.muli": 6,
+          "tt.make_range": 1,
+          "tt.splat": 4,
+          "arith.addi": 1,
+          "tt.addptr": 8,
+          "tt.bitcast": 1,
+          "tt.load": 3,
+          "arith.cmpi": 1,
+          "arith.extsi": 1,
+          "state_stride_mul_i64": 1,
+          "tt.store": 2,
+          "scf.yield": 2,
+          "scf.if": 1,
+          "tt.return": 1,
+          "tt.func": 1,
+          "builtin.module": 1
+        },
+        "branches": [
+          {
+            "hot": {
+              "tt.load": 2,
+              "tt.store": 1
+            },
+            "cold": {
+              "tt.store": 1
+            }
+          }
+        ]
+      },
+      "static_sites": {
+        "scf.if": 1,
+        "arith.muli": 6,
+        "arith.extsi": 1,
+        "arith.truncf": 0,
+        "arith.extf": 0,
+        "memref.load": 2,
+        "memref.copy": 1,
+        "linalg.fill": 1,
+        "bufferization.materialize_in_destination": 2
+      },
+      "ttir_sha256": "74ebb7cbd72d2bc21cda5f0c20f8573280a7b57c0d057ddacf9cb2c96de259bc",
+      "adapter_sha256": "e8bc4044a5e0ac3676a034fde3761c1e05207d9f8ef0b77e3ac99c8311743e13"
+    },
+    "candidate-fp32-scatter": {
+      "grid": [
+        64,
+        2
+      ],
+      "programs": 128,
+      "block": 8192,
+      "signature": {
+        "state_ptr": "*fp32",
+        "indices_ptr": "*i32",
+        "source_ptr": "*fp32",
+        "stride_state_batch": "i64",
+        "stride_indices": "i32",
+        "stride_source_batch": "i64",
+        "row_size": "constexpr",
+        "BLOCK_SIZE": "constexpr"
+      },
+      "strides": {
+        "stride_state_batch": 524301,
+        "stride_indices": 2,
+        "stride_source_batch": 524295
+      },
+      "mode": "simd_simt_template",
+      "ttir": {
+        "sites": {
+          "arith.constant": 3,
+          "tt.get_program_id": 2,
+          "arith.muli": 4,
+          "tt.make_range": 1,
+          "tt.splat": 3,
+          "arith.addi": 1,
+          "arith.cmpi": 1,
+          "tt.addptr": 5,
+          "tt.load": 2,
+          "arith.extsi": 2,
+          "masked_loads": 1,
+          "state_stride_mul_i64": 1,
+          "tt.store": 1,
+          "tt.return": 1,
+          "tt.func": 1,
+          "builtin.module": 1
+        },
+        "branches": []
+      },
+      "static_sites": {
+        "scf.if": 1,
+        "arith.muli": 4,
+        "arith.extsi": 2,
+        "arith.truncf": 0,
+        "arith.extf": 0,
+        "memref.load": 1,
+        "memref.copy": 1,
+        "linalg.fill": 1,
+        "bufferization.materialize_in_destination": 1
+      },
+      "ttir_sha256": "a78c80aec3eb50dd176ce7e8c1c740231e49e623250caa24c20ef3c1dab44442",
+      "adapter_sha256": "4f438f179e32091fcb651e6e261376dd4d029187aca7066af3e2589432061d80"
+    },
+    "candidate-cast-gather": {
+      "grid": [
+        64,
+        2
+      ],
+      "programs": 128,
+      "block": 8192,
+      "signature": {
+        "state_ptr": "*fp32",
+        "indices_ptr": "*i64",
+        "has_initial_state_ptr": "*u1",
+        "output_ptr": "*bf16",
+        "stride_state_batch": "i64",
+        "stride_indices": "i32",
+        "stride_has_initial_state": "i32",
+        "row_size": "constexpr",
+        "BLOCK_SIZE": "constexpr"
+      },
+      "strides": {
+        "stride_state_batch": 524301,
+        "stride_indices": 2,
+        "stride_has_initial_state": 2
+      },
+      "mode": "simd_simt_template",
+      "ttir": {
+        "sites": {
+          "arith.constant": 4,
+          "tt.get_program_id": 2,
+          "arith.muli": 6,
+          "tt.make_range": 1,
+          "tt.splat": 4,
+          "arith.addi": 1,
+          "tt.addptr": 8,
+          "tt.bitcast": 1,
+          "tt.load": 3,
+          "arith.cmpi": 1,
+          "state_stride_mul_i64": 1,
+          "arith.truncf": 1,
+          "tt.store": 2,
+          "scf.yield": 2,
+          "scf.if": 1,
+          "tt.return": 1,
+          "tt.func": 1,
+          "builtin.module": 1
+        },
+        "branches": [
+          {
+            "hot": {
+              "tt.load": 2,
+              "tt.store": 1
+            },
+            "cold": {
+              "tt.store": 1
+            }
+          }
+        ]
+      },
+      "static_sites": {
+        "scf.if": 1,
+        "arith.muli": 6,
+        "arith.extsi": 0,
+        "arith.truncf": 1,
+        "arith.extf": 0,
+        "memref.load": 2,
+        "memref.copy": 1,
+        "linalg.fill": 1,
+        "bufferization.materialize_in_destination": 2
+      },
+      "ttir_sha256": "93b51819fb5121235490846841a0cab904215b1cb2188aef0e696065999f9f84",
+      "adapter_sha256": "038dd9578809acefede2b322fca896ee08d203221d78d80a36c9cd283505b1ab"
+    },
+    "candidate-cast-scatter": {
+      "grid": [
+        64,
+        2
+      ],
+      "programs": 128,
+      "block": 8192,
+      "signature": {
+        "state_ptr": "*fp32",
+        "indices_ptr": "*i64",
+        "source_ptr": "*bf16",
+        "stride_state_batch": "i64",
+        "stride_indices": "i32",
+        "stride_source_batch": "i64",
+        "row_size": "constexpr",
+        "BLOCK_SIZE": "constexpr"
+      },
+      "strides": {
+        "stride_state_batch": 524301,
+        "stride_indices": 2,
+        "stride_source_batch": 524288
+      },
+      "mode": "simd_simt_template",
+      "ttir": {
+        "sites": {
+          "arith.constant": 3,
+          "tt.get_program_id": 2,
+          "arith.muli": 4,
+          "tt.make_range": 1,
+          "tt.splat": 3,
+          "arith.addi": 1,
+          "arith.cmpi": 1,
+          "tt.addptr": 5,
+          "tt.load": 2,
+          "arith.extsi": 1,
+          "masked_loads": 1,
+          "state_stride_mul_i64": 1,
+          "arith.extf": 1,
+          "tt.store": 1,
+          "tt.return": 1,
+          "tt.func": 1,
+          "builtin.module": 1
+        },
+        "branches": []
+      },
+      "static_sites": {
+        "scf.if": 1,
+        "arith.muli": 4,
+        "arith.extsi": 1,
+        "arith.truncf": 0,
+        "arith.extf": 1,
+        "memref.load": 1,
+        "memref.copy": 1,
+        "linalg.fill": 1,
+        "bufferization.materialize_in_destination": 1
+      },
+      "ttir_sha256": "0170701a3fa4800c349ef30d6ff6a5dde9a9fc3cd2c3f90ad10d14147f3d2667",
+      "adapter_sha256": "e135ef6fb2c518acc4ada89e26db2eb4a7e749bd83d69b2713730b88edc98069"
+    }
+  },
+  "assumed_cann_version": "9.2.1",
+  "last_stage": "ttadapter"
+}
