@@ -20,6 +20,10 @@ if not all_paths:
     changed = set(subprocess.check_output(["git", "diff", "--name-only", before, "HEAD", "--", "gdn/"],
                                           text=True).splitlines())
     files = {p[4:] for p in changed}
+    if "bridge/hotquery.py" in files and files <= {
+            "bridge/hotquery.py", "bridge/packet.cc", "bridge/join.py", "affected.py", "README.md"}:
+        print("bridge=hotquery")
+        raise SystemExit
     dispatch = {"bridge/dispatch.py", "bridge/vllm-dispatch.patch"}
     if files & dispatch and files <= dispatch | {"affected.py", "README.md", "bridge/join.py"}:
         print("bridge=dispatch")

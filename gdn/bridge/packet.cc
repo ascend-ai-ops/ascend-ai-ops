@@ -11,12 +11,12 @@ static int64_t thread_ns() {
   return int64_t(t.tv_sec) * 1000000000 + t.tv_nsec;
 }
 
-// Local CPython monitoring callbacks for the CPU-only frontend diagnostic.
+// Local CPython monitoring callbacks for CPU-only diagnostics.
 // Keep code objects alive, and allocate no per-event Python timestamps.
 class FrontClock {
   struct Site {
     py::object code;
-    int line; // zero denotes PY_START
+    int line; // PY_START=0. Use source lines or signed CALL offsets per probe.
     int64_t ns = 0;
   };
   std::vector<Site> sites;
@@ -105,6 +105,22 @@ PYBIND11_MODULE(_gdn_packet, m) {
         return clock.mark(code, 0);
       })
       .def("line", &gdn::FrontClock::mark)
+      .def("call", [](gdn::FrontClock &clock, pybind11::handle code, int offset,
+                      pybind11::handle, pybind11::handle) {
+        return clock.mark(code, offset);
+      })
+      .def("c_return", [](gdn::FrontClock &clock, pybind11::handle code, int offset,
+                          pybind11::handle, pybind11::handle) {
+        // A disabled CALL can still report its first C_RETURN. Ignore its
+        // marker result here: only CALL can disable that bytecode location.
+        clock.mark(code, -offset);
+      })
+      .def("hit", [](gdn::FrontClock &clock, pybind11::handle code, int,
+                     pybind11::handle result) {
+        if (result.is_none())
+          throw pybind11::value_error("expected a warm kernel hit");
+        clock.mark(code, -1);
+      })
       .def("read", &gdn::FrontClock::read);
   m.def("unpack", &gdn::unpack<false>);
   m.def("timed_unpack", &gdn::unpack<true>);
