@@ -1,0 +1,107 @@
+--- a/bridge.py
++++ b/bridge.py
+@@ -51,18 +51,18 @@
+         path.parent.mkdir(parents=True, exist_ok=True)
+         path.write_text(code)
+     flags = ["-DFLA_GDN_A2_MERGE_RING_EVENT=1", "-DFLA_GDN_A2_RING_ROWS=1",
+-             "-DFLA_GDN_A2_COMPACT_UPDATE=1"] if candidate else []
++             "-DFLA_GDN_A2_COMPACT_UPDATE=1", "-DFLA_GDN_A2_HYBRID_SLOT=1"] if candidate else []
+     target = work / "ring.so"
+     subprocess.run(["g++", "-std=c++20", "-O2", "-fno-fast-math", "-ffp-contract=off",
+                     "-fPIC", "-shared", "-Wl,-Bsymbolic", "-Wl,-z,defs", "-D__NPU_ARCH__=2201",
+                     *flags, "-I", work, HERE / "ring.cc", "-o", target], check=True)
+     call = ct.CDLL(str(target)).replay_ring
+-    call.argtypes = [ct.c_void_p] * 4 + [ct.c_int, ct.POINTER(ct.c_uint64)]
++    call.argtypes = [ct.c_void_p] * 4 + [ct.c_int, ct.c_int64, ct.POINTER(ct.c_uint64)]
+     call.restype = ct.c_int
+     return call
+
+
+-def build(header: Path, tmp: Path, candidate: bool):
++def build(header: Path, tmp: Path, candidate: bool, current):
+     call = _compile(header, tmp, candidate)
+
+     @torch.no_grad()
+@@ -82,17 +82,16 @@
+         if (x.data_ptr() != storage.data_ptr() + 2 * x.storage_offset()
+                 or 2 * (x.storage_offset() + CHANNELS) > storage.nbytes()):
+             raise ValueError("invalid QKV view base or extent")
+-        # Stage the caller's single line at physical page 3. Page 0 is null.
+-        pages = torch.empty((4, 3, CHANNELS), dtype=torch.bfloat16, device="cpu")
+-        for page in range(3):
+-            pages[page].fill_(-91 - page)
+-        pages[3:].copy_(history)
++        raw, pages = current()
++        assert pages[3:].data_ptr() == history.data_ptr() and pages.stride()[1:] == (8192, 1)
++        before = raw.clone()
+         y = torch.empty((1, CHANNELS), dtype=torch.bfloat16, device="cpu")
+         counts = (ct.c_uint64 * len(COUNTERS))()
+-        if call(x.data_ptr(), w.data_ptr(), pages.data_ptr(), y.data_ptr(), x.stride(0), counts):
++        if call(x.data_ptr(), w.data_ptr(), pages.data_ptr(), y.data_ptr(), x.stride(0),
++                pages.stride(0), counts):
+             raise RuntimeError("FLA UPDATE replay failed")
+-        if any(not torch.all(pages[page] == -91 - page) for page in range(3)):
+-            raise RuntimeError("unselected cache page modified")
++        if not torch.equal(before[:3], raw[:3]) or not torch.equal(before[3, 49152:], raw[3, 49152:]):
++            raise RuntimeError("UPDATE touched unselected slot, SSM or padding")
+         tasks = CHANNELS // 512
+         state = 0 if candidate else tasks
+         flags, m2 = 6 * tasks + state, 2 * tasks + state
+@@ -104,10 +103,10 @@
+         expected += [23552, 512] if candidate else [188416, 4096]
+         if list(counts) != expected:
+             raise RuntimeError(f"unexpected FLA UPDATE transfers or events {list(counts)}")
+-        history.copy_(pages[3:])
+         info = dict(zip(COUNTERS, counts, strict=True))
+         info.update(unselected_pages_checked=3, x_token_stride=x.stride(0),
+-                    base_dim=512)
++                    base_dim=512, slot_bytes=raw.stride(0), history_pitch=pages.stride(0),
++                    protected_bytes=raw.numel() - history.nbytes)
+         return y, info
+
+     return replay
+--- a/ring.cc
++++ b/ring.cc
+@@ -26,7 +26,10 @@
+ #else
+ constexpr int step = kUpdateStrideTiers[0];
+ #endif
+-constexpr int page = 3, pageSize = 3 * dim, stateBase = page * pageSize;
++constexpr int page = 3;
++// Synthetic physical slot includes the FP32 state and 64 bytes of padding.
++constexpr int pageSize = 3 * dim + 2 * 32 * 128 * 128 + 32;
++constexpr int stateBase = page * pageSize;
+ static_assert(kUpdateStrideTiers[0] == 4096 && kMaxWidth == 4 && kRingSlotCnt == 5 &&
+               kCalcSlotCnt == 8 && kOutSlotCnt == 2);
+ enum Count {
+@@ -397,6 +400,9 @@
+ #endif
+         alignas(8) int32_t query[2] = {0, 1};
+         Init(t.x, t.w, nullptr, t.state, query, &t.cache, nullptr, nullptr, t.y, nullptr, &data);
++#if defined(FLA_GDN_A2_HYBRID_SLOT)
++        check(UseUpdateRowCopies(tile), "hybrid row copies disabled");
++#endif
+         check(TileStep() == step && t.ubBytes == kBytesPerElem * step, "wrong UPDATE UB layout");
+         if (t.index) {
+             check(t.counts[UbBytes] == t.ubBytes && t.counts[ObservedStep] == uint64_t(TileStep()),
+@@ -419,9 +425,10 @@
+ }  // namespace
+
+ extern "C" int replay_ring(bfloat16_t* x, bfloat16_t* w, bfloat16_t* pages,
+-                           bfloat16_t* y, int stride, uint64_t* counts) {
++                           bfloat16_t* y, int stride, int64_t pitch, uint64_t* counts) {
+     using namespace AscendC;
+     if (!x || !w || !pages || !y || !counts || (stride != dim && stride != 12288)) return 1;
++    if (pitch != pageSize) return 1;
+     auto* history = pages + stateBase;
+     std::array<BF, 3 * dim> old;
+     std::copy_n(history, old.size(), old.begin());
+@@ -441,7 +448,7 @@
+         data.hasNullBlock = data.queryStartLocDtype = 1;
+         data.nullBlockId = 0;
+         data.stateLen = 3;
+-        data.convStateStride0 = 3 * dim;
++        data.convStateStride0 = pitch;
+         data.convStateStride1 = dim;
+         for (int block = 0; block < blocks; ++block) {
+             Task task{block, x, w, pages, y, counts};

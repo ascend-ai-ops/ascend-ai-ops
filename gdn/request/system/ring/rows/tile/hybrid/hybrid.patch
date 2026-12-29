@@ -1,0 +1,42 @@
+--- a/fla/ops/ascendc/gdn/gdn_preprocess/causal_conv1d/op_kernel/causal_conv1d.h
++++ b/fla/ops/ascendc/gdn/gdn_preprocess/causal_conv1d/op_kernel/causal_conv1d.h
+@@ -31,6 +31,20 @@
+ using namespace AscendC;
+ using namespace NsCausalConv1dCommon;
+
++// A BF16 history occupies the first three rows of a physical Mamba slot.
++// The DMA gap is internal to the component. Only its GM base uses the slot pitch.
++__aicore__ inline bool GdnHistoryFitsSlot(const CausalConv1dTilingData *p)
++{
++#if defined(FLA_GDN_A2_HYBRID_SLOT) && FLA_GDN_A2_HYBRID_SLOT == 1
++    // Bound the byte offset by (2^31-1)^2 * 2, within signed int64.
++    return p->numCacheLines > 0 && p->numCacheLines <= 0x7fffffff &&
++           p->convStateStride0 >= 24576 && p->convStateStride0 <= 0x7fffffff &&
++           (p->convStateStride0 & 15) == 0;
++#else
++    return p->convStateStride0 == 24576;
++#endif
++}
++
+ #define CAUSAL_CONV1D_TEMPLATE_ARGS typename T, uint32_t runModeKey, uint32_t widthKey, uint32_t strideKey, bool compactUpdate
+ #define CAUSAL_CONV1D_CLASS CausalConv1d<T, runModeKey, widthKey, strideKey, compactUpdate>
+
+@@ -247,7 +261,7 @@
+                tilingData_->seqLen == 1 && tilingData_->inputMode == 2 &&
+                tilingData_->hasNumAcceptedTokens == 0 && tilingData_->numCacheLines > 0 &&
+                tilingData_->stateLen == 3 && tilingData_->convStateStride1 == 8192 &&
+-               tilingData_->convStateStride0 == 24576;
++               GdnHistoryFitsSlot(tilingData_);
+ #else
+         return false;
+ #endif
+--- a/fla/ops/ascendc/gdn/gdn_preprocess/causal_conv1d/op_kernel/causal_conv1d_update.h
++++ b/fla/ops/ascendc/gdn/gdn_preprocess/causal_conv1d/op_kernel/causal_conv1d_update.h
+@@ -433,6 +433,6 @@
+            p->baseDim == 512 && p->baseDimCnt == 16 && p->width == 4 && p->hasNumAcceptedTokens == 0 &&
+            p->hasBias == 0 && p->headNum == 0 && p->activationMode == 1 && p->hasCacheIndices == 1 &&
+            p->numCacheLines > 0 && p->stateLen == 3 && p->convStateStride1 == 8192 &&
+-           p->convStateStride0 == 24576;
++           GdnHistoryFitsSlot(p);
+ }
+ #endif
