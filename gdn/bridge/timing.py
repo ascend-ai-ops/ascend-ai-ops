@@ -64,7 +64,7 @@ def split(t, begin, returned, done):
     return parts
 
 
-def measure(stub, io, invoke, cases, streams, checks, backend, binder, prefix):
+def measure(stub, io, invoke, cases, streams, checks, backend, binder, prefix, *, frontend=None):
     counters = (ct.c_uint64 * 4)()
     stamps = {}
 
@@ -87,7 +87,7 @@ def measure(stub, io, invoke, cases, streams, checks, backend, binder, prefix):
     initial = torch.full((32, 128, 128), 1. / 128, dtype=torch.float64)
 
     def windows(diagnostic):
-        stub.run = traced if diagnostic else launch
+        stub.run = traced if diagnostic and frontend is None else launch
         # Settle the changed instrumentation before reading the two outer clocks.
         for args, stream in zip(cases, streams):
             invoke(args, stream)
@@ -106,16 +106,21 @@ def measure(stub, io, invoke, cases, streams, checks, backend, binder, prefix):
                 done = thread_time_ns()
                 elapsed = perf_counter_ns() - wall
                 sample = dict(case=i, gate_ns=returned - begin, total_ns=done - begin, wall_ns=elapsed)
-                if diagnostic:
+                if diagnostic and frontend is not None:
+                    sample["parts_ns"] = frontend.split(begin, returned, done)
+                elif diagnostic:
                     sample["parts_ns"] = split(stamps, begin, returned, done)
                     assert (stamps["lookup"] > 0 if prefix else min(stamps["binder"], stamps["key"]) > 0)
                 samples.append(sample)
                 offset += len(args[1])
                 outputs.append((g[0], beta[0], readout, state))
+            if frontend is not None:
+                # All eight retained output buffers must be independent.
+                assert len({x.data_ptr() for out in outputs for x in out[:2]}) == 2 * len(outputs)
         hashes = [digest(*out) for out in outputs]
         assert hashes == [c["result_sha256"] for c in checks]
         return dict(samples=samples, result_sha256=hashes)
 
-    with probe(backend, binder, prefix, stamps):
+    with (frontend.probe() if frontend is not None else probe(backend, binder, prefix, stamps)):
         diagnostic = windows(True)
     return dict(diagnostic=diagnostic, unprobed=windows(False))

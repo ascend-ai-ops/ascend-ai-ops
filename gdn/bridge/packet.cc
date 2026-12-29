@@ -11,6 +11,50 @@ static int64_t thread_ns() {
   return int64_t(t.tv_sec) * 1000000000 + t.tv_nsec;
 }
 
+// Local CPython monitoring callbacks for the CPU-only frontend diagnostic.
+// Keep code objects alive, and allocate no per-event Python timestamps.
+class FrontClock {
+  struct Site {
+    py::object code;
+    int line; // zero denotes PY_START
+    int64_t ns = 0;
+  };
+  std::vector<Site> sites;
+  py::object disable;
+  size_t next = 0;
+
+public:
+  explicit FrontClock(py::object disabled) : disable(std::move(disabled)) {}
+  void add(py::object code, int line) {
+    sites.push_back({std::move(code), line});
+  }
+  py::object mark(py::handle code, int line) {
+    // Warmup disables unrelated line events at their own bytecode offsets.
+    // A selected event out of order must fail, never silently reuse a stamp.
+    for (size_t i = 0; i < sites.size(); ++i) {
+      auto &s = sites[i];
+      if (s.code.ptr() != code.ptr() || s.line != line)
+        continue;
+      if (i == 0 && next == sites.size())
+        next = 0;
+      if (i != next)
+        throw py::value_error("unexpected frontend event order");
+      s.ns = thread_ns();
+      ++next;
+      return py::none();
+    }
+    return disable;
+  }
+  py::tuple read() const {
+    if (next != sites.size())
+      throw py::value_error("incomplete frontend handoff");
+    py::tuple result(next);
+    for (size_t i = 0; i < next; ++i)
+      result[i] = sites[i].ns;
+    return result;
+  }
+};
+
 template <bool timed>
 py::tuple unpack(py::args values) {
   int64_t start = 0;
@@ -54,6 +98,14 @@ py::tuple unpack(py::args values) {
 } // namespace gdn
 
 PYBIND11_MODULE(_gdn_packet, m) {
+  pybind11::class_<gdn::FrontClock>(m, "FrontClock")
+      .def(pybind11::init<pybind11::object>())
+      .def("add", &gdn::FrontClock::add)
+      .def("entry", [](gdn::FrontClock &clock, pybind11::handle code, int) {
+        return clock.mark(code, 0);
+      })
+      .def("line", &gdn::FrontClock::mark)
+      .def("read", &gdn::FrontClock::read);
   m.def("unpack", &gdn::unpack<false>);
   m.def("timed_unpack", &gdn::unpack<true>);
 }

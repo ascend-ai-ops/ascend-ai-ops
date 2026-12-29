@@ -170,7 +170,8 @@ def prepared(work, candidate, native, stub, cases, change, *, policy_file="block
         info = dict(profile=counts, launches=stub.launches, checks=checks, cache_entries=len(kernels),
                     cold_wall_ns=cold)
         stub.launches = []
-        yield NS(invoke=invoke, info=info, backend=backend, binder=binder)
+        yield NS(invoke=invoke, info=info, backend=backend, binder=binder,
+                 wrapper=mod.fused_gdn_gating_patch, kernel=fn)
         assert len(kernels) == 1
 
 
