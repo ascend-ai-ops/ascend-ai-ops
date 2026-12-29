@@ -1,0 +1,33 @@
+--- a/src/tl_templates/ascend/common.h
++++ b/src/tl_templates/ascend/common.h
+@@ -1486,7 +1486,29 @@
+   AscendC::BrcbRepeatParams repeatParams(dstBlkStride, dstRepStride);
+   AscendC::Brcb<T>(dst, src0, repeatTime, repeatParams);
+ }
+-
++
++// In-place FP32 row then column scaling for a full A2 UB tile.
++// x, inverse, weight and work must be disjoint, contiguous, block-aligned
++// allocations. The first Rows * 8 floats of work are dead on entry and
++// reusable at return. A caller must wait on PIPE_V before reading x again.
++template <int Rows, int Cols>
++CATLASS_DEVICE void scale_rows_columns(const LocalTensor<float> &x,
++                                        const LocalTensor<float> &inverse,
++                                        const LocalTensor<float> &weight,
++                                        const LocalTensor<float> &work) {
++  static_assert(Rows == 16 && Cols == 128, "requires a full 16x128 FP32 tile");
++  AscendC::PipeBarrier<PIPE_V>();
++  brcb<float>(work, inverse, uint8_t(Rows / 8), uint16_t(1), uint16_t(8));
++  AscendC::PipeBarrier<PIPE_V>();
++  const AscendC::BinaryRepeatParams row{1, 1, 0, 16, 16, 1};
++  AscendC::Mul(x[0], x[0], work[0], uint64_t(64), uint8_t(Rows), row);
++  AscendC::Mul(x[64], x[64], work[0], uint64_t(64), uint8_t(Rows), row);
++  AscendC::PipeBarrier<PIPE_V>();
++  const AscendC::BinaryRepeatParams col{1, 1, 1, 16, 16, 0};
++  AscendC::Mul(x[0], x[0], weight[0], uint64_t(64), uint8_t(Rows), col);
++  AscendC::Mul(x[64], x[64], weight[64], uint64_t(64), uint8_t(Rows), col);
++}
++
+ template <typename T>
+ CATLASS_DEVICE void
+ mul_mask(const LocalTensor<T> &dst, const LocalTensor<T> &src0,

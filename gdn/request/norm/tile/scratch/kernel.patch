@@ -1,0 +1,24 @@
+--- a/kernel.py
++++ b/kernel.py
+@@ -75,3 +74,0 @@
+-            factors = T.alloc_ub(tile, "float32")
+-            weights = T.alloc_ub(tile, "float32")
+-            denom = T.alloc_ub(tile, "float32")
+@@ -97,4 +94,3 @@
+-            T.tile.broadcast(factors, inv, axis=1)
+-            T.tile.mul(x32, x32, factors)
+-            T.tile.broadcast(weights, w32, axis=0)
+-            T.tile.mul(x32, x32, weights)
++            T._src_code("tl::ascend::scale_rows_columns<16, 128>(x32[0], inv[0], w32[0], square[0]);",
++                        x32.access_ptr("rw"), inv.access_ptr("r"), w32.access_ptr("r"),
++                        square.access_ptr("rw", extent=128))
+@@ -103,3 +99,3 @@
+-            T.tile.mul(denom, z32, -1.0)
+-            T.tile.exp(denom, denom)
+-            T.tile.add(denom, denom, 1.0)
++            T.tile.mul(square, z32, -1.0)
++            T.tile.exp(square, square)
++            T.tile.add(square, square, 1.0)
+@@ -107 +103 @@
+-            T.tile.div(sigmoid, ones, denom)
++            T.tile.div(sigmoid, ones, square)

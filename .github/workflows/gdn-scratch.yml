@@ -1,0 +1,86 @@
+name: Reuse the TileLang square buffer through a pinned AscendC runtime template
+on:
+  push:
+    branches: [codex/gdn-state-cpu]
+    paths:
+      - '.github/workflows/gdn-scratch.yml'
+      - 'gdn/request/norm/tile/scratch/*.py'
+      - 'gdn/request/norm/tile/scratch/*.patch'
+      - 'gdn/request/norm/tile/scratch/*.inc'
+      - 'gdn/request/norm/tile/scratch/*.h'
+  workflow_dispatch:
+    inputs:
+      readout_run:
+        description: Successful gdn-readouts run ID
+        required: false
+        type: string
+permissions:
+  actions: read
+  contents: read
+jobs:
+  emit:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+            wheel: tilelang-0.1.4+linux.cann910-cp312-cp312-linux_x86_64.whl
+            digest: 1d4f9c95732df97b6851b352feacc527803a68263e938d2da23ce0a8847ee375
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+            wheel: tilelang-0.1.4+ubuntu.24.3.cann910-cp312-cp312-linux_aarch64.whl
+            digest: 6545d48550959eef4208c934d09c5a529ce720ff8a8bcd3e0f9e5a7687138922
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    env:
+      TL_PLATFORM: A2
+      TRITON_ASCEND_ENABLE_DYNAMIC_REUSE: 0
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+      TVM_NUM_THREADS: 1
+      PIP_DISABLE_PIP_VERSION_CHECK: 1
+      PYTHONDONTWRITEBYTECODE: 1
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install only the host compiler and CPU dependencies
+        env:
+          WHEEL: ${{ matrix.wheel }}
+          DIGEST: ${{ matrix.digest }}
+        run: |
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          mkdir results
+          { echo "$GITHUB_SHA"; lscpu; python --version; g++ --version; } > results/runner.txt
+          release=https://github.com/tile-ai/tilelang-ascend/releases/download/TileLang-ascend-v0.1.2.000-release
+          curl -fsSL --max-time 90 --retry 3 "$release/${WHEEL/+/%2B}" -o "$RUNNER_TEMP/$WHEEL"
+          echo "$DIGEST  $RUNNER_TEMP/$WHEEL" | sha256sum --check
+          python -m pip install --only-binary=:all: torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --only-binary=:all: numpy==1.26.4 cloudpickle ml_dtypes psutil tqdm typing_extensions decorator attrs scipy tornado PyYAML packaging Cython pybind11 pandas pytest matplotlib absl-py
+          python -m pip install --no-deps "$RUNNER_TEMP/$WHEEL"
+          python -m pip freeze | grep -v 'file://' > results/packages.txt
+          python -m pip install --only-binary=:all: einops==0.8.1
+      - name: Fetch both synthetic readout sets and retain their architecture labels
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          run-id: ${{ inputs.readout_run || '52484306211' }}
+          github-token: ${{ github.token }}
+          pattern: gdn-readouts-*
+          path: inputs
+      - name: Lower the real TileLang variant for A2
+        run: python -u gdn/request/norm/tile/scratch/emit.py results
+      - name: Replay both bodies against archived readouts and compare projections
+        run: python -u gdn/request/norm/tile/scratch/check.py results
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: '!cancelled()'
+        with:
+          name: gdn-scratch-${{ matrix.arch }}
+          path: results/
+          retention-days: 14
+          if-no-files-found: error
