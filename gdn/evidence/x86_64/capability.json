@@ -1,0 +1,905 @@
+{
+  "arch": "x86_64",
+  "backend": "3.6.0.post3",
+  "commit": "a8409bb812d45b973f8ab1d02f05d85001d3c6ec",
+  "run": "52464492275",
+  "torch": "2.10.0+cpu",
+  "python": "3.12.16",
+  "tilelang": "0.1.4+linux.cann910",
+  "target": "Ascend910B2",
+  "device_compile": false,
+  "clocks": {
+    "cpu": "thread_time_ns",
+    "wall": "perf_counter_ns"
+  },
+  "live_sha256": "cb23e9649bac0e73c363dc02f98973f8e9d1f6851050b92b8a6c22d41a3fd3fc",
+  "device": false,
+  "simulated_streams": true,
+  "cold_wall_ns": {
+    "init_and_native_load": 721903,
+    "packet_build_load": 7619382381,
+    "fixture": 5211818,
+    "replay_build_load": 1856567625
+  },
+  "prefix": {
+    "profile": {
+      "native_match_tensor_prefix": 4,
+      "compute_cache_key": 0
+    },
+    "launches": [
+      {
+        "rows": 64,
+        "stream": 17,
+        "triton_programs": 8,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          50
+        ]
+      },
+      {
+        "rows": 1,
+        "stream": 23,
+        "triton_programs": 1,
+        "tilelang_blocks": 1,
+        "counters": [
+          2,
+          4,
+          4,
+          33
+        ]
+      },
+      {
+        "rows": 17,
+        "stream": 23,
+        "triton_programs": 3,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          62
+        ]
+      },
+      {
+        "rows": 1,
+        "stream": 17,
+        "triton_programs": 1,
+        "tilelang_blocks": 1,
+        "counters": [
+          2,
+          4,
+          4,
+          33
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "input_sha256": "57ef3cebf7adf86eeb5ba781870555f74b3e2b9522eca17f3fd8b2f9ca6dfcd1",
+        "result_sha256": "521ff2893cc5e49a29a47913dce0a6c5e45f40d01bc8d9f480dafff744504de4"
+      },
+      {
+        "input_sha256": "5663e1d441cc50472c5b0da5bb993830449a9cea478ac7475d541a577268c017",
+        "result_sha256": "6f1592c002bb210f3525b53dba5c14f62f911ebca24ae409d2b7d3ced55bbacd"
+      },
+      {
+        "input_sha256": "2c49cccf9c8c0239e8a528cf458f1eac3a4d74d327e4eeb39173a2458a0dd515",
+        "result_sha256": "9a7fa6bce4b636a0d233382ca3e752f063edf16aa1ecafae58a72a382b82933e"
+      },
+      {
+        "input_sha256": "5663e1d441cc50472c5b0da5bb993830449a9cea478ac7475d541a577268c017",
+        "result_sha256": "f2a17bc359ed5f1a40f10ec521dd1c9f371d67c13d6b30fce874151b3ef856ba"
+      }
+    ],
+    "cache_entries": 1,
+    "cold_wall_ns": {
+      "setup": 14493120,
+      "install_and_launch": 30901423,
+      "plan_and_launch": 347801
+    },
+    "diagnostic": {
+      "sites": {
+        "file": "prefix.py",
+        "sha256": "4264de1a55ba81171afbabbb03808f929454dc48414c3ed9d9f5a749bed7ee2b",
+        "function": "_make_warm_binding.<locals>.lookup",
+        "first_line": 361,
+        "native": {
+          "line": 366,
+          "offset": 192,
+          "expression": "match(backend, args, prefix)"
+        },
+        "cache": {
+          "line": 383,
+          "offset": 520,
+          "expression": "kernels.get(memory_key)"
+        }
+      },
+      "native_ns": [
+        3525,
+        11678,
+        7261,
+        9113,
+        7421,
+        11788,
+        6670,
+        9364
+      ]
+    }
+  },
+  "capability": {
+    "profile": {
+      "native_match_capability": 4,
+      "compute_cache_key": 0
+    },
+    "launches": [
+      {
+        "rows": 64,
+        "stream": 17,
+        "triton_programs": 8,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          50
+        ]
+      },
+      {
+        "rows": 1,
+        "stream": 23,
+        "triton_programs": 1,
+        "tilelang_blocks": 1,
+        "counters": [
+          2,
+          4,
+          4,
+          33
+        ]
+      },
+      {
+        "rows": 17,
+        "stream": 23,
+        "triton_programs": 3,
+        "tilelang_blocks": 1,
+        "counters": [
+          0,
+          4,
+          4,
+          62
+        ]
+      },
+      {
+        "rows": 1,
+        "stream": 17,
+        "triton_programs": 1,
+        "tilelang_blocks": 1,
+        "counters": [
+          2,
+          4,
+          4,
+          33
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "input_sha256": "57ef3cebf7adf86eeb5ba781870555f74b3e2b9522eca17f3fd8b2f9ca6dfcd1",
+        "result_sha256": "521ff2893cc5e49a29a47913dce0a6c5e45f40d01bc8d9f480dafff744504de4"
+      },
+      {
+        "input_sha256": "5663e1d441cc50472c5b0da5bb993830449a9cea478ac7475d541a577268c017",
+        "result_sha256": "6f1592c002bb210f3525b53dba5c14f62f911ebca24ae409d2b7d3ced55bbacd"
+      },
+      {
+        "input_sha256": "2c49cccf9c8c0239e8a528cf458f1eac3a4d74d327e4eeb39173a2458a0dd515",
+        "result_sha256": "9a7fa6bce4b636a0d233382ca3e752f063edf16aa1ecafae58a72a382b82933e"
+      },
+      {
+        "input_sha256": "5663e1d441cc50472c5b0da5bb993830449a9cea478ac7475d541a577268c017",
+        "result_sha256": "f2a17bc359ed5f1a40f10ec521dd1c9f371d67c13d6b30fce874151b3ef856ba"
+      }
+    ],
+    "cache_entries": 1,
+    "cold_wall_ns": {
+      "setup": 14870817,
+      "install_and_launch": 686790,
+      "plan_and_launch": 1412188
+    },
+    "diagnostic": {
+      "sites": {
+        "file": "block_batching.py",
+        "sha256": "dd283230a7049e7d7856d6278a99a702514c5287608082b1a3ecc4e24779566b",
+        "function": "_make_warm_binding.<locals>.lookup",
+        "first_line": 362,
+        "native": {
+          "line": 367,
+          "offset": 192,
+          "expression": "match(backend, args, prefix)"
+        },
+        "cache": {
+          "line": 384,
+          "offset": 520,
+          "expression": "kernels.get(memory_key)"
+        }
+      },
+      "native_ns": [
+        3446,
+        14031,
+        7942,
+        9724,
+        7501,
+        11677,
+        6830,
+        9314
+      ]
+    }
+  },
+  "cycles": 4,
+  "pairs": [
+    {
+      "order": [
+        "prefix",
+        "capability"
+      ],
+      "prefix": [
+        [
+          995054,
+          1502211362,
+          1502381692
+        ],
+        [
+          729259,
+          16284481,
+          16303977
+        ],
+        [
+          656573,
+          133076236,
+          133114335
+        ],
+        [
+          591448,
+          15732393,
+          15743317
+        ]
+      ],
+      "capability": [
+        [
+          994724,
+          1499677010,
+          1499838997
+        ],
+        [
+          715510,
+          16394462,
+          16405199
+        ],
+        [
+          657295,
+          132700180,
+          132717999
+        ],
+        [
+          568153,
+          15545235,
+          15556236
+        ]
+      ]
+    },
+    {
+      "order": [
+        "capability",
+        "prefix"
+      ],
+      "capability": [
+        [
+          955245,
+          1507556292,
+          1507692323
+        ],
+        [
+          710282,
+          17089992,
+          17109857
+        ],
+        [
+          709382,
+          132909640,
+          132951284
+        ],
+        [
+          565217,
+          15926478,
+          15946632
+        ]
+      ],
+      "prefix": [
+        [
+          1019080,
+          1514199180,
+          1514893861
+        ],
+        [
+          703742,
+          16610573,
+          16621705
+        ],
+        [
+          696191,
+          133565070,
+          133592649
+        ],
+        [
+          573119,
+          16045617,
+          16057067
+        ]
+      ]
+    },
+    {
+      "order": [
+        "prefix",
+        "capability"
+      ],
+      "prefix": [
+        [
+          985319,
+          1515136447,
+          1515310884
+        ],
+        [
+          715618,
+          17256469,
+          17267272
+        ],
+        [
+          695049,
+          133416129,
+          133442733
+        ],
+        [
+          562783,
+          15902864,
+          15913161
+        ]
+      ],
+      "capability": [
+        [
+          1055593,
+          1511793465,
+          1511970834
+        ],
+        [
+          697134,
+          17437959,
+          17449356
+        ],
+        [
+          702141,
+          133127884,
+          133162425
+        ],
+        [
+          571818,
+          15838139,
+          15848123
+        ]
+      ]
+    },
+    {
+      "order": [
+        "capability",
+        "prefix"
+      ],
+      "capability": [
+        [
+          1031258,
+          1520330561,
+          1520576083
+        ],
+        [
+          703541,
+          16933811,
+          16945327
+        ],
+        [
+          711775,
+          134117018,
+          134135694
+        ],
+        [
+          649811,
+          16225803,
+          16236386
+        ]
+      ],
+      "prefix": [
+        [
+          971581,
+          1507010293,
+          1507141393
+        ],
+        [
+          711133,
+          16774565,
+          16784448
+        ],
+        [
+          679686,
+          133651339,
+          133697149
+        ],
+        [
+          574932,
+          16163250,
+          16176546
+        ]
+      ]
+    },
+    {
+      "order": [
+        "prefix",
+        "capability"
+      ],
+      "prefix": [
+        [
+          943588,
+          1505775334,
+          1505929067
+        ],
+        [
+          690822,
+          17000369,
+          17013078
+        ],
+        [
+          681629,
+          134069397,
+          134094655
+        ],
+        [
+          580309,
+          15819952,
+          15830084
+        ]
+      ],
+      "capability": [
+        [
+          985769,
+          1502032381,
+          1502206076
+        ],
+        [
+          739666,
+          16824190,
+          16834939
+        ],
+        [
+          682250,
+          133910651,
+          133943599
+        ],
+        [
+          584086,
+          16000390,
+          16010484
+        ]
+      ]
+    },
+    {
+      "order": [
+        "capability",
+        "prefix"
+      ],
+      "capability": [
+        [
+          969887,
+          1510127672,
+          1510295196
+        ],
+        [
+          714910,
+          16887674,
+          16898817
+        ],
+        [
+          742620,
+          133538362,
+          133570428
+        ],
+        [
+          587480,
+          16053067,
+          16062613
+        ]
+      ],
+      "prefix": [
+        [
+          967493,
+          1505311006,
+          1505484091
+        ],
+        [
+          712566,
+          16695700,
+          16705445
+        ],
+        [
+          677123,
+          133789263,
+          133804393
+        ],
+        [
+          575983,
+          16142070,
+          16152256
+        ]
+      ]
+    },
+    {
+      "order": [
+        "prefix",
+        "capability"
+      ],
+      "prefix": [
+        [
+          1126337,
+          1513112284,
+          1518661548
+        ],
+        [
+          715379,
+          17127328,
+          17150085
+        ],
+        [
+          680168,
+          134676197,
+          134701413
+        ],
+        [
+          602191,
+          16829246,
+          16839168
+        ]
+      ],
+      "capability": [
+        [
+          1023466,
+          1502278048,
+          1507780379
+        ],
+        [
+          705074,
+          16669890,
+          16681241
+        ],
+        [
+          689933,
+          134214463,
+          134238937
+        ],
+        [
+          604515,
+          16059107,
+          16068833
+        ]
+      ]
+    },
+    {
+      "order": [
+        "capability",
+        "prefix"
+      ],
+      "capability": [
+        [
+          976747,
+          1509122079,
+          1517943245
+        ],
+        [
+          710453,
+          17071957,
+          17091597
+        ],
+        [
+          717092,
+          133923742,
+          133947361
+        ],
+        [
+          614610,
+          16082601,
+          16104877
+        ]
+      ],
+      "prefix": [
+        [
+          939191,
+          1506482510,
+          1515547059
+        ],
+        [
+          699796,
+          16799191,
+          16809574
+        ],
+        [
+          693787,
+          134168885,
+          134193961
+        ],
+        [
+          562012,
+          15887271,
+          15907953
+        ]
+      ]
+    },
+    {
+      "order": [
+        "prefix",
+        "capability"
+      ],
+      "prefix": [
+        [
+          974965,
+          1510132486,
+          1516609199
+        ],
+        [
+          745283,
+          17182550,
+          17193732
+        ],
+        [
+          694800,
+          133280650,
+          133296624
+        ],
+        [
+          559849,
+          16080977,
+          16091527
+        ]
+      ],
+      "capability": [
+        [
+          972891,
+          1520437859,
+          1532652349
+        ],
+        [
+          713647,
+          16882125,
+          16892610
+        ],
+        [
+          676122,
+          133965663,
+          133990035
+        ],
+        [
+          589071,
+          15799931,
+          15810958
+        ]
+      ]
+    },
+    {
+      "order": [
+        "capability",
+        "prefix"
+      ],
+      "capability": [
+        [
+          1040390,
+          1510595972,
+          1515385975
+        ],
+        [
+          716322,
+          16844440,
+          16855079
+        ],
+        [
+          673706,
+          133857092,
+          133873043
+        ],
+        [
+          624365,
+          16256358,
+          20598781
+        ]
+      ],
+      "prefix": [
+        [
+          962915,
+          1511674131,
+          1516922880
+        ],
+        [
+          711905,
+          16945779,
+          16956451
+        ],
+        [
+          708128,
+          133870632,
+          133885203
+        ],
+        [
+          584667,
+          16076252,
+          16085817
+        ]
+      ]
+    },
+    {
+      "order": [
+        "prefix",
+        "capability"
+      ],
+      "prefix": [
+        [
+          952782,
+          1521516743,
+          1533052864
+        ],
+        [
+          731092,
+          17054611,
+          17074859
+        ],
+        [
+          662903,
+          134064490,
+          134079955
+        ],
+        [
+          564276,
+          16010775,
+          16020811
+        ]
+      ],
+      "capability": [
+        [
+          1075212,
+          1523628976,
+          1529485065
+        ],
+        [
+          703853,
+          16987361,
+          16999217
+        ],
+        [
+          665206,
+          133345755,
+          133362938
+        ],
+        [
+          561402,
+          16062461,
+          17441167
+        ]
+      ]
+    },
+    {
+      "order": [
+        "capability",
+        "prefix"
+      ],
+      "capability": [
+        [
+          984478,
+          1512583372,
+          1517621436
+        ],
+        [
+          736681,
+          16920842,
+          16931680
+        ],
+        [
+          679476,
+          133848339,
+          133863933
+        ],
+        [
+          577775,
+          15929584,
+          15940894
+        ]
+      ],
+      "prefix": [
+        [
+          984567,
+          1504062647,
+          1514423463
+        ],
+        [
+          720357,
+          9944819,
+          9954623
+        ],
+        [
+          652146,
+          387435391,
+          387503664
+        ],
+        [
+          687859,
+          23318118,
+          23339443
+        ]
+      ]
+    }
+  ],
+  "columns": [
+    "gate_ns",
+    "total_ns",
+    "wall_ns"
+  ],
+  "result_sha256": [
+    "521ff2893cc5e49a29a47913dce0a6c5e45f40d01bc8d9f480dafff744504de4",
+    "6f1592c002bb210f3525b53dba5c14f62f911ebca24ae409d2b7d3ced55bbacd",
+    "9a7fa6bce4b636a0d233382ca3e752f063edf16aa1ecafae58a72a382b82933e",
+    "f2a17bc359ed5f1a40f10ec521dd1c9f371d67c13d6b30fce874151b3ef856ba"
+  ],
+  "independent_outputs": 16,
+  "guards": {
+    "hits": 6,
+    "mutation": {
+      "instance": [
+        "ptr0",
+        "fallback1"
+      ],
+      "dictionary": [
+        "ptr0",
+        "fallback1"
+      ],
+      "class": [
+        "ptr0",
+        "fallback1"
+      ],
+      "property": [
+        "read",
+        "ptr0",
+        "read",
+        "fallback1"
+      ]
+    },
+    "pointer_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "pointer_exception": "ValueError",
+    "rejected": [
+      "empty_cache",
+      "dtype",
+      "bool",
+      "raw_beta"
+    ]
+  },
+  "route": {
+    "baseline": "decode",
+    "archive_run": "52459526980",
+    "decode_sha256": "d3bea697374e74c1d6b79b90f931dcb7cc9f34016b6bb0746602feca1418d7ea",
+    "source_sha256": "885f1a64c216cf93a8f9fdabb1644b85f2312753ef53f684f527ad0596e097da",
+    "decode_build_load_ns": 1072396864,
+    "route_build_bind_ns": 44476988
+  },
+  "grid_sha256": "9b65b8194c96e9740261977e8c796e662147bc1bee2f13b2cd91b0d8c0c1f699",
+  "prefix_sha256": "fda9dff454836bc7bc4760efdd3dc8dc1e44c0b864ac848536784af431cf8abf",
+  "patch_sha256": "42ebf5bae403d6d01b12246f3c64bca5899a1de4c1b8604392b133ec5434b843",
+  "specialize_sha256": "d51b542546ed463b7fab48b7df620de03e9f08a91aba580fa95b20811cab52f9"
+}
