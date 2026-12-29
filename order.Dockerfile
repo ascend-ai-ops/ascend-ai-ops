@@ -1,4 +1,5 @@
-FROM python:3.11-slim
+ARG ORDER_PYTHON=3.11
+FROM python:${ORDER_PYTHON}-slim AS service
 RUN pip install --no-cache-dir ray==2.56.0 numpy==2.2.6 && pip install --no-cache-dir "torch==2.7.1+cpu" --extra-index-url https://download.pytorch.org/whl/cpu
 WORKDIR /lab
 ENV RAY_USAGE_STATS_ENABLED=0 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
@@ -17,3 +18,14 @@ COPY meter_volume.py meter_takeover.py inference_store.py ./
 COPY meter_batch.py meter_overlap.py meter_review.py ./
 COPY handover_stop.py inflight_live.py inflight_review.py ./
 COPY checkpoint_peer.py site_path.py ./
+
+# Only operator_entry selects this stage. The default image keeps its original runtime.
+FROM service AS trajectory
+RUN pip install --only-binary=:all: --no-cache-dir fastapi==0.115.12 starlette==0.46.2 \
+    pydantic==2.11.7 pydantic-core==2.33.2 annotated-types==0.7.0 typing-inspection==0.4.1 \
+    typing-extensions==4.14.1 anyio==4.9.0 sniffio==1.3.1 idna==3.10 && pip check
+COPY order_trajectory.py ./
+COPY trajectory-source/LICENSE /lab/trajectory-source/LICENSE
+COPY trajectory-source/agentlightning/ /lab/trajectory-source/agentlightning/
+
+FROM service AS standard

@@ -87,7 +87,13 @@ def target(site, order, clocks, report, result):
             and order["inference"]["persistence"]["finished_ns"] < exported["stored_ns"] < clocks["ready_ns"],
             "unbilled or mismatched export")
     reference = order["state_audit"]["committed"][-1]["state"]["reference"]
+    trajectory = report["training_feedback"]["trajectory"]
+    require(all(trajectory[k] == charge[k] for k in ("step", "owner", "epoch", "event", "checkpoint_sha256"))
+            and trajectory["output_model"] == reference["digest"]
+            and trajectory["feedback_sha256"] == order["training_feedback"][-1]["sha256"],
+            "checkpoint not bound to the reviewed trajectory")
     origin = dict(scope=permission["scope"], revision=site["revision"], charge=charge,
+                  trajectory_sha256=trajectory["trajectory_sha256"],
                   model_version=reference["version"], model_sha256=reference["digest"],
                   admission_sha256=report["sha256"]["admission"], order_sha256=digest(order))
     return dict(grant=permission, origin=origin, clocks_sha256=digest(clocks),

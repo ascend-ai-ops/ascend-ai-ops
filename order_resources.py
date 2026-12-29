@@ -365,7 +365,7 @@ def assess(site, order, report, hashes, evidence, *, include_history=False, clos
         resources["work_bounds"] = control
         resources["engine_review"] = capacity_review(resources, boundary)
         result["dispatch"]["capacity_review"] = resources["engine_review"]["summary"]
-        result["training_feedback"] = review_feedback(order, report, training)
+        result["training_feedback"] = review_feedback(order, report, training, site)
         # The two inputs carry neither provider receipts nor a customer ledger.
         result["business_closeout"] = dict(decision="hold", provider=closeout["status"],
                                            usage_delivery=report["metering"]["storage"]["status"],

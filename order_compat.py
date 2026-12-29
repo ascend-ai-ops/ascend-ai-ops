@@ -14,6 +14,7 @@ PINNED = {
     "recovery_profile.py": "10d561a589442b0691f8c8f3ddc64b62d8144deaa0f3b044e95d4bcecae371ee",
 }
 FEEDBACK_SOURCES = {**PINNED, "lease_worker.py": "ea853c286b266709b469ac2a45ef4efe29a3f31f4517aa265664fe84c41ace37"}
+TRAJECTORY_SOURCES = {**PINNED, "lease_worker.py": "aa3976556fec1a8185a287c0851c9e831efb9dbcc3bd062ea29a81b38bbab1e7"}
 
 
 def valid(value):
@@ -23,7 +24,7 @@ def valid(value):
 def validate(machine):
     require(valid(machine["boot"]) and machine["cpu"] and machine["threads"]==1
             and machine["torch"]=="2.7.1+cpu" and machine["dispatch"],"runtime identity")
-    require(machine["source"] in (PINNED, FEEDBACK_SOURCES),"runtime source")
+    require(machine["source"] in (PINNED, FEEDBACK_SOURCES, TRAJECTORY_SOURCES),"runtime source")
     rows = machine["baseline"]
     require(len(rows)==4,"incomplete host trial")
     for n,row in enumerate(rows,2):

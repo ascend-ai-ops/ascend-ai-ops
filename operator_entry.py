@@ -39,6 +39,7 @@ def collect():
     from order_checkpoint import reserve as reserve_checkpoint, review as review_checkpoint, target as checkpoint_target
     from table_runtime import perform
     from table_task import review as review_task
+    from order_trajectory import authorize
 
     revision, run = identity()
     sources = {folder: subprocess.check_output(["git", "-C", folder, "rev-parse", "HEAD"],
@@ -49,6 +50,7 @@ def collect():
                 boot=sha256(Path("/proc/sys/kernel/random/boot_id").read_bytes()).hexdigest(),
                 revision=revision, run=run, sources=sources)
     admission(site)
+    site["trajectory_grant"] = authorize(site)
     output = Path("order.json")
     require(not output.exists(), "stale receipt")
     with reserve(site) as (staging, path, pinned):
@@ -305,6 +307,11 @@ def write_review(revision, run, summary):
               f"合成对账 {training['status']}，净计 {training['net_units']} 步。"
               f"租约已归还，客户关单 {result['business_closeout']['decision']}，外部账单未核实。", file=f)
         feedback = report["training_feedback"]
+        bridge = feedback["trajectory"]
+        print(f"\n接替者第 4 步使用 Agent Lightning {bridge['version']} 同进程轨迹，"
+              f"返回 {bridge['rollouts']} 个槽位，核对 {bridge['logp_tokens']} 个采样 logp，"
+              f"任务奖励 {bridge['reward']}，归属原计费事件 `{bridge['event']}`。"
+              "训练与工具执行仍由 Ray-Ascend 负责，未验证完整外部训练后端。", file=f)
         for label, key in (("全部尝试", "attempted"), ("有效进度", "effective")):
             totals = feedback[key]
             print(f"\nCPU Harness {label}共 {totals['updates']} 次更新，{totals['samples']} 个样本，"

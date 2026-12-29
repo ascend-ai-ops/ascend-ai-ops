@@ -1,5 +1,5 @@
 """Ray worker methods also exercised directly in the local CPU smoke test."""
-from contextlib import closing
+from contextlib import closing, nullcontext
 from hashlib import sha256
 from io import BytesIO
 import os
@@ -12,11 +12,15 @@ from cpu_sequence import SequencePolicy
 from lease_ledger import Ledger, SCOPE
 
 
-def train(policy, *, feedback=None):
+def train(policy, *, feedback=None, trajectory=None):
     if feedback is not None:
         begin, cpu = monotonic_ns(), process_time_ns()
-    batch, behavior = policy.sample()
+    with trajectory.capture(policy) if trajectory is not None else nullcontext():
+        batch, behavior = policy.sample()
     trace = execute(batch)
+    if trajectory is not None:
+        batch, trace, behavior = trajectory.consume(batch, trace, behavior)
+        feedback["trajectory"] = trajectory.receipt
     result = policy.update(batch, trace, behavior)
     if result[0] != "updated":
         raise RuntimeError("invalid on-policy update")
@@ -77,6 +81,7 @@ class Worker:
         self.pending = None
         self.feedback_run = feedback_run
         self.pending_feedback = None
+        self.trajectory_used = False
 
     def identity(self):
         return self.owner
@@ -104,7 +109,27 @@ class Worker:
             # Optimizer tensors may alias the input state after loading.
             reference=torch.load(BytesIO(payload), map_location="cpu", weights_only=True)
             validate_loaded(policy,reference)
-        train(policy, feedback=feedback)
+        trajectory = None
+        if feedback is not None and step == 3:
+            # Only the actor that committed the replacement may spend this lease on step four.
+            from order_trajectory import Trajectory
+            if self.trajectory_used:
+                raise PermissionError("trajectory grant already consumed")
+            self.trajectory_used = True
+
+            def current():
+                with closing(Desk(self.directory)) as desk:
+                    if Ledger(desk).read(token, self.owner) != (step, payload):
+                        raise PermissionError("trajectory source changed")
+                    row = desk.control.execute("""SELECT until_ns FROM leases JOIN progress USING(token)
+                        WHERE step=3 AND token=? AND owner=? AND epoch=? AND closed IS NULL""",
+                        (token, self.owner, epoch)).fetchone()
+                    if not row:
+                        raise PermissionError("not the replacement lease")
+                    return row[0]
+
+            trajectory = Trajectory(binding, current)
+        train(policy, feedback=feedback, trajectory=trajectory)
         buf = BytesIO()
         torch.save(dict(version=policy.version, model=policy.model.state_dict(),
                         adam=policy.optimizer.state_dict(), rng=torch.get_rng_state()), buf)

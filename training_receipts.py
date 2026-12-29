@@ -4,7 +4,7 @@ from collections import Counter
 from alarm_review import require, same
 from inference_receipt import digest
 from lease_bill import match_epochs
-from order_compat import FEEDBACK_SOURCES
+from order_compat import TRAJECTORY_SOURCES
 
 
 def statement(order, steps, leases, run):
@@ -122,11 +122,58 @@ def feedback_totals(rows):
                 update_cpu_ns=sum(r["cpu_ns"] for r in rows))
 
 
-def review_feedback(data, report, training):
+def review_trajectory(data, report, site, charges, record):
+    """Rebuild the update inputs offline, without importing the store or calling the model."""
+    from order_trajectory import permission, check_limits, validate_logp, returned
+
+    grant, bridge = site["trajectory_grant"], record["trajectory"]
+    previous, charge = charges[-2:]
+    actor = data["owners"][-1]
+    require(same(grant, permission(site)) and bridge["grant_sha256"] == digest(grant)
+            and bridge["admission_sha256"] == report["sha256"]["admission"]
+            and grant["scope"] == record["binding"]["scope"]
+            and previous["owner"] == charge["owner"] == actor
+            and previous["epoch"] == charge["epoch"] == grant["replacement_epoch"]
+            and previous["event"] == "replacement" and charge["event"] == "step-4"
+            and same(bridge["runtime"], dict(python=grant["python"], packages=grant["packages"],
+                     version=grant["version"], files_sha256=digest(grant["files"]))),
+            "wrong trajectory grant, runtime or replacement")
+    check_limits(bridge["limits"])
+    require(same(bridge["limits"], {k: v for k, v in data["container_limits"].items() if k != "at"}),
+            "training and dispatch limits differ")
+    clocks = [data["canary"][0]["committed_at"], record["begin_ns"], bridge["enqueue_ns"],
+              bridge["returned_ns"], bridge["update_ns"], record["end_ns"],
+              data["canary"][1]["committed_at"], bridge["until_ns"]]
+    # pool_live issues the replacement's existing 120 s lease between these two observations.
+    require(all(type(t) is int for t in clocks) and all(a < b for a, b in zip(clocks, clocks[1:]))
+            and data["states"][3]["at"] < bridge["until_ns"] - 120_000_000_000 < data["canary"][0]["begin"],
+            "trajectory outside the replacement update or lease")
+    key = digest([bridge["admission_sha256"], record["binding"], bridge["until_ns"]])
+    batch, trace, behavior = record["batch"], record["trace"], bridge["behavior"]
+    rewards = [int(op == p[0] and col + 4 == p[1]) for p, (op, col) in zip(batch[2], batch[3])]
+    # harness_result has already audited every slot and tool result against the training split.
+    inputs = [batch, trace, behavior, rewards]
+    require(bridge["attempt_id"] == key and bridge["sampled_sha256"] == digest(inputs)
+            and same(returned(bridge["rollouts"], key), inputs) and sum(rewards) == record["update"][2],
+            "trajectory does not reproduce the billed update")
+    error = validate_logp(bridge["prefixes"], batch, behavior)
+    return dict(scope="in_process_cpu_store", repository=grant["repository"], commit=grant["commit"],
+                version=grant["version"], license=grant["license"], grant_sha256=bridge["grant_sha256"],
+                source_sha256=previous["checkpoint_sha256"], input_model=batch[1], model_version=batch[0],
+                step=charge["step"], owner=actor, epoch=charge["epoch"], event=charge["event"],
+                checkpoint_sha256=charge["checkpoint_sha256"], output_model=record["output_model"],
+                feedback_sha256=digest(record), trajectory_sha256=digest(bridge),
+                rollouts=len(bridge["rollouts"]), logp_tokens=sum(map(len, behavior["token_logp"])),
+                reward=sum(rewards), max_sampling_logp_error=round(error, 9),
+                update_logp_error_reported=record["update"][3],
+                model_forward_replayed=False, extra_billed_units=0, release=False)
+
+
+def review_feedback(data, report, training, site):
     """Join actual attempts only after independent checkpoint, lease and meter reconciliation."""
     log = data["state_audit"]
     receipts = data.get("training_feedback")
-    require(log["machine"]["source"] == FEEDBACK_SOURCES and type(receipts) is list
+    require(log["machine"]["source"] == TRAJECTORY_SOURCES and type(receipts) is list
             and same([r["step"] for r in receipts], [1, 2, 3, 4]), "missing committed training feedback")
     for receipt in receipts:
         require(receipt["sha256"] == digest(receipt["feedback"]), "changed training feedback")
@@ -148,6 +195,7 @@ def review_feedback(data, report, training):
                        revision=report["revision"], owner=writer["owner"], epoch=writer["epoch"], step=step,
                        source_sha256=charges[step-2]["checkpoint_sha256"] if step > 1 else None)
         require(same(record["binding"], binding) and record["method"] == method
+                and ("trajectory" in record) == (step == 4 and outcome == "committed")
                 and record["checkpoint_sha256"] == charge["checkpoint_sha256"]
                 and all(type(record[k]) is int for k in ("begin_ns", "end_ns", "cpu_ns"))
                 and start < record["begin_ns"] < record["end_ns"] < end and record["cpu_ns"] > 0,
@@ -180,7 +228,8 @@ def review_feedback(data, report, training):
             and [r["credited_event"] for r in effective] == [c["event"] for c in charges],
             "training feedback differs from settlement")
     summary = dict(scope="synthetic_cpu_table", harness="table-harness/v1",
-                   cpu_scope="worker_process_sample_through_update", logp_check="worker_report_only",
+                   trajectory=review_trajectory(data, report, site, charges, fourth),
+                   cpu_scope="worker_process_sample_through_update", logp_check="step4_sampling_logits_and_worker_update_report",
                    attempted=feedback_totals(attempts), effective=feedback_totals(effective),
                    credited_events=[r["credited_event"] for r in effective],
                    model_improvement="unverified", recursive_gain="unverified", release=False)

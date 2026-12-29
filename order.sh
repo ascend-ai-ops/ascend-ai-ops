@@ -51,7 +51,12 @@ if [[ "${OPS_STREAM:-0}" == 1 && "${OPS_TOKEN_LANE:-serial}" == split ]]; then
     mount+=(--mount "type=bind,src=$OPS_RECEIVE_DIR/source,dst=/copy" -e OPS_CHECKPOINT_EXPORT)
   fi
 fi
-docker build -f order.Dockerfile -t "$name" .
+build=()
+if [[ -n "$usage" ]]; then
+  [[ "${OPS_TRAJECTORY_GRANT:-}" == local-step4-once ]]
+  build=(--target trajectory --build-arg ORDER_PYTHON=3.12)
+fi
+docker build "${build[@]}" -f order.Dockerfile -t "$name" .
 cpus=2
 memory=6144m
 spare=""

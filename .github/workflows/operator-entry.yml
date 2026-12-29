@@ -29,8 +29,25 @@ jobs:
           ref: fa951f87b014aa2045694051c9488ce3c5fba8e6
           path: serving-source
           persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: microsoft/agent-lightning
+          ref: 3c7741de4d2e5cc67878c28ac2b1f9729bd2b739
+          path: trajectory-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /LICENSE
+            /agentlightning/__init__.py
+            /agentlightning/schemas.py
+            /agentlightning/server/__init__.py
+            /agentlightning/server/store.py
+            /agentlightning/server/routes/__init__.py
+            /agentlightning/server/routes/events.py
+            /agentlightning/server/routes/rollouts.py
       - run: python3 -B operator_entry.py run
         env:
+          OPS_TRAJECTORY_GRANT: local-step4-once
           OPS_CHECKPOINT_GRANT: internal-step4-once
           OPS_CHECKPOINT_MAX_BYTES: '8388608'
           OPS_TABLE_GRANT: isolated-table-tcg-once

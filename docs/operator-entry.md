@@ -41,6 +41,16 @@
 
 预期退出码 0，`recomputed=true`、`lab_accepted=true`、`live_authority=false`，两份输出摘要与清单一致。无参数和 `decision` 子命令仍读 [52215406551 旧基线](#订单-52215406551-的调度交接)。[52432617007](#订单-52432617007-的拒收证据) 和 [52435826737](#订单-52435826737-的拒收证据) 仍按各自版本复算并非零退出。[历次验收索引](../VALIDATION.md)区分各单的证据范围。
 
+## 新单第 4 步的 CPU 轨迹交接（待验收）
+
+入口仍为 [单订单工作流](../.github/workflows/operator-entry.yml) → `operator_entry.py run / review / verify`。仅在本次 GitHub CPU 合成单显式授予 `OPS_TRAJECTORY_GRANT=local-step4-once`、原准入和接替租约有效时，允许接替者用第 3 步原件做一次第 4 步更新。仅该入口使用 Python 3.12 构建目标，按[上游锁](../upstreams.lock.json)核对 [Microsoft Agent Lightning 1.0.4](https://github.com/microsoft/agent-lightning/tree/3c7741de4d2e5cc67878c28ac2b1f9729bd2b739) 的七个源文件和 MIT 许可。容器保持无网，不启动服务。取消许可即暂停新单，不能静默切换后端。旧单按各自原提交复算。
+
+Ray-Ascend `b03b26a` 继续采样、执行表格工具和训练。接替者在同一进程将 384 个训练槽位逐个绑定到本单、租约和输入模型，交给外部组件管理轨迹，按原顺序取回模型、两个动作 token、采样时的 logp、工具回执和奖励。只有逐项相符且仍持有该步租约才使用返回批次更新一次。缺件、重复、错序、撤权、过期或导入失败均禁止提交，不重试。
+
+**最小验收**　[独立审核](../training_receipts.py)从 `order.json` 的 `training_feedback[3].feedback.trajectory` 核对 384 条生命周期、逐条奖励，并用两次原采样前向的前缀和 logits 复算 768 个行为对数概率。查 `delivery.json` 的 `training_feedback.trajectory` 与 `decision.json` 的 `training_feedback.summary.trajectory`，经 `step-4` 计费事件、检查点和轨迹摘要追到隔离收件、只读加载、Linux 客体回执及回收。仍为六次尝试、净四步，旧租约与恢复对照不计入。保留原服务时限和关单限制。
+
+审核不重跑模型，采样原始值来自执行者，更新时模型内部的重算误差也由执行者报告。[适配器](../order_trajectory.py)只接入进程内轨迹管理，无额外更新或留出，不证明完整外部训练、MindSpeed-RL、NPU、质量、递归收益或生产许可。
+
 ## 收件后的离线推理和客体工具
 
 **入口与边界**　仅在 `operator_entry.py run` 核实原业务、时限、计量、撤权、末步原件收发和宿主落盘后，使用独立的单次任务许可 `isolated-table-tcg-once`。从收件后的授权起限 240 秒，包含镜像准备、推理、工具和回收。两个一次性容器串行运行，均非特权、无网络。
