@@ -1,0 +1,67 @@
+name: Project live three-group GDN readouts with native Triton and final TileLang AIV
+on:
+  push:
+    branches: [codex/gdn-state-cpu]
+    paths:
+      - '.github/workflows/gdn-live-projection.yml'
+      - 'gdn/request/system/pipeline/groups/live/projection/*.py'
+      - 'gdn/request/system/pipeline/groups/live/projection/*.h'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gdn:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: 1
+      OPENBLAS_NUM_THREADS: 1
+      TVM_NUM_THREADS: 1
+      TRITON_ASCEND_ENABLE_DYNAMIC_REUSE: 0
+      PYTHONDONTWRITEBYTECODE: 1
+      PIP_DISABLE_PIP_VERSION_CHECK: 1
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Identify the runner
+        run: |
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          mkdir results
+          { echo "$GITHUB_SHA"; lscpu; python --version; g++ --version; } | tee results/runner.txt
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install --only-binary=:all: torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --only-binary=:all: numpy==1.26.4 einops==0.8.1 triton==3.6.0
+          python -m pip freeze > results/packages.txt
+      - name: Prepare the native reference for the real decode adapter
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends llvm-19-dev libmlir-19-dev mlir-19-tools clang-19 libclang-rt-19-dev
+          mlir-opt-19 --version >> results/runner.txt
+      - name: Continue the two live cross-page steps into GDN output projections
+        run: |
+          git apply --whitespace=error gdn/request/system/ring/abi/graph/aligned/fixture.patch
+          git apply --whitespace=error gdn/request/system/ring/abi/graph/aligned/groups/loaders.patch
+          git apply --whitespace=error --include='gdn/request/system/ring/rows/tile/hybrid/slot-model.patch' gdn/request/system/ring/abi/graph/ring-input.patch
+          TRITON_INTERPRET=1 python -u gdn/request/system/pipeline/groups/live/projection/project_live.py results
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: '!cancelled()'
+        with:
+          name: gdn-live-projection-${{ matrix.arch }}
+          path: results/
+          retention-days: 14
+          if-no-files-found: error
