@@ -1,0 +1,57 @@
+--- a/torch_custom/fla_npu/csrc/include/stable/exec.h
++++ b/torch_custom/fla_npu/csrc/include/stable/exec.h
+@@ -457,6 +457,12 @@
+ }
+
+-template <class Tuple>
+-inline void exec(const char* api, const TensorMeta& workspace_meta,
++struct ConvWorkspaceMeta {
++  const TensorMeta& source;
++  bool defer;
++  operator const TensorMeta&() const { return source; }
++};
++
++template <class Tuple, class Meta = TensorMeta>
++inline void exec(const char* api, const Meta& workspace_meta,
+                  int64_t stream, Tuple&& args) {
+   using Elements = std::remove_reference_t<Tuple>;
+@@ -487,5 +493,10 @@
+   }
+
+-  torch::stable::Tensor workspace;
++  constexpr bool conv = std::is_same_v<Meta, ConvWorkspaceMeta>;
++  using Tensor = torch::stable::Tensor;
++  std::conditional_t<conv, std::optional<Tensor>, Tensor> workspace;
++  if constexpr (conv) {
++    if (!workspace_meta.defer) workspace.emplace();
++  }
+   void* workspace_ptr = nullptr;
+   if (workspace_size != 0) {
+@@ -497,6 +508,11 @@
+     workspace = allocate_bytes(static_cast<int64_t>(workspace_size),
+                                workspace_meta);
+-    TORCH_ERROR_CODE_CHECK(
+-        aoti_torch_get_data_ptr(workspace.get(), &workspace_ptr));
++    AtenTensorHandle handle;
++    if constexpr (conv) {
++      handle = workspace->get();
++    } else {
++      handle = workspace.get();
++    }
++    TORCH_ERROR_CODE_CHECK(aoti_torch_get_data_ptr(handle, &workspace_ptr));
+   }
+
+--- a/torch_custom/fla_npu/csrc/src/stable_causal_conv1d_common.cpp
++++ b/torch_custom/fla_npu/csrc/src/stable_causal_conv1d_common.cpp
+@@ -104,5 +104,10 @@
+         "device");
+   }
+-  FLA_STABLE_EXEC("aclnnCausalConv1d", x_meta, stream, tensor(x_meta),
++#if defined(FLA_STABLE_DEFER_UPDATE_WORKSPACE) && FLA_STABLE_DEFER_UPDATE_WORKSPACE == 1
++  const fla_npu_stable::stable::ConvWorkspaceMeta workspace_meta{x_meta, provided};
++#else
++  const TensorMeta& workspace_meta = x_meta;
++#endif
++  FLA_STABLE_EXEC("aclnnCausalConv1d", workspace_meta, stream, tensor(x_meta),
+                   tensor(meta_of(weight)), optional_tensor(bias),
+                   optional_tensor(conv_states), optional_tensor(query_start_loc),

@@ -1,0 +1,95 @@
+--- a/capture.cc
++++ b/capture.cc
+@@ -34,4 +34,9 @@
+ };
+ thread_local Observation* active = nullptr;
++struct Workspace {
++  uint64_t bytes, allocated, exposed, released;
++  AtenTensorHandle handle;
++};
++thread_local Workspace work_probe{};
+
+ void require(bool ok, const char* message) {
+@@ -63,5 +68,5 @@
+           !heads && max_len == 1, "unexpected UPDATE signature");
+   active->args = {x,w,history,q,idx,y};
+-  *size = 0;
++  *size = work_probe.bytes;
+   *exec = &active->args;
+   return 0;
+@@ -82,5 +87,8 @@
+ }
+ int invoke(void* work, uint64_t size, aclOpExecutor* e, void* stream) {
+-  require(!work && !size && !stream && active->returned && active->live == 6,
++  // The submission frame already released any CPU workspace. Never read
++  // the retired buffer here. The device kernel ignores it for UPDATE.
++  require(size == work_probe.bytes && (size ? work_probe.released == 1 : !work) &&
++          !stream && active->returned && active->live == 6,
+           "stale or prematurely consumed descriptors");
+   auto* x = address<uint16_t>(e->x,0,27,{1,8192});
+@@ -117,4 +125,6 @@
+ void Runtime::enqueue(const std::string&, const std::function<int()>& call) {
+   require(!active->queued, "second launch");
++  require(!work_probe.bytes || (work_probe.handle && work_probe.exposed == 1),
++          "workspace is not alive through enqueue");
+   active->queued = call;
+ }
+--- a/owner/probe.cc
++++ b/owner/probe.cc
+@@ -25,8 +25,42 @@
+ }
+
++extern "C" AOTITorchError __real_aoti_torch_empty_strided(
++    int64_t, const int64_t*, const int64_t*, int32_t, int32_t, int32_t, AtenTensorHandle*);
++extern "C" AOTITorchError __wrap_aoti_torch_empty_strided(
++    int64_t rank, const int64_t* sizes, const int64_t* strides, int32_t dtype,
++    int32_t device, int32_t index, AtenTensorHandle* out) {
++  const auto rc = __real_aoti_torch_empty_strided(rank, sizes, strides, dtype, device, index, out);
++  if (audit && !rc) {
++    if (!*out || rank != 1 || sizes[0] != int64_t(work_probe.bytes) || strides[0] != 1 ||
++        dtype != 0 || device != aoti_torch_device_type_cpu() || work_probe.handle)
++      ++audit->unexpected;
++    work_probe.handle = *out;
++    ++work_probe.allocated;
++  }
++  return rc;
++}
++
++extern "C" AOTITorchError __real_aoti_torch_get_data_ptr(AtenTensorHandle, void**);
++extern "C" AOTITorchError __wrap_aoti_torch_get_data_ptr(AtenTensorHandle h, void** out) {
++  const auto rc = __real_aoti_torch_get_data_ptr(h, out);
++  if (audit && !rc && h && h == work_probe.handle) {
++    int64_t bytes = -1;
++    if (!*out || aoti_torch_get_storage_size(h, &bytes) || bytes != int64_t(work_probe.bytes))
++      ++audit->unexpected;
++    ++work_probe.exposed;
++  }
++  return rc;
++}
++
+ extern "C" AOTITorchError __real_aoti_torch_delete_tensor_object(AtenTensorHandle);
+ extern "C" AOTITorchError __wrap_aoti_torch_delete_tensor_object(AtenTensorHandle h) {
+   if (audit) {
+     bool found = false;
++    if (h && h == work_probe.handle) {
++      if (!active->queued || active->returned) ++audit->unexpected;
++      work_probe.handle = nullptr;
++      ++work_probe.released;
++      found = true;
++    }
+     for (int i = 0; i < 2; ++i) {
+       if (h && audit->empty[i] == h) {
+@@ -51,4 +85,5 @@
+ int owner_update(AtenTensorHandle* h, void** addresses, Ring ring,
+                  uint64_t* counts, uint64_t* report, uint64_t* events) {
++  work_probe = Workspace{events[6]};
+   Ownership o{};
+   for (size_t i = 0; i < o.supplied.size(); ++i) o.supplied[i] = h[i];
+@@ -62,4 +97,7 @@
+   events[4] = o.released;
+   events[5] = o.unexpected;
++  events[7] = work_probe.allocated;
++  events[8] = work_probe.exposed;
++  events[9] = work_probe.released;
+   return rc;
+ }
