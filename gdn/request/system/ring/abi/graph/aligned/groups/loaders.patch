@@ -71,7 +71,7 @@
 +os.environ.setdefault("TRITON_INTERPRET", "0")
  import numpy as np
  import torch
-@@ -63,5 +63,5 @@
+@@ -63,4 +63,4 @@
          req.extract(path, dispatch._select(trees[path], name), globals())
      observe = GRAPH / "padded/padded.py"
 -    req.extract(observe, dispatch._select(ast.parse(observe.read_bytes()), "Writes", "context"), globals())
