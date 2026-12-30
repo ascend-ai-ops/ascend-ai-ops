@@ -1,0 +1,12 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52682096260",
+  "artifacts": [
+    {
+      "id": 18212124484,
+      "name": "gdn-vector-kit-x86_64",
+      "digest": "sha256:e264acb6837796f579a39d6cdbef3096ac53387709606ec0ebb1eddfd97ee5c7",
+      "size_in_bytes": 57252,
+      "sha": "c5f11f738bc9b1b64a24b8f278f46de920d2cb13"
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "arch": "x86_64",
+  "evidence": {
+    "fallback": {
+      "arch": "x86_64",
+      "cpus": [
+        2
+      ],
+      "equal_projections": 12,
+      "fallback_calls": 12,
+      "identical_libraries": true,
+      "onednn_calls": 0,
+      "status": "non_acl_control"
+    },
+    "qualification": {
+      "candidate": {
+        "counts": {
+          "2560x18432": {
+            "acl": 4,
+            "sve": 2,
+            "to_decode": 0,
+            "to_prefill": 0
+          },
+          "9216x2560": {
+            "acl": 4,
+            "sve": 2,
+            "to_decode": 0,
+            "to_prefill": 0
+          }
+        },
+        "observed": false
+      },
+      "original": {
+        "counts": {
+          "2560x18432": {
+            "acl": 4,
+            "sve": 2,
+            "to_decode": 2,
+            "to_prefill": 2
+          },
+          "9216x2560": {
+            "acl": 4,
+            "sve": 2,
+            "to_decode": 2,
+            "to_prefill": 2
+          }
+        },
+        "observed": true
+      }
+    },
+    "timing_ns": {
+      "prefill_decode": {
+        "candidate": 171211833.5,
+        "original": 188359817.0,
+        "paired_pct": 9.402461665391378,
+        "paired_saved": 17432866.5,
+        "wins": 7
+      },
+      "return_prefill": {
+        "candidate": 169888387.5,
+        "original": 214004005.5,
+        "paired_pct": 22.6467733755238,
+        "paired_saved": 48347784.0,
+        "wins": 8
+      },
+      "total": {
+        "candidate": 342994980.5,
+        "original": 412315959.0,
+        "paired_pct": 16.45421097256333,
+        "paired_saved": 67846584.5,
+        "wins": 8
+      }
+    },
+    "worker": {
+      "checks": {
+        "baseline": true,
+        "layouts": true,
+        "only_initial": true,
+        "order": true,
+        "same_primitives": true
+      },
+      "equal_forwards": 3,
+      "equal_projections": 12,
+      "matmuls": [
+        12,
+        12
+      ],
+      "reorders": [
+        12,
+        4
+      ],
+      "requests": [
+        {
+          "prompt_tokens": 64,
+          "token_ids": [
+            95,
+            95
+          ]
+        },
+        {
+          "prompt_tokens": 64,
+          "token_ids": [
+            191
+          ]
+        }
+      ],
+      "status": "verified",
+      "vllm": "82b186332050086d6d5abc711168eef352d83d9a"
+    }
+  },
+  "files": {
+    "LICENSE": "2c080e8c753e968fbd1c7f4d582082d86d92c713b40b23d18bd7e9fbedbfa6b6",
+    "LICENSE-SCOPE.md": "6e60e6dc35951ac98ba0a111ad4f8df889ef44e874ddd98222ecd073799de6e7",
+    "LICENSE.vllm": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "README.md": "8414fcd574adb9e297d1add0ab94c8a03f2bd0396eb5a7a4b33f8c611da5ee06",
+    "arm.patch": "3f987150591ff92f6e13dfd05ad65d6538240ba38c3ab69d3f9066ac6a7a48b0",
+    "installed.sha256": "0a835a2177db5e70ef51b88c53eea9769ea896b6d828f9e18c5719d27847d463",
+    "qualify.py": "09bcd89db921c6abcecf8482101e990c0b570c6c0c3cbb75295f6791b7dbfeb4"
+  },
+  "installed": {
+    "csrc/cpu/ArmBlockedReorder.h": "eef4ed50b815f703116b44883ae00559abdf0ef468d455ed2329538e9c37a109",
+    "csrc/cpu/dnnl_helper.cpp": "01fc19a45ab4acd1a2948e25e973c0b716e3f748c8a4179b14f9b67d9700e342"
+  },
+  "original": "f8fe9d9d7dc3b1537aa05ee582ace40b4a0b0b25720b7cb97f8b7a0a0fec0525",
+  "restored": true,
+  "sha256": "80602273d102d9290923c493bc827add4ec59e9575cac55e567f69c3728e8478",
+  "sources": {
+    "ARM-software/ComputeLibrary": "007264fa740de5723ebddef16b7bb3657692c088",
+    "uxlfoundation/oneDNN": "9c5be1cc59e368aebf0909e6cf20f981ea61462a",
+    "vllm-project/vllm": "82b186332050086d6d5abc711168eef352d83d9a"
+  }
+}

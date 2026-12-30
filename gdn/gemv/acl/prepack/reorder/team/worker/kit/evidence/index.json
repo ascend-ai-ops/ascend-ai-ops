@@ -1,0 +1,12 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52682188660",
+  "artifacts": [
+    {
+      "id": 18213055935,
+      "name": "gdn-arm-kit-x86_64",
+      "digest": "sha256:6053fa522964937069f79d711fe67cf72681b151ab942b0d26d1afc3b9ec7c42",
+      "size_in_bytes": 16707,
+      "sha": "937724e94012ee07f5bc70bc706369f2a6f3b844"
+    }
+  ]
+}
