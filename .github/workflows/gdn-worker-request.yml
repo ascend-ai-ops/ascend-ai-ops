@@ -1,0 +1,94 @@
+name: Verify full vLLM Arm workers on two offline GDN requests
+on:
+  push:
+    branches: [codex/gdn-state-cpu]
+    paths:
+      - '.github/workflows/gdn-worker-request.yml'
+      - 'gdn/gemv/acl/prepack/reorder/team/worker/verify.py'
+      - 'gdn/gemv/acl/prepack/reorder/team/worker/request.py'
+      - 'gdn/gemv/acl/prepack/reorder/team/worker/requirements.txt'
+      - 'gdn/gemv/acl/prepack/reorder/team/worker/build/evidence/aarch64/build.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  request:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/gdn-state-cpu'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 35
+    env:
+      WORKER: gdn/gemv/acl/prepack/reorder/team/worker
+      VLLM_TARGET_DEVICE: cpu
+      VLLM_NO_USAGE_STATS: 1
+      VLLM_PLUGINS: ""
+      DO_NOT_TRACK: 1
+      HF_HUB_OFFLINE: 1
+      HF_HUB_DISABLE_TELEMETRY: 1
+      OTEL_SDK_DISABLED: "true"
+      OPENBLAS_NUM_THREADS: 1
+      PYTHONDONTWRITEBYTECODE: 1
+      PIP_DISABLE_PIP_VERSION_CHECK: 1
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Restore only the paired native build
+        id: paired
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: worker-targets
+          key: gdn-n2-cp312-torch214-${{ hashFiles('gdn/gemv/acl/prepack/reorder/team/worker/compile.py', 'gdn/gemv/acl/prepack/reorder/ArmBlockedReorder.h', 'gdn/gemv/acl/prepack/reorder/blocked.patch', 'gdn/gemv/acl/prepack/reorder/team/team.patch', '.github/workflows/gdn-worker-build.yml') }}
+          fail-on-cache-miss: true
+      - name: Require an exact key and the archived build manifest
+        run: |
+          test "${{ steps.paired.outputs.cache-hit }}" = true
+          cmp worker-targets/build.json "$WORKER/build/evidence/aarch64/build.json"
+          test "$(uname -m)" = aarch64
+          mkdir results
+          { echo "$GITHUB_SHA"; lscpu; python --version; df -h .; } | tee results/runner.txt
+      - name: Install official CPU wheels and isolated Python runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libnuma1 numactl libopenblas0-pthread libgomp1
+          python -m pip install --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu \
+            torch==2.14.0+cpu torchvision torchaudio
+          python -m pip list --format=freeze | grep -E '^(torch|torchvision|torchaudio)==' > "$RUNNER_TEMP/cpu.txt"
+          # Resolve only this offline subset. Never install upstream server extras via setup.py.
+          python -m pip install --only-binary=:all: --index-url https://pypi.org/simple \
+            --dry-run --report "$RUNNER_TEMP/plan.json" -c "$RUNNER_TEMP/cpu.txt" \
+            -r "$WORKER/requirements.txt" 'packaging>=24.2' 'setuptools-scm>=8' \
+            'setuptools-rust>=1.9' wheel 'jinja2>=3.1.6'
+          python - "$RUNNER_TEMP/plan.json" > "$RUNNER_TEMP/wheels.txt" <<'PY'
+          import json, sys
+          from urllib.parse import urlsplit
+          for package in json.load(open(sys.argv[1]))["install"]:
+              name = package["metadata"]["name"].lower()
+              download = package["download_info"]
+              url = urlsplit(download["url"])
+              if (name in {"torch", "torchaudio", "torchvision"} or
+                      any(word in name for word in ("anthropic", "claude", "litellm")) or
+                      url.scheme != "https" or url.hostname != "files.pythonhosted.org" or
+                      not url.path.endswith(".whl")):
+                  raise SystemExit(f"unexpected runtime dependency {name}")
+              print(download["url"], "--hash=sha256:" + download["archive_info"]["hashes"]["sha256"])
+          PY
+          python -m pip install --no-index --no-deps --only-binary=:all: --require-hashes \
+            -r "$RUNNER_TEMP/wheels.txt"
+          python -m pip list --format=freeze > results/packages.txt
+      - name: Compare generated IDs, model feedback, projections and oneDNN layouts
+        run: |
+          python -u "$WORKER/verify.py" worker-targets "$RUNNER_TEMP/requests" results
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: '!cancelled()'
+        with:
+          name: gdn-worker-request-aarch64
+          path: |
+            results/*.json
+            results/*.txt
+            results/LICENSE.vllm
+            results/NOTICE.vllm
+          retention-days: 14
+          if-no-files-found: error
