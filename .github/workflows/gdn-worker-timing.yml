@@ -1,0 +1,81 @@
+name: Measure the verified vLLM Arm request pair
+on:
+  push:
+    branches: [codex/gdn-state-cpu]
+    paths:
+      - '.github/workflows/gdn-worker-timing.yml'
+      - 'gdn/gemv/acl/prepack/reorder/team/worker/timing/paired.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  timing:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/gdn-state-cpu'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 35
+    env:
+      WORKER: gdn/gemv/acl/prepack/reorder/team/worker
+      VLLM_TARGET_DEVICE: cpu
+      VLLM_NO_USAGE_STATS: 1
+      VLLM_PLUGINS: ""
+      DO_NOT_TRACK: 1
+      HF_HUB_OFFLINE: 1
+      HF_HUB_DISABLE_TELEMETRY: 1
+      OTEL_SDK_DISABLED: "true"
+      OPENBLAS_NUM_THREADS: 1
+      PYTHONDONTWRITEBYTECODE: 1
+      PIP_DISABLE_PIP_VERSION_CHECK: 1
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Restore only the verified native build
+        id: paired
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: worker-targets
+          key: gdn-n2-cp312-torch214-${{ hashFiles('gdn/gemv/acl/prepack/reorder/team/worker/compile.py', 'gdn/gemv/acl/prepack/reorder/ArmBlockedReorder.h', 'gdn/gemv/acl/prepack/reorder/blocked.patch', 'gdn/gemv/acl/prepack/reorder/team/team.patch', '.github/workflows/gdn-worker-build.yml') }}
+          fail-on-cache-miss: true
+      - name: Require the same artifacts and Arm hardware
+        run: |
+          test "${{ steps.paired.outputs.cache-hit }}" = true
+          cmp worker-targets/build.json "$WORKER/build/evidence/aarch64/build.json"
+          cmp worker-targets/build.json "$WORKER/evidence/aarch64/build.json"
+          test "$(uname -m)" = aarch64
+          mkdir results
+          { echo "$GITHUB_SHA"; lscpu; python --version; free -h; df -h .; } | tee results/runner.txt
+          grep -q 'Neoverse-N2' results/runner.txt
+          test "$(nproc)" = 4
+      - name: Reuse the verified offline package set without resolving new dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libnuma1 numactl libopenblas0-pthread libgomp1
+          packages="$WORKER/evidence/aarch64/packages.txt"
+          if grep -Eiv '^[a-z0-9._-]+==[a-z0-9.+_-]+$' "$packages" || grep -Ei 'anthropic|claude|litellm' "$packages"; then
+            exit 1
+          fi
+          grep -E '^(torch|torchvision|torchaudio)==' "$packages" > "$RUNNER_TEMP/cpu.txt"
+          grep -Ev '^(torch|torchvision|torchaudio|pip)==' "$packages" > "$RUNNER_TEMP/runtime.txt"
+          python -m pip install --only-binary=:all: --no-deps --index-url https://download.pytorch.org/whl/cpu \
+            -r "$RUNNER_TEMP/cpu.txt"
+          python -m pip install --only-binary=:all: --no-deps --index-url https://pypi.org/simple \
+            -r "$RUNNER_TEMP/runtime.txt"
+          python -m pip list --format=freeze > results/packages.txt
+          diff -u <(grep -v '^pip==' "$packages") <(grep -v '^pip==' results/packages.txt)
+      - name: Run one alternating paired window without projection hooks or verbose logging
+        run: |
+          python -u "$WORKER/timing/paired.py" worker-targets "$RUNNER_TEMP/requests" results
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: '!cancelled()'
+        with:
+          name: gdn-worker-timing-aarch64
+          path: |
+            results/*.json
+            results/*.txt
+            results/LICENSE.vllm
+            results/NOTICE.vllm
+          retention-days: 14
+          if-no-files-found: error
