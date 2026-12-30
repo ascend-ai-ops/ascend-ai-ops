@@ -140,5 +140,15 @@ def drive(req, module, candidate=True, capacity=2048):
     upstream = table.gather_block_tables.__globals__
     key = "_gather_block_tables_kernel"
     gather = launch_log(upstream[key], launches, "gather")
-    with patch.object(req, "worker", make), patch.dict(context, ops), patch.dict(upstream, {key:gather}):
-        yield trace
+    # Restore only the intercepted entries. Triton's interpreter adds helper
+    # globals to the source module while compiling its first call.
+    saved = {name: context[name] for name in ops}
+    previous = upstream[key]
+    with patch.object(req, "worker", make):
+        try:
+            context.update(ops)
+            upstream[key] = gather
+            yield trace
+        finally:
+            upstream[key] = previous
+            context.update(saved)
