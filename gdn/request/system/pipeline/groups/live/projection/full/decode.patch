@@ -1,0 +1,191 @@
+--- a/vllm_ascend/ops/layernorm.py
++++ b/vllm_ascend/ops/layernorm.py
+@@ -16,6 +16,7 @@
+
+
++import os
+ import torch
+ from torch import nn
+ from vllm.config import get_current_vllm_config
+ from vllm.model_executor.layers.layernorm import GemmaRMSNorm, RMSNorm, RMSNormGated
+@@ -24,4 +25,6 @@
+ from vllm_ascend.ops.triton.layernorm_gated import layer_norm_fwd_npu
+ from vllm_ascend.utils import enable_custom_op, vllm_version_is
+
++_GDN_TRITON_DECODE = os.getenv("VLLM_ASCEND_GDN_TRITON_DECODE", "0") == "1"
++
+ # Scanning quant_description is O(number of quantized tensors) and every
+@@ -150,6 +153,7 @@
+         is_rms_norm=False,
+         activation: str = "swish",
+         out: torch.Tensor | None = None,
++        gdn_inference: bool = False,
+     ):
+         """If z is not None, we do norm(x) * silu(z) if norm_before_gate, else norm(x * silu(z))"""
+
+@@ -183,6 +187,7 @@
+             is_rms_norm=is_rms_norm,
+             activation=activation,
+             out=out_2d,
++            _gdn_inference=gdn_inference,
+         )
+         if out is not None:
+             ctx.mark_dirty(out)
+@@ -236,6 +241,13 @@
+
+     def forward_oot(self, x, z=None, out=None):
+         """If z is not None, we do norm(x) * silu(z) if norm_before_gate, else norm(x * silu(z))"""
++        # Check here, before autograd.Function.forward disables grad mode.
++        gdn_inference = (
++            _GDN_TRITON_DECODE
++            and not torch.is_grad_enabled()
++            and out is not None
++            and x.shape == (1, 32, 128)
++        )
+         return LayerNormFn.apply(
+             x,
+             self.weight,
+@@ -247,6 +259,7 @@
+             True,
+             self.activation,
+             out,
++            gdn_inference,
+         )
+
+
+--- a/vllm_ascend/ops/triton/layernorm_gated.py
++++ b/vllm_ascend/ops/triton/layernorm_gated.py
+@@ -47,13 +47,13 @@
+     IS_RMS_NORM: tl.constexpr,
+     ACTIVATION: tl.constexpr,
+     Z_HEADS: tl.constexpr,
++    GDN_DECODE: tl.constexpr = False,
+ ):
+     # Map the program id to the row of X and Y it should compute.
+     pid_m = tl.program_id(0)
+     group = tl.program_id(1)
+     if not IS_RMS_NORM:
+         Mean += group * M
+-    Rstd += group * M
+     W += group * N
+     if HAS_BIAS:
+         B += group * N
+@@ -62,9 +62,15 @@
+     rows = pid_m * BLOCK_M + tl.arange(0, BLOCK_M)
+     cols = tl.arange(0, BLOCK_N)
+
+-    # Mask for valid rows and cols
+-    row_mask = rows < M
+-    col_mask = cols < N
++    # A single GDN decode tile covers exactly 32 heads of width 128.
++    if GDN_DECODE:
++        row_mask = None
++        col_mask = None
++        mask = None
++    else:
++        row_mask = rows < M
++        col_mask = cols < N
++        mask = row_mask[:, None] & col_mask[None, :]
+
+     # Load weight once (broadcasted over rows)
+     w = tl.load(W + cols, mask=col_mask).to(tl.float32)
+@@ -73,7 +79,7 @@
+
+     # Load X: shape [BLOCK_M, BLOCK_N]
+     x_ptrs = X + rows[:, None] * stride_x_row + cols[None, :] + group * N
+-    x = tl.load(x_ptrs, mask=row_mask[:, None] & col_mask[None, :]).to(tl.float32)
++    x = tl.load(x_ptrs, mask=mask).to(tl.float32)
+
+     # Load Z if needed
+     if HAS_Z:
+@@ -82,7 +88,7 @@
+         else:
+             z_offsets = rows * stride_z_row
+         z_ptrs = Z + z_offsets[:, None] + cols[None, :] + group * N
+-        z = tl.load(z_ptrs, mask=row_mask[:, None] & col_mask[None, :]).to(tl.float32)
++        z = tl.load(z_ptrs, mask=mask).to(tl.float32)
+         if not NORM_BEFORE_GATE:
+             if ACTIVATION == 0:
+                 x *= z * tl.sigmoid(z)
+@@ -96,11 +102,12 @@
+         var = tl.sum(xbar * xbar, axis=1) / N
+         tl.store(Mean + rows, mean, mask=row_mask)
+     else:
+-        xbar = tl.where(col_mask[None, :], x, 0.0)
++        xbar = x if GDN_DECODE else tl.where(col_mask[None, :], x, 0.0)
+         var = tl.sum(xbar * xbar, axis=1) / N
+
+     rstd = 1.0 / tl.sqrt(var + eps)  # [BLOCK_M]
+-    tl.store(Rstd + rows, rstd, mask=row_mask)
++    if Rstd is not None:
++        tl.store(Rstd + group * M + rows, rstd, mask=row_mask)
+
+     # Normalize
+     if not IS_RMS_NORM:
+@@ -121,7 +128,7 @@
+
+     # Store output
+     y_ptrs = Y + rows[:, None] * stride_y_row + cols[None, :] + group * N
+-    tl.store(y_ptrs, y, mask=row_mask[:, None] & col_mask[None, :])
++    tl.store(y_ptrs, y, mask=mask)
+
+
+ def layer_norm_fwd_npu(
+@@ -135,8 +142,29 @@
+     norm_before_gate=True,
+     is_rms_norm=False,
+     activation: str = "swish",
++    *,
++    _gdn_inference: bool = False,
+ ):
+     M, N = x.shape
++    # Only the inference caller with an explicit output discards statistics.
++    no_stats = (
++        _gdn_inference
++        and out is not None
++        and z is not None
++        and bias is None
++        and group_size is None
++        and is_rms_norm
++        and norm_before_gate
++        and activation in ("silu", "swish")
++        and (M, N) == (32, 128)
++        and z.shape == (M // 32, 32, 128)
++        and z.stride()[-2:] == (128, 1)
++        and out.shape == x.shape
++        and weight.shape == (128,)
++        and x.dtype == z.dtype == out.dtype == weight.dtype == torch.bfloat16
++        and x.device == z.device == out.device == weight.device
++    )
++    gdn_decode = no_stats and M == 32
+     if group_size is None:
+         group_size = N
+     assert N % group_size == 0
+@@ -158,15 +186,14 @@
+         out = torch.empty_like(x)
+     assert out.stride(-1) == 1
+     mean = torch.empty((ngroups * M,), dtype=torch.float32, device=x.device) if not is_rms_norm else None
+-    rstd = torch.empty((ngroups * M,), dtype=torch.float32, device=x.device)
++    rstd = None if no_stats else torch.empty((ngroups * M,), dtype=torch.float32, device=x.device)
+
+     MAX_FUSED_SIZE = 65536 // x.element_size()
+     BLOCK_N = min(MAX_FUSED_SIZE, triton.next_power_of_2(group_size))
+     if group_size > BLOCK_N:
+         raise RuntimeError(f"layer_norm_fwd_npu: Feature dim too large, got {group_size}, max supported is {BLOCK_N}.")
+
+-    # Choose BLOCK_M: e.g., 16, 32, 64 — depends on NPU vector core capacity
+-    BLOCK_M = 64  # Tune this based on your NPU's register/shared memory
++    BLOCK_M = 32 if gdn_decode else 64
+
+     # Now grid is (num blocks over M, num groups)
+     grid = (triton.cdiv(M, BLOCK_M), ngroups)
+@@ -185,7 +212,8 @@
+         M,
+         group_size,
+         eps,
+-        Z_HEADS=z.shape[1] if z is not None and z.ndim == 3 else 0,
++        Z_HEADS=z.shape[1] if z is not None and z.ndim == 3 and not gdn_decode else 0,
++        GDN_DECODE=gdn_decode,
+         BLOCK_M=BLOCK_M,
+         BLOCK_N=BLOCK_N,
+         NORM_BEFORE_GATE=norm_before_gate,
