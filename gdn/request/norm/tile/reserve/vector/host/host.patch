@@ -1,0 +1,50 @@
+--- a/src/target/codegen_ascend.cc
++++ b/src/target/codegen_ascend.cc
+@@ -105,7 +105,8 @@
+ std::string CodeGenTileLangAscend::Finish() {
+   decl_stream << "#include \"tl_templates/ascend/common.h\"\n";
+   decl_stream << "#include \"acl/acl.h\"\n";
+-  decl_stream << "#include <runtime/rt_ffts.h>\n";
++  if (!gdn_vector_)
++    decl_stream << "#include <runtime/rt_ffts.h>\n";
+   if (enable_exception_dump_) {
+     decl_stream << "#include \"tl_templates/ascend/exception_dump.h\"\n";
+   }
+@@ -1220,8 +1221,10 @@
+   ProcessHostInput(os, arg_names, shape_vars);
+-  os << ", aclrtStream stream) {\n  ";
+-
+-  os << "uint32_t fftsLen{0};\n  ";
+-  os << "uint64_t fftsAddr{0};\n  ";
+-  os << "rtGetC2cCtrlAddr(&fftsAddr, &fftsLen);\n";
++  os << ", aclrtStream stream) {\n";
++  // The two allowlisted vector bodies never consume a cross-core address.
++  if (!gdn_vector_) {
++    os << "  uint32_t fftsLen{0};\n  ";
++    os << "uint64_t fftsAddr{0};\n  ";
++    os << "rtGetC2cCtrlAddr(&fftsAddr, &fftsLen);\n";
++  }
+   int func_scope = this->BeginScope();
+   CallTilingInput(os, tiling_func_name, tiling_args, shape_vars);
+@@ -1283,9 +1286,11 @@
+       os << ", ";
+     }
+   }
+-  if (enable_exception_dump_) {
++  if (gdn_vector_) {
++    os << ");\n";
++  } else if (enable_exception_dump_) {
+     os << ", fftsAddr, paramSizeInfo);\n";
+   } else {
+     os << ", fftsAddr);\n";
+   }
+   os << "}\n";
+@@ -1409,5 +1414,7 @@
+-  if (enable_exception_dump_) {
++  if (gdn_vector_) {
++    stream << ") {\n";
++  } else if (enable_exception_dump_) {
+     stream << ", uint64_t fftsAddr, ParamSizeInfo paramSizeInfo) {\n";
+   } else {
+     stream << ", uint64_t fftsAddr) {\n";
+   }
