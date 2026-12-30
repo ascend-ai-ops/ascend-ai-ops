@@ -64,6 +64,9 @@ def context(api, runner, owner, align):
     state.recoverssm = None
     state.with_idle_dp_attn_metadata = lambda value: value
     state._check_finegrained_tp_idle_graph_step = lambda mode: None
+    # The constructor is bypassed here. V2 tests for this attribute before
+    # gathering, including when the original value is None.
+    owner.mamba_aligned_state_indices = None
     owner.graph_state_updater = object()  # no compatible follower groups
     group = api.AttentionGroup(None, ["gdn"], "gdn", 1, metadata_builders=[owner])
     buffers = (owner.non_spec_state_indices_tensor, owner.non_spec_query_start_loc,
