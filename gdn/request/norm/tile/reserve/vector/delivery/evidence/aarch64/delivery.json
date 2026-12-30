@@ -1,0 +1,183 @@
+{
+  "arch": "aarch64",
+  "sha256": "7980d45a986f991f924a9b6999979b3db74263096fe4c88cdf7f1192ae094cbe",
+  "manifest": {
+    "repo": "tile-ai/tilelang-ascend",
+    "revision": "89a9364e47a341fffdd65ed94786b1d4f9b6a78c",
+    "upstream": {
+      "original": {
+        "src/target/codegen_ascend.cc": "aa478f45133e067c419183795fd00490c0012e11bc75f995041490c79f4a8923",
+        "src/tl_templates/ascend/common.h": "23b75296c6204d1c00c680e82a0472082af5372dedd79beae15a664c7300c184",
+        "LICENSE": "bfd7d57808112905dce724b04e7b3bebb823d3e74737d5d83e9194464015017b",
+        "src/target/codegen_ascend.h": "e04f3dcf57f175c1124f87a134aa6d348e484a443b01432084f6a1535aa9a3b9",
+        "src/target/rt_mod_ascend.cc": "68242bfe75c438fc7cbbe71cc68954f4cc5c6c7648149c96831c1be0314528f4",
+        "src/target/gdn_vector_units.h": null
+      },
+      "reserve": {
+        "src/target/codegen_ascend.cc": "ea8ff5612e83aa55a6eb127f88229432699cf1ba81f92b182bc5d312892b4097",
+        "src/tl_templates/ascend/common.h": "05bcce271ab2c6c717db336b4e6dee6098182def3b5593277b24018fc01d31d4",
+        "LICENSE": "bfd7d57808112905dce724b04e7b3bebb823d3e74737d5d83e9194464015017b",
+        "src/target/codegen_ascend.h": "e04f3dcf57f175c1124f87a134aa6d348e484a443b01432084f6a1535aa9a3b9",
+        "src/target/rt_mod_ascend.cc": "68242bfe75c438fc7cbbe71cc68954f4cc5c6c7648149c96831c1be0314528f4",
+        "src/target/gdn_vector_units.h": null
+      },
+      "vector": {
+        "src/target/codegen_ascend.cc": "89ba1edd83b6127f3b70c126a62a32080fd674b04958276cfcf92cc4edb024a7",
+        "src/tl_templates/ascend/common.h": "05bcce271ab2c6c717db336b4e6dee6098182def3b5593277b24018fc01d31d4",
+        "LICENSE": "bfd7d57808112905dce724b04e7b3bebb823d3e74737d5d83e9194464015017b",
+        "src/target/codegen_ascend.h": "adccb9b9457ccce29fcf43f52c3b63f84e6bfadb140a09d1cf0b11bee96e3b3f",
+        "src/target/rt_mod_ascend.cc": "01f55b571dc31d762d1e996985fb3e7dc9dd2918df45fa723b7972937394097a",
+        "src/target/gdn_vector_units.h": "8f47580051d2911a6ec7ffdec6994f3e213b8ba8f21d42978b99a8b540820b60"
+      }
+    },
+    "pins": {
+      "dlpack": [
+        "dmlc/dlpack",
+        "e2bdd3bee8cb6501558042633fa59144cc8b7f5f"
+      ],
+      "dmlc": [
+        "dmlc/dmlc-core",
+        "09511cf9fe5ff103900a5eafb50870dc84cc17c8"
+      ],
+      "tilelang": [
+        "tile-ai/tilelang-ascend",
+        "89a9364e47a341fffdd65ed94786b1d4f9b6a78c"
+      ],
+      "tvm": [
+        "tile-ai/tvm",
+        "c2921fdaf795b1103d21abc962e83a209c7258d7"
+      ]
+    },
+    "base_package_sha256": "6bad13bb94caeca5d9cba9c829e7c995dbf2a972d50b49f9ee3ba77cc995a80f",
+    "patches": {
+      "codegen": {
+        "sha256": "b8a36e2e5db8746e2981867f9e9d5c20e83efc75d242f1b910ef5c7826edb988",
+        "target": "src/target/codegen_ascend.cc"
+      },
+      "common": {
+        "sha256": "f865d70a3052a47020fa32f3ae87a8d63fd0d1a2eea82b2256e00ab59e397049",
+        "target": "src/tl_templates/ascend/common.h"
+      },
+      "kernel": {
+        "sha256": "1c06c0c4868b73b982291c98985c13ff597fbc487c4284bc573633b1ed458248",
+        "target": "example/base/gdn/kernel.py",
+        "unidiff_zero": true
+      },
+      "vector": {
+        "targets": [
+          "src/target/codegen_ascend.h",
+          "src/target/codegen_ascend.cc",
+          "src/target/rt_mod_ascend.cc"
+        ],
+        "unidiff_zero": true,
+        "sha256": "9c75da6c3a495e5e376ba8385a52e402540951ff1fd8ab246c809728b1af1348"
+      }
+    },
+    "kernel": {
+      "base": "example/base/gdn/kernel.py",
+      "base_sha256": "0fdebea19627a6e23bf6e2eed8e6969ad573837b5ddd5cfc314289d770e15133",
+      "tuned": "example/tuned/gdn/kernel.py",
+      "tuned_sha256": "600e0bcb6865f0832082041d95ba889408dbe8dce98e7490fde72e985fdf82f0"
+    },
+    "generated_header": {
+      "target": "src/target/gdn_vector_units.h",
+      "packaged": "generated/gdn_vector_units.h",
+      "sha256": "8f47580051d2911a6ec7ffdec6994f3e213b8ba8f21d42978b99a8b540820b60"
+    },
+    "frontend": {
+      "entry": "frontend.py",
+      "default": "mixed",
+      "option": "--vector",
+      "attributes": {
+        "tl.gdn_norm_16x128_ub": 16,
+        "tl.gdn_norm_16x128_vector": 18
+      },
+      "target": "ascendc",
+      "platform": "A2"
+    },
+    "generated": {
+      "prefill": {
+        "mixed": {
+          "sha256": "ed4bbed4577f8c4c1a8e22383c0ac9924c2c25e09fa3eafada5719808246a783",
+          "bytes": 58304,
+          "blocks": 64,
+          "vectors_per_block": 2,
+          "planned_aiv": 128,
+          "planned_aic": 64
+        },
+        "vector": {
+          "sha256": "a126e32652acdafccc7783916a20303157ae8c65c613aeca32e7492e07bdf20d",
+          "bytes": 58304,
+          "blocks": 128,
+          "vectors_per_block": 1,
+          "planned_aiv": 128,
+          "planned_aic": 0
+        }
+      },
+      "decode": {
+        "mixed": {
+          "sha256": "9228298b6e01ce3fcc17662220cae9687589bd6b252f238129aad7fb59823e04",
+          "bytes": 58304,
+          "blocks": 1,
+          "vectors_per_block": 2,
+          "planned_aiv": 2,
+          "planned_aic": 1
+        },
+        "vector": {
+          "sha256": "2096b5b0ea4404e946c7ef5a32d3ce8b7ae9a54002bdc6fc19a458bb8369a934",
+          "bytes": 58304,
+          "blocks": 2,
+          "vectors_per_block": 1,
+          "planned_aiv": 2,
+          "planned_aic": 0
+        }
+      }
+    },
+    "evidence": {
+      "aarch64": {
+        "wheel_version": "0.1.4+ubuntu.24.3.cann910",
+        "abi": 1,
+        "native": "d755e8beca2613d79d480c448edb20abbee9b151127a61b95f2602b8e0e33367",
+        "replay": "5e1aec23891872794e35996b301b7c8aa55de713d764bc2b52cf1e173f66247c",
+        "tile": "474a571989ab8c6a71abe5783162a17f86722fbcacafceffdcd014b3b6a062c8",
+        "vector": "ee9da780abcf57525aca4582714b8244ad6d63f9200b2bd81820543cb879a8a8"
+      },
+      "x86_64": {
+        "wheel_version": "0.1.4+linux.cann910",
+        "abi": 1,
+        "native": "add919e5174e185b6f0aefcea82544bd1bb4d3c9a6d9ab2aaf6f7709d1b55f9d",
+        "replay": "4ad6a078cec6c30705b18965bf96aa0b92c130b020dc9674c7418f3f8471b9d7",
+        "tile": "0a4131f3f476c17d6c9655c4c2b1aca210d1c3091e5dbfbbb9bc7206ec6ded99",
+        "vector": "ff085158d89a391a73195290e59a36d632b24d8fedceb99add916757c83d9562"
+      }
+    },
+    "runs": {
+      "native": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52664169697",
+      "replay": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52662770783",
+      "scratch": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52491418417",
+      "base_package": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52665639621",
+      "vector": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52669454550"
+    },
+    "private_test_registry_sha256": "56871540d8418050b15afd179a5f01c2e2488dc0bdf23d16f0ab1c136be70f6c",
+    "bundle": {
+      "ANTHROPIC-POLICY.md": "a01680b1b3073e102bc7c84bfde18d6282a9f242d51bac1af176696c4c0254fd",
+      "LICENSE": "2c080e8c753e968fbd1c7f4d582082d86d92c713b40b23d18bd7e9fbedbfa6b6",
+      "LICENSE-SCOPE.md": "6e60e6dc35951ac98ba0a111ad4f8df889ef44e874ddd98222ecd073799de6e7",
+      "LICENSE.tilelang": "bfd7d57808112905dce724b04e7b3bebb823d3e74737d5d83e9194464015017b",
+      "README.md": "2665e9dce3a6195bee8216a838b99e3c9a5ce450f186c7c13e1929fa61cd5e07",
+      "example/base/gdn/kernel.py": "0fdebea19627a6e23bf6e2eed8e6969ad573837b5ddd5cfc314289d770e15133",
+      "example/tuned/gdn/kernel.py": "600e0bcb6865f0832082041d95ba889408dbe8dce98e7490fde72e985fdf82f0",
+      "frontend.py": "152b3ff58215cd220625c3f91678f7fb56e622fb99b47ec2c02f857b5a1f050f",
+      "generated/gdn_vector_units.h": "8f47580051d2911a6ec7ffdec6994f3e213b8ba8f21d42978b99a8b540820b60",
+      "kit.py": "71aa6943b0148a5d90562417e18c582c104c171e69e30f288667b719fda228d0",
+      "patches/codegen.patch": "b8a36e2e5db8746e2981867f9e9d5c20e83efc75d242f1b910ef5c7826edb988",
+      "patches/common.patch": "f865d70a3052a47020fa32f3ae87a8d63fd0d1a2eea82b2256e00ab59e397049",
+      "patches/kernel.patch": "1c06c0c4868b73b982291c98985c13ff597fbc487c4284bc573633b1ed458248",
+      "patches/vector.patch": "9c75da6c3a495e5e376ba8385a52e402540951ff1fd8ab246c809728b1af1348"
+    }
+  },
+  "apply_and_revert": true,
+  "header_roundtrip": true,
+  "replay_reused": true,
+  "device_compile": false
+}

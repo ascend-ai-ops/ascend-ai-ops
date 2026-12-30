@@ -1,0 +1,407 @@
+{
+  "arch": "aarch64",
+  "backend": "3.6.0.post3",
+  "python": "3.12.16",
+  "torch": "2.10.0+cpu",
+  "target": "Ascend910B2",
+  "device_runtime": false,
+  "device_compile": false,
+  "interpreter": false,
+  "driver": "stub",
+  "timed_target": "empty",
+  "capture": "assumed",
+  "mode": "FULL",
+  "source_sha256": "6275ab4161b35d2e15043bb39a4ce3fc3992196a0c83382fdb81626ad2a57352",
+  "graph_sha256": "a90df7c9b34869de381dff67d82601b27952daba98ef6060c6f9e738a91e1882",
+  "input": {
+    "row": 2,
+    "position": 64,
+    "page": 3,
+    "n": 1,
+    "last_slots": [
+      70336,
+      448
+    ],
+    "slots": "350e3227feb01baefaa32c05150d301f90bd0c95df6f5a83c682745758005a75",
+    "tables": [
+      "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+      "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+    ]
+  },
+  "batch_pins": {
+    "vllm_ascend/worker/v2/input_batch.py": "22acce422d73755638f3069fcacfe1879cfd58a6fb889b6051209832e37b31b9",
+    "vllm/v1/worker/gpu/input_batch.py": "90201f14c0f538f470c20f003797406137d99386322a3abda11ed7bb9c22e4c3"
+  },
+  "checks": {
+    "original": {
+      "events": [
+        {
+          "name": "align",
+          "tensors": [
+            [
+              [
+                1
+              ],
+              "torch.int64"
+            ],
+            [
+              [
+                1
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                1,
+                4,
+                1
+              ],
+              "torch.int32"
+            ]
+          ]
+        }
+      ],
+      "host_writes": {
+        "copy_": 3,
+        "sub": 1
+      },
+      "state": [
+        3
+      ],
+      "query": [
+        0,
+        1
+      ],
+      "lengths": [
+        0,
+        1
+      ],
+      "stable_addresses": true,
+      "untouched_suffix": true,
+      "signatures": {
+        "align": {
+          "table_ptrs": "*i64",
+          "seq_lens": "*i32",
+          "output": "*i32",
+          "table_stride": "i64",
+          "seq_stride": "constexpr",
+          "num_reqs": "i32",
+          "MAX_REQS": "constexpr",
+          "STATE_SLOTS": "constexpr",
+          "CACHE_BLOCK_SIZE": "constexpr"
+        }
+      }
+    },
+    "split": {
+      "events": [
+        {
+          "name": "align",
+          "tensors": [
+            [
+              [
+                1
+              ],
+              "torch.int64"
+            ],
+            [
+              [
+                1
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                1,
+                4,
+                1
+              ],
+              "torch.int32"
+            ]
+          ]
+        },
+        {
+          "name": "inputs",
+          "tensors": [
+            [
+              [
+                1
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                2
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                4
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                5
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                5
+              ],
+              "torch.int32"
+            ]
+          ]
+        }
+      ],
+      "host_writes": {},
+      "state": [
+        3
+      ],
+      "query": [
+        0,
+        1
+      ],
+      "lengths": [
+        0,
+        1
+      ],
+      "stable_addresses": true,
+      "untouched_suffix": true,
+      "signatures": {
+        "align": {
+          "table_ptrs": "*i64",
+          "seq_lens": "*i32",
+          "output": "*i32",
+          "table_stride": "i64",
+          "seq_stride": "constexpr",
+          "num_reqs": "i32",
+          "MAX_REQS": "constexpr",
+          "STATE_SLOTS": "constexpr",
+          "CACHE_BLOCK_SIZE": "constexpr"
+        },
+        "inputs": {
+          "state": "*i32",
+          "query": "*i32",
+          "states_out": "*i32",
+          "query_out": "*i32",
+          "lengths_out": "*i32",
+          "ROWS": "constexpr",
+          "PAD": "constexpr"
+        }
+      }
+    },
+    "joined": {
+      "events": [
+        {
+          "name": "joined",
+          "tensors": [
+            [
+              [
+                1
+              ],
+              "torch.int64"
+            ],
+            [
+              [
+                1
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                2
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                1,
+                4,
+                1
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                4
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                5
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                5
+              ],
+              "torch.int32"
+            ]
+          ]
+        }
+      ],
+      "host_writes": {},
+      "state": [
+        3
+      ],
+      "query": [
+        0,
+        1
+      ],
+      "lengths": [
+        0,
+        1
+      ],
+      "stable_addresses": true,
+      "untouched_suffix": true,
+      "signatures": {
+        "joined": {
+          "table_ptrs": "*i64",
+          "seq_lens": "*i32",
+          "query": "*i32",
+          "aligned": "*i32",
+          "states_out": "*i32",
+          "query_out": "*i32",
+          "lengths_out": "*i32",
+          "BLOCK": "constexpr"
+        }
+      }
+    }
+  },
+  "cold": {
+    "split": {
+      "cache_setup_cpu_ns": 563208,
+      "first_dispatch": {
+        "cpu_ns": 772408.0,
+        "wall_ns": 776692.0
+      }
+    },
+    "joined": {
+      "cache_setup_cpu_ns": 287456,
+      "first_dispatch": {
+        "cpu_ns": 530848.0,
+        "wall_ns": 534267.0
+      }
+    }
+  },
+  "warmup_calls": 32,
+  "profile_one_hot_call": {
+    "split": {
+      "native_specialize_impl": 8,
+      "compute_cache_key": 0,
+      "_run_jit_tail": 0,
+      "substitute": 0,
+      "launches": 2
+    },
+    "joined": {
+      "native_specialize_impl": 7,
+      "compute_cache_key": 0,
+      "_run_jit_tail": 0,
+      "substitute": 0,
+      "launches": 1
+    }
+  },
+  "calls_per_window": 256,
+  "runs": [
+    {
+      "split": {
+        "cpu_ns": 162174.53125,
+        "wall_ns": 162225.265625
+      },
+      "joined": {
+        "cpu_ns": 146174.3125,
+        "wall_ns": 146247.83984375
+      }
+    },
+    {
+      "joined": {
+        "cpu_ns": 144935.25,
+        "wall_ns": 144958.2890625
+      },
+      "split": {
+        "cpu_ns": 158248.21875,
+        "wall_ns": 158273.30859375
+      }
+    },
+    {
+      "split": {
+        "cpu_ns": 159609.5625,
+        "wall_ns": 159637.859375
+      },
+      "joined": {
+        "cpu_ns": 143474.71875,
+        "wall_ns": 143495.98828125
+      }
+    },
+    {
+      "joined": {
+        "cpu_ns": 141513.21875,
+        "wall_ns": 141534.79296875
+      },
+      "split": {
+        "cpu_ns": 155580.34375,
+        "wall_ns": 155708.08984375
+      }
+    },
+    {
+      "split": {
+        "cpu_ns": 157588.75,
+        "wall_ns": 157612.62890625
+      },
+      "joined": {
+        "cpu_ns": 144726.34375,
+        "wall_ns": 144797.78515625
+      }
+    },
+    {
+      "joined": {
+        "cpu_ns": 143523.90625,
+        "wall_ns": 143548.4609375
+      },
+      "split": {
+        "cpu_ns": 158887.71875,
+        "wall_ns": 158913.36328125
+      }
+    },
+    {
+      "split": {
+        "cpu_ns": 157634.5625,
+        "wall_ns": 157663.4140625
+      },
+      "joined": {
+        "cpu_ns": 142797.03125,
+        "wall_ns": 142818.3046875
+      }
+    },
+    {
+      "joined": {
+        "cpu_ns": 144329.875,
+        "wall_ns": 144353.05078125
+      },
+      "split": {
+        "cpu_ns": 160109.0625,
+        "wall_ns": 160131.47265625
+      }
+    }
+  ],
+  "paired": {
+    "cpu_ns": {
+      "split": 158567.96875,
+      "joined": 143926.890625,
+      "saved": 15100.671875,
+      "fraction": 0.09541108254322678,
+      "wins": 8
+    },
+    "wall_ns": {
+      "split": 158593.3359375,
+      "joined": 143950.755859375,
+      "saved": 15105.005859375,
+      "fraction": 0.09542212978143516,
+      "wins": 8
+    }
+  }
+}

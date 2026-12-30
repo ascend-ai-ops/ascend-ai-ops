@@ -1,0 +1,200 @@
+{
+  "sha256": "619474c4ab137a1d386e663bd55f90320d6952651902a5c093780e79cf47ae53",
+  "checks": {
+    "reuse": [
+      {
+        "action": "apply",
+        "before": "original",
+        "after": "reuse"
+      },
+      {
+        "action": "rollback",
+        "before": "reuse",
+        "after": "original"
+      }
+    ],
+    "owner": [
+      {
+        "action": "apply",
+        "before": "original",
+        "after": "owner"
+      },
+      {
+        "action": "rollback",
+        "before": "owner",
+        "after": "original"
+      }
+    ],
+    "workspace": [
+      {
+        "action": "apply",
+        "before": "original",
+        "after": "workspace"
+      },
+      {
+        "action": "rollback",
+        "before": "workspace",
+        "after": "original"
+      }
+    ]
+  },
+  "manifest": {
+    "repo": "flashserve/flash-linear-attention-npu",
+    "revision": "56d1c7cbdb2813baad733545493803deb24afeca",
+    "context": {
+      "vllm-project/vllm-ascend": "5275f4bf77327d27259ec55a613039cce1b95772",
+      "vllm-project/vllm": "82b186332050086d6d5abc711168eef352d83d9a",
+      "pytorch/pytorch": "v2.9.0 (headers)",
+      "torch": "2.10.0+cpu"
+    },
+    "stages": {
+      "original": {
+        "files": {
+          "torch_custom/fla_npu/csrc/src/stable_causal_conv1d_common.cpp": "dcdbf698f1626775a72d34f67c09267d0dd45e6ec3cfbd45eab8d9d01dc3155c",
+          "torch_custom/fla_npu/csrc/include/stable/exec.h": "c7edb85ea7273bf07fa0185fa152e13b7a0ce3fd677ff4e7d126bf353b09bb0f"
+        },
+        "flags": []
+      },
+      "reuse": {
+        "files": {
+          "torch_custom/fla_npu/csrc/src/stable_causal_conv1d_common.cpp": "3639131a07f97d36e39b0adb54a48780261bedaa7a556b9c357026ca0e299a64",
+          "torch_custom/fla_npu/csrc/include/stable/exec.h": "c7edb85ea7273bf07fa0185fa152e13b7a0ce3fd677ff4e7d126bf353b09bb0f"
+        },
+        "flags": [],
+        "patch": "to-reuse.patch",
+        "evidence": {
+          "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52662290208",
+          "records": {
+            "aarch64": {
+              "artifact": {
+                "id": 18204830589,
+                "name": "gdn-abi-aarch64",
+                "digest": "sha256:5a2b3e4ece711e200f3f26b53d8cc24c5d800fa7249eea1236b82c5455537c78",
+                "size_in_bytes": 14274,
+                "sha": "afbdadaceab7736cd819ea30a35295c42bd1a533"
+              },
+              "sha256": "52967629dae07af7a5e9257f77ec184ffdd0fd7978f37be21459cb66fd1f6e4c",
+              "path": "gdn/request/system/ring/abi/evidence/aarch64/abi.json"
+            },
+            "x86_64": {
+              "artifact": {
+                "id": 18203537863,
+                "name": "gdn-abi-x86_64",
+                "digest": "sha256:4d92b92e883d7e8d209f8e1b663c7ce21645606212519a56cb84db24677fa208",
+                "size_in_bytes": 14789,
+                "sha": "afbdadaceab7736cd819ea30a35295c42bd1a533"
+              },
+              "sha256": "43536c9b03954ceeb321b0937f59e243b9a3a385ea7895b1c4c3717e6d63301d",
+              "path": "gdn/request/system/ring/abi/evidence/x86_64/abi.json"
+            }
+          }
+        },
+        "input_patch": "gdn/request/system/ring/abi/reuse.patch",
+        "input_sha256": "1b115a5372c6ed366182c40001371d27bc7bba744606b8a78e4213c2dba8f954"
+      },
+      "owner": {
+        "files": {
+          "torch_custom/fla_npu/csrc/src/stable_causal_conv1d_common.cpp": "7f75a1de43095ec3b0579d549fa42911423374f8e75b4bc89f86d32a2f3f18de",
+          "torch_custom/fla_npu/csrc/include/stable/exec.h": "c7edb85ea7273bf07fa0185fa152e13b7a0ce3fd677ff4e7d126bf353b09bb0f"
+        },
+        "flags": [],
+        "patch": "to-owner.patch",
+        "evidence": {
+          "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52666005146",
+          "records": {
+            "aarch64": {
+              "artifact": {
+                "id": 18205189596,
+                "name": "gdn-abi-owner-aarch64",
+                "digest": "sha256:54d40be71f0d71a581468554a0ee227350209150ae075bd689723287f21f7d99",
+                "size_in_bytes": 14918,
+                "sha": "418b4fe94e5158ab25485b391fea0ef34aebedc2"
+              },
+              "sha256": "26b603e7835eaf21b030a86751f1c12961f801c563889a62c7d1dd71622b5d79",
+              "path": "gdn/request/system/ring/abi/owner/evidence/aarch64/owner.json"
+            },
+            "x86_64": {
+              "artifact": {
+                "id": 18205504160,
+                "name": "gdn-abi-owner-x86_64",
+                "digest": "sha256:cee38472e7eeedc4b0038a0279e3a1dcbd29c5f69902fe1bdf27e3b1d9ef1f05",
+                "size_in_bytes": 15479,
+                "sha": "418b4fe94e5158ab25485b391fea0ef34aebedc2"
+              },
+              "sha256": "ac35213171484cf85fa71aff881d9b7cc90a1d4981d56ae18a5cf445adeae7e6",
+              "path": "gdn/request/system/ring/abi/owner/evidence/x86_64/owner.json"
+            }
+          }
+        },
+        "input_patch": "gdn/request/system/ring/abi/owner/owner.patch",
+        "input_sha256": "e534093f4b529906b4c4001f3033949379e59326a527ff50f937740f73700ce1"
+      },
+      "workspace": {
+        "files": {
+          "torch_custom/fla_npu/csrc/src/stable_causal_conv1d_common.cpp": "3e8044a9cd84172d732223fa50762125a45e98fcf25f75bab9b4801d7373de7c",
+          "torch_custom/fla_npu/csrc/include/stable/exec.h": "7a962af708fe92bd9b36f1f65230e37eae49bfa05e844d4e325fbf4696f48758"
+        },
+        "flags": [
+          "-DFLA_STABLE_DEFER_UPDATE_WORKSPACE=1"
+        ],
+        "patch": "to-workspace.patch",
+        "evidence": {
+          "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52669308644",
+          "records": {
+            "aarch64": {
+              "artifact": {
+                "id": 18206273748,
+                "name": "gdn-abi-workspace-aarch64",
+                "digest": "sha256:8743756397b7e57ee18766e5b8f74afe2661de13b393d076721b69b8cbc120d3",
+                "size_in_bytes": 23134,
+                "sha": "eef26b2fe8a86b8b157b043d19c9fb0b17343a7a"
+              },
+              "sha256": "d5ae18fb077b50b1c888e69030a671b10225bd1f899adddfd77507668e44b976",
+              "path": "gdn/request/system/ring/abi/owner/workspace/evidence/aarch64/workspace.json"
+            },
+            "x86_64": {
+              "artifact": {
+                "id": 18207181807,
+                "name": "gdn-abi-workspace-x86_64",
+                "digest": "sha256:23ee40d4b024a94b9e2bfe124a31745cd338e438a2ec1adfd7535893ec02a48d",
+                "size_in_bytes": 23687,
+                "sha": "eef26b2fe8a86b8b157b043d19c9fb0b17343a7a"
+              },
+              "sha256": "4377f0f86915058d3ccfb97c6ff0de1f9ba44ce485ab0d4c4a69afe96bf71dc0",
+              "path": "gdn/request/system/ring/abi/owner/workspace/evidence/x86_64/workspace.json"
+            }
+          }
+        },
+        "input_patch": "gdn/request/system/ring/abi/owner/workspace/workspace.patch",
+        "input_sha256": "cbf3a3d7290221fb9537f4b2b5a08f0b41f8792ef64e49771a3b1625823e00b4"
+      }
+    },
+    "pin_sha256": "98f938dfb861ffc7c607bb6773922f963825cc5d934f30f3251a808d91bc34c7",
+    "unchanged": {
+      "torch_custom/fla_npu/csrc/src/stable_causal_conv1d_update.cpp": "6473033e295629fe71728745d8d28189fe477fbd50218af8bd062a949c73b955",
+      "LICENSE": "5e408422d37691beb3cec0f22c3de6deeb42eba3a12ad64a42885a3b3fdbcb58",
+      "NOTICE": "3723c0aef6eeced66291ca08db26a477495758d5e3a60878223177981f14b308",
+      "LICENSES/BSD-3-Clause.txt": "ea2b074b854d3070ce71b68b489a9aeb87e6781f03555d9aef8d39635544e3f0",
+      "LICENSES/CANN-Open-Software-License-Agreement-Version-2.0.txt": "89b1c114df62cfd183004f38d18d07f186436c3b37203dd69c3e84becf9d2282",
+      "torch_custom/fla_npu/csrc/include/torch_stable_abi/LICENSE": "a8a2c6b67cf8a597ffaa5c82380a6bd1b82629c0417e00673d8013d662eb500a",
+      "torch_custom/fla_npu/csrc/include/torch_stable_abi/README.md": "832a32d7a049a1fcd8b051b19a9a347864efbca69367cd3d8574317543e631fe",
+      "torch_custom/fla_npu/csrc/include/torch_stable_abi/MANIFEST.sha256": "8ce54bf5c79e8c97179603c5e697acc67bd430014789859c0e9b35bc345b4da8"
+    },
+    "bundle": {
+      "LICENSE": "5e408422d37691beb3cec0f22c3de6deeb42eba3a12ad64a42885a3b3fdbcb58",
+      "LICENSES/BSD-3-Clause.txt": "ea2b074b854d3070ce71b68b489a9aeb87e6781f03555d9aef8d39635544e3f0",
+      "LICENSES/CANN-Open-Software-License-Agreement-Version-2.0.txt": "89b1c114df62cfd183004f38d18d07f186436c3b37203dd69c3e84becf9d2282",
+      "NOTICE": "3723c0aef6eeced66291ca08db26a477495758d5e3a60878223177981f14b308",
+      "README.md": "bba59fade6ae177d95017de7f63681d6b609f14f952e1899a71f1334765f239c",
+      "ascend-ai-ops/LICENSE": "2c080e8c753e968fbd1c7f4d582082d86d92c713b40b23d18bd7e9fbedbfa6b6",
+      "ascend-ai-ops/LICENSE-SCOPE.md": "6e60e6dc35951ac98ba0a111ad4f8df889ef44e874ddd98222ecd073799de6e7",
+      "stage.py": "2f209287ccfb4e44215cdb43756e84d19d189faa4dab78cd54b0b6d7632a35d2",
+      "to-owner.patch": "2e9f02ca28f27c7035096dee9c630c7d565b7fffce7af58edc3ff0b2c0e5cd2f",
+      "to-reuse.patch": "2588c60aff7ddc1a4c0925006c03d5343cafa2c26a752ad9ae927f1f366b2463",
+      "to-workspace.patch": "bacf0604b2d68a43a1ef6c9a09c7478cadbc683d548591134921bfd68305658f",
+      "torch_custom/fla_npu/csrc/include/torch_stable_abi/LICENSE": "a8a2c6b67cf8a597ffaa5c82380a6bd1b82629c0417e00673d8013d662eb500a",
+      "torch_custom/fla_npu/csrc/include/torch_stable_abi/MANIFEST.sha256": "8ce54bf5c79e8c97179603c5e697acc67bd430014789859c0e9b35bc345b4da8",
+      "torch_custom/fla_npu/csrc/include/torch_stable_abi/README.md": "832a32d7a049a1fcd8b051b19a9a347864efbca69367cd3d8574317543e631fe"
+    }
+  }
+}

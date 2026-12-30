@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52671123766",
+  "artifacts": [
+    {
+      "id": 18208450299,
+      "name": "gdn-vector-export-aarch64",
+      "digest": "sha256:26dd5eb7be106539aebea63987b99454056e014a6b309b2f6d48b8cc6797836d",
+      "size_in_bytes": 23010,
+      "sha": "b374f6627338108ac54333058b6f08e0bf73af3f"
+    },
+    {
+      "id": 18208386054,
+      "name": "gdn-vector-export-x86_64",
+      "digest": "sha256:fc087fb53f54bf64800017b597ba79c3ba42511bd280e0292695e055c010fb45",
+      "size_in_bytes": 23553,
+      "sha": "b374f6627338108ac54333058b6f08e0bf73af3f"
+    }
+  ]
+}

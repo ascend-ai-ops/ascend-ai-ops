@@ -1,0 +1,12 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52671081917",
+  "artifacts": [
+    {
+      "id": 18207991976,
+      "name": "gdn-fla-stable-abi",
+      "digest": "sha256:403a8d4c6f34193a6f8fc5436d3586f5faad2107c917d7ce32cedef9edc87161",
+      "size_in_bytes": 28623,
+      "sha": "236b5ef42384673ffb84245964de8100be309254"
+    }
+  ]
+}
