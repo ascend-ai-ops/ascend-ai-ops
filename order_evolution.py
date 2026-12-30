@@ -258,14 +258,17 @@ def opinion_facts(order, report, decision):
     return delivery, bound, spans
 
 
+def usage_order(order):
+    """The host sealed this order before the checkpoint fetch and guest task."""
+    return {k: v for k, v in order.items() if k not in ("checkpoint_delivery", "table_task")}
+
+
 def receipt_bound(order, report, decision):
     """Reconcile the eight original intervals with the archived longest-interval task."""
     from order_checkpoint import timeline
 
-    # Restore the writer's original hash boundary. Neither the later fetch nor the guest belongs here.
     review = decision["evolution"]
-    original = {k: v for k, v in order.items() if k not in ("checkpoint_delivery", "table_task")}
-    spans = timeline(original, order["checkpoint_delivery"]["clocks"])
+    spans = timeline(usage_order(order), order["checkpoint_delivery"]["clocks"])
     tail = order["usage_delivery"]["received_ns"] - order["stop_ns"]
     gap = spans["writer_exit_and_wait"]
     require(spans == review["local"]["stages_ns"] == report["checkpoint_delivery"]["usage_stages_ns"]
@@ -368,7 +371,70 @@ def seen_reviews(report, decision):
     return reviews
 
 
-def priority_case(order, report, decision, manifest_sha256):
+def export_binding(site, order, report, decision):
+    """Both orders exported identical bytes. Identify the source by its grant and billed writer."""
+    from order_compat import source
+
+    machine = source(order)  # Compare calibration, all four committed states and the final reference.
+    log = order["checkpoint_delivery"]
+    clocks, plan = log["clocks"], log["decision"]
+    receipt = report["checkpoint_delivery"]
+    grant, origin = site["checkpoint_grant"], receipt["origin"]
+    export = order["state_audit"]["export"]
+    training = decision["resources"]["training_review"]
+    charge = training["charges"][-1]
+    # Keep each sealed origin intact, including the trajectory only where it was recorded.
+    target = dict(grant=grant, origin=origin, clocks_sha256=digest(clocks), bytes=export["bytes"],
+                  host_received_ns=order["usage_delivery"]["received_ns"],
+                  host_namespace=site["usage_store"]["host_namespace"])
+    require(receipt == decision["checkpoint_delivery"] and receipt["status"] == "received"
+            and receipt["decision_sha256"] == digest(plan) and plan["target_sha256"] == digest(target)
+            and origin == plan["origin"] and origin["order_sha256"] == digest(usage_order(order))
+            and origin["admission_sha256"] == report["sha256"]["admission"]
+            and origin["scope"] == grant["scope"] == [training["tenant"], training["project"], report["run"]]
+            and origin["revision"] == grant["revision"] == report["revision"]
+            and grant["boot"] == site["boot"] == machine["boot"]
+            and export["location"] == grant["source"] == log["frame"]["source"]["location"],
+            "unrelated source readback or clock")
+    require(origin["model_sha256"] == order["reference"]["digest"] and origin["charge"] == charge
+            and charge["units"] == 1 and training["run"] == report["run"]
+            and charge["event"] == report["training_feedback"]["credited_events"][-1] == "step-4"
+            and report["billed_steps"] == training["net_units"] == charge["step"] == export["step"] == 4
+            and charge["owner"] == export["owner"] and charge["epoch"] == export["epoch"]
+            and export["lease"] == "released" and [export["owner"], export["epoch"], "released"] in order["leases"]
+            and charge["checkpoint_sha256"] == export["sha256"] == plan["sha256"]
+            and order["steps"][-1] == [4, export["owner"], export["epoch"], export["sha256"]]
+            and 0 < export["bytes"] == plan["bytes"] == receipt["sent_bytes"] == receipt["received_bytes"],
+            "export is not the billed final checkpoint")
+    return dict(boot=grant["boot"], source_file=export["location"]["file"], charge=charge,
+                bytes=export["bytes"], target_sha256=plan["target_sha256"],
+                matched_calibration_steps=len(machine["baseline"]), reference_sha256=origin["model_sha256"])
+
+
+def preparation_review(site, order, report, decision, prepare_ns, gap):
+    """Partition prepare_order at the source's durable readback, never the recipient's."""
+    binding = export_binding(site, order, report, decision)
+    finished = order["inference"]["persistence"]["finished_ns"]
+    stored = order["state_audit"]["export"]["stored_ns"]
+    ready = order["checkpoint_delivery"]["clocks"]["ready_ns"]
+    require(type(stored) is int and finished < stored < ready, "export outside order preparation")
+    parts = dict(finished_to_stored=stored-finished, stored_to_ready=ready-stored)
+    require(sum(parts.values()) == prepare_ns, "unreconciled preparation clock")
+    # With the longest interval hypothetically zero, hold the sibling and all other spans fixed.
+    # A zero shortfall calls for no additional interval. Neither gross duration is disposable.
+    limits = {name: ns-gap for name, ns in parts.items() if gap and ns >= gap}
+    return dict(
+        boundary="state_audit.export.stored_ns", finished_ns=finished, stored_ns=stored, ready_ns=ready,
+        binding=binding, intervals_ns=parts, max_remaining_ns_if_longest_zero=limits,
+        preserve=dict(finished_to_stored=["training_and_dispatch_receipts", "training_bill_and_reversals",
+                                          "local_calibration", "four_committed_states", "released_lease",
+                                          "checkpoint_fsync_and_readback"],
+                      stored_to_ready=["planning_evidence", "four_step_reference_evaluation", "write_original_order"]),
+        calibration_ns=None, reference_ns=None, additional_billed_steps=0, removable_ns=None,
+        decision="hold")
+
+
+def priority_case(site, order, report, decision, manifest_sha256):
     """Challenge a proposed saving, without changing the original choice of what to observe."""
     binding = review_binding(report, decision, manifest_sha256)
     bound, spans = receipt_bound(order, report, decision)
@@ -389,14 +455,17 @@ def priority_case(order, report, decision, manifest_sha256):
     longest = max(spans, key=spans.get)
     gap = max(0, required - bound["max_effect_ns"])
     others = {k: ns for k, ns in spans.items() if gap and k != longest and ns >= gap}
+    preparation = preparation_review(site, order, report, decision, spans["prepare_order"], gap)
     return dict(binding=binding, reviews=reviews, service=evolution["task"]["executed_action"],
-                stages_ns=spans, longest=longest,
+                stages_ns=spans, longest=longest, preparation=preparation,
                 after_stop_ns=bound["after_stop_ns"], minimum_saving_ns=required,
                 maximum_saving_ns=bound["max_effect_ns"], remaining_if_zero_ns=bound["remaining_ns"],
                 shortfall_ns=gap, verdict="impossible" if gap else "not_ruled_out_by_arithmetic",
                 next_evidence=dict(scope="existing_records_only", new_marks_allowed=0,
-                                   question="identify_required_work_in_other_intervals" if gap
+                                   question="verify_removable_share_of_longest_and_one_preparation_interval" if gap
                                    else "verify_removable_share_of_longest_and_cost",
+                                   missing=["independent_work_timings", "equivalent_audit_and_durability",
+                                            "net_saving_after_full_cost"],
                                    single_other_intervals_covering_shortfall_ns=others),
                 cause=evolution["local"]["cause"], measured_saving_ns=None, incremental_cost=None,
                 holdout_eligible=False)

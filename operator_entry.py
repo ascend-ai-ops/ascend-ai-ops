@@ -413,14 +413,16 @@ def rsi_review():
         run = number + "-1"
         pin, = (key for key, approved in APPROVED_HISTORY.items() if approved[1] == run)
         (revision, _, _), files, hashes = history_files(examples / ("order-" + number), expected_manifest=pin)
-        order, report, decision = (json.loads(files[k], object_pairs_hook=unique)
-                                   for k in ("order", "delivery", "decision"))
+        site, order, report, decision = (json.loads(files[k], object_pairs_hook=unique)
+                                         for k in ("admission", "order", "delivery", "decision"))
         identity = decision["evolution"]["frozen"]["identity"]
-        require(run == order["order"]["run"] == report["run"] == decision["run"] == identity["run"]
-                and revision == report["revision"] == decision["revision"] == identity["revision"]
+        require(run == site["run"] == order["order"]["run"] == report["run"] == decision["run"] == identity["run"]
+                and revision == site["revision"] == order["commit"] == report["revision"]
+                and revision == decision["revision"] == identity["revision"]
+                and site["boot"] == identity["boot"] == order["state_audit"]["machine"]["boot"]
                 and identity["inputs"] == report["sha256"] == {k: hashes[k] for k in ("admission", "order")}
                 and decision["receipt_sha256"] == hashes["delivery"], "unrelated review feedback")
-        cases.append(priority_case(order, report, decision, pin))
+        cases.append(priority_case(site, order, report, decision, pin))
     print(json.dumps(priority_review(cases), ensure_ascii=False, allow_nan=False, indent=2))
 
 
