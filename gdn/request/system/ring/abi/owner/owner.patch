@@ -1,0 +1,50 @@
+--- a/torch_custom/fla_npu/csrc/src/stable_causal_conv1d_common.cpp
++++ b/torch_custom/fla_npu/csrc/src/stable_causal_conv1d_common.cpp
+@@ -22,3 +22,4 @@
+ #include <optional>
+ #include <tuple>
++#include <utility>
+ #include <vector>
+@@ -86,26 +87,21 @@
+   // prefill form reshapes, and writing a differently-shaped buffer silently
+   // would be worse than refusing.
+-  Tensor out;
+-  TensorMeta out_meta;
+-  if (out_override.has_value()) {
+-    if (run_mode != 1 || head_num != 0) {
+-      throw std::runtime_error(
+-          "fla_npu(stable): an output buffer is only accepted by the update "
+-          "form (run_mode=1, head_num=0)");
+-    }
+-    // No resize or rebinding between this check and descriptor creation.
+-    out_meta = meta_of(*out_override);
+-    if (out_meta.sizes != x_meta.sizes ||
+-        out_meta.scalar_type != x_meta.scalar_type ||
+-        out_meta.device_index != x_meta.device_index) {
+-      throw std::runtime_error(
+-          "fla_npu(stable): the output buffer must have x's shape, dtype and "
+-          "device");
+-    }
+-    out = *out_override;
+-  } else {
+-    out = infer_out(x_meta, head_num, run_mode);
+-    out_meta = meta_of(out);
++  const bool provided = out_override.has_value();
++  if (provided && (run_mode != 1 || head_num != 0)) {
++    throw std::runtime_error(
++        "fla_npu(stable): an output buffer is only accepted by the update "
++        "form (run_mode=1, head_num=0)");
+   }
++  // The optional is passed by value. Move only this call's reference.
++  Tensor out = provided ? std::move(*out_override)
++                        : infer_out(x_meta, head_num, run_mode);
++  const TensorMeta out_meta = meta_of(out);
++  if (provided && (out_meta.sizes != x_meta.sizes ||
++                   out_meta.scalar_type != x_meta.scalar_type ||
++                   out_meta.device_index != x_meta.device_index)) {
++    throw std::runtime_error(
++        "fla_npu(stable): the output buffer must have x's shape, dtype and "
++        "device");
++  }
+   FLA_STABLE_EXEC("aclnnCausalConv1d", x_meta, stream, tensor(x_meta),
+                   tensor(meta_of(weight)), optional_tensor(bias),

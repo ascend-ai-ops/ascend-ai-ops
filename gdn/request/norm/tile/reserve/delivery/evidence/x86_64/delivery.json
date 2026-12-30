@@ -1,0 +1,130 @@
+{
+  "arch": "x86_64",
+  "sha256": "6bad13bb94caeca5d9cba9c829e7c995dbf2a972d50b49f9ee3ba77cc995a80f",
+  "manifest": {
+    "repo": "tile-ai/tilelang-ascend",
+    "revision": "89a9364e47a341fffdd65ed94786b1d4f9b6a78c",
+    "upstream": {
+      "original": {
+        "src/target/codegen_ascend.cc": "aa478f45133e067c419183795fd00490c0012e11bc75f995041490c79f4a8923",
+        "src/tl_templates/ascend/common.h": "23b75296c6204d1c00c680e82a0472082af5372dedd79beae15a664c7300c184",
+        "LICENSE": "bfd7d57808112905dce724b04e7b3bebb823d3e74737d5d83e9194464015017b"
+      },
+      "patched": {
+        "src/target/codegen_ascend.cc": "ea8ff5612e83aa55a6eb127f88229432699cf1ba81f92b182bc5d312892b4097",
+        "src/tl_templates/ascend/common.h": "05bcce271ab2c6c717db336b4e6dee6098182def3b5593277b24018fc01d31d4",
+        "LICENSE": "bfd7d57808112905dce724b04e7b3bebb823d3e74737d5d83e9194464015017b"
+      }
+    },
+    "patches": {
+      "common": {
+        "target": "src/tl_templates/ascend/common.h",
+        "sha256": "f865d70a3052a47020fa32f3ae87a8d63fd0d1a2eea82b2256e00ab59e397049"
+      },
+      "codegen": {
+        "target": "src/target/codegen_ascend.cc",
+        "sha256": "b8a36e2e5db8746e2981867f9e9d5c20e83efc75d242f1b910ef5c7826edb988"
+      },
+      "kernel": {
+        "target": "example/base/gdn/kernel.py",
+        "sha256": "1c06c0c4868b73b982291c98985c13ff597fbc487c4284bc573633b1ed458248",
+        "unidiff_zero": true
+      }
+    },
+    "kernel": {
+      "base": "example/base/gdn/kernel.py",
+      "tuned": "example/tuned/gdn/kernel.py",
+      "base_sha256": "0fdebea19627a6e23bf6e2eed8e6969ad573837b5ddd5cfc314289d770e15133",
+      "tuned_sha256": "600e0bcb6865f0832082041d95ba889408dbe8dce98e7490fde72e985fdf82f0"
+    },
+    "frontend": {
+      "entry": "frontend.py",
+      "attribute": "tl.gdn_norm_16x128_ub",
+      "line": 17,
+      "option": "--reserve",
+      "default": false,
+      "target": "ascendc",
+      "platform": "A2"
+    },
+    "generated": {
+      "prefill": {
+        "tokens": 64,
+        "disabled": {
+          "bytes": 196352,
+          "sha256": "61b6688e21517b332a9200cd08f01e602957d0ed21b889c61894241e46619710"
+        },
+        "enabled": {
+          "bytes": 58304,
+          "sha256": "ed4bbed4577f8c4c1a8e22383c0ac9924c2c25e09fa3eafada5719808246a783"
+        }
+      },
+      "decode": {
+        "tokens": 1,
+        "disabled": {
+          "bytes": 196352,
+          "sha256": "9e66ac473ac24ef4d7dc97f7e6a8236726a534c1cb34683e35090aca8f891856"
+        },
+        "enabled": {
+          "bytes": 58304,
+          "sha256": "9228298b6e01ce3fcc17662220cae9687589bd6b252f238129aad7fb59823e04"
+        }
+      }
+    },
+    "pins": {
+      "tilelang": [
+        "tile-ai/tilelang-ascend",
+        "89a9364e47a341fffdd65ed94786b1d4f9b6a78c"
+      ],
+      "tvm": [
+        "tile-ai/tvm",
+        "c2921fdaf795b1103d21abc962e83a209c7258d7"
+      ],
+      "dmlc": [
+        "dmlc/dmlc-core",
+        "09511cf9fe5ff103900a5eafb50870dc84cc17c8"
+      ],
+      "dlpack": [
+        "dmlc/dlpack",
+        "e2bdd3bee8cb6501558042633fa59144cc8b7f5f"
+      ]
+    },
+    "evidence": {
+      "aarch64": {
+        "wheel_version": "0.1.4+ubuntu.24.3.cann910",
+        "abi": 1,
+        "native": "d755e8beca2613d79d480c448edb20abbee9b151127a61b95f2602b8e0e33367",
+        "replay": "5e1aec23891872794e35996b301b7c8aa55de713d764bc2b52cf1e173f66247c",
+        "tile": "474a571989ab8c6a71abe5783162a17f86722fbcacafceffdcd014b3b6a062c8"
+      },
+      "x86_64": {
+        "wheel_version": "0.1.4+linux.cann910",
+        "abi": 1,
+        "native": "add919e5174e185b6f0aefcea82544bd1bb4d3c9a6d9ab2aaf6f7709d1b55f9d",
+        "replay": "4ad6a078cec6c30705b18965bf96aa0b92c130b020dc9674c7418f3f8471b9d7",
+        "tile": "0a4131f3f476c17d6c9655c4c2b1aca210d1c3091e5dbfbbb9bc7206ec6ded99"
+      }
+    },
+    "runs": {
+      "replay": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52662770783",
+      "native": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52664169697",
+      "scratch": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52491418417"
+    },
+    "bundle": {
+      "ANTHROPIC-POLICY.md": "a01680b1b3073e102bc7c84bfde18d6282a9f242d51bac1af176696c4c0254fd",
+      "LICENSE": "2c080e8c753e968fbd1c7f4d582082d86d92c713b40b23d18bd7e9fbedbfa6b6",
+      "LICENSE-SCOPE.md": "6e60e6dc35951ac98ba0a111ad4f8df889ef44e874ddd98222ecd073799de6e7",
+      "LICENSE.tilelang": "bfd7d57808112905dce724b04e7b3bebb823d3e74737d5d83e9194464015017b",
+      "README.md": "712a78398a798e1d5d39491cb06b48c8739924ce0bace7f2dcdbb788bd499f34",
+      "example/base/gdn/kernel.py": "0fdebea19627a6e23bf6e2eed8e6969ad573837b5ddd5cfc314289d770e15133",
+      "example/tuned/gdn/kernel.py": "600e0bcb6865f0832082041d95ba889408dbe8dce98e7490fde72e985fdf82f0",
+      "frontend.py": "d7816bdd787a0cac8eacc9aac730aef0ab7d9d153dbecd7d81ec28afbc970d7f",
+      "patches/codegen.patch": "b8a36e2e5db8746e2981867f9e9d5c20e83efc75d242f1b910ef5c7826edb988",
+      "patches/common.patch": "f865d70a3052a47020fa32f3ae87a8d63fd0d1a2eea82b2256e00ab59e397049",
+      "patches/kernel.patch": "1c06c0c4868b73b982291c98985c13ff597fbc487c4284bc573633b1ed458248",
+      "verify.py": "95ec36ffb8514ce6d6d0219dc69c04ba0035ffe3d51096f85f46651c5e19c052"
+    }
+  },
+  "apply_and_revert": true,
+  "replay_reused": true,
+  "device_compile": false
+}
