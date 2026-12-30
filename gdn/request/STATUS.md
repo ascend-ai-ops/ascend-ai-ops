@@ -1,25 +1,28 @@
 # 鲲鹏与昇腾的候选筛选
 
-当前优先把同步 V2 的输入准备交给真实消费者。历史场景为 Qwen3.5-4B，单卡、单请求，
-64 个提示 token，首个读出后继续解码 15 次，最多四个请求，独立的解码图尺寸为 1/2/4。
-全部新增实验只在 GitHub 托管 CPU 上进行，权重与请求为合成数据。
-这里的“读出”指递推向量与反馈通道，不能视为真实词表生成。
+新增实验只在 GitHub 托管 CPU 上运行。分开评估 Arm CPU 推理和 Ascend 插件。
+前者已经在原生 vLLM worker 生成 token。后者使用固定版编译器、真实方法、合成张量和 CPU 消费者，
+其中的读出与反馈仍是测试通道。没有运行 NPU、完整 32 层检查点或鲲鹏实机。
 
 ## 当前交接
 
-**先验证同步 V2 的主机输入与对齐状态收集。** 输入行号、物理状态页、卷积元数据和递推输入
-现已在同一请求上交接。先分档启动，在实际 worker 命中后再比较设备开销。
-不据此安排租机。GitHub 的 Neoverse 处理器没有提供鲲鹏机型的性能证明。
+**昇腾先验三组输入，鲲鹏先查布局。** 每项独立回退。只在实际路径命中时进入下一步。
+模型来源与分组条件见[规划器说明](system/ring/abi/graph/aligned/groups/plan.md)。
+原来的 64 项提示加 15 步解码没有覆盖 128 换页，已用连续两步另外核对跨列状态。
+下列量来自不同边界，不能相加。
 
-| 可分开回退的源码包 | 已验证的范围 | 仍须核对 |
+| 可分开撤回的交付物 | 实际证据 | 仍须核对 |
 | --- | --- | --- |
-| [V2 输入准备](system/pipeline/README.md) · [两端清单](system/pipeline/evidence/index.json) | 两个主机扩展及四个渐进开关。相同固定版上完成七个插件文件的应用与撤回 | 实际使用本地准备、图尺寸和表格容量，命中单组及稳定地址 |
-| [FLA 稳定 ABI](system/ring/abi/delivery/README.md) · [独立打包](system/ring/abi/delivery/evidence/index.json) | 双架构历史验证，单台 x86 打包。三个累计档位分别应用、撤回。优先验证 owner | 动态库确实加载、图重放是否调用启动器、真实工作区及异步生命周期 |
-| [TileLang A2 后端](norm/tile/reserve/vector/delivery/README.md) · [双架构打包](norm/tile/reserve/vector/delivery/evidence/index.json) | 保留 FP32 除法，默认混合，另提供纯向量源码。两个主机生成相同源码包 | 设备编译、TPipe 生命周期、真实任务数与舍入。[调用点独立反馈](norm/tile/reserve/vector/consumer/README.md)已通过 |
+| [Arm CPU 累计补丁与日志检查器](../gemv/acl/prepack/reorder/team/worker/kit/README.md) · [清单](../gemv/acl/prepack/reorder/team/worker/kit/evidence/x86_64/arm.json) | N2 上两层合成权重、三个工作线程、两次真实离线生成。[投影和反馈](../gemv/acl/prepack/reorder/team/worker/README.md)一致。[八对请求](../gemv/acl/prepack/reorder/team/worker/timing/README.md)均更快，配对降幅 16.45% | 鲲鹏进程能否使用 ACL 和 SVE128 并实际切换两种布局。NPU 宿主没有这条推理收益 |
+| [V2 三组输入累计包](system/pipeline/groups/README.md) · [清单](system/pipeline/groups/evidence/x86_64/three.json) | 七个插件文件与两个主机扩展源码。24 个 GDN 层各取正确页。[三组主机](system/ring/abi/graph/aligned/groups/host/README.md)对照原版，N2、EPYC 各 8/8 配对节省 8.38%、7.61% | 同步本地准备、三组同规格、单槽单 token、非捕获 FULL。两次热 JIT 提交减至一次，空设备终点不能推断真机时延 |
+| [Ascend 单片迁移补丁](system/ring/abi/graph/aligned/groups/consume/migrate/ascend/README.md) · [源码](system/ring/abi/graph/aligned/groups/consume/migrate/ascend/wide.patch) | 页 3、5、7 转到 11、13、17。每个 2 MiB 递推状态从 256 轮降到 64 轮，三层总读写量不变。关闭时 adapter 与原版一致 | 只会影响换页步。单独看 32 KiB 中间区、真实搬运、峰值 UB 和跨页延迟 |
+| [TileLang A2 最终源码包](norm/tile/reserve/vector/host/lifetime/kit/README.md) · [清单](norm/tile/reserve/vector/host/lifetime/kit/evidence/x86_64/delivery.json) | 两条白名单 AIV 路径，58,304 B UB，去掉未用的地址查询及 Cube 缓冲。[生成器验收](norm/tile/reserve/vector/host/lifetime/README.md)核对数据操作、事件配对和最后释放 | 真实 SDK 编译、事件和异步写回、发布库与当前流、设备舍入。原[独立反馈](norm/tile/reserve/vector/consumer/README.md)只覆盖数据操作 |
+| [FLA 稳定 ABI](system/ring/abi/delivery/README.md) · [独立打包](system/ring/abi/delivery/evidence/index.json) | 双架构历史验证，单台 x86 打包。三个累计档位分别应用、撤回。优先验证 owner | 动态库是否实际加载、图重放是否调用启动器、真实工作区及异步生命周期 |
 
+[四组跨页联通](system/pipeline/groups/live/README.md)已核对真实输入整理、三组迁移、卷积及递推读出的交接。
 [第一版组合请求](system/README.md)及[流程说明](system/stage.md)保留供追溯。
 上述 ZIP 由各目录下的工作流生成，检出源码时不依赖 ZIP 文件。按清单核对 SHA-256。
-同机比较每一步，跨架构核对不变量。图捕获、NPU 设备队列和实际模型均未运行。
+同机比较每一步，跨架构核对不变量。图捕获、NPU 设备队列和正式模型权重均未运行。
 
 ## 续作入口
 
@@ -29,7 +32,7 @@
   消费记录。下载后两份压缩包逐字节相同，见 [Arm](system/ring/delivery/hybrid-evidence/aarch64/delivery.json)
   和 [x86](system/ring/delivery/hybrid-evidence/x86_64/delivery.json) 清单。包内 events、rows、tile、hybrid
   四份补丁都是**从原版开始的累积补丁**，任选其一。源码目录中的分步补丁则须按顺序应用。
-- V2 输入包已含行号、槽位、图输入与对齐收集，勿与旧插件包叠加。
+- 三组输入包已含行号、槽位、图输入与对齐收集，勿与旧插件包叠加。
   不同层次和不同基线的节省不能相加。独立的 Arm MLP 仅对 CPU 推理有意义。
 - [V2 物理页距追踪](system/ring/layout.md)确认两条 Mamba 分配路径都可共用物理槽。
   卷积历史和递推状态同槽时，即使无填充，卷积视图的页距也超过 24576 个 BF16 元素。
@@ -83,7 +86,7 @@
 | [NEON 分段舍入](../gemv/acl/paired.md) | Neoverse-N2 直接 CPU 库对照 34.92 → 23.57 ms，配对下降 32.59%，x86 默认库位差使该策略失效 | 单线程、未预打包、固定离散输入。[vLLM 热态处理器](../gemv/acl/prepack/README.md)实际选中 brg:sve_128，最终 1770 项位差，否决直接替换 |
 | [独立解码首用布局](../gemv/acl/prepack/probe/README.md) | N2 构造与首次 MLP 线程时间 121.89 → 77.42 ms，9/9 配对下降，少重排 135 MiB | 只适用首步 M=1。混合模式重排从 6 次增加至 8 次，拒绝开启 |
 | [Arm 两种分块布局直转](../gemv/acl/prepack/reorder/README.md) | N2 单线程 64 行、15 次单行、再 64 行，整段 MLP 从 393.16 降至 330.67 ms，9/9 配对下降，中位降幅 15.89% | 仅限固定的两种权重布局双向切换。稳态解码未改善，鲲鹏机型需先核实实际分派 |
-| [Arm 三线程分块重排](../gemv/acl/prepack/reorder/team/README.md) | N2 的两层 MLP 按 64→1→64 行执行，八次换形直转，8/8 配对下降，中位降幅 19.41% | 无新常驻副本。x86 走独立回退验收，完整 worker 和鲲鹏另验 |
+| [Arm 三线程分块重排](../gemv/acl/prepack/reorder/team/README.md) | N2 的两层 MLP 按 64→1→64 行执行，八次换形直转，8/8 配对下降，中位降幅 19.41% | 无新常驻副本。[x86 回退](../gemv/acl/prepack/reorder/team/control/README.md)与[完整 CPU worker](../gemv/acl/prepack/reorder/team/worker/README.md)已验，鲲鹏另验 |
 | [Arm 保留预填充布局](../gemv/acl/prepack/retain/README.md) | 单线程直转基线上，单层往返九对配对下降 16.16%，额外常驻上限 135 MiB | [两层实接](../gemv/acl/prepack/retain/layers/README.md)仅第一层命中。默认 Arm 多线程不启用该方案，不外推至全模型 |
 
 [第 73 号位置的交叉验证](norm/native/README.md)把解释器的 BF16 截断和后续 CPU
@@ -107,7 +110,7 @@
   [编译器补丁](../state/sink/cold-fill.patch)作用于 Triton-Ascend，默认关闭。
   [历史单写](../history/history.patch)和[首块跳过](../history/first/first.patch)需依次应用于
   TileLang-Ascend 示例，不能把示例路径当成服务的默认实现。
-- 每个结果目录保留任务链接、提交、压缩包摘要及两端机器信息。数值比较以相同进程的配对为准。
+- 每个结果目录保留任务链接、提交、压缩包摘要及两端机器信息。数值比较以同机的配对为准。
   [预填充读出跨机差异](../history/first/README.md#跨机器读出差异)和
   [Arm 库对照失败](../gemv/evidence/library/aarch64/failed.md)都保留。
 
