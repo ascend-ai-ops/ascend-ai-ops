@@ -1,0 +1,26 @@
+--- a/vllm_ascend/attention/gdn.py
++++ b/vllm_ascend/attention/gdn.py
+@@ -54,6 +54,7 @@
+     get_current_hardware_profile,
+ )
+ from vllm_ascend.ops.gdn_checkpoint import ensure_gdn_checkpoint_workspace, run_gdn_checkpoint_prefill
++from vllm_ascend.ops.tilelang.gdn_a2_norm import try_gdn_a2_norm
+ from vllm_ascend.ops.tilelang.gdn_recoverssm_adapter import gdn_recoverssm_verify, uses_tilelang_gdn_recovery
+ from vllm_ascend.ops.triton.fla.chunk import chunk_gated_delta_rule
+ from vllm_ascend.ops.triton.fla.fused_gdn_prepare import fused_gdn_prepare as fla_fused_gdn_prepare
+@@ -1419,9 +1420,10 @@
+             # Write the final gated RMSNorm result directly into the stable
+             # graph output. This removes the recurrent-output materialization
+             # while retaining the zero-filled padded tail.
+-            self.norm.forward_oot(
+-                recurrent_out,
+-                z[:num_actual_tokens],
+-                out=core_attn_out[:num_actual_tokens],
+-            )
++            if not try_gdn_a2_norm(self, recurrent_out, z[:num_actual_tokens], core_attn_out[:num_actual_tokens]):
++                self.norm.forward_oot(
++                    recurrent_out,
++                    z[:num_actual_tokens],
++                    out=core_attn_out[:num_actual_tokens],
++                )
+         maybe_save_kv_layer_to_connector(self.prefix, [])
