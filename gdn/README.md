@@ -5,6 +5,14 @@
 与 [TileLang A2 包](request/norm/tile/reserve/vector/host/lifetime/kit/README.md)各自有开关与撤回办法。
 Arm CPU 路线已完成[两层 vLLM 离线生成计时](gemv/acl/prepack/reorder/team/worker/timing/README.md)，
 在鲲鹏上先用[日志筛选器](gemv/acl/prepack/reorder/team/worker/kit/README.md)核对布局。
+FULL 捕获图内另用[单行 Triton 候选](request/system/pipeline/groups/live/projection/full/README.md)。
+[交接清单](release/README.md)按执行路径列出试验和回退顺序。
+可从 [Arm](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52682188660)、
+[V2](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52681887377) 和
+[A2](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52682096260)
+的任务产物中取出三个内层 ZIP，原名放在同一目录。从仓库根执行
+`python3 gdn/release/archive.py --kits /path/to/kits /path/to/output` 离线打包。
+产物过期后可重跑对应的三个源码打包工作流，需与已发布清单的摘要相同。
 下文保留早期图外门控的实测记录。
 
 本轮只用 GitHub 托管 Linux CPU。所有速度数字均来自 CPU，输入为确定性投影和权重。未运行 NPU、鲲鹏 920 实机、完整 Qwen 服务或真实客户流量。补丁保存在实验分支，服务默认路径不变。
