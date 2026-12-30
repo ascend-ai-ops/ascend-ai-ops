@@ -432,16 +432,22 @@ def engine_capacity():
 
     folder = Path(__file__).resolve().parent / "examples" / "order-52459599721"
     (revision, run, _), files, hashes = history_files(folder)
-    decision, receipt = (json.loads(files[k], object_pairs_hook=unique) for k in ("decision", "delivery"))
+    order, receipt, decision = (json.loads(files[k], object_pairs_hook=unique)
+                                for k in ("order", "delivery", "decision"))
     dispatch = decision["dispatch"]
+    source = decision["resources"]["source"]
     summary = decision["resources"]["engine_review"]["summary"]
-    require(run == "52459599721-1" == decision["run"] == receipt["run"] == summary["run"]
-            and revision == decision["revision"] == receipt["revision"]
+    require(run == "52459599721-1" == order["order"]["run"] == decision["run"] == receipt["run"]
+            and run == source["run"] == summary["run"]
+            and revision == order["commit"] == source["revision"] == decision["revision"] == receipt["revision"]
+            and source["sha256"] == receipt["sha256"] == {k: hashes[k] for k in ("admission", "order")}
+            and source["boot"] == order["state_audit"]["machine"]["boot"] == dispatch["execution"]["site"]["boot"]
             and decision["receipt_sha256"] == hashes["delivery"] and summary["order_sha256"] == hashes["order"]
             and summary == dispatch["capacity_review"] == receipt["capacity_review"]
             and dispatch["review_task"] == receipt["review_task"], "unrelated capacity review")
     evidence = dict(run=run, revision=revision, files_sha256=hashes)
-    print(json.dumps(dict(evidence=evidence, **screen(decision)), ensure_ascii=False, allow_nan=False, indent=2))
+    result = screen(order, receipt, decision)
+    print(json.dumps(dict(evidence=evidence, **result), ensure_ascii=False, allow_nan=False, indent=2))
 
 
 def checkpoint_path():
