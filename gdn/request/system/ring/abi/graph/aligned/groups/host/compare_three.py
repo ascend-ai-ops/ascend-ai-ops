@@ -90,7 +90,7 @@ def observe(self, x, y, z, stream, function, packed, metadata, enter, leave, *va
         for i, row in enumerate(pointers.tolist(), 1):
             src, dst = ctx.aligned_state_indices[i], c.buffers[i][0]
             assert row == [src.data_ptr(), dst.data_ptr(), 0]
-            dst.numpy()[0] = src.item() if src.numel() == 1 else src[0, 0].item()
+            dst.numpy()[0] = src[0, 0].item()
         return
     if tag == "gather":
         assert (x, y, z) == (1, 3, 1)
@@ -159,7 +159,7 @@ def main(work, out):
         assert all(sha256((root / f).read_bytes()).hexdigest() == s for f, s in prior["staged_sha256"].items())
         restored = originals(root, work / "original")
         writer = graph_writer(root, prior)
-        data, trees = fixture.restore(), fixture.sources()
+        trees, data = fixture.sources(), fixture.restore()
         assert data.prior == prior["prior"]
         cases, checks, profiles = {}, {}, {}
         for label, enabled in (("original", False), ("joined", True)):
