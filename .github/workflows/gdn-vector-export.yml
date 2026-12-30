@@ -1,0 +1,64 @@
+name: Export the 58304-byte A2 mixed and vector schedules from verified sources
+on:
+  push:
+    branches: [codex/gdn-state-cpu]
+    paths:
+      - '.github/workflows/gdn-vector-export.yml'
+      - 'gdn/request/norm/tile/reserve/vector/delivery/*.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gdn:
+    if: github.repository == 'ascend-ai-ops/ascend-ai-ops' && github.ref == 'refs/heads/codex/gdn-state-cpu'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: 1
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Identify the runner
+        run: |
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          mkdir results
+          { echo "$GITHUB_SHA"; lscpu; python --version; git --version; } | tee results/runner.txt
+      - name: Check both CPU archives and round-trip the isolated source package
+        run: python3 gdn/request/norm/tile/reserve/vector/delivery/package.py results
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: '!cancelled()'
+        with:
+          name: gdn-vector-export-${{ matrix.arch }}
+          path: results/
+          retention-days: 14
+          if-no-files-found: error
+  compare:
+    needs: gdn
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: gdn-vector-export-*
+          path: compare
+      - name: Compare deterministic source archives from both runners
+        working-directory: compare
+        run: |
+          for arch in aarch64 x86_64; do
+            (cd "gdn-vector-export-$arch" && sha256sum --check gdn-tilelang-vector.zip.sha256)
+          done
+          cmp gdn-vector-export-{aarch64,x86_64}/gdn-tilelang-vector.zip
+          cat gdn-vector-export-aarch64/gdn-tilelang-vector.zip.sha256 >> "$GITHUB_STEP_SUMMARY"
