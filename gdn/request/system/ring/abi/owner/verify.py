@@ -1,5 +1,6 @@
 """Run both UPDATE launchers on the shared-page request and time only C++ submission."""
 import ctypes as ct
+import importlib.util
 import json
 from pathlib import Path
 import statistics
@@ -9,8 +10,9 @@ import tempfile
 from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
-import replay
+spec = importlib.util.spec_from_file_location("stable_update_replay", HERE.parent / "replay.py")
+replay = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(replay)
 
 sha = replay.shared.sha
 UPDATED = "7f75a1de43095ec3b0579d549fa42911423374f8e75b4bc89f86d32a2f3f18de"
