@@ -1,0 +1,29 @@
+--- a/torch_custom/fla_npu/csrc/src/stable_causal_conv1d_common.cpp
++++ b/torch_custom/fla_npu/csrc/src/stable_causal_conv1d_common.cpp
+@@ -87,4 +87,5 @@
+   // would be worse than refusing.
+   Tensor out;
++  TensorMeta out_meta;
+   if (out_override.has_value()) {
+     if (run_mode != 1 || head_num != 0) {
+@@ -93,5 +94,6 @@
+           "form (run_mode=1, head_num=0)");
+     }
+-    const TensorMeta out_meta = meta_of(*out_override);
++    // No resize or rebinding between this check and descriptor creation.
++    out_meta = meta_of(*out_override);
+     if (out_meta.sizes != x_meta.sizes ||
+         out_meta.scalar_type != x_meta.scalar_type ||
+@@ -104,4 +106,5 @@
+   } else {
+     out = infer_out(x_meta, head_num, run_mode);
++    out_meta = meta_of(out);
+   }
+   FLA_STABLE_EXEC("aclnnCausalConv1d", x_meta, stream, tensor(x_meta),
+@@ -117,5 +120,5 @@
+                   cstr(kActivationNames, activation), scalar(pad_slot_id),
+                   scalar(null_block_id), scalar(run_mode), scalar(head_num),
+-                  scalar(max_query_len), out_tensor(meta_of(out)));
++                  scalar(max_query_len), out_tensor(out_meta));
+   return out;
+ }
