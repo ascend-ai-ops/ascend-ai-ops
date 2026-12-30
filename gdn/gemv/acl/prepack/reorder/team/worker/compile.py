@@ -32,7 +32,9 @@ def build(root, out, report):
         for f in tree.iterdir():
             if f.is_file() and f.name.upper().startswith(("LICENSE", "NOTICE", "COPYING")):
                 shutil.copyfile(f, legal / f.name)
-        assert any(legal.iterdir())
+            elif f.is_dir() and f.name.upper() == "LICENSES":
+                shutil.copytree(f, legal / f.name)
+        assert any(f.is_file() for f in legal.rglob("*")), tree.name
     opt = vllm / "cmake/cpu_extension.cmake"
     source = opt.read_text()
     jobs = '--build build -- -j${NPROC}'
