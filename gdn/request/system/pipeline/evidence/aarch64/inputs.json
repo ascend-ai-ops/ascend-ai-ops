@@ -1,0 +1,164 @@
+{
+  "arch": "aarch64",
+  "manifest": {
+    "evidence": {
+      "aarch64": {
+        "aligned": {
+          "index_sha256": "dcbb1501e040231c078e43c53363b23132f94ddd0a968753ae6a308050b5a1be",
+          "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52669376389",
+          "sha256": "6275ab4161b35d2e15043bb39a4ce3fc3992196a0c83382fdb81626ad2a57352"
+        },
+        "bounded": {
+          "index_sha256": "d989aaa3267d74df7ca8720370c2da9ae1278adf25903026ed0dccafdedee2f3",
+          "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52666308166",
+          "sha256": "44f6ad9cd2113052d5cf1e51f73d3f65b30fd2f04a649ff185291b023f86bf65"
+        },
+        "graph": {
+          "index_sha256": "92731a830129ebbbcab10894b4edfa125963492e100c8861dc78e0ca3cda0d84",
+          "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52667358873",
+          "sha256": "a90df7c9b34869de381dff67d82601b27952daba98ef6060c6f9e738a91e1882"
+        },
+        "padding": {
+          "index_sha256": "62851200f4cac1f5a8db8e191aa004140a645fff4e3cf627696afa1373a820f8",
+          "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52669278741",
+          "sha256": "1c1d5eedb5a2b977af447be5b81cf4bf16853915530d98be12a95e96166279e9"
+        },
+        "request": {
+          "index_sha256": "da54900f134b97cc412298a6b55677628230b9e64b9a4dc462ba1f6b101b8198",
+          "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52494358265",
+          "sha256": "299f937e7ad82fc541895fc716615fedbf18840f72c50387e1a784c7ef796ff9"
+        }
+      },
+      "x86_64": {
+        "aligned": {
+          "index_sha256": "dcbb1501e040231c078e43c53363b23132f94ddd0a968753ae6a308050b5a1be",
+          "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52669376389",
+          "sha256": "2cb9c62f2e64477644eb1b63a8d12bf318127d4811700b38e85785b1d505d57e"
+        },
+        "bounded": {
+          "index_sha256": "d989aaa3267d74df7ca8720370c2da9ae1278adf25903026ed0dccafdedee2f3",
+          "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52666308166",
+          "sha256": "0900bfceacafe78ca55886c4652974b8bbaa30e1a878254326fbd20c332dd641"
+        },
+        "graph": {
+          "index_sha256": "92731a830129ebbbcab10894b4edfa125963492e100c8861dc78e0ca3cda0d84",
+          "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52667358873",
+          "sha256": "e636630445ce05670c9181c3c38f5a06f2dcf3d6575c855bb195e266a0657e5d"
+        },
+        "padding": {
+          "index_sha256": "62851200f4cac1f5a8db8e191aa004140a645fff4e3cf627696afa1373a820f8",
+          "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52669278741",
+          "sha256": "8ef78ca6f4b0367cef196f2e5076318a54c6f52ac9daf1c8fbb5d1f85f973b7e"
+        },
+        "request": {
+          "index_sha256": "da54900f134b97cc412298a6b55677628230b9e64b9a4dc462ba1f6b101b8198",
+          "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52494358265",
+          "sha256": "97112620ba57f044b676fde9dab47d2f32473b7a6c0bd6d0770ad3290bc493f9"
+        }
+      }
+    },
+    "kit": {
+      "LICENSE": "2c080e8c753e968fbd1c7f4d582082d86d92c713b40b23d18bd7e9fbedbfa6b6",
+      "LICENSE-SCOPE.md": "6e60e6dc35951ac98ba0a111ad4f8df889ef44e874ddd98222ecd073799de6e7",
+      "LICENSE.vllm": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "README.md": "7728ccf2620629ae4297f6f0fec6587a85574bf82318305b1f2d3db190ad1dad",
+      "build_host.py": "25ff493e26fb983e1cc8d8cabc45437e8a166b38f87fc11378d0f617181ab886",
+      "combined.patch": "d2106ef392e1ad50f903fe3a8182bc66c2517211724f739251d3ba2ba5bfb44c",
+      "native/graph.cc": "00e921f11e672134f9c5bfd62ad5c09abb99abdb5391dae7bc112587e04b3d1c",
+      "native/lengths.cc": "ca3183d039b83fda9d274e4fe52e4f63ac33cb521c4ca519f7bfcaf38f5dd688",
+      "verify.py": "ed34b4b1ed06093a5edf7bebdb0093829423daa7e86ce716da528cd6e0cd8d1d"
+    },
+    "patches": [
+      {
+        "path": "gdn/lengths/lengths.patch",
+        "sha256": "c909736e0f7acd620e48c8143eb4b74ae0852421e353bc5f99f73e30deb053c8",
+        "stage": "host"
+      },
+      {
+        "path": "gdn/lengths/graph/graph.patch",
+        "sha256": "ea74382966954a43c9d9fb4509d3a02552fea4da53a3b8cfbd827db06a87b73d",
+        "stage": "host"
+      },
+      {
+        "path": "gdn/request/single/single.patch",
+        "sha256": "240803f1304cdf22909d45b2771b84789dfead2c20e0220efda1164852938d03",
+        "stage": "single"
+      },
+      {
+        "changed": [
+          "vllm_ascend/worker/v2/model_runner.py",
+          "vllm_ascend/worker/v2/single_decode.py"
+        ],
+        "path": "gdn/request/single/row/row.patch",
+        "sha256": "b90402ff28e6fa31686221ddda5d590ec29133d639973d6148a3424fc4e5f6b6",
+        "stage": "row"
+      },
+      {
+        "changed": [
+          "vllm_ascend/ops/triton/block_table/compute_slot_mappings.py",
+          "vllm_ascend/worker/v2/block_table.py",
+          "vllm_ascend/worker/v2/model_runner.py"
+        ],
+        "path": "gdn/request/single/row/join/capacity/bounded/join.patch",
+        "sha256": "0e6950c3922d34e88a7da8966cb12e4abc16793841f4c02b8f087aa884bf2c58",
+        "stage": "bounded"
+      },
+      {
+        "changed": [
+          "vllm_ascend/attention/gdn_attn_builder.py",
+          "vllm_ascend/ops/triton/mamba/gdn_prepare.py"
+        ],
+        "path": "gdn/request/system/ring/abi/graph/builder.patch",
+        "sha256": "db3d033e3e0a41d4d5334fd166fcdb47a724a922478c096c0c0fe511d4e2aae7",
+        "stage": "graph"
+      },
+      {
+        "changed": [
+          "vllm_ascend/attention/gdn_attn_builder.py",
+          "vllm_ascend/ops/triton/mamba/gdn_prepare.py",
+          "vllm_ascend/worker/v2/model_states/mamba_hybrid.py"
+        ],
+        "path": "gdn/request/system/ring/abi/graph/aligned/aligned.patch",
+        "sha256": "15e1af9c22a8b57b629f810661663ef34b0cfc704d1c263553f3567092962d2b",
+        "stage": "aligned"
+      }
+    ],
+    "plugin": "vllm-project/vllm-ascend",
+    "revision": "5275f4bf77327d27259ec55a613039cce1b95772",
+    "sources": {
+      "vllm_ascend/attention/gdn_attn_builder.py": {
+        "original": "fa54386628e01a36ccc04a2e9a34837ea2100705b3108ec7e9234c86ef613152",
+        "patched": "c85aa57887bd72d5570dca91bd62b7fa2c2153b2aa6870760ae35a3c32b4f5d6"
+      },
+      "vllm_ascend/ops/triton/block_table/compute_slot_mappings.py": {
+        "original": "95e846275c4327aa553a77119f426cc0ff4b66b5097180fd81964994616bae91",
+        "patched": "583c42f7c7745efa7780720656d6b7688787201e07a826a71ec3df52423c2b4d"
+      },
+      "vllm_ascend/ops/triton/mamba/gdn_prepare.py": {
+        "original": "a9e07bea3d96a6aace3a269a6ce5eb36d03f4cbc9f4d2e6ee2fae6488ec830a9",
+        "patched": "ac608ed057ca9a83af86af8a580cd22723297ab503c823a9e8f3ebde6d66e1c6"
+      },
+      "vllm_ascend/worker/v2/block_table.py": {
+        "original": "8d59c20d2627e6549f20761da07e6888bd9eb25de2e2d45aa3d40fa69ff0e73e",
+        "patched": "1725be3d7cbf732caae43a64ad5badde32e31a1af8bb4879926a32cc3a41be3a"
+      },
+      "vllm_ascend/worker/v2/model_runner.py": {
+        "original": "0cf772339fc737b500f96d729281b43377960ace28d969b58c0d8e0d96856474",
+        "patched": "0d51017bb627931d7930a18526974fa7f84463ac21dbbd156ac2156239f587b9"
+      },
+      "vllm_ascend/worker/v2/model_states/mamba_hybrid.py": {
+        "original": "29a93e87cdebfe48c9eb3f2cd428d66fefbb4ec91d0cc5fc05a55c1c6de11cb3",
+        "patched": "159664270cd0fae3547ec2dafe93b1bd18f64828c9ce8fb11c7b633a5398812d"
+      },
+      "vllm_ascend/worker/v2/single_decode.py": {
+        "original": null,
+        "patched": "ba5165e65a8719d6a62a8c8748611e031c73344855e8b3d4727e8efc53fe28b9"
+      }
+    },
+    "vllm": "82b186332050086d6d5abc711168eef352d83d9a"
+  },
+  "model_replay_reused": true,
+  "npu": false,
+  "restored": true,
+  "sha256": "7609858fe3abf13832bec24be1bb0b0cef35be536a2be58aad5a5f26f489c745"
+}
