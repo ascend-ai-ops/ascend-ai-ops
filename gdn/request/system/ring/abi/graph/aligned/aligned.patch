@@ -1,0 +1,218 @@
+--- a/vllm_ascend/attention/gdn_attn_builder.py
++++ b/vllm_ascend/attention/gdn_attn_builder.py
+@@ -43,9 +43,14 @@
+     prepare_final_chunk_indices,
+     prepare_update_chunk_offsets,
+ )
+-from vllm_ascend.ops.triton.mamba.gdn_prepare import prepare_gdn, prepare_single_gdn_graph_inputs
++from vllm_ascend.ops.triton.mamba.gdn_prepare import (
++    prepare_aligned_single_gdn,
++    prepare_gdn,
++    prepare_single_gdn_graph_inputs,
++)
+ from vllm_ascend.utils import get_mamba_cache_mode
+
++_JOIN_ALIGNED_GDN = os.getenv("VLLM_ASCEND_JOIN_ALIGNED_GDN", "0") == "1"
+ _SINGLE_GDN_GRAPH_INPUTS = os.getenv("VLLM_ASCEND_SINGLE_GDN_GRAPH_INPUTS", "0") == "1"
+ _GDN_CHUNK_SIZE = 64
+ _GDN_CHUNK32_SIZE = 32
+@@ -890,6 +895,19 @@
+                     num_accepted_tokens=metadata.num_accepted_tokens,
+                 ),
+             )
++
++    def try_prepare_aligned_single(self, ctx, batch):
++        if not (
++            _SINGLE_GDN_GRAPH_INPUTS and _JOIN_ALIGNED_GDN
++            and type(self) in (AscendGDNAttentionMetadataBuilder, AscendGDNHostMetadataBuilder)
++            and self.use_full_cuda_graph and not self.use_spec_decode and self._USE_COMMON_KERNEL_METADATA
++            and self.decode_cudagraph_max_bs >= 1 and getattr(self, "_spec_conv_indices", None) is None
++        ):
++            return None
++        return prepare_aligned_single_gdn(
++            ctx, batch, self.non_spec_state_indices_tensor,
++            self.non_spec_query_start_loc, self.non_spec_actual_seq_lengths,
++        )
+
+     def _pad_decode_metadata(
+         self,
+@@ -975,6 +993,7 @@
+         num_decode_draft_tokens_cpu: torch.Tensor | None = None,
+         fast_build: bool = False,
+         num_actual_reqs: int | None = None,
++        prepared_gdn_inputs: tuple[torch.Tensor, torch.Tensor] | None = None,
+     ) -> GDNAttentionMetadata:
+         runtime_batch = num_actual_reqs is not None
+         # Normalize FIA's full-width dummy queries before slicing requests:
+@@ -1367,14 +1386,23 @@
+                 and not self.use_spec_decode
+                 and aligned_indices is not None
+                 and num_actual_reqs == num_decodes == num_decode_tokens == m.num_actual_tokens == 1
+-                and prepare_single_gdn_graph_inputs(
+-                    non_spec_state_indices_tensor,
+-                    non_spec_query_start_loc,
+-                    self.non_spec_state_indices_tensor,
+-                    self.non_spec_query_start_loc,
+-                    self.non_spec_actual_seq_lengths,
+-                    graph_request_count,
+-                    NULL_BLOCK_ID,
++                and (
++                    (
++                        _JOIN_ALIGNED_GDN
++                        and graph_request_count == 1
++                        and prepared_gdn_inputs is not None
++                        and prepared_gdn_inputs[0] is aligned_indices
++                        and prepared_gdn_inputs[1] is non_spec_query_start_loc
++                    )
++                    or prepare_single_gdn_graph_inputs(
++                        non_spec_state_indices_tensor,
++                        non_spec_query_start_loc,
++                        self.non_spec_state_indices_tensor,
++                        self.non_spec_query_start_loc,
++                        self.non_spec_actual_seq_lengths,
++                        graph_request_count,
++                        NULL_BLOCK_ID,
++                    )
+                 )
+             ):
+                 attn_metadata.non_spec_state_indices_tensor = self.non_spec_state_indices_tensor[:graph_request_count]
+@@ -1948,6 +1976,7 @@
+         num_decode_draft_tokens_cpu: torch.Tensor | None = None,
+         fast_build: bool = False,
+         num_actual_reqs: int | None = None,
++        prepared_gdn_inputs: tuple[torch.Tensor, torch.Tensor] | None = None,
+     ) -> GDNAttentionMetadata:
+         self._ensure_conv_index_buffers()
+         self._ensure_conv_output_buffer()
+@@ -1958,6 +1987,7 @@
+             num_decode_draft_tokens_cpu=num_decode_draft_tokens_cpu,
+             fast_build=fast_build,
+             num_actual_reqs=num_actual_reqs,
++            prepared_gdn_inputs=prepared_gdn_inputs,
+         )
+         metadata.pcp_context = getattr(common_attn_metadata, "pcp_context", None)
+         return metadata
+--- a/vllm_ascend/ops/triton/mamba/gdn_prepare.py
++++ b/vllm_ascend/ops/triton/mamba/gdn_prepare.py
+@@ -3,6 +3,51 @@
+
+ import torch
+ from vllm.triton_utils import tl, triton
++
++
++@triton.jit
++def _aligned_single_gdn_graph(
++    table_ptrs, seq_lens, query, aligned, states_out, query_out, lengths_out, BLOCK: tl.constexpr,
++):
++    # Same indirect lookup as _aligned_indices_kernel for group 0, row 0, slot 0.
++    # Keep the pointer scalar through TritonToUnstructure on A2.
++    length = tl.load(seq_lens)
++    column = tl.maximum((length - 1) // BLOCK, 0)
++    table = tl.load(table_ptrs).to(tl.pointer_type(tl.int32))
++    page = tl.load(table + column)
++    start = tl.load(query)
++    end = tl.load(query + 1)
++    tl.store(aligned, page)
++    tl.store(states_out, page)
++    tl.store(query_out, start)
++    tl.store(query_out + 1, end)
++    tl.store(lengths_out, start)
++    tl.store(lengths_out + 1, end - start)
++
++
++def prepare_aligned_single_gdn(ctx, batch, states, boundaries, lengths):
++    aligned = ctx.aligned_state_indices
++    ptrs = getattr(ctx, "aligned_index_block_table_ptrs", None)
++    seq, query = batch.seq_lens, batch.query_start_loc
++    if not (
++        ctx.is_initialized and ctx.block_size > 0 and ctx.block_table_stride_req > 0
++        and aligned is not None and aligned.ndim == 3 and aligned.shape[0] == aligned.shape[2] == 1
++        and ptrs is not None and ptrs.shape == (1,) and ptrs.dtype == torch.int64
++        and seq.shape == (1,) and seq.dtype in (torch.int32, torch.int64)
++        and query.shape == (2,) and query.device.type == "npu"
++    ):
++        return None
++    if ptrs.device != query.device or seq.device != query.device:
++        return None
++    for t, size in ((aligned, 1), (query, 2), (states, 1), (boundaries, 2), (lengths, 2)):
++        if (t is None or t.device != query.device or t.dtype != torch.int32
++                or t.numel() < size or not t.is_contiguous() or (t is not aligned and t.ndim != 1)):
++            return None
++    _aligned_single_gdn_graph[(1,)](
++        ptrs, seq, query, aligned, states, boundaries, lengths,
++        BLOCK=ctx.block_size, multibuffer=False, unit_flag=False,
++    )
++    return aligned[:, :1]
+
+
+ @triton.jit
+--- a/vllm_ascend/worker/v2/model_states/mamba_hybrid.py
++++ b/vllm_ascend/worker/v2/model_states/mamba_hybrid.py
+@@ -68,6 +68,21 @@
+ # Copy block size used by the upstream fused mamba kernels.
+ _COPY_BLOCK_SIZE = 1024
+ _PREPROCESS_BLOCK_SIZE = 256
++
++
++@dataclass
++class _PreparedGDNBatch(MambaHybridAttnMetadata):
++    # A one-shot handoff scoped to this invocation. The long-lived builder
++    # cannot infer freshness from the addresses of its recycled buffers.
++    prepared: tuple[Any, torch.Tensor, torch.Tensor] | None = None
++
++    def get_extra_attn_kwargs(self, attn_metadata_builder, num_reqs):
++        kwargs = super().get_extra_attn_kwargs(attn_metadata_builder, num_reqs)
++        ready = self.prepared
++        if ready is not None and ready[0] is attn_metadata_builder and num_reqs == 1:
++            self.prepared = None
++            kwargs["prepared_gdn_inputs"] = ready[1:]
++        return kwargs
+
+
+ def _partition_gdn_groups(attn_groups: list[list[AttentionGroup]]):
+@@ -590,6 +605,7 @@
+                     num_decode_draft_tokens_np[input_batch.num_reqs :] = padded_query_lens - 1
+             num_decode_draft_tokens_cpu = torch.from_numpy(num_decode_draft_tokens_np)
+
++        prepared = None
+         if self.mamba_prefix_caching:
+             mamba_group_ids, _ = self._get_mamba_group_info(kv_cache_config)
+             aligned_builders = [
+@@ -600,16 +616,34 @@
+             ]
+             if aligned_builders:
+                 ctx = self._ensure_align_ctx(kv_cache_config, mamba_group_ids, block_tables)
+-                indices = ctx.compute_aligned_state_indices(input_batch.seq_lens, num_reqs)
++                indices = None
++                if (
++                    not for_capture and pcp_context is None and not use_pcp_padding
++                    and not getattr(self, "is_runtime_idle_dp_run", False)
++                    and cudagraph_mode == CUDAGraphMode.FULL and num_scheduled_spec_tokens == 0
++                    and num_reqs == input_batch.num_reqs == input_batch.num_tokens == num_tokens == 1
++                    and not input_batch.is_dummy and not input_batch.has_prefill
++                    and len(mamba_group_ids) == len(aligned_builders) == 1
++                    and isinstance(aligned_builders[0][1], AscendGDNAttentionMetadataBuilder)
++                ):
++                    indices = aligned_builders[0][1].try_prepare_aligned_single(ctx, input_batch)
++                joined = indices is not None
++                if not joined:
++                    indices = ctx.compute_aligned_state_indices(input_batch.seq_lens, num_reqs)
+                 index_views = self._get_aligned_state_index_views(indices)
+                 for group_idx, builder in aligned_builders:
+                     builder.mamba_aligned_state_indices = index_views[group_idx]
+-
+-        model_specific_metadata = MambaHybridAttnMetadata(
++                if joined:
++                    prepared = (aligned_builders[0][1], index_views[0], input_batch.query_start_loc)
++
++        metadata_cls = _PreparedGDNBatch if prepared is not None else MambaHybridAttnMetadata
++        model_specific_metadata = metadata_cls(
+             is_prefilling=is_prefilling,
+             num_accepted_tokens=num_accepted_tokens,
+             num_decode_draft_tokens_cpu=num_decode_draft_tokens_cpu,
+         )
++        if isinstance(model_specific_metadata, _PreparedGDNBatch):
++            model_specific_metadata.prepared = prepared
+         model_specific_metadata.mamba_prefill_checkpoints = input_batch.mamba_prefill_checkpoints
+         # Varlen graphs capture evenly split dummy rows (possibly one token
+         # each), but must allow the descriptor's full K+1 replay query bound.

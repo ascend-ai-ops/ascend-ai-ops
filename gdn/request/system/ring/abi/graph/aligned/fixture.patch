@@ -1,0 +1,49 @@
+--- a/gdn/request/system/ring/abi/graph/source_graph.py
++++ b/gdn/request/system/ring/abi/graph/source_graph.py
+@@ -44,8 +44,8 @@
+
+
+-def cpu_launch(ops):
++def cpu_launch(ops, joined=False):
+     # Only change the device discriminator in the launch wrapper, never the JIT body.
+     import types
+-    fn = ops.prepare_single_gdn_graph_inputs
++    fn = ops.prepare_aligned_single_gdn if joined else ops.prepare_single_gdn_graph_inputs
+     consts = fn.__code__.co_consts
+     assert consts.count("npu") == 1
+@@ -60,4 +60,5 @@
+     ns.update(torch=torch, dataclass=dataclass, os=os, GDNAttentionMetadataBuilder=object,
+               get_mamba_cache_mode=lambda config: config.mamba_cache_mode,
++              prepare_aligned_single_gdn=cpu_launch(ops, True),
+               prepare_single_gdn_graph_inputs=cpu_launch(ops))
+
+@@ -85,9 +86,9 @@
+     select(ATTENTION, ["_normalize_causal_cache_indices", "_flatten_recurrent_state_indices"])
+     with patch.dict(os.environ, VLLM_ASCEND_SINGLE_GDN_GRAPH_INPUTS=str(int(enabled))):
+-        select(BUILDER, ["_SINGLE_GDN_GRAPH_INPUTS", "_treat_single_token_prefills_with_state_as_decodes",
++        select(BUILDER, ["_JOIN_ALIGNED_GDN", "_SINGLE_GDN_GRAPH_INPUTS", "_treat_single_token_prefills_with_state_as_decodes",
+                          "_split_gdn_batch", "_materialize_graph_query_start_loc",
+                          "_materialize_graph_request_tensor", "_build_actual_seq_lengths",
+                          "GDNCausalConv1dMetadata", "GDNDecodeMetadata", base, host],
+-               {base: ["_get_decode_layout_key", "_pad_decode_metadata", "_attach_non_spec_decode_metadata",
++               {base: ["try_prepare_aligned_single", "_get_decode_layout_key", "_pad_decode_metadata", "_attach_non_spec_decode_metadata",
+                        "_attach_spec_decode_metadata", "_attach_non_spec_prefill_metadata",
+                        "_build_fused_metadata", "_finalize_metadata", "build"],
+--- a/gdn/request/system/ring/abi/graph/padded/bridge.py
++++ b/gdn/request/system/ring/abi/graph/padded/bridge.py
+@@ -30,7 +30,8 @@
+
+
+-def runtime(apis):
++def runtime(apis, hybrid):
+     with patch.dict(dispatch.BLOBS, BLOBS):
+         trees = dict(dispatch._sources(req))
++    trees[ASCEND] = hybrid
+     with patch.object(dispatch, "_sources", return_value=trees.items()):
+         rt = dispatch._runtime(req)
+@@ -65,4 +66,5 @@
+     load(HYBRID, "MambaHybridAttnMetadata")
+     load(ATTN, "build_attn_metadata")
++    load(ASCEND, "_PreparedGDNBatch")
+     load(ASCEND, "AscendMambaHybridModelState", "_partition_gdn_groups",
+          methods=("mamba_prefix_caching", "_get_aligned_state_index_views", "_get_mamba_group_info",

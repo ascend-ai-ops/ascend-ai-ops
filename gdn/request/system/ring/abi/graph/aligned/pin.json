@@ -1,0 +1,18 @@
+{
+  "original": {
+    "vllm_ascend/attention/gdn_attn_builder.py": "5fe8fc8cf23fec8d78a961cef82f19f245ac44ab00e1fc3f61d18b085c147422",
+    "vllm_ascend/ops/triton/mamba/gdn_prepare.py": "c9497e0055b16ff8789f5cbb2e71fe8f153742075ac6fffd633595060214ef6f",
+    "vllm_ascend/worker/v2/model_states/mamba_hybrid.py": "29a93e87cdebfe48c9eb3f2cd428d66fefbb4ec91d0cc5fc05a55c1c6de11cb3",
+    "vllm_ascend/worker/v2/attn_utils.py": "9c1f25fad39ba64dc8583c95875796760b9f84ace8bce6b0703ff3b2bba4ce2c",
+    "vllm/v1/worker/utils.py": "69a4bd438ea6084ab531fa91e1a0e64f27ea9b78ca55410d6f2e69c591906b10",
+    "vllm/v1/worker/gpu/model_states/mamba_hybrid.py": "3c9e5a07552aeb149b9d25722ad3884d1a663e3048d1108327073cfc28344367",
+    "vllm_ascend/attention/utils.py": "95ce5601798e267e19e2233857ba8d1b9384f370b690d9e38ae6fe55d540a805",
+    "vllm/v1/attention/backend.py": "647987b1f03fa6729a1fdebfd9f5e4bf28bc0f39aec3318264b0c558ff0e7179",
+    "vllm_ascend/worker/v2/model_states/default.py": "5ba8b8075fb3c1d48f672d16d7e536e1e80088fd847f11165a4a77f0ae8ae57d"
+  },
+  "modified": {
+    "vllm_ascend/attention/gdn_attn_builder.py": "c85aa57887bd72d5570dca91bd62b7fa2c2153b2aa6870760ae35a3c32b4f5d6",
+    "vllm_ascend/ops/triton/mamba/gdn_prepare.py": "ac608ed057ca9a83af86af8a580cd22723297ab503c823a9e8f3ebde6d66e1c6",
+    "vllm_ascend/worker/v2/model_states/mamba_hybrid.py": "159664270cd0fae3547ec2dafe93b1bd18f64828c9ce8fb11c7b633a5398812d"
+  }
+}
