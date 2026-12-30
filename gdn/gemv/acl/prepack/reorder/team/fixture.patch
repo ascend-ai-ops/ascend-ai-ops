@@ -1,0 +1,52 @@
+--- a/gdn/gemv/acl/prepack/retain/build_retain.py
++++ b/gdn/gemv/acl/prepack/retain/build_retain.py
+@@ -17,7 +17,7 @@
+ ARCH = platform.machine()
+ ARM = ARCH == "aarch64"
+ FLAGS = ["-DVLLM_ARM_BF16_BLOCKED_REORDER=1"]
+-OPT_IN = "-DVLLM_ARM_BF16_RETAIN_PREFILL=1"
++OPT_IN = "-DVLLM_ARM_BF16_REORDER_TEAM=1"
+ HEADER_SHA = "1c908b7faa8bf23bf9fb95f95b75a5854d6618eb64a980095b78874b37d24262"
+
+
+@@ -30,10 +30,10 @@
+         source = vllm / "csrc/cpu" / name
+         pair.verify(source, digest)
+         shutil.copyfile(source, cpu / name)
+-    for patch in (PRE / "reorder/blocked.patch", HERE / "retain.patch"):
+-        base.run("git", "-C", tree, "apply", "--whitespace=error", patch)
+-    for header in (PRE / "reorder/ArmBlockedReorder.h", HERE / "ArmPrefillSlot.h"):
+-        shutil.copyfile(header, cpu / header.name)
++    reorder = PRE / "reorder"
++    base.run("git", "-C", tree, "apply", "--whitespace=error", reorder / "blocked.patch")
++    shutil.copyfile(reorder / "ArmBlockedReorder.h", cpu / "ArmBlockedReorder.h")
++    base.run("git", "-C", tree, "apply", "--whitespace=error", reorder / "team/team.patch")
+     # The same execution adapter on both hosts. The x86 build omits ACL, which
+     # is the upstream guarded route, and cannot take the Arm-only branch.
+     driver = (PRE / "probe/driver.cc").read_text()
+@@ -108,13 +108,13 @@
+             base.run(*flags, *opt, "-c", unit, "-o", obj)
+             objects[label].append(obj)
+     for a, b in zip(objects["original"], objects["candidate"], strict=True):
+-        assert (base.digest(a) != base.digest(b)) == ARM
++        assert (base.digest(a) != base.digest(b)) == (ARM and a.name.endswith("-dnnl_helper.o"))
+     base.run("cmake", "--build", build, "--target", "dnnl", "--parallel", "2")
+     archive, = build.rglob("libdnnl.a")
+     digests = {p.name: base.digest(p) for p in (
+         *libraries, archive, common, source / "driver.cc", source / pair.SOURCE,
+         (source / pair.SOURCE).with_suffix(".h"), PRE / "reorder/blocked.patch",
+-        PRE / "reorder/ArmBlockedReorder.h", HERE / "retain.patch", HERE / "ArmPrefillSlot.h")}
++        source / "csrc/cpu/ArmBlockedReorder.h", PRE / "reorder/team/team.patch")}
+     for label, group in objects.items():
+         target = root / f"lib{label}.so"
+         base.run("g++", "-shared", "-Wl,-z,defs", "-Wl,--exclude-libs,ALL",
+--- a/gdn/gemv/acl/prepack/retain/layers/verify.py
++++ b/gdn/gemv/acl/prepack/retain/layers/verify.py
+@@ -51,5 +51,7 @@
+         self.events.append(dict(handler=position % 4, m=m, k=k, n=n, packed_bytes=size,
+                                 storage_id=storage, layout=LAYOUT[layout],
+                                 omp=bool(omp), threads=threads, held=self.lib.held_bytes(),
++                                packed=hashlib.sha256((ct.c_ubyte * size).from_address(address)).hexdigest()
++                                if ARM and layout and size == k * n * 2 else None,
+                                 input=fixture.digest(x), output=fixture.digest(y)))
+         return result

@@ -1,0 +1,42 @@
+--- a/csrc/cpu/ArmBlockedReorder.h
++++ b/csrc/cpu/ArmBlockedReorder.h
+@@ -93,7 +93,16 @@
+                         const dnnl::memory::desc& dst_md,
+                         const void* src, void* dst) {
+   using detail::Layout;
+-  if (!src || !dst || omp_get_level() != 0 || omp_get_max_threads() != 1 ||
++  const int threads = omp_get_max_threads();
++#if defined(VLLM_ARM_BF16_REORDER_TEAM) && VLLM_ARM_BF16_REORDER_TEAM == 1
++  if (threads != 1 &&
++      (threads != 3 || omp_get_dynamic() || omp_get_thread_limit() < threads)) {
++    return false;
++  }
++#else
++  if (threads != 1) return false;
++#endif
++  if (!src || !dst || omp_get_level() != 0 ||
+       dnnl_version()->cpu_runtime != DNNL_RUNTIME_OMP) {
+     return false;
+   }
+@@ -115,6 +124,21 @@
+   }
+   const auto* in = static_cast<const std::byte*>(src);
+   auto* out = static_cast<std::byte*>(dst);
++#if defined(VLLM_ARM_BF16_REORDER_TEAM) && VLLM_ARM_BF16_REORDER_TEAM == 1
++  if (threads > 1) {
++    // Each format maps [col, col + 32) to the same 32*k-element span.
++    // Static worksharing covers the complete set even with a smaller team.
++#pragma omp parallel for schedule(static)
++    for (dnnl_dim_t col = 0; col < n; col += 32) {
++      const size_t offset = 2 * size_t(col) * k;
++      if (forward)
++        detail::convert<true>(in + offset, out + offset, k, 32);
++      else
++        detail::convert<false>(in + offset, out + offset, k, 32);
++    }
++    return true;
++  }
++#endif
+   if (forward)
+     detail::convert<true>(in, out, k, n);
+   else
