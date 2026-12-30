@@ -1,0 +1,101 @@
+--- a/csrc/cpu/dnnl_helper.h
++++ b/csrc/cpu/dnnl_helper.h
+@@ -5,6 +5,13 @@
+ #include <cassert>
+
+ #include "oneapi/dnnl/dnnl.hpp"
++#if defined(VLLM_ARM_BF16_RETAIN_PREFILL) && VLLM_ARM_BF16_RETAIN_PREFILL == 1 && \
++    defined(VLLM_ARM_BF16_BLOCKED_REORDER) && VLLM_ARM_BF16_BLOCKED_REORDER == 1 && \
++    defined(VLLM_USE_ACL) && defined(__aarch64__) && defined(__ARM_NEON) && \
++    defined(_OPENMP)
++#include "ArmPrefillSlot.h"
++#define VLLM_ARM_PREFILL_SLOT_AVAILABLE 1
++#endif
+
+ namespace c10 {
+ struct BFloat16;
+@@ -218,6 +225,9 @@
+
+  private:
+   std::shared_ptr<MSizeCache> m_size_cache_;
+-};
+-
++#ifdef VLLM_ARM_PREFILL_SLOT_AVAILABLE
++  vllm_arm_prefill::Slot prefill_slot_;
+ #endif
++};
++
++#endif
+--- a/csrc/cpu/dnnl_helper.cpp
++++ b/csrc/cpu/dnnl_helper.cpp
+@@ -439,6 +439,13 @@
+ }
+
+ void MatMulPrimitiveHandler::execute(ExecArgs& args) {
++#ifdef VLLM_ARM_PREFILL_SLOT_AVAILABLE
++  struct ClearOnFailure {
++    vllm_arm_prefill::Slot& slot;
++    bool done = false;
++    ~ClearOnFailure() { if (!done) slot.clear(); }
++  } guard{prefill_slot_};
++#endif
+   auto&& [a_storage, a_mem_desc] = get_runtime_memory_ptr(0);
+   auto&& [c_storage, c_mem_desc] = get_runtime_memory_ptr(1);
+   a_storage->set_data_handle((void*)args.a_ptr);
+@@ -466,6 +473,43 @@
+       dnnl::matmul::primitive_desc(
+           const_cast<dnnl_primitive_desc_t>(matmul.get_primitive_desc()))
+           .weights_desc();
++#ifdef VLLM_ARM_PREFILL_SLOT_AVAILABLE
++  // An M=128 construction probe alone must never arm retention. Require a
++  // completed 64-row prefill, immutable packed weights and a serial stream.
++  using vllm_arm_reorder::detail::Layout;
++  auto layout = [&](const dnnl::memory::desc& md) {
++    auto* raw = md.get(true);
++    return raw ? vllm_arm_reorder::detail::layout(*raw, b_k_size_, b_n_size_)
++               : Layout::other;
++  };
++  const bool eligible =
++      !args.use_bias && args.a_m_stride == b_k_size_ &&
++      (args.a_m_size == 64 || args.a_m_size == 1) &&
++      b_type_ == dnnl::memory::data_type::bf16 && b_type_ == c_type_ &&
++      b_k_stride_ == 1 && b_n_stride_ == b_k_size_ &&
++      ((b_k_size_ == 2560 && b_n_size_ == 18432) ||
++       (b_k_size_ == 9216 && b_n_size_ == 2560)) &&
++      omp_get_level() == 0 && omp_get_max_threads() == 1 &&
++      dnnl_version()->cpu_runtime == DNNL_RUNTIME_OMP;
++  if (!eligible) prefill_slot_.clear();
++  if (eligible && new_expected_wei_desc != b_target_mem_desc_) {
++    auto& active = memory_cache_.at(DNNL_ARG_WEIGHTS);
++    const size_t bytes = size_t{2} * b_k_size_ * b_n_size_;
++    const auto from = layout(b_target_mem_desc_);
++    const auto to = layout(new_expected_wei_desc);
++    if (args.a_m_size == 1 && from == Layout::ba4b4a &&
++        to == Layout::ba16a32b2a && b_target_mem_desc_.get_size() == bytes &&
++        new_expected_wei_desc.get_size() == bytes) {
++      prefill_slot_.keep(active, bytes);
++    } else if (args.a_m_size == 64 && from == Layout::ba16a32b2a &&
++               to == Layout::ba4b4a &&
++               prefill_slot_.restore(active, new_expected_wei_desc)) {
++      b_target_mem_desc_ = new_expected_wei_desc;
++    } else {
++      prefill_slot_.clear();
++    }
++  }
++#endif
+   if (new_expected_wei_desc != b_target_mem_desc_) {
+     prepack_weight(memory_cache_[DNNL_ARG_WEIGHTS].get_data_handle(),
+                    b_target_mem_desc_, new_expected_wei_desc);
+@@ -478,6 +522,12 @@
+
+   matmul.execute(default_stream(), memory_cache_);
+   default_stream().wait();
++#ifdef VLLM_ARM_PREFILL_SLOT_AVAILABLE
++  const bool prefill = eligible && args.a_m_size == 64;
++  if (prefill) prefill_slot_.clear();
++  prefill_slot_.arm(prefill && layout(b_target_mem_desc_) == Layout::ba4b4a);
++  guard.done = true;
++#endif
+ }
+
+ dnnl::matmul MatMulPrimitiveHandler::get_matmul_cache(
