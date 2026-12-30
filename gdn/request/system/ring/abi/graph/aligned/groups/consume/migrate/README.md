@@ -32,3 +32,10 @@
 回调可以替换 `ref.precopy_mamba_align_fused_kernel`、`ref._TEMPORAL_TILES` 或预处理入口，
 并返回用于报告的可序列化标识。两种实现的证据分开。默认结果不能代表 Ascend 覆盖版本、
 NPU 硬件执行或性能。
+
+## 结果
+
+[GitHub 52680996506](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52680996506)
+的 [Arm](evidence/aarch64/migrate.json) 与 [x86](evidence/x86_64/migrate.json)
+通过。第 127 步未改任何页，第 128 步只迁移三个目标页。两步均接到原消费者，
+读出和写回摘要与已有记录吻合。该参考网格与[插件实际覆盖版本](ascend/README.md)分开。

@@ -57,3 +57,12 @@ AIV 分支内，无跨迭代引用。分别在 Set 前用 `pipe.AllocEventID` �
 `lifetime.patch`。恢复上一阶段的配套绑定和设备库，重建后端并重启。
 原 [Tile-AI MIT 声明](../../../../../../../LICENSE.tilelang) 和
 [仓库许可范围](../../../../../../../../LICENSE-SCOPE.md) 保持有效。
+
+## 生成器验收
+
+[GitHub 52680917964](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52680917964)
+的 [Arm](evidence/aarch64/lifetime.json) 和 [x86](evidence/x86_64/lifetime.json)
+通过。两端的 [64 行](evidence/generated/prefill.cc) 和 [1 行](evidence/generated/decode.cc)
+导出单元逐字节一致。生成器在最后一次写回语句之后释放 TPipe，保留 14 个 UB 视图，
+两对事件均按类型申请和释放，数据操作与之前使用的计算内核相同。绑定器使用
+[最终摘要补丁](evidence/generated/binding.patch)。设备事件语义和异步写回仍须独立验证。

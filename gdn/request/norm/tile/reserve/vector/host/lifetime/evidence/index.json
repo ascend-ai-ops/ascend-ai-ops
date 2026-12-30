@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52680917964",
+  "artifacts": [
+    {
+      "id": 18211052828,
+      "name": "gdn-vector-lifetime-aarch64",
+      "digest": "sha256:c623d64a81d54cd0b2b0c9fa8fb84779c129356079f43420730d77f0974e1351",
+      "size_in_bytes": 29304,
+      "sha": "b6f5ce475df529b7b098e69878a95300df9b2b45"
+    },
+    {
+      "id": 18211047894,
+      "name": "gdn-vector-lifetime-x86_64",
+      "digest": "sha256:529aa09c5a114200cbec19e9e148de2a222dbf32441bbe22a5422b964811fa27",
+      "size_in_bytes": 29733,
+      "sha": "b6f5ce475df529b7b098e69878a95300df9b2b45"
+    }
+  ]
+}

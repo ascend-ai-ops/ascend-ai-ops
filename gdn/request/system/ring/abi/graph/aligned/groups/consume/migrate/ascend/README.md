@@ -26,3 +26,18 @@
 实际读写字节与逐段覆盖。只接受三个目标页和上一步结果相等、所有非目标页未动且后续消费一致。
 按调用签名降到 910B2 adapter，核对宽向量复制仍然存在。解释器循环次数无法预测实际 DMA 数、
 UB 占用或带宽，保留设备测量门槛。
+
+## 回执与判断
+
+[GitHub 52681381710](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52681381710)
+通过。两版均实际取 `(1,6,1)`。位置 127 无数据搬运，128 三层的读和写各 6,438,912 B，
+其中每层的卷积仍是 48 次各 1 KiB。两端均由每层时间状态的 256 次读写对变为 64 次，
+每次由 8 KiB 增至 32 KiB。三组非空复制合计由 912 轮降至 336 轮，消除六个空尾部操作。
+[Arm 原版](evidence/aarch64/original.json)、[候选](evidence/aarch64/wide.json)与
+[x86 原版](evidence/x86_64/original.json)、[候选](evidence/x86_64/wide.json)
+均核对每个地址、写回结果与后继卷积和递推。
+
+关闭开关时 [adapter](evidence/generated/disabled.mlir) 与[原版](evidence/generated/original.mlir)
+逐字节一致。开启时[宽循环](evidence/generated/wide.mlir#L170-L193)每轮复制 8192 个 32 位字，
+中间表示中有一个 32 KiB 临时区。该收益只可能落在实际跨页步，普通解码不搬动数据。
+单独使用 [wide.patch](wide.patch)，和三组输入包分开回退。未观察设备上的分配、并行度或实际时延。

@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52681381710",
+  "artifacts": [
+    {
+      "id": 18212402395,
+      "name": "gdn-ascend-precopy-x86_64",
+      "digest": "sha256:663ed049593fd94baf5cf73714d1caa1516b3edc4e68e63aeab5a3070ec98ce8",
+      "size_in_bytes": 31643,
+      "sha": "f263e25b62bc8fc785b6d22b03a0ca5e0c50c4be"
+    },
+    {
+      "id": 18211932382,
+      "name": "gdn-ascend-precopy-aarch64",
+      "digest": "sha256:d2d907a54c66a7cca96f54fcc9d78f9d5e603ea1662f32808cf04ef72f489d50",
+      "size_in_bytes": 31105,
+      "sha": "f263e25b62bc8fc785b6d22b03a0ca5e0c50c4be"
+    }
+  ]
+}

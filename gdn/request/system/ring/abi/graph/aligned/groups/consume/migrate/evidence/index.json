@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52680996506",
+  "artifacts": [
+    {
+      "id": 18212267242,
+      "name": "gdn-group-migrate-aarch64",
+      "digest": "sha256:1f8907572d9eea0350d9d854f5b1d04ba12474513337d6cb905d90a9f6c4146b",
+      "size_in_bytes": 4072,
+      "sha": "4246b73728268a3cb9e3389d1f4fcab9cfe049c2"
+    },
+    {
+      "id": 18212071058,
+      "name": "gdn-group-migrate-x86_64",
+      "digest": "sha256:d3507445c6ee2202a68f2fa36c847474746a55d4f5c794a6b355e2d0fa59706d",
+      "size_in_bytes": 4567,
+      "sha": "4246b73728268a3cb9e3389d1f4fcab9cfe049c2"
+    }
+  ]
+}

@@ -1,0 +1,586 @@
+{
+  "arch": "aarch64",
+  "prior": "66f68fbf7e0ca612b7a9294b0af585a894a1a2ff5402862cb5fabc26b2728d93",
+  "vllm": "82b186332050086d6d5abc711168eef352d83d9a",
+  "target": {
+    "name": "original",
+    "revision": "5275f4bf77327d27259ec55a613039cce1b95772",
+    "blobs": {
+      "vllm_ascend/ops/triton/mamba/precopy.py": "00ce2f35798b10b9cc6e9b832ab0ec542af46aa1",
+      "vllm_ascend/triton_kernel_overrides.py": "844b30ebd7a0b8e43a97bfaf7976dfd225d51a78",
+      "vllm_ascend/patch/worker/patch_mamba_utils.py": "9b7dc27cac529c50b20436cf0b98af05870d2094",
+      "vllm_ascend/worker/v2/model_states/mamba_hybrid.py": "242ab6224f8b4289a68de42f1f8d05052806f811"
+    },
+    "kernel_sha256": "df541d0f4ccc55b6cd4830127fff8891b582550c2486389f245e2d52aa0e93f2",
+    "connector": false,
+    "tiles": 1
+  },
+  "mamba_blob": "16d6298c472285ce48135125620caab6b8627bf4",
+  "runtime": "Triton CPU interpreter",
+  "steps": [
+    {
+      "position": 127,
+      "request_slot": 2,
+      "batch_row": 0,
+      "src_column": 0,
+      "dst_column": 0,
+      "src_pages": [
+        3,
+        5,
+        7
+      ],
+      "dst_pages": [
+        3,
+        5,
+        7
+      ],
+      "batch_column_zero": [
+        3,
+        5,
+        7
+      ],
+      "other_pages_unchanged": true,
+      "changed_pages": 0,
+      "groups": [
+        {
+          "gid": 0,
+          "layer": "language_model.model.layers.0.linear_attn",
+          "page": 3,
+          "conv": "f3ddc4d64ea01372507e7878c7ff6b461d19022f758a873ae282a63db1fea39e",
+          "readout": "8f19829fba5c5818f498b40464a2e0fa15a49ceb8f1ff22f321183e816a61be3",
+          "history": "87d43fcc20739aa9829c89fea1b28857cc905dd38844e18f4c27dd293e68091b",
+          "state": "bb2d88ee69997d5808dba048a50806426227b74c9e1ae61563e7bc36751577ad",
+          "before": "ed53fac28c967e2688212835a6b70ee8503306a6015659bdb9278ce0245c205c",
+          "after": "5b40394f9cf0bd25368aa194755d61f72708c5adc20d0717b7836e8f4c3354fa",
+          "conv_check": {
+            "max_relative_l2": 0.0,
+            "differences": 0
+          },
+          "readout_check": {
+            "max_abs": 5.963315903091508e-05,
+            "relative_l2": 0.003325850373286147,
+            "relative_limit": 0.015625,
+            "worst_index": 0
+          },
+          "state_check": {
+            "max_abs": 5.439350408975585e-08,
+            "relative_l2": 5.411490239351201e-08,
+            "relative_limit": 3.24249267578125e-05,
+            "worst_index": 0
+          },
+          "untouched_other_pages": true
+        },
+        {
+          "gid": 1,
+          "layer": "language_model.model.layers.1.linear_attn",
+          "page": 5,
+          "conv": "9811f3ea526c35b94be6d1b3b40574396fdd745cfdc4103268494204b74458fc",
+          "readout": "d893bd71980c2f4c5b664aa19a8a9edf84503d32bb6f5522aae8f200e20459c2",
+          "history": "2efef616bc04becbdcadf9788608fe68d8adbbad46d97c9465cd74dfe4d8b443",
+          "state": "e99bae4e7d92269edf1f174bac0ad7cbc21027a0ddb3ce30de22af074c07f5bd",
+          "before": "968884f81fe9910cdb6ee9050708b90b3d720042b61e2e95728393e109a4da93",
+          "after": "a562b7243d2ba1e3b0b92977d35c9e674ad7e0c4b1a336ce1fa67fc0411b7072",
+          "conv_check": {
+            "max_relative_l2": 0.0,
+            "differences": 0
+          },
+          "readout_check": {
+            "max_abs": 0.00011973927635286832,
+            "relative_l2": 0.0035482370661413963,
+            "relative_limit": 0.015625,
+            "worst_index": 0
+          },
+          "state_check": {
+            "max_abs": 6.486626358270797e-08,
+            "relative_l2": 5.746594834118779e-08,
+            "relative_limit": 3.24249267578125e-05,
+            "worst_index": 0
+          },
+          "untouched_other_pages": true
+        },
+        {
+          "gid": 2,
+          "layer": "language_model.model.layers.2.linear_attn",
+          "page": 7,
+          "conv": "362b8b83e5cbd94fe148d70771d4ec0fd029c48b8d3367a7a06996a2ac827bcd",
+          "readout": "42a343fdf39b693e1c31e3909afeb5259bdfb0c781ddbdde998ca76dbc5211d4",
+          "history": "a989b82e75de69c7ea9070fac9602f879ee253aaba6846ed824049ad08fb3529",
+          "state": "e4cdd56cc90a58077302a68d7b55ecc90621c95549a62779816a8477b0157f0f",
+          "before": "f5c5a1bd867f86d44ec3a3272acb809e054250ac25c9fb285ec15a98f2613e0e",
+          "after": "cf0d4c2135a2e0abc489c82307dbf22ef955cd1cfc337e9fce0820a2cfa23ddb",
+          "conv_check": {
+            "max_relative_l2": 0.0,
+            "differences": 0
+          },
+          "readout_check": {
+            "max_abs": 6.027131025647739e-05,
+            "relative_l2": 0.0032998510456687335,
+            "relative_limit": 0.015625,
+            "worst_index": 0
+          },
+          "state_check": {
+            "max_abs": 4.463985947555926e-08,
+            "relative_l2": 5.195029232245356e-08,
+            "relative_limit": 3.24249267578125e-05,
+            "worst_index": 0
+          },
+          "untouched_other_pages": true
+        }
+      ]
+    },
+    {
+      "position": 128,
+      "request_slot": 2,
+      "batch_row": 0,
+      "src_column": 0,
+      "dst_column": 1,
+      "src_pages": [
+        3,
+        5,
+        7
+      ],
+      "dst_pages": [
+        11,
+        13,
+        17
+      ],
+      "batch_column_zero": [
+        0,
+        0,
+        0
+      ],
+      "other_pages_unchanged": true,
+      "changed_pages": 3,
+      "groups": [
+        {
+          "gid": 0,
+          "layer": "language_model.model.layers.0.linear_attn",
+          "page": 11,
+          "conv": "3340800fd3f9fa5e7648da65d6f23ba83980ffbcf37d55936a5851852ceb6c8d",
+          "readout": "e2bac8ddf7810c8c7793502262b840c2a412a3148b2e783c7e41c6611f20b436",
+          "history": "96069fe602a8ddafd40b848b9a0fd8fb226f908241d0c3c33ee9f2f6098a7fda",
+          "state": "593d6e901b7ba77da781fffca948c0c0fc7b9276b06c41be750cc8333abd389d",
+          "before": "5b40394f9cf0bd25368aa194755d61f72708c5adc20d0717b7836e8f4c3354fa",
+          "after": "1286355591c579e858bc217337a24cc5763548a617c621923e400f7f823c96d9",
+          "conv_check": {
+            "max_relative_l2": 0.0,
+            "differences": 0
+          },
+          "readout_check": {
+            "max_abs": 7.427210034093024e-05,
+            "relative_l2": 0.0032477498592254606,
+            "relative_limit": 0.015625,
+            "worst_index": 0
+          },
+          "state_check": {
+            "max_abs": 4.506176937146833e-08,
+            "relative_l2": 5.0131179229208977e-08,
+            "relative_limit": 3.24249267578125e-05,
+            "worst_index": 0
+          },
+          "untouched_other_pages": true
+        },
+        {
+          "gid": 1,
+          "layer": "language_model.model.layers.1.linear_attn",
+          "page": 13,
+          "conv": "5d327d3074530733f03783ee527c0b38f6924e6dc5265044b08ec41baf684d7f",
+          "readout": "8752885b0f4ced2c1205ee459d36e1f06a8b4dad00d8ce6867c1ce1a56c819cc",
+          "history": "98f46f07ff8b9bf3b2e14ccb19018f15036928cf8ad1d5147cfd8544cff4fecb",
+          "state": "6f52814f2bcdc3a474100c6825871b663433f17e8d4f5f1fa82049d3cf79aa85",
+          "before": "a562b7243d2ba1e3b0b92977d35c9e674ad7e0c4b1a336ce1fa67fc0411b7072",
+          "after": "42fc4e53e038468da12e8fe020367a39613f706091cce4f30fd405fa72adf66c",
+          "conv_check": {
+            "max_relative_l2": 0.0,
+            "differences": 0
+          },
+          "readout_check": {
+            "max_abs": 7.439680866954887e-05,
+            "relative_l2": 0.003165172843547227,
+            "relative_limit": 0.015625,
+            "worst_index": 0
+          },
+          "state_check": {
+            "max_abs": 5.4921260650431236e-08,
+            "relative_l2": 5.604709588878768e-08,
+            "relative_limit": 3.24249267578125e-05,
+            "worst_index": 0
+          },
+          "untouched_other_pages": true
+        },
+        {
+          "gid": 2,
+          "layer": "language_model.model.layers.2.linear_attn",
+          "page": 17,
+          "conv": "aa904036d26267e9cfdb543865ccc47ce90ea51c2c56624de4fc0816ee7154e7",
+          "readout": "300b0d09035e5fa70dcbc98998b4bfa9d519a89c720ba7fc4a7702a3a92c467f",
+          "history": "45e4225a7ef339a145726dd3883f187a0ced24092a2e7c3c62bb41e09494cf22",
+          "state": "c562947887878ca15f5bfb3c248005a390a6e02879b781fa3f3cf59ef04f0677",
+          "before": "cf0d4c2135a2e0abc489c82307dbf22ef955cd1cfc337e9fce0820a2cfa23ddb",
+          "after": "b1df3a506fb3dc0fd376397cc31ec98f95dbb71b588bd0d2f7178cf884909542",
+          "conv_check": {
+            "max_relative_l2": 0.0,
+            "differences": 0
+          },
+          "readout_check": {
+            "max_abs": 0.00011998683824924333,
+            "relative_l2": 0.003180176572831705,
+            "relative_limit": 0.015625,
+            "worst_index": 0
+          },
+          "state_check": {
+            "max_abs": 6.231867655248635e-08,
+            "relative_l2": 5.372006517792237e-08,
+            "relative_limit": 3.24249267578125e-05,
+            "worst_index": 0
+          },
+          "untouched_other_pages": true
+        }
+      ]
+    }
+  ],
+  "decision": [
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {
+        "BLOCK_SIZE": 256,
+        "MAMBA_BLOCK_SIZE": 128
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {
+        "BLOCK_SIZE": 256,
+        "MAMBA_BLOCK_SIZE": 128
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ]
+      ]
+    }
+  ],
+  "precopy": [
+    {
+      "grid": [
+        1,
+        6,
+        1
+      ],
+      "kwargs": {
+        "COPY_BLOCK_SIZE": 1024,
+        "CONV_STATE_DIM_FIRST": false,
+        "HAS_IDX_MAPPING": true,
+        "ZERO_TEMPORAL_TOKEN_BIAS": false,
+        "TEMPORAL_TILES": 1
+      },
+      "tensors": [
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            3
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            6
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            6
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            6
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            6
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            6
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            6
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            6
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            6
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        1,
+        6,
+        1
+      ],
+      "kwargs": {
+        "COPY_BLOCK_SIZE": 1024,
+        "CONV_STATE_DIM_FIRST": false,
+        "HAS_IDX_MAPPING": true,
+        "ZERO_TEMPORAL_TOKEN_BIAS": false,
+        "TEMPORAL_TILES": 1
+      },
+      "tensors": [
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            3
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            6
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            6
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            6
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            6
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            6
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            6
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            6
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            6
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ]
+      ]
+    }
+  ],
+  "all_steps_match": true,
+  "npu": false,
+  "transfers": [
+    {
+      "moved": false,
+      "reads": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "writes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bytes_per_direction": 0,
+      "empty_ops": 0
+    },
+    {
+      "moved": true,
+      "reads": [
+        48,
+        256,
+        48,
+        256,
+        48,
+        256
+      ],
+      "writes": [
+        48,
+        256,
+        48,
+        256,
+        48,
+        256
+      ],
+      "bytes_per_direction": 6438912,
+      "empty_ops": 6
+    }
+  ]
+}
