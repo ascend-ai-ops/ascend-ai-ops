@@ -1,0 +1,40 @@
+{
+  "available": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "cpus": [
+    2
+  ],
+  "reserved": [
+    3
+  ],
+  "topology": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      0
+    ],
+    [
+      2,
+      0,
+      0
+    ],
+    [
+      3,
+      1,
+      0
+    ]
+  ],
+  "threads": "1",
+  "affinity": "2",
+  "omp": "libgomp.so.1",
+  "manager_sha256": "7fcbb96ce7852130a25b5222c356b68b9f8c88875e7082d14b9d61e67db97e86"
+}

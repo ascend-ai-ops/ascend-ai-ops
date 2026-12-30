@@ -67,3 +67,16 @@ GitHub CPU 只执行生成器构建和源码交接。目标 CANN 的完整编译
 继续取缓冲区的合法性或硬编码事件编号的安全性。
 保留 [Tile-AI MIT 许可](../../../../../../LICENSE.tilelang)及
 [仓库许可范围](../../../../../../../LICENSE-SCOPE.md)。
+
+## 双架构结果
+
+[GitHub 52676956890](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52676956890)
+在 [Arm](evidence/aarch64/host.json) 与 [x86](evidence/x86_64/host.json) 均通过。
+两端生成的 [prefill.cc](evidence/generated/prefill.cc) 和 [decode.cc](evidence/generated/decode.cc)
+逐字节相同。核体不变。按既有请求的调用次数，生成源码中的查询由 16 次变为 0 次。
+设备侧性能未知。
+
+[库内 binding.patch](evidence/generated/binding.patch) 仅把原始补丁的空白上下文行规范为空行。
+补丁 SHA-256 为 `399d194fce0320a8e7a62f532d5ae765f7441c05f026ef5873b903980f52d84c`。
+工作流产物的原始补丁摘要见 `binding_patch`。两份补丁应用后的模块摘要均为
+`8c9cb6f8b963dc9ba49986b4fc9a935b7f6fa6136ce5ed86db5b900b569ad4b0`。

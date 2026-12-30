@@ -11,3 +11,8 @@
 形状、输入、输出摘要和权重是否仍在。核对实际调用原生算子的次数。仅重跑 x86，固定
 oneDNN 上限为 AVX2 以覆盖不支持该 BF16 primitive 的路径。无论宿主型号，均不采信耗时。
 保留每个进程的日志。原版和候选必须都回退、扩展字节相同、十二次投影逐项相同。
+
+[修复后的 x86 作业](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52675045522)
+在[受限 AVX2 的 Xeon 6975P-C](evidence/x86_64/runner.txt)通过。
+[回执](evidence/x86_64/control.json)确认扩展文件一致、两路 12 次投影相同、原生 oneDNN 调用为 0。
+该组只验收回退，不代表 x86 原生 BF16 性能。

@@ -1,0 +1,11 @@
+{
+  "arch": "x86_64",
+  "equal_projections": 12,
+  "cpus": [
+    2
+  ],
+  "identical_libraries": true,
+  "onednn_calls": 0,
+  "fallback_calls": 12,
+  "status": "non_acl_control"
+}

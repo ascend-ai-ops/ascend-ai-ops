@@ -1,0 +1,842 @@
+{
+  "arch": "x86_64",
+  "plan": {
+    "groups": [
+      {
+        "kind": "gdn",
+        "layers": [
+          "language_model.model.layers.0.linear_attn",
+          "language_model.model.layers.4.linear_attn",
+          "language_model.model.layers.8.linear_attn",
+          "language_model.model.layers.12.linear_attn",
+          "language_model.model.layers.16.linear_attn",
+          "language_model.model.layers.20.linear_attn",
+          "language_model.model.layers.24.linear_attn",
+          "language_model.model.layers.28.linear_attn"
+        ]
+      },
+      {
+        "kind": "gdn",
+        "layers": [
+          "language_model.model.layers.1.linear_attn",
+          "language_model.model.layers.5.linear_attn",
+          "language_model.model.layers.9.linear_attn",
+          "language_model.model.layers.13.linear_attn",
+          "language_model.model.layers.17.linear_attn",
+          "language_model.model.layers.21.linear_attn",
+          "language_model.model.layers.25.linear_attn",
+          "language_model.model.layers.29.linear_attn"
+        ]
+      },
+      {
+        "kind": "gdn",
+        "layers": [
+          "language_model.model.layers.2.linear_attn",
+          "language_model.model.layers.6.linear_attn",
+          "language_model.model.layers.10.linear_attn",
+          "language_model.model.layers.14.linear_attn",
+          "language_model.model.layers.18.linear_attn",
+          "language_model.model.layers.22.linear_attn",
+          "language_model.model.layers.26.linear_attn",
+          "language_model.model.layers.30.linear_attn"
+        ]
+      },
+      {
+        "kind": "attention",
+        "layers": [
+          "language_model.model.layers.3.self_attn.attn",
+          "language_model.model.layers.7.self_attn.attn",
+          "language_model.model.layers.11.self_attn.attn",
+          "language_model.model.layers.15.self_attn.attn",
+          "language_model.model.layers.19.self_attn.attn",
+          "language_model.model.layers.23.self_attn.attn",
+          "language_model.model.layers.27.self_attn.attn",
+          "language_model.model.layers.31.self_attn.attn"
+        ]
+      }
+    ],
+    "gdn_ids": [
+      0,
+      1,
+      2
+    ],
+    "block_size": 128,
+    "state_slots": 1,
+    "page_bytes": 2146304,
+    "model": "Qwen/Qwen3.5-4B",
+    "model_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "vllm": "82b186332050086d6d5abc711168eef352d83d9a",
+    "blobs": {
+      "Qwen/Qwen3.5-4B": "557d961b205319c6a7da5f757f565b69b3967b7d",
+      "vllm/v1/kv_cache_interface.py": "ae9d67c19a1493164bf1cc6ea2c2962b66530f6b",
+      "vllm/v1/core/single_type_kv_cache_manager.py": "96fe5111c753e95d2997971bb80f9705b615336f",
+      "vllm/v1/core/kv_cache_planning.py": "e414746b4b2022480045a9cdf31a305ce1db6b41",
+      "vllm/v1/core/kv_cache_utils.py": "04b5d76340b022a25086b7258c299c8fbdb1fd6f",
+      "vllm/v1/worker/mamba_utils.py": "16d6298c472285ce48135125620caab6b8627bf4",
+      "vllm/v1/hisparse/layout.py": "22524ad47af3a982210f5e6da2dd8235e95e2402",
+      "vllm/utils/math_utils.py": "54b4fd8059e74ff33c4e61fc17cd8b8e8f5348ac"
+    }
+  },
+  "prior": "e636630445ce05670c9181c3c38f5a06f2dcf3d6575c855bb195e266a0657e5d",
+  "updater_blob": "455f642bdc78d18a927057e7aae6f7a470bdfcc2",
+  "launches": [
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {
+        "MAX_REQS": 4,
+        "BLOCK": 128,
+        "multibuffer": false,
+        "unit_flag": false
+      },
+      "tensors": [
+        [
+          [
+            3
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            3,
+            4,
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {
+        "MAX_REQS": 4,
+        "BLOCK": 128,
+        "multibuffer": false,
+        "unit_flag": false
+      },
+      "tensors": [
+        [
+          [
+            3
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            3,
+            4,
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {
+        "MAX_REQS": 4,
+        "BLOCK": 128,
+        "multibuffer": false,
+        "unit_flag": false
+      },
+      "tensors": [
+        [
+          [
+            3
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            3,
+            4,
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ]
+      ]
+    }
+  ],
+  "baseline_launches": {
+    "gather": [
+      {
+        "grid": [
+          1,
+          3
+        ],
+        "kwargs": {
+          "MAX_REQS": 4,
+          "STATE_SLOTS": 1,
+          "CACHE_BLOCK_SIZE": 128,
+          "multibuffer": false,
+          "unit_flag": false
+        },
+        "tensors": [
+          [
+            [
+              3
+            ],
+            "torch.int64"
+          ],
+          [
+            [
+              1
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              3,
+              4,
+              1
+            ],
+            "torch.int32"
+          ]
+        ]
+      },
+      {
+        "grid": [
+          1,
+          3
+        ],
+        "kwargs": {
+          "MAX_REQS": 4,
+          "STATE_SLOTS": 1,
+          "CACHE_BLOCK_SIZE": 128,
+          "multibuffer": false,
+          "unit_flag": false
+        },
+        "tensors": [
+          [
+            [
+              3
+            ],
+            "torch.int64"
+          ],
+          [
+            [
+              1
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              3,
+              4,
+              1
+            ],
+            "torch.int32"
+          ]
+        ]
+      },
+      {
+        "grid": [
+          1,
+          3
+        ],
+        "kwargs": {
+          "MAX_REQS": 4,
+          "STATE_SLOTS": 1,
+          "CACHE_BLOCK_SIZE": 128,
+          "multibuffer": false,
+          "unit_flag": false
+        },
+        "tensors": [
+          [
+            [
+              3
+            ],
+            "torch.int64"
+          ],
+          [
+            [
+              1
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              3,
+              4,
+              1
+            ],
+            "torch.int32"
+          ]
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "grid": [
+          1
+        ],
+        "kwargs": {
+          "ROWS": 1,
+          "PAD": 0
+        },
+        "tensors": [
+          [
+            [
+              1
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              2
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              4
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              5
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              5
+            ],
+            "torch.int32"
+          ]
+        ]
+      },
+      {
+        "grid": [
+          1
+        ],
+        "kwargs": {
+          "ROWS": 1,
+          "PAD": 0
+        },
+        "tensors": [
+          [
+            [
+              1
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              2
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              4
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              5
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              5
+            ],
+            "torch.int32"
+          ]
+        ]
+      },
+      {
+        "grid": [
+          1
+        ],
+        "kwargs": {
+          "ROWS": 1,
+          "PAD": 0
+        },
+        "tensors": [
+          [
+            [
+              1
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              2
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              4
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              5
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              5
+            ],
+            "torch.int32"
+          ]
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "baseline": [
+      {
+        "output": {
+          "position": 127,
+          "groups": [
+            {
+              "gid": 0,
+              "layers": 8,
+              "state": 3,
+              "conv_and_recurrent_same_storage": true
+            },
+            {
+              "gid": 1,
+              "layers": 8,
+              "state": 5,
+              "conv_and_recurrent_same_storage": true
+            },
+            {
+              "gid": 2,
+              "layers": 8,
+              "state": 7,
+              "conv_and_recurrent_same_storage": true
+            }
+          ],
+          "query": [
+            0,
+            1
+          ],
+          "lengths": [
+            0,
+            1
+          ],
+          "leader_query_and_lengths_shared": true,
+          "distinct_states": true,
+          "untouched_suffix": true
+        },
+        "jit": {
+          "gather": 1,
+          "inputs": 1,
+          "single": 0,
+          "three": 0
+        },
+        "calls": {
+          "partition": 1,
+          "build": 1,
+          "updates": 2,
+          "apply": 1
+        },
+        "nonempty_graph_writes": {
+          "copy_": 2
+        }
+      },
+      {
+        "output": {
+          "position": 128,
+          "groups": [
+            {
+              "gid": 0,
+              "layers": 8,
+              "state": 11,
+              "conv_and_recurrent_same_storage": true
+            },
+            {
+              "gid": 1,
+              "layers": 8,
+              "state": 13,
+              "conv_and_recurrent_same_storage": true
+            },
+            {
+              "gid": 2,
+              "layers": 8,
+              "state": 17,
+              "conv_and_recurrent_same_storage": true
+            }
+          ],
+          "query": [
+            0,
+            1
+          ],
+          "lengths": [
+            0,
+            1
+          ],
+          "leader_query_and_lengths_shared": true,
+          "distinct_states": true,
+          "untouched_suffix": true
+        },
+        "jit": {
+          "gather": 1,
+          "inputs": 1,
+          "single": 0,
+          "three": 0
+        },
+        "calls": {
+          "partition": 1,
+          "build": 1,
+          "updates": 2,
+          "apply": 1
+        },
+        "nonempty_graph_writes": {
+          "copy_": 2
+        }
+      },
+      {
+        "output": {
+          "position": 64,
+          "groups": [
+            {
+              "gid": 0,
+              "layers": 8,
+              "state": 19,
+              "conv_and_recurrent_same_storage": true
+            },
+            {
+              "gid": 1,
+              "layers": 8,
+              "state": 23,
+              "conv_and_recurrent_same_storage": true
+            },
+            {
+              "gid": 2,
+              "layers": 8,
+              "state": 29,
+              "conv_and_recurrent_same_storage": true
+            }
+          ],
+          "query": [
+            0,
+            1
+          ],
+          "lengths": [
+            0,
+            1
+          ],
+          "leader_query_and_lengths_shared": true,
+          "distinct_states": true,
+          "untouched_suffix": true
+        },
+        "jit": {
+          "gather": 1,
+          "inputs": 1,
+          "single": 0,
+          "three": 0
+        },
+        "calls": {
+          "partition": 1,
+          "build": 1,
+          "updates": 2,
+          "apply": 1
+        },
+        "nonempty_graph_writes": {
+          "copy_": 2
+        }
+      }
+    ],
+    "candidate": [
+      {
+        "output": {
+          "position": 127,
+          "groups": [
+            {
+              "gid": 0,
+              "layers": 8,
+              "state": 3,
+              "conv_and_recurrent_same_storage": true
+            },
+            {
+              "gid": 1,
+              "layers": 8,
+              "state": 5,
+              "conv_and_recurrent_same_storage": true
+            },
+            {
+              "gid": 2,
+              "layers": 8,
+              "state": 7,
+              "conv_and_recurrent_same_storage": true
+            }
+          ],
+          "query": [
+            0,
+            1
+          ],
+          "lengths": [
+            0,
+            1
+          ],
+          "leader_query_and_lengths_shared": true,
+          "distinct_states": true,
+          "untouched_suffix": true
+        },
+        "jit": {
+          "gather": 0,
+          "inputs": 0,
+          "single": 0,
+          "three": 1
+        },
+        "calls": {
+          "partition": 1,
+          "build": 1,
+          "updates": 2,
+          "apply": 0
+        },
+        "nonempty_graph_writes": {}
+      },
+      {
+        "output": {
+          "position": 128,
+          "groups": [
+            {
+              "gid": 0,
+              "layers": 8,
+              "state": 11,
+              "conv_and_recurrent_same_storage": true
+            },
+            {
+              "gid": 1,
+              "layers": 8,
+              "state": 13,
+              "conv_and_recurrent_same_storage": true
+            },
+            {
+              "gid": 2,
+              "layers": 8,
+              "state": 17,
+              "conv_and_recurrent_same_storage": true
+            }
+          ],
+          "query": [
+            0,
+            1
+          ],
+          "lengths": [
+            0,
+            1
+          ],
+          "leader_query_and_lengths_shared": true,
+          "distinct_states": true,
+          "untouched_suffix": true
+        },
+        "jit": {
+          "gather": 0,
+          "inputs": 0,
+          "single": 0,
+          "three": 1
+        },
+        "calls": {
+          "partition": 1,
+          "build": 1,
+          "updates": 2,
+          "apply": 0
+        },
+        "nonempty_graph_writes": {}
+      },
+      {
+        "output": {
+          "position": 64,
+          "groups": [
+            {
+              "gid": 0,
+              "layers": 8,
+              "state": 19,
+              "conv_and_recurrent_same_storage": true
+            },
+            {
+              "gid": 1,
+              "layers": 8,
+              "state": 23,
+              "conv_and_recurrent_same_storage": true
+            },
+            {
+              "gid": 2,
+              "layers": 8,
+              "state": 29,
+              "conv_and_recurrent_same_storage": true
+            }
+          ],
+          "query": [
+            0,
+            1
+          ],
+          "lengths": [
+            0,
+            1
+          ],
+          "leader_query_and_lengths_shared": true,
+          "distinct_states": true,
+          "untouched_suffix": true
+        },
+        "jit": {
+          "gather": 0,
+          "inputs": 0,
+          "single": 0,
+          "three": 1
+        },
+        "calls": {
+          "partition": 1,
+          "build": 1,
+          "updates": 2,
+          "apply": 0
+        },
+        "nonempty_graph_writes": {}
+      }
+    ]
+  },
+  "all_steps_match": true,
+  "stable_addresses": true,
+  "gather_source": "batch_order",
+  "updater_path": "cpu",
+  "interpreter": true,
+  "npu": false,
+  "staged_sha256": {
+    "vllm_ascend/attention/gdn_attn_builder.py": "8b2c870d5c647253e50bb27a27a5aeebca59aa3ebafcf155311d37a49160d250",
+    "vllm_ascend/ops/triton/mamba/gdn_prepare.py": "21404cde65019e2a026b9c3a8c1da3f7b8681b6c1bc3228c567e4d62c08b619c",
+    "vllm_ascend/worker/v2/model_states/mamba_hybrid.py": "c595d57e4a1a4791db4361e6e0dcdca20532fc267de1cc79c4878a30ebdc5790"
+  }
+}

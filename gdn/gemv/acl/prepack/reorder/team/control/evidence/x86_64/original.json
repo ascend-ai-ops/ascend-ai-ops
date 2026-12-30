@@ -1,0 +1,102 @@
+{
+  "events": [
+    {
+      "m": 64,
+      "k": 2560,
+      "n": 18432,
+      "input": "1d986e806ef52a3f7c4a303d8101bd995975ad0e1ca6ec4ed2d1d3f47acb9877",
+      "output": "4b2688302155cea9fb774aa8f0864f39a62a53f9185bd4b8cd105879627785ba",
+      "retained": 47185920
+    },
+    {
+      "m": 64,
+      "k": 9216,
+      "n": 2560,
+      "input": "32e6b84cd719d5741efceaaa285a9f7638d0e74f939d7e864fa6b1d6f247a37f",
+      "output": "9de6c955b62b6db8b65c831d70f2ffaf229d936b356755af0357d6e34ddd845f",
+      "retained": 23592960
+    },
+    {
+      "m": 64,
+      "k": 2560,
+      "n": 18432,
+      "input": "9de6c955b62b6db8b65c831d70f2ffaf229d936b356755af0357d6e34ddd845f",
+      "output": "35a6c10d65c219f32131df95805c923b8619deab1c3fb75727806bc5e1d0f784",
+      "retained": 47185920
+    },
+    {
+      "m": 64,
+      "k": 9216,
+      "n": 2560,
+      "input": "0d4e7bd21fa1b86c74590a2d9217d129947c12be939dd6880cb6027a1956d293",
+      "output": "f186299a23c62bbecd0b339902ed836ab3be5b218f2e764423e00471fc3da01e",
+      "retained": 23592960
+    },
+    {
+      "m": 1,
+      "k": 2560,
+      "n": 18432,
+      "input": "28e0a98af932e37bd203c37ff496793f62f8f27bdf54baee139a60a0e3d637d5",
+      "output": "45a02dfd9ea3072dc314da2c1c50f82574f3745aef37ced0c057fd0e7ca82773",
+      "retained": 47185920
+    },
+    {
+      "m": 1,
+      "k": 9216,
+      "n": 2560,
+      "input": "b3369df2848be957ae77d7db3a9094f83dde73a79a8af51dd6f9a10f62b7cd29",
+      "output": "8823fadfb3010be2f21b35d4d648d7ec4b4214806084b4690e4f70a2764ebff2",
+      "retained": 23592960
+    },
+    {
+      "m": 1,
+      "k": 2560,
+      "n": 18432,
+      "input": "8823fadfb3010be2f21b35d4d648d7ec4b4214806084b4690e4f70a2764ebff2",
+      "output": "b69ea4f78bcd32fec503bd619d9b12cbdf76de5df182bfe40d38f78a7a7b74f4",
+      "retained": 47185920
+    },
+    {
+      "m": 1,
+      "k": 9216,
+      "n": 2560,
+      "input": "af6af15881ea1099fce2eeec0b470d22ec731c9de1dedb06836966c22bfbc43b",
+      "output": "43aefbb734412f16e439e55384b11bd4c1631bd16fa8679a11264a845205105b",
+      "retained": 23592960
+    },
+    {
+      "m": 64,
+      "k": 2560,
+      "n": 18432,
+      "input": "1d986e806ef52a3f7c4a303d8101bd995975ad0e1ca6ec4ed2d1d3f47acb9877",
+      "output": "4b2688302155cea9fb774aa8f0864f39a62a53f9185bd4b8cd105879627785ba",
+      "retained": 47185920
+    },
+    {
+      "m": 64,
+      "k": 9216,
+      "n": 2560,
+      "input": "32e6b84cd719d5741efceaaa285a9f7638d0e74f939d7e864fa6b1d6f247a37f",
+      "output": "9de6c955b62b6db8b65c831d70f2ffaf229d936b356755af0357d6e34ddd845f",
+      "retained": 23592960
+    },
+    {
+      "m": 64,
+      "k": 2560,
+      "n": 18432,
+      "input": "9de6c955b62b6db8b65c831d70f2ffaf229d936b356755af0357d6e34ddd845f",
+      "output": "35a6c10d65c219f32131df95805c923b8619deab1c3fb75727806bc5e1d0f784",
+      "retained": 47185920
+    },
+    {
+      "m": 64,
+      "k": 9216,
+      "n": 2560,
+      "input": "0d4e7bd21fa1b86c74590a2d9217d129947c12be939dd6880cb6027a1956d293",
+      "output": "f186299a23c62bbecd0b339902ed836ab3be5b218f2e764423e00471fc3da01e",
+      "retained": 23592960
+    }
+  ],
+  "onednn_calls": 0,
+  "threads": 1
+}

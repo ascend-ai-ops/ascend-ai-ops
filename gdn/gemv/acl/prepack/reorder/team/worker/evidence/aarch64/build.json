@@ -1,0 +1,33 @@
+{
+  "arch": "aarch64",
+  "torch": "2.14.0+cpu",
+  "sources": {
+    "vllm-project/vllm": "82b186332050086d6d5abc711168eef352d83d9a",
+    "uxlfoundation/oneDNN": "9c5be1cc59e368aebf0909e6cf20f981ea61462a",
+    "ARM-software/ComputeLibrary": "007264fa740de5723ebddef16b7bb3657692c088"
+  },
+  "target": "_C_SVE128",
+  "sve": 128,
+  "cmake": "231585888d8f68aa03d64e0cba57f943943cd7103492e960959664ef6572ea73",
+  "compile": "d8bb885b3435594befbf568d09f8d49e07627bbe105e0395509dac834faa74b7",
+  "variants": {
+    "original": {
+      "libraries": {
+        "spinloop.abi3.so": "fe9622e055af2e825a69b2a1305e71710850ba93c21735d155550567fdacec79",
+        "_C_SVE128.abi3.so": "a57b816bc192303e0ae684cbd9c0b3a48cb7b6ba9572fabcc2896e9063b8595c",
+        "fs_io_C.abi3.so": "92c46b21a91e542cc2d2fd4fb197c7d78450ff08b04c398bfa040e0bee2e8425"
+      },
+      "source": "f8fe9d9d7dc3b1537aa05ee582ace40b4a0b0b25720b7cb97f8b7a0a0fec0525",
+      "object": "c9ed33774f3605f936a51f65b21428d3436c14b3dd48ade77e820a19a4fd2494"
+    },
+    "candidate": {
+      "libraries": {
+        "spinloop.abi3.so": "fe9622e055af2e825a69b2a1305e71710850ba93c21735d155550567fdacec79",
+        "_C_SVE128.abi3.so": "007ba99c68a187f9d24be8c0b91bf044e9c60c69bdade5ad0d6bcab95a5f6fc6",
+        "fs_io_C.abi3.so": "92c46b21a91e542cc2d2fd4fb197c7d78450ff08b04c398bfa040e0bee2e8425"
+      },
+      "source": "01fc19a45ab4acd1a2948e25e973c0b716e3f748c8a4179b14f9b67d9700e342",
+      "object": "ef37c6235df664eeb90f5f8026cd035c90bcc4876ebae3eb2c60378cad6adcef"
+    }
+  }
+}

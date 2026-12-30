@@ -1,0 +1,36 @@
+{
+  "status": "verified",
+  "checks": {
+    "same_primitives": true,
+    "layouts": true,
+    "baseline": true,
+    "order": true,
+    "only_initial": true
+  },
+  "equal_projections": 12,
+  "matmuls": [
+    12,
+    12
+  ],
+  "reorders": [
+    12,
+    4
+  ],
+  "vllm": "82b186332050086d6d5abc711168eef352d83d9a",
+  "requests": [
+    {
+      "prompt_tokens": 64,
+      "token_ids": [
+        95,
+        95
+      ]
+    },
+    {
+      "prompt_tokens": 64,
+      "token_ids": [
+        191
+      ]
+    }
+  ],
+  "equal_forwards": 3
+}

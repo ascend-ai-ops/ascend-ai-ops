@@ -1,0 +1,12 @@
+--- a/vllm_ascend/ops/tilelang/gdn_a2_norm.py
++++ b/vllm_ascend/ops/tilelang/gdn_a2_norm.py
+@@ -12,6 +12,6 @@
+
+-# delivery/evidence/*/delivery.json, manifest.generated.*.vector.sha256
++# host.json, kernels.*.sha256
+ _SOURCES = {
+-    64: "a126e32652acdafccc7783916a20303157ae8c65c613aeca32e7492e07bdf20d",
+-    1: "2096b5b0ea4404e946c7ef5a32d3ce8b7ae9a54002bdc6fc19a458bb8369a934",
++    64: "3ffcfed1e8d8d329d122af06a3d0f7a1e363bd6d6d404cd6e7eecdd7574ae183",
++    1: "593eb03238e34eb491a0fb869963f304814c0eb80d1df3bf86e2724848863628",
+ }

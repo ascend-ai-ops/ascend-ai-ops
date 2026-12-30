@@ -1,0 +1,30 @@
+{
+  "arch": "x86_64",
+  "torch": "2.10.0+cpu",
+  "sources": {
+    "vllm-project/vllm": "82b186332050086d6d5abc711168eef352d83d9a",
+    "uxlfoundation/oneDNN": "9c5be1cc59e368aebf0909e6cf20f981ea61462a"
+  },
+  "acl": null,
+  "openmp": "libgomp.so.1",
+  "common_flags": [
+    "-DVLLM_ARM_BF16_BLOCKED_REORDER=1"
+  ],
+  "candidate_flag": "-DVLLM_ARM_BF16_REORDER_TEAM=1",
+  "sha256": {
+    "libdnnl.a": "5518054dac583780f97da8bcbe9ace4593e3ce78d50498cc209fda2a4cfe1a37",
+    "scratch.o": "f6741f2442c4ba81984a786489a5749cbdfe992ffffe356994e1b049dd972f22",
+    "driver.cc": "6745655a4b3067c82148448216be4aa0590cc765457aada2387d01e3b353d4e6",
+    "dnnl_helper.cpp": "e7c986827ae5126cbd4ecd91b122d5e121927d7d4675ae814956b1dbf4be39a3",
+    "dnnl_helper.h": "1c908b7faa8bf23bf9fb95f95b75a5854d6618eb64a980095b78874b37d24262",
+    "blocked.patch": "6d33aa1d5222d04b289b9b250bc44bfd08e558f7affdbe8791dee88d4ea7d8d5",
+    "ArmBlockedReorder.h": "eef4ed50b815f703116b44883ae00559abdf0ef468d455ed2329538e9c37a109",
+    "team.patch": "395fe7095bc78b9e52d0412c2cc4d6e1c55e330cb559099b4362f6be943a63e6",
+    "original-dnnl_helper.o": "1052b4d14439de8c57008826166a1aed25b988c7539907e78cd9a08cacb986e7",
+    "original-driver.o": "8ce107b61d6b4347a822c91a8aa2caddddfe575804c20dfdcff47afd34ff841d",
+    "liboriginal.so": "73e9d220a63ac5b24bbf3c0534261bb9d7199f11697a2df1d4bf8704968a1b5f",
+    "candidate-dnnl_helper.o": "1052b4d14439de8c57008826166a1aed25b988c7539907e78cd9a08cacb986e7",
+    "candidate-driver.o": "8ce107b61d6b4347a822c91a8aa2caddddfe575804c20dfdcff47afd34ff841d",
+    "libcandidate.so": "73e9d220a63ac5b24bbf3c0534261bb9d7199f11697a2df1d4bf8704968a1b5f"
+  }
+}

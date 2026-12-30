@@ -23,3 +23,15 @@ python request.py MODEL_DIR RESULT.json
 使用 Python 3.12。构建依赖取固定版 [requirements/build/cpu.txt](https://github.com/vllm-project/vllm/blob/82b186332050086d6d5abc711168eef352d83d9a/requirements/build/cpu.txt)。[本目录依赖](requirements.txt) 按该版 [CPU](https://github.com/vllm-project/vllm/blob/82b186332050086d6d5abc711168eef352d83d9a/requirements/cpu.txt) 和 [common](https://github.com/vllm-project/vllm/blob/82b186332050086d6d5abc711168eef352d83d9a/requirements/common.txt) 的离线 Python 导入需求选取，固定 Torch 2.14.0+cpu 及 Transformers 5.27.0。安装时需可用的 PyTorch 官方 CPU 索引。子集保留上游版本范围，实际解析版本由外层归档。禁用第三方插件、遥测和远程模型加载，排除 Anthropic SDK，不引入 API 服务。请在隔离环境里用已编译源码的根目录作为 Python 搜索路径。
 
 使用默认 CPU 多进程执行路径和自动绑核。四核单 NUMA 的 N2 在 TP1、无 KV 传输时预期 worker 有三个线程。显式限制 KV 缓存和并发，禁用前缀复用与额外的 JIT 预热，保留正常的加载、后处理、注意力、残差、采样及反馈流程。N2 实验只能证明该 CPU 上的路径，鲲鹏仍需独立核对 ISA、拓扑和 oneDNN 分派。
+
+## 通过的真实请求
+
+[从源码构建](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52674375590)的
+[清单](build/evidence/aarch64/build.json)显示两版仅 `_C_SVE128.abi3.so` 改变。
+[离线推理](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52678456012)
+在 N2 的 0、1、2 三核执行。对照[原版](evidence/aarch64/original.json)和
+[候选](evidence/aarch64/candidate.json)，第一次生成 `[95, 95]`，第二次生成 `[191]`。
+首个 95 进入位置 64。两版三次实际前向、12 个投影输入和输出均相同。
+[逐项验收](evidence/aarch64/worker.json)确认两侧仍是十二次矩阵乘，64 行用 ACL，
+1 行用 SVE128。oneDNN 重排事件从 12 降为 4，仍有 4 次首次打包，8 次换形由直接转换完成。
+构建及真实请求均只使用 GitHub CPU。合成权重的返回值仅用于检查调度与反馈。
