@@ -1,0 +1,11 @@
+--- a/gdn/gemv/acl/prepack/retain/layers/caller.py
++++ b/gdn/gemv/acl/prepack/retain/layers/caller.py
+@@ -78,6 +78,7 @@
+             for projection in (mlp.gate_up_proj, mlp.down_proj):
+                 assert projection.weight.dtype == torch.bfloat16 and projection.weight.is_contiguous()
+                 projection.quant_method.process_weights_after_loading(projection)
+-                assert projection.weight.numel() == 0, "vLLM fell back to an unpacked weight"
++                if platform.machine() == "aarch64":
++                    assert projection.weight.numel() == 0, "vLLM fell back to an unpacked weight"
+             result.append(mlp)
+     return result

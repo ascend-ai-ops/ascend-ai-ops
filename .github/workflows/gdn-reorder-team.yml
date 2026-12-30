@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/gdn-reorder-team.yml'
       - 'gdn/gemv/acl/prepack/reorder/team/*.py'
+      - 'gdn/gemv/acl/prepack/reorder/team/control/*.py'
+      - 'gdn/gemv/acl/prepack/reorder/team/control/*.patch'
       - 'gdn/gemv/acl/prepack/reorder/team/*.patch'
   workflow_dispatch:
 permissions:
@@ -15,11 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - runner: ubuntu-24.04
-            arch: x86_64
-          - runner: ubuntu-24.04-arm
-            arch: aarch64
+        include: ${{ fromJSON(github.event_name == 'push' && contains(github.event.head_commit.message, '[x86-only]') && '[{"runner":"ubuntu-24.04","arch":"x86_64"}]' || '[{"runner":"ubuntu-24.04","arch":"x86_64"},{"runner":"ubuntu-24.04-arm","arch":"aarch64"}]') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 75
     env:
@@ -55,7 +53,15 @@ jobs:
           python -u gdn/gemv/acl/prepack/retain/layers/build_ops.py "$RUNNER_TEMP/prepack" results
           cp "$RUNNER_TEMP/prepack/pair.json" results/
       - name: Confirm real worker binding and layout changes before timing
+        if: matrix.arch == 'aarch64'
         run: python -u gdn/gemv/acl/prepack/reorder/team/run.py "$RUNNER_TEMP/prepack" results
+      - name: Verify the unfused control even when oneDNN declines the weight
+        if: matrix.arch == 'x86_64'
+        env:
+          ONEDNN_MAX_CPU_ISA: AVX2
+        run: |
+          git apply --whitespace=error gdn/gemv/acl/prepack/reorder/team/control/caller.patch
+          python -u gdn/gemv/acl/prepack/reorder/team/control/control.py "$RUNNER_TEMP/prepack" results
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: '!cancelled()'
         with:

@@ -1,0 +1,39 @@
+{
+  "arch": "aarch64",
+  "torch": "2.10.0+cpu",
+  "sources": {
+    "vllm-project/vllm": "82b186332050086d6d5abc711168eef352d83d9a",
+    "uxlfoundation/oneDNN": "9c5be1cc59e368aebf0909e6cf20f981ea61462a",
+    "ARM-software/ComputeLibrary": "007264fa740de5723ebddef16b7bb3657692c088"
+  },
+  "acl": {
+    "version": "v52.6.0",
+    "commit": "007264fa740de5723ebddef16b7bb3657692c088",
+    "version_matches": true,
+    "commit_matches": true
+  },
+  "openmp": "libgomp.so.1",
+  "common_flags": [
+    "-DVLLM_ARM_BF16_BLOCKED_REORDER=1",
+    "-march=armv8.2-a+dotprod+fp16",
+    "-DVLLM_USE_ACL"
+  ],
+  "candidate_flag": "-DVLLM_ARM_BF16_REORDER_TEAM=1",
+  "sha256": {
+    "libarm_compute.so": "b9bf8e21c07011990d5f14eb0bca66afeedef34286f52b08393b35c20438c0f0",
+    "libdnnl.a": "4942d6277df2b63a5dbbeb34a3829ca70bc3a6fb6b49316163072d8e2accc79d",
+    "scratch.o": "8012cab6fe02143752df7661f7dd16ffa3f81b5524b7404abec5632a2e95728b",
+    "driver.cc": "97e7ab61dcf0deb6e8150fa6237c1cf4eef20703dc6d81689b28d7ae9154e2c0",
+    "dnnl_helper.cpp": "e7c986827ae5126cbd4ecd91b122d5e121927d7d4675ae814956b1dbf4be39a3",
+    "dnnl_helper.h": "1c908b7faa8bf23bf9fb95f95b75a5854d6618eb64a980095b78874b37d24262",
+    "blocked.patch": "6d33aa1d5222d04b289b9b250bc44bfd08e558f7affdbe8791dee88d4ea7d8d5",
+    "ArmBlockedReorder.h": "eef4ed50b815f703116b44883ae00559abdf0ef468d455ed2329538e9c37a109",
+    "team.patch": "395fe7095bc78b9e52d0412c2cc4d6e1c55e330cb559099b4362f6be943a63e6",
+    "original-dnnl_helper.o": "6816a6542fed4aba34843231a59b571ff40876381ecfd6069a682fa4bdb4e29d",
+    "original-driver.o": "7524a0859f9fcc4d4ac84b5d383d0afb8ae4e01686cc61a8c575873c1cdf4f3f",
+    "liboriginal.so": "8cafd2c89aba7d5d900e42bc562e13123c66c8bac1cc7c98f319d99114768520",
+    "candidate-dnnl_helper.o": "dc6f18d306276ecea90c3ff64098f77bf06e214edcc6a4c55d880be84fe74239",
+    "candidate-driver.o": "7524a0859f9fcc4d4ac84b5d383d0afb8ae4e01686cc61a8c575873c1cdf4f3f",
+    "libcandidate.so": "6b3b630a40afbebe9ad0f9b860dcad28d3fdca4151176792918648d11f8a67b8"
+  }
+}
