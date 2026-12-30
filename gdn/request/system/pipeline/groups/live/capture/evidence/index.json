@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52686313340",
+  "artifacts": [
+    {
+      "id": 18213623797,
+      "name": "gdn-capture-inputs-aarch64",
+      "digest": "sha256:e19e710106910743c06899629a376fed1363151f1fb914b3d8994d4ac27a333e",
+      "size_in_bytes": 5405,
+      "sha": "9e0b2a7011a4c6972a93a8e8414ad069aa41762a"
+    },
+    {
+      "id": 18212913645,
+      "name": "gdn-capture-inputs-x86_64",
+      "digest": "sha256:d9268c4362e247780004a7ca1ac3795c3d774a3c8705365457af80ce27d79124",
+      "size_in_bytes": 5910,
+      "sha": "9e0b2a7011a4c6972a93a8e8414ad069aa41762a"
+    }
+  ]
+}

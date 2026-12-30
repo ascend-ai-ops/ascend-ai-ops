@@ -56,6 +56,7 @@ def collect(inputs):
         ("v2-host", GROUPS / "host", {"three.json"}),
         ("migration", MOVE, {"lower.json", "wide.json", "original.json"}),
         ("lifetime", AIV, {"lifetime.json"}),
+        ("capture", V2 / "live/capture", {"capture.json", "wide.json", "handoff.json"}),
         ("projection", PROJECT, {"projection.json", "wide.json", "handoff.json"}),
         ("full", FULL, {"full.json", "failure.md"}),
     ):

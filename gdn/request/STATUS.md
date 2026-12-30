@@ -20,6 +20,8 @@
 | [FLA 稳定 ABI](system/ring/abi/delivery/README.md) · [独立打包](system/ring/abi/delivery/evidence/index.json) | 双架构历史验证，单台 x86 打包。三个累计档位分别应用、撤回。优先验证 owner | 动态库是否实际加载、图重放是否调用启动器、真实工作区及异步生命周期 |
 
 [四组跨页联通](system/pipeline/groups/live/README.md)已核对真实输入整理、三组迁移、卷积及递推读出的交接。
+[捕获准备时保留的元数据](system/pipeline/groups/live/capture/README.md)也已直接驱动跨页消费，
+两步均核对 24 层的状态、卷积、查询和长度视图。尚未执行设备捕获。
 [跨页输出投影](system/pipeline/groups/live/projection/README.md)已在每种 CPU 上逐位复核六份读出，
 包括最终版 TileLang 解码核。**FULL 捕获时仍选原 Triton，回放不会重走选择逻辑。**
 图内优先验证[单行 Triton 补丁](system/pipeline/groups/live/projection/full/README.md)。

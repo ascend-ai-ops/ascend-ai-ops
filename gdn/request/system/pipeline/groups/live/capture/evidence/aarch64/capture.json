@@ -1,0 +1,36 @@
+{
+  "arch": "aarch64",
+  "builder": "vllm/v1/attention/backends/gdn_attn.py",
+  "sha256": "dcd250e4ea6f298878872143e9b94a9e15d8b976ebf4a40fcb42392abe4c9429",
+  "retained_consumers": 6,
+  "initial_pages": [
+    0,
+    0,
+    0
+  ],
+  "steps": [
+    {
+      "position": 127,
+      "pages": [
+        3,
+        5,
+        7
+      ],
+      "layers": 24,
+      "stable_views": 96
+    },
+    {
+      "position": 128,
+      "pages": [
+        11,
+        13,
+        17
+      ],
+      "layers": 24,
+      "stable_views": 96
+    }
+  ],
+  "matched_prior": true,
+  "device_capture": false,
+  "device_execution": false
+}
