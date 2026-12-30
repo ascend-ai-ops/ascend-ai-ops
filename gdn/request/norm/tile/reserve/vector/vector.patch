@@ -1,0 +1,114 @@
+--- a/src/target/codegen_ascend.h
++++ b/src/target/codegen_ascend.h
+@@ -28,3 +28,4 @@
+ public:
+   CodeGenTileLangAscend(std::string platform);
++  void EnableGdnVectorSchedule() { gdn_vector_ = true; }
+   std::string Finish();
+@@ -269 +270,2 @@
++  bool gdn_vector_{false};
+   std::string core_num_{"1"};
+--- a/src/target/codegen_ascend.cc
++++ b/src/target/codegen_ascend.cc
+@@ -100,3 +100,4 @@
+ void CodeGenTileLangAscend::PrintFuncPrefix(std::ostream &os) {
+-  os << "extern \"C\" __global__ __aicore__ ";
++  os << (gdn_vector_ ? "extern \"C\" __global__ __vector__ "
++                     : "extern \"C\" __global__ __aicore__ ");
+ }
+@@ -755,4 +756,18 @@
+   } else if (op->attr_key == "thread_extent") {
+     IterVar iv = Downcast<IterVar>(op->node);
+-    if (iv->thread_tag == "blockIdx.x" && iv->var->name_hint != "_") {
++    if (gdn_vector_ && iv->thread_tag == "blockIdx.x") {
++      const auto *extent = op->value.as<IntImmNode>();
++      ICHECK(extent && (extent->value == 1 || extent->value == 64));
++      this->core_num_ = std::to_string(2 * extent->value);
++      this->block_id_ = AllocVarID(iv->var.get());
++      this->PrintIndent();
++      this->stream << "const auto gdn_task = AscendC::GetBlockIdx();\n";
++      this->PrintIndent();
++      this->stream << "auto " << this->block_id_ << " = gdn_task / 2;\n";
++    } else if (gdn_vector_ && (iv->thread_tag == "blockIdx.y" ||
++                               iv->thread_tag == "threadIdx.x")) {
++      auto vid = AllocVarID(iv->var.get());
++      this->PrintIndent();
++      this->stream << "auto " << vid << " = gdn_task % 2;\n";
++    } else if (iv->thread_tag == "blockIdx.x" && iv->var->name_hint != "_") {
+       this->block_id_ = AllocVarID(iv->var.get());
+@@ -1018,10 +1033,12 @@
+ void CodeGenTileLangAscend::PreFunctionBody(const PrimFunc &f) {
+   int func_scope = this->BeginScope();
+-  this->PrintIndent();
+-  if (cv_ratio_ == cv_1_1) {
+-    stream << "KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_MIX_AIC_1_1);\n";
+-  } else {
+-    stream << "KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_MIX_AIC_1_2);\n";
++  if (!gdn_vector_) {
++    this->PrintIndent();
++    if (cv_ratio_ == cv_1_1) {
++      stream << "KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_MIX_AIC_1_1);\n";
++    } else {
++      stream << "KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_MIX_AIC_1_2);\n";
++    }
+   }
+   this->PrintIndent();
+   stream << "AscendC::TPipe pipe;\n\n";
+--- a/src/target/rt_mod_ascend.cc
++++ b/src/target/rt_mod_ascend.cc
+@@ -4 +4,2 @@
+ #include "codegen_ascend.h"
++#include "gdn_vector_units.h"
+@@ -7,3 +8,29 @@
+ namespace codegen {
+-
++
++// Explicit buffer shapes are not fully encoded in the generated C++.
++static bool GdnVectorSignature(const PrimFunc &f, bool prefill) {
++  if (f->params.size() != 4 || f->buffer_map.size() != 4)
++    return false;
++  const int rows[] = {prefill ? 2048 : 32, prefill ? 6080 : 32,
++                      0, prefill ? 2048 : 32};
++  for (size_t i = 0; i < 4; ++i) {
++    auto entry = f->buffer_map.find(f->params[i]);
++    if (entry == f->buffer_map.end())
++      return false;
++    auto b = (*entry).second;
++    if (!b->dtype.is_bfloat16() || b->dtype.lanes() != 1 ||
++        b->shape.size() != (i == 2 ? 1U : 2U) || !b->strides.empty())
++      return false;
++    const auto *offset = b->elem_offset.as<IntImmNode>();
++    if (!offset || offset->value != 0)
++      return false;
++    for (size_t axis = 0; axis < b->shape.size(); ++axis) {
++      const auto *dim = b->shape[axis].as<IntImmNode>();
++      if (!dim || dim->value != (axis == 0 && i != 2 ? rows[i] : 128))
++        return false;
++    }
++  }
++  return true;
++}
++
+ runtime::Module BuildTileLangAscend(IRModule mod, Target target, std::string platform) {
+@@ -26,3 +53,20 @@
+   std::string code = cg.Finish();
+-
++  // The baseline is a complete translation unit, including global offsets,
++  // the AIV-only compute scope, the template calls and the host launch.
++  if (platform == "A2" && mod->functions.size() == 1) {
++    for (auto kv : mod->functions) {
++      auto f = Downcast<PrimFunc>(kv.second);
++      if (f->HasNonzeroAttr("tl.gdn_norm_16x128_vector") &&
++          f->HasNonzeroAttr("tl.gdn_norm_16x128_ub") &&
++          (code == kGdnMixedPrefill || code == kGdnMixedDecode) &&
++          GdnVectorSignature(f, code == kGdnMixedPrefill)) {
++        CodeGenTileLangAscend vector_cg(platform);
++        vector_cg.Init(output_ssa);
++        vector_cg.EnableGdnVectorSchedule();
++        vector_cg.AddFunction(Downcast<GlobalVar>(kv.first), f);
++        code = vector_cg.Finish();
++      }
++    }
++  }
++
+   return CSourceModuleCreate(code, "c", function_names);
