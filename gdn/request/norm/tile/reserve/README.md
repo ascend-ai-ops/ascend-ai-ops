@@ -44,3 +44,12 @@
 其后 15 次解码各 2 个。C++ 适配器没有编译完整 TVM，未覆盖属性在前端传递时
 是否保留、真实 CANN 编译、硬件调度、物理占用或时延。设备上还需检查 ReduceSum
 临时区约束和编译后的保留量。申请量变化本身不足以推断并发或设备加速。
+
+## 双架构结果
+
+[GitHub 52662770783](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52662770783)
+在 [Neoverse-N2](evidence/aarch64/reserve.json) 和 [EPYC 9V74](evidence/x86_64/reserve.json)
+均观察到 158 次任务申请从 196352 B 变为 58304 B，少 138048 B。
+同机 79 行输出、16 步投影、反馈与 21 项计数均保持一致。
+两个架构的[预填充](evidence/generated/prefill.cc)和[解码](evidence/generated/decode.cc)
+源码逐字节相同。当前证明范围为真实代码生成函数加容器适配器，尚需检查实际 TVM 类型与属性传递。

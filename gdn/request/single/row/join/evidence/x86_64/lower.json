@@ -1,0 +1,126 @@
+{
+  "arch": "x86_64",
+  "target": "Ascend910B2",
+  "backend": "3.6.0.post3",
+  "assumed_cann_version": "9.2.1",
+  "device_compile": false,
+  "variants": {
+    "candidate": {
+      "signature": {
+        "mapping": "*i64",
+        "query_start_loc": "*i32",
+        "positions": "*i64",
+        "sources": "*u64",
+        "targets": "*u64",
+        "pitches": "*i64",
+        "counts": "*i32",
+        "count_pitch": "i32",
+        "sizes": "*i32",
+        "enabled": "*u1",
+        "slots": "*i32",
+        "PAD_ID": "constexpr"
+      },
+      "grid": [
+        2,
+        1
+      ],
+      "ttir": {
+        "arith.constant": 11,
+        "tt.get_program_id": 2,
+        "tt.addptr": 16,
+        "tt.load": 11,
+        "tt.int_to_ptr": 2,
+        "arith.extsi": 3,
+        "arith.muli": 6,
+        "arith.cmpi": 7,
+        "cf.cond_br": 1,
+        "tt.make_range": 3,
+        "tt.splat": 9,
+        "arith.addi": 3,
+        "tt.store": 3,
+        "scf.yield": 4,
+        "scf.for": 2,
+        "tt.return": 2,
+        "tt.bitcast": 1,
+        "arith.extui": 1,
+        "arith.andi": 1,
+        "arith.trunci": 1,
+        "arith.divsi": 1,
+        "arith.sitofp": 1,
+        "arith.fptosi": 1,
+        "arith.subi": 1,
+        "scf.if": 1,
+        "arith.select": 1,
+        "tt.func": 1,
+        "builtin.module": 1
+      },
+      "args": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.uint64"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.uint64"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            2,
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.bool"
+        ],
+        [
+          [
+            2,
+            512
+          ],
+          "torch.int32"
+        ]
+      ],
+      "count_pitch": 4,
+      "ttir_sha256": "e64ce26a1d84cbe1b2c37915618091886f4989070999df3bc5085ffde0d62236",
+      "adapter_sha256": "738e03b29bad4247602c6a08d19b28354cce9663a0bb7019014bd11c47eb485a"
+    }
+  }
+}

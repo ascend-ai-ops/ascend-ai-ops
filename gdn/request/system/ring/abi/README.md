@@ -25,3 +25,17 @@
 缺少三维步长会回退为紧凑布局。需在同一次设备调用比对 `FLA_STABLE_DEBUG_DESC=1` 与 tiling 记录，
 核实原地回写。CPU 的延迟调用仅检查所有权，不模拟异步线程竞争。保留 FLA 原始许可和 NOTICE，
 PyTorch 头文件仅在 GitHub 临时构建目录原样使用并保留其 LICENSE。
+
+## 双架构结果
+
+[GitHub 52662290208](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52662290208)
+由 [Neoverse-N2](evidence/aarch64/abi.json) 和 [EPYC 9V45](evidence/x86_64/abi.json)
+运行。两端同机比较每步请求一致，跨架构选择的 16 个反馈通道也相同。
+两版每步各创建六份描述符，在稳定 ABI 入口返回后消费一次队列，随后销毁全部六份。
+观测到 convStates 的底层长度 4292800、首偏移 32、页距 1073184，单位为 BF16 元素。
+每步 aoti_torch_get_dim 从 7 次降为 6 次，减少的调用全部来自已提供的输出，共少 15 次。
+没有实测设备耗时。本次在上一步原始和混合页内核两端分别接入原版和候选适配层。
+选择的页号和边界仍来自测试输入，后续工作要接入实际生成它们的元数据构建器。
+
+[独立补丁](reuse.patch)应用于 FLA 源码根目录，和设备端的四个选项互相独立。
+必须重建稳定 ABI 动态库才能生效，若要撤回就换回原始动态库。

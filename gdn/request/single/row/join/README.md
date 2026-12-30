@@ -36,3 +36,16 @@
 投影输出和后续反馈一致。另在独立 JIT 进程导出 Ascend910B2 TTIR 和适配器，
 核对实际绑定的形状与类型。CPU 解释器只验证请求语义。设备仍需观察并行度、
 间接寻址、提交成本与实际耗时。
+
+## 双架构结果
+
+[GitHub 52662740454](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52662740454)
+在 [Neoverse-V3](evidence/aarch64/joined.json) 和 [Xeon 8573C](evidence/x86_64/joined.json)
+通过。五组旋转输入与已有记录一致，每端各自的 16 步请求和表记录一致。
+预填充两次、解码各一次，注意力准备提交合计由 32 次变为 17 次。
+[适配器 IR](evidence/generated/candidate.mlir)的两份摘要相同。
+[Arm TTIR](evidence/aarch64/candidate.ttir) 和 [x86 TTIR](evidence/x86_64/candidate.ttir)
+只差临时源码目录名。保留两份原始文件以便验证摘要。
+
+此处容量固定为 512 且第二组禁用。正常 Mamba 组也可以启用槽位映射，实际容量由调度配置
+传入。不能仅凭单请求就认为会命中。后续以启用两组的大容量场景为准。

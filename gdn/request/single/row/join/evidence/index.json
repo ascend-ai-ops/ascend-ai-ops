@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52662740454",
+  "artifacts": [
+    {
+      "id": 18203944422,
+      "name": "gdn-join-aarch64",
+      "digest": "sha256:829718714e8cdb82e1df772e651ca2c31b51ad5106b627c19459a55d268d43f6",
+      "size_in_bytes": 13498,
+      "sha": "96ce0ff4af5fb2b5e9f2e69a85197c42d2b7bae5"
+    },
+    {
+      "id": 18203904106,
+      "name": "gdn-join-x86_64",
+      "digest": "sha256:25a2d37f7309976013a14440c680b9475eaa16404bc4b889ba7772cbd1880622",
+      "size_in_bytes": 14006,
+      "sha": "96ce0ff4af5fb2b5e9f2e69a85197c42d2b7bae5"
+    }
+  ]
+}
