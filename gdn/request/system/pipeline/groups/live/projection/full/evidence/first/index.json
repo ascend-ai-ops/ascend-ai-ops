@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52684915453",
+  "artifacts": [
+    {
+      "id": 18214090894,
+      "name": "gdn-full-triton-x86_64",
+      "digest": "sha256:a93a85f489e858f23d271a3ada96af71e5792f7f5770f4fe0c7b9203fc2e0d51",
+      "size_in_bytes": 1785,
+      "sha": "2a5aebdd34b4d0d9c4594ee9755be6a904e9389b"
+    },
+    {
+      "id": 18212359156,
+      "name": "gdn-full-triton-aarch64",
+      "digest": "sha256:3edc42ad298e0cee8c2e9329ce30a10519de1b480b0eb66e72a1ad83a9a274e9",
+      "size_in_bytes": 7063,
+      "sha": "2a5aebdd34b4d0d9c4594ee9755be6a904e9389b"
+    }
+  ]
+}

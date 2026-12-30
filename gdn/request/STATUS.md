@@ -22,7 +22,9 @@
 [四组跨页联通](system/pipeline/groups/live/README.md)已核对真实输入整理、三组迁移、卷积及递推读出的交接。
 [跨页输出投影](system/pipeline/groups/live/projection/README.md)已在每种 CPU 上逐位复核六份读出，
 包括最终版 TileLang 解码核。**FULL 捕获时仍选原 Triton，回放不会重走选择逻辑。**
-分开考察图外输入、图内归一化和非捕获 TileLang，避免把 CPU 组合回放当成生产命中。
+图内优先验证[单行 Triton 补丁](system/pipeline/groups/live/projection/full/README.md)。
+沿实际图管理器接同步 CPU 终点，三组两步移除 768 B 统计量写回。V3 匹配归档，
+Xeon 匹配同机原版，保留两份跨主机投影差异。不要把 CPU 组合回放当成生产命中。
 [第一版组合请求](system/README.md)及[流程说明](system/stage.md)保留供追溯。
 上述 ZIP 由各目录下的工作流生成，检出源码时不依赖 ZIP 文件。按清单核对 SHA-256。
 同机比较每一步，跨架构核对不变量。图捕获、NPU 设备队列和正式模型权重均未运行。
