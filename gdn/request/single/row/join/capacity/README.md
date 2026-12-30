@@ -71,3 +71,12 @@ with prepare.drive(single.req, module, candidate=True, capacity=2048) as trace:
 稳态两个组各有一个请求时，原版的收集和映射一共发出 6 个逻辑程序。
 候选在 2048 容量发出 8 个，8192 容量发出 32 个。原版填充任务用 1024 项循环，
 候选增加可并行的程序数量并保留完整 PAD 写入。只减少主机提交，实际是否得益需独立测量。
+
+## 双架构结果
+
+[GitHub 52664856573](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52664856573)
+通过两组的 2048 项完整反馈和 8192 项跨页边界验收。[原始记录](evidence/index.json)
+保留两端 TTIR，去掉解释器临时目录名和 slot 子目录名后相同。
+[Ascend910B2 适配器输出](evidence/generated/candidate.mlir)逐字节相同。
+首次验证时，观察器恢复整个模块字典，误删了解释器在首次调用时加入的全局对象；
+当前仅恢复被替换的入口。生产补丁未因此修改。

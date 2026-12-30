@@ -1,0 +1,5932 @@
+{
+  "arch": "aarch64",
+  "sources": {
+    "vllm_ascend/worker/v2/block_table.py": "8d59c20d2627e6549f20761da07e6888bd9eb25de2e2d45aa3d40fa69ff0e73e",
+    "vllm_ascend/ops/triton/block_table/compute_slot_mappings.py": "95e846275c4327aa553a77119f426cc0ff4b66b5097180fd81964994616bae91",
+    "vllm/v1/worker/gpu/block_table.py": "1bd28292bda5373e759f5ca05e143d52349be08d6449abaef5305e33a51a9026",
+    "vllm/v1/worker/gpu/buffer_utils.py": "fe4b47b28a8bd9de8c1e3e0b9ec8d061419b2775a765350db464803ae2cda6e0",
+    "vllm/v1/worker/gpu/model_runner.py": "9c059158c9af8c206bb36371ead657ca978f3f891befcf3b1dee6e98d4a45be1",
+    "vllm_ascend/worker/v2/model_runner.py": "0cf772339fc737b500f96d729281b43377960ace28d969b58c0d8e0d96856474"
+  },
+  "patch_sha256": "2638a752cb5b7c949f8aabbb673db6b9208d16754e10bdb9410f0d284ffbf79d",
+  "block_sizes": [
+    128,
+    128
+  ],
+  "widths": [
+    256,
+    256
+  ],
+  "slot_mapping_enabled": [
+    true,
+    true
+  ],
+  "capacities": {
+    "api": 2048,
+    "offline": 8192
+  },
+  "dispatch": {
+    "sources": {
+      "vllm/config/compilation.py": "74e1245f77830eb7a6ccd5f56cf7a3819d261c06",
+      "vllm/config/vllm.py": "99d46cfefe5f52860d2b253f01815eec99e6fb4c",
+      "vllm/v1/core/sched/output.py": "67d17d367a3833c388a8ca350571658d1fb2f1b0",
+      "vllm/v1/worker/utils.py": "b4ed69e5163dc8ca4d92ac8bff102942db2508c7",
+      "vllm/v1/worker/gpu/model_runner.py": "4998e08ddcf0616d08acba8feae4a22e501162bf",
+      "vllm/v1/worker/gpu/cudagraph_utils.py": "cc019cdc90252035cf331ece45e486d4f0110655",
+      "vllm/v1/worker/gpu/dp_utils.py": "906e2eed3cda86141af9ad3045ae8e6c0fbf0461",
+      "vllm_ascend/worker/v2/model_runner.py": "7f28b78cde55ccb1a32a622bc73b6ac0cdd4c3dc",
+      "vllm_ascend/worker/v2/aclgraph_utils.py": "be53cfb814dc3e7689ddbfbbefbfdd48d1fa17c9",
+      "vllm_ascend/distributed/expert_transfer/expert_offload_utils.py": "d1e1c5554f71605cdc47073e85827746a7a0b198"
+    },
+    "vllm": "82b186332050086d6d5abc711168eef352d83d9a",
+    "ascend": "5275f4bf77327d27259ec55a613039cce1b95772",
+    "config": "FULL_DECODE_ONLY",
+    "device_graph_capture": false,
+    "assumed_capture_complete": true,
+    "capture_plan": [
+      {
+        "cg_mode": "FULL",
+        "num_tokens": 4,
+        "num_reqs": 4,
+        "uniform_token_count": 1,
+        "max_query_len": null,
+        "num_active_loras": 0,
+        "num_ubatches": 1
+      },
+      {
+        "cg_mode": "FULL",
+        "num_tokens": 2,
+        "num_reqs": 2,
+        "uniform_token_count": 1,
+        "max_query_len": null,
+        "num_active_loras": 0,
+        "num_ubatches": 1
+      },
+      {
+        "cg_mode": "FULL",
+        "num_tokens": 1,
+        "num_reqs": 1,
+        "uniform_token_count": 1,
+        "max_query_len": null,
+        "num_active_loras": 0,
+        "num_ubatches": 1
+      }
+    ],
+    "calls": [
+      {
+        "worker": "GPUModelRunner",
+        "prior": 0,
+        "scheduled": {
+          "r2": 64
+        },
+        "has_prefill": true,
+        "decode_graph_eligible": false,
+        "uniform_token_count": null,
+        "max_query_len": null,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 64,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "NONE",
+          "num_tokens": 64,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "GPUModelRunner",
+        "prior": 64,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "GPUModelRunner",
+        "prior": 65,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "GPUModelRunner",
+        "prior": 66,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "GPUModelRunner",
+        "prior": 67,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "GPUModelRunner",
+        "prior": 68,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "GPUModelRunner",
+        "prior": 69,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "GPUModelRunner",
+        "prior": 70,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "GPUModelRunner",
+        "prior": 71,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "GPUModelRunner",
+        "prior": 72,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "GPUModelRunner",
+        "prior": 73,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "GPUModelRunner",
+        "prior": 74,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "GPUModelRunner",
+        "prior": 75,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "GPUModelRunner",
+        "prior": 76,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "GPUModelRunner",
+        "prior": 77,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "GPUModelRunner",
+        "prior": 78,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "GPUModelRunner",
+        "prior": 127,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "GPUModelRunner",
+        "prior": 127,
+        "scheduled": {
+          "r1": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "GPUModelRunner",
+        "prior": 128,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "GPUModelRunner",
+        "prior": 64,
+        "scheduled": {
+          "r0": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "NPUModelRunner",
+        "prior": 0,
+        "scheduled": {
+          "r2": 64
+        },
+        "has_prefill": true,
+        "decode_graph_eligible": false,
+        "uniform_token_count": null,
+        "max_query_len": null,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 64,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "NONE",
+          "num_tokens": 64,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "NPUModelRunner",
+        "prior": 64,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "NPUModelRunner",
+        "prior": 65,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "NPUModelRunner",
+        "prior": 66,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "NPUModelRunner",
+        "prior": 67,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "NPUModelRunner",
+        "prior": 68,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "NPUModelRunner",
+        "prior": 69,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "NPUModelRunner",
+        "prior": 70,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "NPUModelRunner",
+        "prior": 71,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "NPUModelRunner",
+        "prior": 72,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "NPUModelRunner",
+        "prior": 73,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "NPUModelRunner",
+        "prior": 74,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "NPUModelRunner",
+        "prior": 75,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "NPUModelRunner",
+        "prior": 76,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "NPUModelRunner",
+        "prior": 77,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "NPUModelRunner",
+        "prior": 78,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "NPUModelRunner",
+        "prior": 127,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "NPUModelRunner",
+        "prior": 127,
+        "scheduled": {
+          "r1": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "NPUModelRunner",
+        "prior": 128,
+        "scheduled": {
+          "r2": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      },
+      {
+        "worker": "NPUModelRunner",
+        "prior": 64,
+        "scheduled": {
+          "r0": 1
+        },
+        "has_prefill": false,
+        "decode_graph_eligible": true,
+        "uniform_token_count": 1,
+        "max_query_len": 1,
+        "uncaptured": {
+          "cg_mode": "NONE",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": null,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 1,
+          "num_reqs": 1,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        }
+      }
+    ]
+  },
+  "variants": {
+    "baseline": {
+      "request": {
+        "steps": [
+          {
+            "prior": 0,
+            "fields": "79d9533e0dc5c992f731d635a9427c4bea854b856238a6b80320b650c5af1d6e",
+            "output": "51c0bf8230c4ec999eaab5d174c0572c8f3409d59f9ff677e3f99e1c1cbbf64f",
+            "channel": 1468,
+            "physical": "b0821225710717657ee1be5644b63cc27f0912832b0e3dee788361a3eb0a9f8d"
+          },
+          {
+            "prior": 64,
+            "fields": "064e88a09520d2ade0a9426416360fe234300fd786158af0c0259c77a18158f2",
+            "output": "d41fe90fdeafd164a4cc7f91d3abe26d09407cafabadd51058054a057d1f50d4",
+            "channel": 3846,
+            "physical": "3de3699358d26479843fe5aa8565d4e0304f2d24432768156dbf765882c557bf"
+          },
+          {
+            "prior": 65,
+            "fields": "a9a917dba169edf0768c34203dd80e54041d109842cf60a383f9756acd7f66a6",
+            "output": "434a22077f023af749bec07ee84890d586592718a87db2615fce2a4483bfe7f5",
+            "channel": 1576,
+            "physical": "78f93d5bbc6a6469b556d8bf1d80246e600dd33151455e03426f2ad3d4ae092f"
+          },
+          {
+            "prior": 66,
+            "fields": "2394ad4adb578611fee28cd7d750787b6f8b8388f6060a2920f2fd72f0380452",
+            "output": "0cb4c623dd5d64c0827a0227914c50effb44c1dd18284f0d35435de8de19b835",
+            "channel": 1547,
+            "physical": "d240662cd70a915dd9fa51fa99c5314d5c4b1888a3c400c80013e68ac64cd410"
+          },
+          {
+            "prior": 67,
+            "fields": "4a654366d3cc97dbe9638005d475ef5ea90a213409b4dca8f1eb97d77bcc424b",
+            "output": "dd838c7c2a7b9a149fa33fddffa4ef95c115af0e6d08265acc55486ddba48ba0",
+            "channel": 1601,
+            "physical": "2017a96e5d2416856e687bb569c18318cc77a2c5047ac56a0f00077e127176b5"
+          },
+          {
+            "prior": 68,
+            "fields": "d47ada490b66fd04249f56bc6b878fd066510c3c03ac4cc8a06fbf33c989e703",
+            "output": "71e7517b1f8b2be5d6173b8337da4821fe941f015fa18ddcda029977cef9f39f",
+            "channel": 1572,
+            "physical": "1e0ec2843685e7b44518def37706b5d8c4978b6fb380353237c967eef6de6649"
+          },
+          {
+            "prior": 69,
+            "fields": "21b2ea89d07b6c54d421df8bf4991934cb00f72825fffd890ffbf6adac35a5b0",
+            "output": "02d42ab45ee2dac3dd930468cd983e04705a1d8fc2d6bb8b5523ee0b7a6a5028",
+            "channel": 1543,
+            "physical": "dfc7025bd8bd1361feec57a7d69bd68b091f471d1e10d9645bd3f4e9aae5029b"
+          },
+          {
+            "prior": 70,
+            "fields": "1e4f53be7ad4e7a0bbf1c46f5dc078e2cfc8b33c243282fc2b3b5c716ce61a55",
+            "output": "2560ecb2c7896e244e08a2ae7e0d2ebb4f6d313d5c2f75368d81117aaaa1dd12",
+            "channel": 850,
+            "physical": "65fe6cacef9594dd1550d112506368efcd2c75885f35200d4a34414290c7a87b"
+          },
+          {
+            "prior": 71,
+            "fields": "50e75548ef58424acf6d0c2e7c2383c80dca129363bd52a1ab7db32d4208d74c",
+            "output": "6afb303ece2424737257b715da9b864e000cd029360928e54204c22d8f5e74dc",
+            "channel": 1568,
+            "physical": "49daf7df20e84659ac750a339d9e1424d5005e66ce7fb15cafee59c8ecb465bc"
+          },
+          {
+            "prior": 72,
+            "fields": "154e9457850a27b308d7d26c27087023a65a59a3d514c6ef313deca4e4cd4857",
+            "output": "91d1849907e4ecb34398857c0effd5294b8167b664f0543ea0aa3b37bc457a0b",
+            "channel": 1539,
+            "physical": "56905b5d576b5eb78d490a53125bd5cd6e176152552a03da2d134d3f6918385b"
+          },
+          {
+            "prior": 73,
+            "fields": "c4a6068968624befe7bb0fd6611691f32b3d5035faab77043d62183b6e35b49c",
+            "output": "efa5d72c3ec23a8a5bc5ca98f26561cfe1c2d20365972142b5bcb164b373649e",
+            "channel": 1593,
+            "physical": "b8da9afd6536b46260bfa9a3c5d9c9ff64716a31e813549c50c4a12e8cd22071"
+          },
+          {
+            "prior": 74,
+            "fields": "b04d90ba99bba717ebaad41233fe740da99b39482343eaf1666c2633b2b97505",
+            "output": "f03e121cd72d8f4a745690395745e5d68b80343cafb2099f31cf5460e220baaf",
+            "channel": 1564,
+            "physical": "2e5a81fd018da7eda33e62679e2cd29e234a4d1dece541ceeb0e9f140634270d"
+          },
+          {
+            "prior": 75,
+            "fields": "6aee809e0103c56cf37a17fbf4ff9dffcc209e07234b5735742bea894318afb7",
+            "output": "7bbe29679a323ad45ba81065b5adf0e7ce61a883fe9a5833da5c1797b3eec39d",
+            "channel": 3918,
+            "physical": "68f23a817218ad6195493326f9de67388730cc08ded816fa9f01fc82165542ff"
+          },
+          {
+            "prior": 76,
+            "fields": "71630ac69c97a8db9eb023f3cf0bc59aeac367f1bcecdb5b52684197cd5d0598",
+            "output": "339112df32bf0cdf43dd9f98722c8e89f8f70069c2b7ab01ed7055a6db2d2e61",
+            "channel": 1589,
+            "physical": "67944900267faef49214bb1b75eedb9598b7a50ec5f4cc9a6aa948a72885981d"
+          },
+          {
+            "prior": 77,
+            "fields": "5277c5dae4c720b5473f6a7db0d053844527ff93b54c6169827357b41d724c19",
+            "output": "bdc70f73a017bfea74c6adc7a539eafffcdd2ba20e4daaf9902e8bb3a44827e6",
+            "channel": 1560,
+            "physical": "ad63b9ea47b071177601987d0db3cc485b375a95f3a101d50f3affa87e2da2b4"
+          },
+          {
+            "prior": 78,
+            "fields": "943a2ab90733f5eb90bc2dfb0827f8826ef899758c83f9b5051c7258208e0d0b",
+            "output": "d74c15b89e5b82828bb0f3b8a9ab56de4e7262ad3be84d161213bba96d7ae326",
+            "channel": 1593,
+            "physical": "da17936ce40f6fe9770290c8a77112f2423f661fbb9dedd204f4d9b600a6450f"
+          }
+        ],
+        "submissions": {
+          "_pack_gdn_lengths": 16,
+          "row_copy": 1,
+          "query_copy": 1,
+          "prepare_pos_seq_lens": 1,
+          "combine_sampled_and_draft_tokens": 1,
+          "_graph_query_start_loc": 15,
+          "fused": 15
+        },
+        "recurrence": null,
+        "signature": [
+          2,
+          [
+            [
+              1
+            ],
+            "torch.int64"
+          ],
+          [
+            [
+              4
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              4
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              4,
+              1
+            ],
+            "torch.int64"
+          ],
+          [
+            [
+              2048
+            ],
+            "torch.int64"
+          ],
+          [
+            [
+              4
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              6
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              2048
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              2
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              1
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              1
+            ],
+            "torch.int64"
+          ],
+          [
+            [
+              2048
+            ],
+            "torch.bool"
+          ]
+        ]
+      },
+      "api": {
+        "records": [
+          {
+            "row": 2,
+            "position": 63,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70335,
+              447
+            ],
+            "slots": "4884cfb22c0caa575c4a5623d6e30f78157f4b4b222ccb41302fa0dc627cddca",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 64,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70336,
+              448
+            ],
+            "slots": "350e3227feb01baefaa32c05150d301f90bd0c95df6f5a83c682745758005a75",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 65,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70337,
+              449
+            ],
+            "slots": "702e64a518023947a2f181320654a1db1f16f3c97930403da97d743d49fe3f8a",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 66,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70338,
+              450
+            ],
+            "slots": "37471a507a97c8a14725bdaad3dcedc2ea0490ce7575945c808defbbd2798ef2",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 67,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70339,
+              451
+            ],
+            "slots": "241d39e29634571e104cf53ccad455f72865b3d8ec88295072294af7034d42ba",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 68,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70340,
+              452
+            ],
+            "slots": "c7d4356cf305dd824b402582afc58690fc323bd1d669933fe1ee7167aa029552",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 69,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70341,
+              453
+            ],
+            "slots": "820c00b527578ab24f0bd386533f96407ea00f7932415d3e4006f9f8f17354e6",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 70,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70342,
+              454
+            ],
+            "slots": "ac89c3de94c5b84f245a44b8ea267ca6387913c5336853d964383310d3ee94f5",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 71,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70343,
+              455
+            ],
+            "slots": "bb0fc25c7e0ab0d226bf03e3f755abaf38f5e3a84b100782621db2877693b938",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 72,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70344,
+              456
+            ],
+            "slots": "0b51793128ff6dd7e8e0d13102c1c62df89979a42f208578e516711af9f2bd9a",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 73,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70345,
+              457
+            ],
+            "slots": "2157ec32eaa8328949467f280e573cc962c7538d2c910ebbe521832a6ddeeafc",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 74,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70346,
+              458
+            ],
+            "slots": "29cb539aaeac204edb8b1cb82997fff6a5471a4668b3c6291c00a792a9c75876",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 75,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70347,
+              459
+            ],
+            "slots": "5688ec04777b0c5ac02d09fbd942ad3e3c42a039c967d8270ade80f17813b984",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 76,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70348,
+              460
+            ],
+            "slots": "f3790684a07422ffa8b349f89e19ea4ef0ba438254e914ed7ce87086ba584a1b",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 77,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70349,
+              461
+            ],
+            "slots": "4f150b579a80405b2e223835546cd1cd2057318183d6273179fa1bd7956475ee",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 78,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70350,
+              462
+            ],
+            "slots": "72c47a9b152ead9b73b0a92dc765926e2317817f36feb5169b242c49da6e8fb3",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          }
+        ],
+        "launches": [
+          {
+            "name": "gather",
+            "grid": [
+              2,
+              3
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "window",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  64
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "gather",
+            "grid": [
+              2,
+              1
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "window",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "gather",
+            "grid": [
+              2,
+              1
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "window",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "gather",
+            "grid": [
+              2,
+              1
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "window",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "gather",
+            "grid": [
+              2,
+              1
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "window",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "gather",
+            "grid": [
+              2,
+              1
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "window",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "gather",
+            "grid": [
+              2,
+              1
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "window",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "gather",
+            "grid": [
+              2,
+              1
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "window",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "gather",
+            "grid": [
+              2,
+              1
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "window",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "gather",
+            "grid": [
+              2,
+              1
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "window",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "gather",
+            "grid": [
+              2,
+              1
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "window",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "gather",
+            "grid": [
+              2,
+              1
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "window",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "gather",
+            "grid": [
+              2,
+              1
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "window",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "gather",
+            "grid": [
+              2,
+              1
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "window",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "gather",
+            "grid": [
+              2,
+              1
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "window",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "gather",
+            "grid": [
+              2,
+              1
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "window",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          }
+        ]
+      },
+      "offline": {
+        "records": [
+          {
+            "row": 2,
+            "position": 127,
+            "page": 2561,
+            "n": 1,
+            "last_slots": [
+              70399,
+              327935
+            ],
+            "slots": "07e58013da299802fc60f7a3a3a10b2bad179073e379c22be9344243ec92e547",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "416261c7b8f61a547aed4fa7754dcb0550717e3e3d0112a9dfaeb4d148162022"
+            ]
+          },
+          {
+            "row": 1,
+            "position": 127,
+            "page": 2305,
+            "n": 1,
+            "last_slots": [
+              37631,
+              295167
+            ],
+            "slots": "575507e07143e8d80670734649785286673ad9037446a6a8ae1b7d30ad43cb99",
+            "tables": [
+              "711d3cc0522ede9fb5609e52cfd3a17255988c0e15e7385c9530d339139124f5",
+              "670872d31aecbee53c0265eba44b7cc8c75d978d2530e6b712d730639d5bc692"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 128,
+            "page": 2562,
+            "n": 2,
+            "last_slots": [
+              70400,
+              327936
+            ],
+            "slots": "1bd5db078bbee767cd308f32d7f8e03663987028bbaaafc6d57a51c9ad695ed9",
+            "tables": [
+              "640182515ed04012a802df8564ff071a2987cebb823b2c59b0107140bd6ce133",
+              "1e32a31ae67bf43c953bdd64fc94a39bcde0fa4215a0b25f4f172b0beafe9004"
+            ]
+          },
+          {
+            "row": 0,
+            "position": 64,
+            "page": 2049,
+            "n": 1,
+            "last_slots": [
+              4800,
+              262336
+            ],
+            "slots": "7568edb651b45fbfdbe8835b752116cac46dd95fe8e0b11a8a47c193def2146a",
+            "tables": [
+              "867e9a06e19672d284bacc1f5a8aa1db4227ecabf937c88f51fe15d3c147d173",
+              "0c414b04effe20909a0aaa78e70bc9e0ad02137135248e4c542f98d69d05a065"
+            ]
+          }
+        ],
+        "launches": [
+          {
+            "name": "gather",
+            "grid": [
+              2,
+              3
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "window",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2,
+                  8192
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "gather",
+            "grid": [
+              2,
+              1
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "window",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2,
+                  8192
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "gather",
+            "grid": [
+              2,
+              1
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "window",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2,
+                  8192
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "gather",
+            "grid": [
+              2,
+              1
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "window",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2,
+                  8192
+                ],
+                "torch.int32"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "candidate": {
+      "request": {
+        "steps": [
+          {
+            "prior": 0,
+            "fields": "79d9533e0dc5c992f731d635a9427c4bea854b856238a6b80320b650c5af1d6e",
+            "output": "51c0bf8230c4ec999eaab5d174c0572c8f3409d59f9ff677e3f99e1c1cbbf64f",
+            "channel": 1468,
+            "physical": "b0821225710717657ee1be5644b63cc27f0912832b0e3dee788361a3eb0a9f8d"
+          },
+          {
+            "prior": 64,
+            "fields": "064e88a09520d2ade0a9426416360fe234300fd786158af0c0259c77a18158f2",
+            "output": "d41fe90fdeafd164a4cc7f91d3abe26d09407cafabadd51058054a057d1f50d4",
+            "channel": 3846,
+            "physical": "3de3699358d26479843fe5aa8565d4e0304f2d24432768156dbf765882c557bf"
+          },
+          {
+            "prior": 65,
+            "fields": "a9a917dba169edf0768c34203dd80e54041d109842cf60a383f9756acd7f66a6",
+            "output": "434a22077f023af749bec07ee84890d586592718a87db2615fce2a4483bfe7f5",
+            "channel": 1576,
+            "physical": "78f93d5bbc6a6469b556d8bf1d80246e600dd33151455e03426f2ad3d4ae092f"
+          },
+          {
+            "prior": 66,
+            "fields": "2394ad4adb578611fee28cd7d750787b6f8b8388f6060a2920f2fd72f0380452",
+            "output": "0cb4c623dd5d64c0827a0227914c50effb44c1dd18284f0d35435de8de19b835",
+            "channel": 1547,
+            "physical": "d240662cd70a915dd9fa51fa99c5314d5c4b1888a3c400c80013e68ac64cd410"
+          },
+          {
+            "prior": 67,
+            "fields": "4a654366d3cc97dbe9638005d475ef5ea90a213409b4dca8f1eb97d77bcc424b",
+            "output": "dd838c7c2a7b9a149fa33fddffa4ef95c115af0e6d08265acc55486ddba48ba0",
+            "channel": 1601,
+            "physical": "2017a96e5d2416856e687bb569c18318cc77a2c5047ac56a0f00077e127176b5"
+          },
+          {
+            "prior": 68,
+            "fields": "d47ada490b66fd04249f56bc6b878fd066510c3c03ac4cc8a06fbf33c989e703",
+            "output": "71e7517b1f8b2be5d6173b8337da4821fe941f015fa18ddcda029977cef9f39f",
+            "channel": 1572,
+            "physical": "1e0ec2843685e7b44518def37706b5d8c4978b6fb380353237c967eef6de6649"
+          },
+          {
+            "prior": 69,
+            "fields": "21b2ea89d07b6c54d421df8bf4991934cb00f72825fffd890ffbf6adac35a5b0",
+            "output": "02d42ab45ee2dac3dd930468cd983e04705a1d8fc2d6bb8b5523ee0b7a6a5028",
+            "channel": 1543,
+            "physical": "dfc7025bd8bd1361feec57a7d69bd68b091f471d1e10d9645bd3f4e9aae5029b"
+          },
+          {
+            "prior": 70,
+            "fields": "1e4f53be7ad4e7a0bbf1c46f5dc078e2cfc8b33c243282fc2b3b5c716ce61a55",
+            "output": "2560ecb2c7896e244e08a2ae7e0d2ebb4f6d313d5c2f75368d81117aaaa1dd12",
+            "channel": 850,
+            "physical": "65fe6cacef9594dd1550d112506368efcd2c75885f35200d4a34414290c7a87b"
+          },
+          {
+            "prior": 71,
+            "fields": "50e75548ef58424acf6d0c2e7c2383c80dca129363bd52a1ab7db32d4208d74c",
+            "output": "6afb303ece2424737257b715da9b864e000cd029360928e54204c22d8f5e74dc",
+            "channel": 1568,
+            "physical": "49daf7df20e84659ac750a339d9e1424d5005e66ce7fb15cafee59c8ecb465bc"
+          },
+          {
+            "prior": 72,
+            "fields": "154e9457850a27b308d7d26c27087023a65a59a3d514c6ef313deca4e4cd4857",
+            "output": "91d1849907e4ecb34398857c0effd5294b8167b664f0543ea0aa3b37bc457a0b",
+            "channel": 1539,
+            "physical": "56905b5d576b5eb78d490a53125bd5cd6e176152552a03da2d134d3f6918385b"
+          },
+          {
+            "prior": 73,
+            "fields": "c4a6068968624befe7bb0fd6611691f32b3d5035faab77043d62183b6e35b49c",
+            "output": "efa5d72c3ec23a8a5bc5ca98f26561cfe1c2d20365972142b5bcb164b373649e",
+            "channel": 1593,
+            "physical": "b8da9afd6536b46260bfa9a3c5d9c9ff64716a31e813549c50c4a12e8cd22071"
+          },
+          {
+            "prior": 74,
+            "fields": "b04d90ba99bba717ebaad41233fe740da99b39482343eaf1666c2633b2b97505",
+            "output": "f03e121cd72d8f4a745690395745e5d68b80343cafb2099f31cf5460e220baaf",
+            "channel": 1564,
+            "physical": "2e5a81fd018da7eda33e62679e2cd29e234a4d1dece541ceeb0e9f140634270d"
+          },
+          {
+            "prior": 75,
+            "fields": "6aee809e0103c56cf37a17fbf4ff9dffcc209e07234b5735742bea894318afb7",
+            "output": "7bbe29679a323ad45ba81065b5adf0e7ce61a883fe9a5833da5c1797b3eec39d",
+            "channel": 3918,
+            "physical": "68f23a817218ad6195493326f9de67388730cc08ded816fa9f01fc82165542ff"
+          },
+          {
+            "prior": 76,
+            "fields": "71630ac69c97a8db9eb023f3cf0bc59aeac367f1bcecdb5b52684197cd5d0598",
+            "output": "339112df32bf0cdf43dd9f98722c8e89f8f70069c2b7ab01ed7055a6db2d2e61",
+            "channel": 1589,
+            "physical": "67944900267faef49214bb1b75eedb9598b7a50ec5f4cc9a6aa948a72885981d"
+          },
+          {
+            "prior": 77,
+            "fields": "5277c5dae4c720b5473f6a7db0d053844527ff93b54c6169827357b41d724c19",
+            "output": "bdc70f73a017bfea74c6adc7a539eafffcdd2ba20e4daaf9902e8bb3a44827e6",
+            "channel": 1560,
+            "physical": "ad63b9ea47b071177601987d0db3cc485b375a95f3a101d50f3affa87e2da2b4"
+          },
+          {
+            "prior": 78,
+            "fields": "943a2ab90733f5eb90bc2dfb0827f8826ef899758c83f9b5051c7258208e0d0b",
+            "output": "d74c15b89e5b82828bb0f3b8a9ab56de4e7262ad3be84d161213bba96d7ae326",
+            "channel": 1593,
+            "physical": "da17936ce40f6fe9770290c8a77112f2423f661fbb9dedd204f4d9b600a6450f"
+          }
+        ],
+        "submissions": {
+          "_pack_gdn_lengths": 16,
+          "row_copy": 1,
+          "query_copy": 1,
+          "prepare_pos_seq_lens": 1,
+          "combine_sampled_and_draft_tokens": 1,
+          "_graph_query_start_loc": 15,
+          "fused": 15
+        },
+        "recurrence": null,
+        "signature": [
+          2,
+          [
+            [
+              1
+            ],
+            "torch.int64"
+          ],
+          [
+            [
+              4
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              4
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              4,
+              1
+            ],
+            "torch.int64"
+          ],
+          [
+            [
+              2048
+            ],
+            "torch.int64"
+          ],
+          [
+            [
+              4
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              6
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              2048
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              2
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              1
+            ],
+            "torch.int32"
+          ],
+          [
+            [
+              1
+            ],
+            "torch.int64"
+          ],
+          [
+            [
+              2048
+            ],
+            "torch.bool"
+          ]
+        ]
+      },
+      "api": {
+        "records": [
+          {
+            "row": 2,
+            "position": 63,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70335,
+              447
+            ],
+            "slots": "4884cfb22c0caa575c4a5623d6e30f78157f4b4b222ccb41302fa0dc627cddca",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 64,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70336,
+              448
+            ],
+            "slots": "350e3227feb01baefaa32c05150d301f90bd0c95df6f5a83c682745758005a75",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 65,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70337,
+              449
+            ],
+            "slots": "702e64a518023947a2f181320654a1db1f16f3c97930403da97d743d49fe3f8a",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 66,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70338,
+              450
+            ],
+            "slots": "37471a507a97c8a14725bdaad3dcedc2ea0490ce7575945c808defbbd2798ef2",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 67,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70339,
+              451
+            ],
+            "slots": "241d39e29634571e104cf53ccad455f72865b3d8ec88295072294af7034d42ba",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 68,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70340,
+              452
+            ],
+            "slots": "c7d4356cf305dd824b402582afc58690fc323bd1d669933fe1ee7167aa029552",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 69,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70341,
+              453
+            ],
+            "slots": "820c00b527578ab24f0bd386533f96407ea00f7932415d3e4006f9f8f17354e6",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 70,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70342,
+              454
+            ],
+            "slots": "ac89c3de94c5b84f245a44b8ea267ca6387913c5336853d964383310d3ee94f5",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 71,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70343,
+              455
+            ],
+            "slots": "bb0fc25c7e0ab0d226bf03e3f755abaf38f5e3a84b100782621db2877693b938",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 72,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70344,
+              456
+            ],
+            "slots": "0b51793128ff6dd7e8e0d13102c1c62df89979a42f208578e516711af9f2bd9a",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 73,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70345,
+              457
+            ],
+            "slots": "2157ec32eaa8328949467f280e573cc962c7538d2c910ebbe521832a6ddeeafc",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 74,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70346,
+              458
+            ],
+            "slots": "29cb539aaeac204edb8b1cb82997fff6a5471a4668b3c6291c00a792a9c75876",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 75,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70347,
+              459
+            ],
+            "slots": "5688ec04777b0c5ac02d09fbd942ad3e3c42a039c967d8270ade80f17813b984",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 76,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70348,
+              460
+            ],
+            "slots": "f3790684a07422ffa8b349f89e19ea4ef0ba438254e914ed7ce87086ba584a1b",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 77,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70349,
+              461
+            ],
+            "slots": "4f150b579a80405b2e223835546cd1cd2057318183d6273179fa1bd7956475ee",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 78,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70350,
+              462
+            ],
+            "slots": "72c47a9b152ead9b73b0a92dc765926e2317817f36feb5169b242c49da6e8fb3",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          }
+        ],
+        "launches": [
+          {
+            "name": "gather",
+            "grid": [
+              2,
+              3
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "window",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  64
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              4
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              4
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              4
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              4
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              4
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              4
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              4
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              4
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              4
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              4
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              4
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              4
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              4
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              4
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              4
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          }
+        ]
+      },
+      "offline": {
+        "records": [
+          {
+            "row": 2,
+            "position": 127,
+            "page": 2561,
+            "n": 1,
+            "last_slots": [
+              70399,
+              327935
+            ],
+            "slots": "07e58013da299802fc60f7a3a3a10b2bad179073e379c22be9344243ec92e547",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "416261c7b8f61a547aed4fa7754dcb0550717e3e3d0112a9dfaeb4d148162022"
+            ]
+          },
+          {
+            "row": 1,
+            "position": 127,
+            "page": 2305,
+            "n": 1,
+            "last_slots": [
+              37631,
+              295167
+            ],
+            "slots": "575507e07143e8d80670734649785286673ad9037446a6a8ae1b7d30ad43cb99",
+            "tables": [
+              "711d3cc0522ede9fb5609e52cfd3a17255988c0e15e7385c9530d339139124f5",
+              "670872d31aecbee53c0265eba44b7cc8c75d978d2530e6b712d730639d5bc692"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 128,
+            "page": 2562,
+            "n": 2,
+            "last_slots": [
+              70400,
+              327936
+            ],
+            "slots": "1bd5db078bbee767cd308f32d7f8e03663987028bbaaafc6d57a51c9ad695ed9",
+            "tables": [
+              "640182515ed04012a802df8564ff071a2987cebb823b2c59b0107140bd6ce133",
+              "1e32a31ae67bf43c953bdd64fc94a39bcde0fa4215a0b25f4f172b0beafe9004"
+            ]
+          },
+          {
+            "row": 0,
+            "position": 64,
+            "page": 2049,
+            "n": 1,
+            "last_slots": [
+              4800,
+              262336
+            ],
+            "slots": "7568edb651b45fbfdbe8835b752116cac46dd95fe8e0b11a8a47c193def2146a",
+            "tables": [
+              "867e9a06e19672d284bacc1f5a8aa1db4227ecabf937c88f51fe15d3c147d173",
+              "0c414b04effe20909a0aaa78e70bc9e0ad02137135248e4c542f98d69d05a065"
+            ]
+          }
+        ],
+        "launches": [
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              18
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  8192
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              16
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  8192
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              16
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  8192
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              16
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  8192
+                ],
+                "torch.int32"
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "device_runtime": false
+}

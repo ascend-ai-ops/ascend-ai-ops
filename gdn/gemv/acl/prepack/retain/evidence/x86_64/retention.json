@@ -1,0 +1,32 @@
+{
+  "arch": "x86_64",
+  "cpu": 0,
+  "sizes": [
+    64,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    64
+  ],
+  "status": "non_acl_unchanged",
+  "baseline": "blocked_reorder",
+  "output_digest": "8398e9df4cebde04a513aa062fd85605eeb599db517d1a320733fbcfed2eabbe",
+  "cap_bytes": 0,
+  "max_held_bytes": {
+    "original": 0,
+    "candidate": 0
+  },
+  "timing": null
+}

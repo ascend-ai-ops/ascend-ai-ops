@@ -1,0 +1,245 @@
+{
+  "arch": "x86_64",
+  "observations": [
+    {
+      "m": 64,
+      "first": true,
+      "changed": false,
+      "packed": 94371840,
+      "held": 0
+    },
+    {
+      "m": 64,
+      "first": true,
+      "changed": false,
+      "packed": 47185920,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 94371840,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 47185920,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 94371840,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 47185920,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 94371840,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 47185920,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 94371840,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 47185920,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 94371840,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 47185920,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 94371840,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 47185920,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 94371840,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 47185920,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 94371840,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 47185920,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 94371840,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 47185920,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 94371840,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 47185920,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 94371840,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 47185920,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 94371840,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 47185920,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 94371840,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 47185920,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 94371840,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 47185920,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 94371840,
+      "held": 0
+    },
+    {
+      "m": 1,
+      "first": true,
+      "changed": false,
+      "packed": 47185920,
+      "held": 0
+    },
+    {
+      "m": 64,
+      "first": true,
+      "changed": false,
+      "packed": 94371840,
+      "held": 0
+    },
+    {
+      "m": 64,
+      "first": true,
+      "changed": false,
+      "packed": 47185920,
+      "held": 0
+    }
+  ],
+  "after_destroy": 0,
+  "lifecycle": null
+}
