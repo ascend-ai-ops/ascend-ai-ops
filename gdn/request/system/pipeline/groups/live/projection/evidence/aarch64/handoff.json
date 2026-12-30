@@ -1,0 +1,379 @@
+{
+  "arch": "aarch64",
+  "records": [
+    {
+      "position": 127,
+      "row": 2,
+      "token": 1129,
+      "tables": [
+        [
+          3
+        ],
+        [
+          5
+        ],
+        [
+          7
+        ],
+        [
+          41
+        ]
+      ],
+      "slots": [
+        511,
+        767,
+        1023,
+        5375
+      ],
+      "cleared_tail": 8188,
+      "tables_reused": true
+    },
+    {
+      "position": 128,
+      "row": 2,
+      "token": 1130,
+      "tables": [
+        [
+          3,
+          11
+        ],
+        [
+          5,
+          13
+        ],
+        [
+          7,
+          17
+        ],
+        [
+          41,
+          42
+        ]
+      ],
+      "slots": [
+        1408,
+        1664,
+        2176,
+        5376
+      ],
+      "cleared_tail": 8188,
+      "tables_reused": true
+    }
+  ],
+  "inputs": [
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {},
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4,
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            512
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            6
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            512
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            512
+          ],
+          "torch.bool"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {},
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4,
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            512
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            6
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            512
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            512
+          ],
+          "torch.bool"
+        ]
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "grid": [
+        4,
+        2
+      ],
+      "kwargs": {
+        "PAD_ID": -1
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.uint64"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.uint64"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            4,
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.bool"
+        ],
+        [
+          [
+            4,
+            2048
+          ],
+          "torch.int32"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        4,
+        2
+      ],
+      "kwargs": {
+        "PAD_ID": -1
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.uint64"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.uint64"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            4,
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.bool"
+        ],
+        [
+          [
+            4,
+            2048
+          ],
+          "torch.int32"
+        ]
+      ]
+    }
+  ],
+  "zip_sha256": "0412ff8f6b16c920bfb98312ba510dc6e53606a3da900998c9efcf25422d63f2",
+  "handoff": true,
+  "matching_consumers": true,
+  "npu": false
+}

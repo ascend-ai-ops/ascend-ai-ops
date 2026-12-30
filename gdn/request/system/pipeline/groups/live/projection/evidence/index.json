@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52683979530",
+  "artifacts": [
+    {
+      "id": 18213980345,
+      "name": "gdn-live-projection-x86_64",
+      "digest": "sha256:5414e628bce75b6c8bae8935d37e61103ad91e89f2562e2bd4336d948bed0cb7",
+      "size_in_bytes": 8356,
+      "sha": "7dc3d7aa239f8824142a8252690b571924891e6a"
+    },
+    {
+      "id": 18213580439,
+      "name": "gdn-live-projection-aarch64",
+      "digest": "sha256:33f03b494c044f7ed92b27c9a85a5d6ceffdc689d29c636a2abea6ba61a904a1",
+      "size_in_bytes": 7863,
+      "sha": "7dc3d7aa239f8824142a8252690b571924891e6a"
+    }
+  ]
+}
