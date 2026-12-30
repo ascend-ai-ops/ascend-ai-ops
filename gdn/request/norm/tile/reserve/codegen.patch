@@ -1,0 +1,64 @@
+--- a/src/target/codegen_ascend.cc
++++ b/src/target/codegen_ascend.cc
+@@ -974,6 +974,47 @@
+   CodeGenC::VisitExpr_(op, os);
+ }
+
++// Opt in only for the reviewed A2 gated RMSNorm with a shared square
++// workspace. Account for the planner's implicit reduction scratch as well.
++static int GdnNormUBBytes(const PrimFunc &f, const Map<Var, PrimExpr> &addresses,
++                          int fallback) {
++  constexpr struct {
++    const char *name;
++    int bytes;
++  } slots[] = {{"x_ub", 4096}, {"z_ub", 4096}, {"w_ub", 256},
++               {"x32", 8192}, {"z32", 8192}, {"w32", 512},
++               {"square", 8192}, {"norm", 64}, {"tmp_ub", 4096},
++               {"one", 64}, {"inv", 64}, {"ones", 8192},
++               {"sigmoid", 8192}, {"result", 4096}};
++  constexpr size_t count = sizeof(slots) / sizeof(slots[0]);
++  auto sizes = f->GetAttr<Map<Var, PrimExpr>>("size_map")
++                   .value_or(Map<Var, PrimExpr>());
++  if (addresses.size() != count || sizes.size() != count)
++    return fallback;
++
++  int end = 0;
++  for (const auto &slot : slots) {
++    bool found = false;
++    for (const auto &entry : addresses) {
++      if (entry.first->name_hint != slot.name)
++        continue;
++      auto size = sizes.find(entry.first);
++      if (found || size == sizes.end() ||
++          GetPtrStorageScope(entry.first) != "shared.ub")
++        return fallback;
++      const auto *offset = entry.second.as<IntImmNode>();
++      const auto *bytes = (*size).second.as<IntImmNode>();
++      if (!offset || !bytes || offset->value != end || bytes->value != slot.bytes)
++        return fallback;
++      found = true;
++    }
++    if (!found)
++      return fallback;
++    end += slot.bytes;
++  }
++  return end > 0 && end <= fallback && end % 32 == 0 ? end : fallback;
++}
++
+ void CodeGenTileLangAscend::PreFunctionBody(const PrimFunc &f) {
+   int func_scope = this->BeginScope();
+   this->PrintIndent();
+@@ -1015,6 +1056,13 @@
+     ub_size = ASCEND_A2A3_UB_SIZE;
+   }
+
++  if (platform_ == "A2" && cv_ratio_ != cv_1_1 && !enable_exception_dump_ &&
++      para_.size() == 12 && f->HasNonzeroAttr("tl.gdn_norm_16x128_ub") &&
++      para_[2] == "bfloat16_t" && para_[5] == "bfloat16_t" &&
++      para_[8] == "bfloat16_t" && para_[11] == "bfloat16_t") {
++    ub_size = GdnNormUBBytes(f, address_map_, ub_size);
++  }
++
+   this->PrintIndent();
+   stream << "AscendC::TBuf<AscendC::TPosition::A2> ascend_l0a;\n";
+   this->PrintIndent();
