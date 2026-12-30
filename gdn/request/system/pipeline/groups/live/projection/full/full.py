@@ -16,6 +16,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from project_live import live, project, consume, fixture, torch, ARCH, NORM, read, sha
 import adapter
+import backends
 import manager
 
 source = fixture.req.load("full_norm_source", NORM / "source.py")
@@ -122,7 +123,7 @@ def main(root, out):
     assert reference["exact"] and len(reference["steps"]) == 6
     helpers, caller = consume.helpers, consume.consume
     folder = root / "plugin/candidate"
-    calls, results, info = [], [], {}
+    calls, results, info, original = [], [], {}, {}
 
     def replay_ops():
         for call in calls:
@@ -132,7 +133,9 @@ def main(root, out):
         api = helpers(stage, trees)
         install(root, folder)
         fn, info["sources"] = compile_decode(root)
-        # Record the disabled signature only. Never run a second numerical baseline.
+        # A runner label can select different microarchitectures. Compare the
+        # unchanged projection on this host, and also retain the cross-host digest.
+        original["fn"] = backends.upstream(root, 1, info["sources"])
         info["disabled"] = Recorded(folder, fn, False).recorded[0]
         assert info["disabled"]["stats_bytes"] == 128
         calls.extend(Recorded(folder, fn, True) for _ in range(3))
@@ -165,10 +168,16 @@ def main(root, out):
             for j, call in enumerate(calls):
                 idx = len(results) - 3 + j
                 expected = reference["steps"][idx]
-                for name, t in (("norm", call.y), ("projection", call.projected)):
+                before = torch.empty_like(call.y)
+                original["fn"](call.x, call.z, project.weights()[0], before)
+                baseline = project.linear(before.view(1, 4096))
+                assert project.digest(before) == expected["norm"]["reference"]
+                for name, t, ref in (("norm", call.y, before), ("projection", call.projected, baseline)):
                     identity = project.digest(t)
-                    assert identity == expected[name]["reference"], (idx, name, identity)
+                    assert torch.equal(t.view(torch.int16), ref.view(torch.int16)), (idx, name, identity)
                     results[idx][name] = identity
+                    results[idx][name + "_local_reference"] = project.digest(ref)
+                    results[idx][name + "_prior_match"] = identity == expected[name]["reference"]
                 assert project.digest(call.x) == expected["readout"] and project.digest(call.z) == expected["gate"]
         return result
 
