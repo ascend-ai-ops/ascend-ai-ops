@@ -47,7 +47,10 @@ jobs:
           test "$(uname -m)" = aarch64
           mkdir results
           { echo "$GITHUB_SHA"; lscpu; python --version; free -h; df -h .; } | tee results/runner.txt
-          grep -q 'Neoverse-N2' results/runner.txt
+          if ! grep -q 'Neoverse-N2' results/runner.txt; then
+            echo "::error::The archived worker traces require Neoverse-N2. No timing was collected on this CPU."
+            exit 1
+          fi
           test "$(nproc)" = 4
       - name: Reuse the verified offline package set without resolving new dependencies
         run: |
