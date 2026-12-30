@@ -21,7 +21,9 @@ from execute import migration as move, consume, replay, fixture
 
 src, torch = replay.base.src, fixture.torch
 ARCH = platform.machine()
-LAUNCH = fixture.Launch
+OBSERVE = fixture.GRAPH / "padded/padded.py"
+fixture.req.extract(OBSERVE, fixture.dispatch._select(ast.parse(OBSERVE.read_bytes()), "Launch"), globals())
+LAUNCH = Launch
 
 
 def receipt(root):
