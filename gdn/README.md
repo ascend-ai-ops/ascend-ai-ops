@@ -1,6 +1,10 @@
 # GDN 短序列门控的 CPU 验证与昇腾调度
 
-**先验证 Triton-Ascend 热绑定和 32 头短网格。** 两者都能接入现有的图外门控。TileLang 的任务裁剪和行广播已通过生成代码回放，适合已有 TileLang 路径的场景。仅为这个算子更换后端或租卡，现有证据还不够。
+**当前结论见[请求级筛选与交付](request/STATUS.md)。** 优先核对同步 V2 的主机输入和单请求对齐收集。
+[源码包与撤回](request/system/pipeline/README.md)已涵盖这条路径。独立的
+[TileLang A2 调度](request/norm/tile/reserve/vector/README.md)和
+[Arm 权重换形](gemv/acl/prepack/reorder/README.md)各有使用条件。
+下文保留早期图外门控的实测记录。
 
 本轮只用 GitHub 托管 Linux CPU。所有速度数字均来自 CPU，输入为确定性投影和权重。未运行 NPU、鲲鹏 920 实机、完整 Qwen 服务或真实客户流量。补丁保存在实验分支，服务默认路径不变。
 

@@ -94,3 +94,15 @@ X 和 out 的视图均为 `[32*T,128]`，gate 视图为 `[6080,128]` 或 `[32,12
 [Apache-2.0 许可](https://github.com/vllm-project/vllm-ascend/blob/5275f4bf77327d27259ec55a613039cce1b95772/LICENSE)。
 生成源码和模板保留 [Tile-AI MIT 许可](../../../../../../LICENSE.tilelang)。
 独立绑定代码的授权范围见[仓库说明](../../../../../../../LICENSE-SCOPE.md)。
+
+## 独立请求结果
+
+[GitHub 52673004797](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52673004797)
+的 [Arm](evidence/aarch64/feedback.json) 和 [x86](evidence/x86_64/feedback.json)
+均通过。同机两端各自生成下一步输入，16 步的卷积历史、递推输出、物理页、
+归一化、投影和选择全部一致。位置 73 读入 1604，选出 2393，位置 74 读入 2393 后选出 1286。
+这里的通道来自本次合成请求，不能替代另一份[舍入反例](../../../../native/README.md)。
+核收到的 Z 视图偏移为 8224 个 BF16 元素，包含前哨兵的 32 项和本行 8192 项 QKV。
+候选共执行 158 个 AIV 工作项，写入 323584 个元素。另取一份解码结果，四行投影时后三行
+全零，关闭后退回原实现。两台机器的四行投影摘要不同，比较以同一机器为单位。
+此处无设备二进制、图回放或设备数值承诺。

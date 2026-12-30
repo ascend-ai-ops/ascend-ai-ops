@@ -32,3 +32,14 @@ PyTorch 调用会在 CPU 上执行同步算术，另两路的设备提交为空�
 线程 CPU 时间与墙钟时间，报告第二路减第三路的配对中位数和胜出次数。
 若报告不能支持主机侧收益，保留原路径。跨架构分别判断。GitHub Arm 机器不能代表鲲鹏实机。
 保留 [vLLM 许可](../../../../../../../LICENSE.vllm)。
+
+## 主机读数
+
+[GitHub 52671027818](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52671027818)
+通过三路准入。两个独立 Triton 核与合并核相比，
+[Arm 主机](evidence/aarch64/host.json)线程时间中位数为 158.57 和 143.93 µs，
+配对节省中位数 15.10 µs、9.54%。
+[x86 主机](evidence/x86_64/host.json)分别为 116.42 和 107.08 µs，
+配对节省中位数 9.29 µs、8.02%。两端 8 对均同向。
+此处只能回答合并后能否抵消新增检查。
+[相对未改上游的直接比较](original/README.md)另列。

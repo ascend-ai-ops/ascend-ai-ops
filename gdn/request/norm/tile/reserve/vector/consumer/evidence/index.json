@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52673004797",
+  "artifacts": [
+    {
+      "id": 18207908002,
+      "name": "gdn-consumer-feedback-aarch64",
+      "digest": "sha256:bf891e9c4c968641893c43f84d88f594b10981dc616580a943895597d6bbf795",
+      "size_in_bytes": 21017,
+      "sha": "235f84776650e07f2ab569a469b9cc7c6e0f9eb9"
+    },
+    {
+      "id": 18207319912,
+      "name": "gdn-consumer-feedback-x86_64",
+      "digest": "sha256:6b8c9f90621fa60469a7cf6bcdc5ffdb68ee18b14afa180011a139aaa805dc0b",
+      "size_in_bytes": 21546,
+      "sha": "235f84776650e07f2ab569a469b9cc7c6e0f9eb9"
+    }
+  ]
+}
