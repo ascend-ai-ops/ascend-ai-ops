@@ -1,0 +1,150 @@
+--- a/vllm_ascend/worker/v2/model_runner.py
++++ b/vllm_ascend/worker/v2/model_runner.py
+@@ -1377,6 +1377,15 @@
+             return super().prepare_inputs(scheduler_output, batch_req_state, batch_desc, num_active_loras)
+         return self._prepare_inputs_impl(scheduler_output, batch_req_state, batch_desc)
+
++    def prepare_attn(self, input_batch: InputBatch) -> tuple[tuple[torch.Tensor, ...], torch.Tensor]:
++        if self.pcp_manager is None and not self.input_buffers.use_upstream_inputs:
++            joined = getattr(self.block_tables, "try_prepare_single_attn", None)
++            if joined is not None:
++                result = joined(input_batch)
++                if result is not None:
++                    return result
++        return super().prepare_attn(input_batch)
++
+     def _lmhead_tp_max_num_logits(self) -> int:
+         """Logits row capacity every rank agrees on (config-derived:
+         ``max_num_reqs * decode_query_len``); drift desyncs and hangs."""
+--- a/vllm_ascend/worker/v2/block_table.py
++++ b/vllm_ascend/worker/v2/block_table.py
+@@ -16,6 +16,8 @@
+ # limitations under the License.
+ # This file is a part of the vllm-ascend project.
+ #
++import os
++
+ import torch
+ from vllm.triton_utils import triton
+ from vllm.v1.attention.backends.utils import PAD_SLOT_ID
+@@ -23,9 +25,11 @@
+
+ from vllm_ascend.ops.triton.block_table.compute_slot_mappings import (
+     _compute_slot_mappings_kernel,
++    _gather_single_with_slots,
+ )
+
+ _SLOT_MAPPING_VIEW_CACHE_SIZE = 32
++_JOIN_TABLE_SLOTS = os.getenv("VLLM_ASCEND_JOIN_TABLE_SLOTS", "0") == "1"
+
+
+ class AscendBlockTables(BlockTables):
+@@ -97,6 +101,55 @@
+         views_by_size[num_tokens_padded] = view
+         return view
+
++    def try_prepare_single_attn(self, batch):
++        # Keep all guards on the host. The kernel reads the published device row.
++        if not (
++            _JOIN_TABLE_SLOTS
++            and self.cp_size == 1
++            and not self.has_sliding_window_groups
++            and self.num_kv_cache_groups > 0
++            and batch.num_reqs == batch.num_reqs_after_padding == 1
++            and batch.num_tokens == batch.num_tokens_after_padding == 1
++            and not batch.has_prefill
++            and not batch.num_draft_tokens
++            and batch.idx_mapping.shape == (1,)
++            and batch.idx_mapping.dtype == torch.int64
++            and batch.positions.shape == (1,)
++            and batch.positions.dtype == torch.int64
++            and batch.query_start_loc.shape == (2,)
++            and batch.query_start_loc.dtype == torch.int32
++            and batch.query_start_loc.is_contiguous()
++            and self.slot_mappings.ndim == 2
++            and self.slot_mappings.shape[0] == self.num_kv_cache_groups
++            and 512 <= self.slot_mappings.shape[1] <= 16384
++            and self.slot_mappings.shape[1] % 512 == 0
++            and self.slot_mappings.dtype == torch.int32
++            and self.slot_mappings.is_contiguous()
++        ):
++            return None
++        counts = self.num_blocks.gpu
++        if not 0 <= int(batch.idx_mapping_np[0]) < counts.shape[1]:
++            return None
++        capacity = self.slot_mappings.shape[1]
++        programs = max(1, self._num_dirty_rows) + int(capacity > 512)
++        _gather_single_with_slots[(self.num_kv_cache_groups, programs)](
++            batch.idx_mapping,
++            batch.query_start_loc,
++            batch.positions,
++            self.block_table_ptrs,
++            self.input_block_table_ptrs,
++            self.block_table_strides,
++            counts,
++            counts.stride(0),
++            self.block_sizes_tensor,
++            self.slot_mapping_enabled,
++            self.slot_mappings,
++            capacity,
++            PAD_ID=PAD_SLOT_ID,
++        )
++        self._num_dirty_rows = 1
++        return tuple(bt[:1] for bt in self.input_block_tables), self._get_slot_mapping_view(1)
++
+     def compute_slot_mappings(
+         self,
+         idx_mapping: torch.Tensor,
+--- a/vllm_ascend/ops/triton/block_table/compute_slot_mappings.py
++++ b/vllm_ascend/ops/triton/block_table/compute_slot_mappings.py
+@@ -4,6 +4,50 @@
+ from vllm.triton_utils import tl, triton
+ from vllm.v1.worker.gpu.block_table import _load_ptr
+
++@triton.jit
++def _gather_single_with_slots(
++    mapping, query_start_loc, positions, sources, targets, pitches, counts, count_pitch,
++    sizes, enabled, slots, capacity, PAD_ID: tl.constexpr,
++):
++    group = tl.program_id(0)
++    work = tl.program_id(1)
++    # At most one tail program, after the active row and any stale rows.
++    if (capacity > 512) & (work == tl.num_programs(1) - 1):
++        for start in tl.range(512, capacity, 1024):
++            tail = start + tl.arange(0, 1024)
++            tl.store(slots + group * capacity + tail, PAD_ID, mask=tail < capacity)
++        return
++
++    pitch = tl.load(pitches + group)
++    dst = _load_ptr(targets + group, tl.int32)
++    if work != 0:
++        # One program per stale row. The last slot-only program already returned.
++        dst_row = dst + work * pitch
++        for i in tl.range(0, pitch, 1024):
++            lane = i + tl.arange(0, 1024)
++            tl.store(dst_row + lane, 0, mask=lane < pitch)
++        return
++
++    row = tl.load(mapping)
++    n = tl.load(counts + group * count_pitch + row)
++    src = _load_ptr(sources + group, tl.int32) + row * pitch
++    for i in tl.range(0, n, 1024):
++        lane = i + tl.arange(0, 1024)
++        ids = tl.load(src + lane, mask=lane < n, other=0)
++        tl.store(dst + lane, ids, mask=lane < n)
++
++    # Read the source row directly, never the row just written by this program.
++    slot = tl.full((), PAD_ID, tl.int32)
++    if (tl.load(query_start_loc + 1) == 1) & tl.load(enabled + group):
++        size = tl.load(sizes + group)
++        pos = tl.load(positions).to(tl.int32)
++        page = pos // size
++        block = tl.load(src + page, mask=page < pitch, other=0)
++        slot = block.to(tl.float32).to(tl.int32) * size + (pos - page * size)
++    lanes = tl.arange(0, 512)
++    tl.store(slots + group * capacity + lanes, tl.where(lanes == 0, slot, PAD_ID))
++
++
+ # vLLM #56734 ([Bugfix][Spec Decode] Stop dummy draft decode steps from writing
+ # KV through stale block-table rows) marks dummy draft decode runs with
+ # idx_mapping == -1 and skips the block-table read for those rows, emitting
