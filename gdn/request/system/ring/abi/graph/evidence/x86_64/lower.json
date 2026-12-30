@@ -1,0 +1,72 @@
+{
+  "arch": "x86_64",
+  "target": "Ascend910B2",
+  "backend": "3.6.0.post3",
+  "assumed_cann_version": "9.2.1",
+  "device_compile": false,
+  "variants": {
+    "candidate": {
+      "signature": {
+        "state": "*i32",
+        "query": "*i32",
+        "states_out": "*i32",
+        "query_out": "*i32",
+        "lengths_out": "*i32",
+        "ROWS": "constexpr",
+        "PAD": "constexpr"
+      },
+      "grid": [
+        1
+      ],
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ]
+      ],
+      "ttir": {
+        "arith.constant": 3,
+        "tt.load": 3,
+        "tt.addptr": 4,
+        "tt.make_range": 1,
+        "arith.cmpi": 4,
+        "arith.subi": 1,
+        "tt.splat": 7,
+        "arith.select": 4,
+        "tt.store": 3,
+        "tt.return": 1,
+        "tt.func": 1,
+        "builtin.module": 1
+      },
+      "rows": 1,
+      "ttir_sha256": "6ef581fbce1f198960a34dbb21354ca60d55d699aa1c0bd85eb5cd1e21f87e4e",
+      "adapter_sha256": "6257a08c08322f997318164fa9871f98483fde85631bdb9040b29909bf437f3b"
+    }
+  }
+}

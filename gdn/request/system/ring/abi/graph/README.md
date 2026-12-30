@@ -26,3 +26,29 @@
 没有设备和真实图回放。本实验只在 GitHub CPU 解释 Triton，调用真实 PyTorch
 稳定 ABI，ACL 入队和 AIV 执行为延迟 CPU 模型。业务输入是固定的合成请求。
 暂不建议租机或在生产中默认开启。
+
+## 交接结果
+
+[GitHub 52667358873](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52667358873)
+的 [AArch64](evidence/aarch64/graph.json) 和 [x86-64](evidence/x86_64/graph.json)
+均通过。两侧都使用[有界槽位补丁](../../../../single/row/join/capacity/bounded/README.md)。
+一个组的状态表交给对齐入口，图地址固定，每轮先污染三个输出缓冲。
+每次解码基线有 3 次非空 copy_ 和 1 次 sub，候选替换成一次 Triton 调用，
+原对齐提交仍存在。上次按 ATen 重载名称拦截没有计入减法，现按构造器直接调用的
+PyTorch API 记录。计数仅针对图输入交接，不比较两侧的总延迟。两侧还复用
+[先前验证的不同 FLA 头文件与稳定 ABI](../README.md)。
+
+图构造使用锁定源码的 host 和 base 两级 build，按初始化形状提供构造器成员，
+用当步字段组装单行公共元数据，CPU 上限取该批已有的等值字段。
+[消费适配](observe.patch)只在单行且边界恰为 [0,1] 时把实际长度交给 FLA
+的累计长度入口。多行不能这样替换。[队列观察](RING.md)区分核实际读取和检查用读取。
+容量 2 和 4 的非零边界用例只验证填充子程序。
+[910B2 适配器](evidence/generated/candidate.mlir)仅验证单行 ABI，
+输出包含向量填充和切片。设备代码、调度时延及图重放仍待确认。
+
+生产仅对锁定的 vllm-ascend 应用 [builder.patch](builder.patch)，无需观察补丁。
+启动进程前设置 `VLLM_ASCEND_SINGLE_GDN_GRAPH_INPUTS=1`，默认关闭。
+要求配置允许完整图，不依赖当前步最终选择哪种执行模式。仅在 V2 运行批提供
+真实请求数、已有对齐输出、无投机、图容量 1/2/4、同设备连续 int32 缓冲等条件满足时生效。
+310P 的非通用元数据路径和额外的派生类继续走上游。回退时撤销变量，重启并重新捕获图。
+遵从 [vLLM 及 Ascend 插件许可](../../../../../LICENSE.vllm)。

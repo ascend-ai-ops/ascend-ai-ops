@@ -44,3 +44,15 @@
 在 A2 上是否受支持仍待验证。CPU 只验证编译器生成的源码、逻辑地址与消费者结果。
 没有执行 CANN 设备编译，也不能据此断言物理访存、时延或驻留改善。
 沿用 [Tile-AI MIT 许可](../../../../../LICENSE.tilelang)，Copyright (c) Tile-AI。
+
+## 双架构结果
+
+[GitHub 52667163362](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52667163362)
+通过。[Arm](evidence/aarch64/broadcast.json) 及 [x86](evidence/x86_64/broadcast.json)
+均检查 158 次门控除法，每个分子通道使用 256 次。两份架构的[解码](evidence/generated/decode.cc)
+和[预填充](evidence/generated/prefill.cc)生成文件各自逐字相同。单任务申请为 50112 B。
+[华为 Div 文档](https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta1/API/ascendcopapi/atlasascendc_api_07_0038.html)
+列明 A2 和 float，以及双目重复参数接口。
+[通用地址重叠规则](https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta1/API/ascendcopapi/atlasascendc_api_07_0004.html)
+禁止依赖先前迭代已覆盖的输入。这里分子、分母和结果区不重叠。
+未找到明确保证该版 A2 Div 同时支持两个源零步长的条款，故保留独立实验档位。
