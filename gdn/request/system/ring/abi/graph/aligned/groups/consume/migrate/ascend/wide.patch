@@ -1,0 +1,35 @@
+--- a/vllm_ascend/ops/triton/mamba/precopy.py
++++ b/vllm_ascend/ops/triton/mamba/precopy.py
+@@ -1,7 +1,11 @@
+ # Adapted from vllm/v1/worker/mamba_utils.py.
+ # SPDX-License-Identifier: Apache-2.0
+
++import os
++
+ from vllm.triton_utils import tl, triton
++
++_GDN_WIDE_PRECOPY = tl.constexpr(os.getenv("VLLM_ASCEND_GDN_WIDE_PRECOPY", "0") == "1")
+
+
+ @triton.jit
+@@ -86,6 +90,20 @@
+     actual_src_block_id = tl.load(block_table_base + src_col + token_bias).to(tl.int64)
+     src_addr = state_base_addr + actual_src_block_id * state_block_stride
+     copy_size = state_inner_size * state_elem_size
++    if _GDN_WIDE_PRECOPY and TEMPORAL_TILES == 1 and COPY_BLOCK_SIZE == 1024:
++        if (
++            (conv_width == 0) & (state_inner_size == 524288) & (state_elem_size == 4)
++            & (state_block_stride >= 2097152) & (((src_addr | dst_addr) & 31) == 0)
++        ):
++            # One program owns a complete 2 MiB state. Cast bases outside
++            # the loop so Ascend's pointer analysis sees only word offsets.
++            src_words = src_addr.to(tl.pointer_type(tl.uint32))
++            dst_words = dst_addr.to(tl.pointer_type(tl.uint32))
++            lanes = tl.arange(0, 8192)
++            for word in range(0, 524288, 8192):
++                chunk = tl.load(src_words + word + lanes)
++                tl.store(dst_words + word + lanes, chunk)
++            return
+     copy_size_u64 = copy_size // 8
+     src_u64 = src_addr.to(tl.pointer_type(tl.uint64))
+     dst_u64 = dst_addr.to(tl.pointer_type(tl.uint64))
