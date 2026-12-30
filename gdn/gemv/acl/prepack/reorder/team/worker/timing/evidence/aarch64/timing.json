@@ -1,0 +1,416 @@
+{
+  "status": "measured",
+  "vllm": "82b186332050086d6d5abc711168eef352d83d9a",
+  "scope": "two_layers_dummy",
+  "workers": {
+    "original": {
+      "arch": "aarch64",
+      "torch": "2.14.0+cpu",
+      "acl": true,
+      "runner": "StandaloneCPUModelRunner",
+      "model": "Qwen3_5ForCausalLM",
+      "extension": "_C_SVE128.abi3.so",
+      "sha256": "a57b816bc192303e0ae684cbd9c0b3a48cb7b6ba9572fabcc2896e9063b8595c",
+      "threads": 3,
+      "omp": "3",
+      "affinity": "0 1 2",
+      "pid": 2938,
+      "stopped_processes": 4
+    },
+    "candidate": {
+      "arch": "aarch64",
+      "torch": "2.14.0+cpu",
+      "acl": true,
+      "runner": "StandaloneCPUModelRunner",
+      "model": "Qwen3_5ForCausalLM",
+      "extension": "_C_SVE128.abi3.so",
+      "sha256": "007ba99c68a187f9d24be8c0b91bf044e9c60c69bdade5ad0d6bcab95a5f6fc6",
+      "threads": 3,
+      "omp": "3",
+      "affinity": "0 1 2",
+      "pid": 3027,
+      "stopped_processes": 4
+    }
+  },
+  "warmup": {
+    "original": {
+      "token_ids": [
+        [
+          95,
+          95
+        ],
+        [
+          191
+        ]
+      ],
+      "wall_ns": {
+        "prefill_decode": 206743884,
+        "return_prefill": 213320354,
+        "total": 420064238
+      },
+      "stopped_processes": 4
+    },
+    "candidate": {
+      "token_ids": [
+        [
+          95,
+          95
+        ],
+        [
+          191
+        ]
+      ],
+      "wall_ns": {
+        "prefill_decode": 190194611,
+        "return_prefill": 176533380,
+        "total": 366727991
+      },
+      "stopped_processes": 4
+    }
+  },
+  "pairs": [
+    {
+      "order": [
+        "original",
+        "candidate"
+      ],
+      "original": {
+        "token_ids": [
+          [
+            95,
+            95
+          ],
+          [
+            191
+          ]
+        ],
+        "wall_ns": {
+          "prefill_decode": 210558804,
+          "return_prefill": 200766862,
+          "total": 411325666
+        },
+        "stopped_processes": 4
+      },
+      "candidate": {
+        "token_ids": [
+          [
+            95,
+            95
+          ],
+          [
+            191
+          ]
+        ],
+        "wall_ns": {
+          "prefill_decode": 174250954,
+          "return_prefill": 170742874,
+          "total": 344993828
+        },
+        "stopped_processes": 4
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "original"
+      ],
+      "candidate": {
+        "token_ids": [
+          [
+            95,
+            95
+          ],
+          [
+            191
+          ]
+        ],
+        "wall_ns": {
+          "prefill_decode": 169131233,
+          "return_prefill": 160381085,
+          "total": 329512318
+        },
+        "stopped_processes": 4
+      },
+      "original": {
+        "token_ids": [
+          [
+            95,
+            95
+          ],
+          [
+            191
+          ]
+        ],
+        "wall_ns": {
+          "prefill_decode": 201706653,
+          "return_prefill": 213916385,
+          "total": 415623038
+        },
+        "stopped_processes": 4
+      }
+    },
+    {
+      "order": [
+        "original",
+        "candidate"
+      ],
+      "original": {
+        "token_ids": [
+          [
+            95,
+            95
+          ],
+          [
+            191
+          ]
+        ],
+        "wall_ns": {
+          "prefill_decode": 184331048,
+          "return_prefill": 210882428,
+          "total": 395213476
+        },
+        "stopped_processes": 4
+      },
+      "candidate": {
+        "token_ids": [
+          [
+            95,
+            95
+          ],
+          [
+            191
+          ]
+        ],
+        "wall_ns": {
+          "prefill_decode": 165918560,
+          "return_prefill": 185583663,
+          "total": 351502223
+        },
+        "stopped_processes": 4
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "original"
+      ],
+      "candidate": {
+        "token_ids": [
+          [
+            95,
+            95
+          ],
+          [
+            191
+          ]
+        ],
+        "wall_ns": {
+          "prefill_decode": 177982232,
+          "return_prefill": 165962689,
+          "total": 343944921
+        },
+        "stopped_processes": 4
+      },
+      "original": {
+        "token_ids": [
+          [
+            95,
+            95
+          ],
+          [
+            191
+          ]
+        ],
+        "wall_ns": {
+          "prefill_decode": 188833705,
+          "return_prefill": 224472547,
+          "total": 413306252
+        },
+        "stopped_processes": 4
+      }
+    },
+    {
+      "order": [
+        "original",
+        "candidate"
+      ],
+      "original": {
+        "token_ids": [
+          [
+            95,
+            95
+          ],
+          [
+            191
+          ]
+        ],
+        "wall_ns": {
+          "prefill_decode": 186627081,
+          "return_prefill": 226770860,
+          "total": 413397941
+        },
+        "stopped_processes": 4
+      },
+      "candidate": {
+        "token_ids": [
+          [
+            95,
+            95
+          ],
+          [
+            191
+          ]
+        ],
+        "wall_ns": {
+          "prefill_decode": 170173836,
+          "return_prefill": 163084697,
+          "total": 333258533
+        },
+        "stopped_processes": 4
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "original"
+      ],
+      "candidate": {
+        "token_ids": [
+          [
+            95,
+            95
+          ],
+          [
+            191
+          ]
+        ],
+        "wall_ns": {
+          "prefill_decode": 164976041,
+          "return_prefill": 169981566,
+          "total": 334957607
+        },
+        "stopped_processes": 4
+      },
+      "original": {
+        "token_ids": [
+          [
+            95,
+            95
+          ],
+          [
+            191
+          ]
+        ],
+        "wall_ns": {
+          "prefill_decode": 187885929,
+          "return_prefill": 238779178,
+          "total": 426665107
+        },
+        "stopped_processes": 4
+      }
+    },
+    {
+      "order": [
+        "original",
+        "candidate"
+      ],
+      "original": {
+        "token_ids": [
+          [
+            95,
+            95
+          ],
+          [
+            191
+          ]
+        ],
+        "wall_ns": {
+          "prefill_decode": 186964044,
+          "return_prefill": 212955477,
+          "total": 399919521
+        },
+        "stopped_processes": 4
+      },
+      "candidate": {
+        "token_ids": [
+          [
+            95,
+            95
+          ],
+          [
+            191
+          ]
+        ],
+        "wall_ns": {
+          "prefill_decode": 172249831,
+          "return_prefill": 169795209,
+          "total": 342045040
+        },
+        "stopped_processes": 4
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "original"
+      ],
+      "candidate": {
+        "token_ids": [
+          [
+            95,
+            95
+          ],
+          [
+            191
+          ]
+        ],
+        "wall_ns": {
+          "prefill_decode": 196522234,
+          "return_prefill": 177632745,
+          "total": 374154979
+        },
+        "stopped_processes": 4
+      },
+      "original": {
+        "token_ids": [
+          [
+            95,
+            95
+          ],
+          [
+            191
+          ]
+        ],
+        "wall_ns": {
+          "prefill_decode": 189356908,
+          "return_prefill": 214091626,
+          "total": 403448534
+        },
+        "stopped_processes": 4
+      }
+    }
+  ],
+  "summary_ns": {
+    "prefill_decode": {
+      "original": 188359817.0,
+      "candidate": 171211833.5,
+      "paired_saved": 17432866.5,
+      "paired_pct": 9.402461665391378,
+      "wins": 7
+    },
+    "return_prefill": {
+      "original": 214004005.5,
+      "candidate": 169888387.5,
+      "paired_saved": 48347784.0,
+      "paired_pct": 22.6467733755238,
+      "wins": 8
+    },
+    "total": {
+      "original": 412315959.0,
+      "candidate": 342994980.5,
+      "paired_saved": 67846584.5,
+      "paired_pct": 16.45421097256333,
+      "wins": 8
+    }
+  }
+}

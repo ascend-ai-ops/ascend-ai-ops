@@ -1,0 +1,12 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52680174162",
+  "artifacts": [
+    {
+      "id": 18210313970,
+      "name": "gdn-worker-timing-aarch64",
+      "digest": "sha256:2bb2755c646a96ed907caece51ccb92bf90fedb874008994c2f579327a048bcb",
+      "size_in_bytes": 8341,
+      "sha": "3aa57366a1d5c8fb0da420045fc9578ec95d68f3"
+    }
+  ]
+}

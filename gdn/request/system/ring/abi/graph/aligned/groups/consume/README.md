@@ -25,3 +25,10 @@
   页步长使用规划器返回的大小。保留 FLA 头文件、许可、队列与地址检查。
   递推沿用[上游 Triton 解释器和许可](../../../../../../../recurrent/README.md)。
   两条路径使用同一组原版消费者。验证范围不含稳定 ABI、完整模型执行、NPU 计时或图捕获。
+
+## 双架构结果
+
+[GitHub 52679429696](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52679429696)
+在 [Arm](evidence/aarch64/consume.json) 和 [x86](evidence/x86_64/consume.json) 均通过。
+每端每版有三层各两次实际消费。三组同一步的输出彼此不同，两版本对应的卷积、递推、历史、
+状态及完整页摘要相同，所有未选页保持不变。每个物理槽为 2,146,304 字节。

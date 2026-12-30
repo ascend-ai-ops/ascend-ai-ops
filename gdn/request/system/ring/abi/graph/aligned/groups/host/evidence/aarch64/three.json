@@ -1,0 +1,336 @@
+{
+  "arch": "aarch64",
+  "target": "Ascend910B2",
+  "torch": "2.10.0+cpu",
+  "backend": "3.6.0.post3",
+  "source_sha256": "7009acbc25c413903ab81b36a52e6d947fc7ffcc6599677f5e634480a8da3027",
+  "restored": {
+    "vllm_ascend/attention/gdn_attn_builder.py": "fa54386628e01a36ccc04a2e9a34837ea2100705b3108ec7e9234c86ef613152",
+    "vllm_ascend/worker/v2/model_states/mamba_hybrid.py": "29a93e87cdebfe48c9eb3f2cd428d66fefbb4ec91d0cc5fc05a55c1c6de11cb3"
+  },
+  "checks": {
+    "original": {
+      "result": {
+        "position": 128,
+        "groups": [
+          {
+            "gid": 0,
+            "layers": 8,
+            "state": 11,
+            "conv_and_recurrent_same_storage": true
+          },
+          {
+            "gid": 1,
+            "layers": 8,
+            "state": 13,
+            "conv_and_recurrent_same_storage": true
+          },
+          {
+            "gid": 2,
+            "layers": 8,
+            "state": 17,
+            "conv_and_recurrent_same_storage": true
+          }
+        ],
+        "query": [
+          0,
+          1
+        ],
+        "lengths": [
+          0,
+          1
+        ],
+        "leader_query_and_lengths_shared": true,
+        "distinct_states": true,
+        "untouched_suffix": true
+      },
+      "jit": [
+        {
+          "name": "gather",
+          "grid": [
+            1,
+            3,
+            1
+          ],
+          "tensors": [
+            [
+              [
+                3
+              ],
+              "torch.int64"
+            ],
+            [
+              [
+                1
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                3,
+                4,
+                1
+              ],
+              "torch.int32"
+            ]
+          ]
+        },
+        {
+          "name": "followers",
+          "grid": [
+            2,
+            1,
+            1
+          ],
+          "tensors": [
+            [
+              [
+                2,
+                3
+              ],
+              "torch.int64"
+            ]
+          ]
+        }
+      ],
+      "host_writes": {
+        "copy_": 3,
+        "sub": 1
+      }
+    },
+    "joined": {
+      "result": {
+        "position": 128,
+        "groups": [
+          {
+            "gid": 0,
+            "layers": 8,
+            "state": 11,
+            "conv_and_recurrent_same_storage": true
+          },
+          {
+            "gid": 1,
+            "layers": 8,
+            "state": 13,
+            "conv_and_recurrent_same_storage": true
+          },
+          {
+            "gid": 2,
+            "layers": 8,
+            "state": 17,
+            "conv_and_recurrent_same_storage": true
+          }
+        ],
+        "query": [
+          0,
+          1
+        ],
+        "lengths": [
+          0,
+          1
+        ],
+        "leader_query_and_lengths_shared": true,
+        "distinct_states": true,
+        "untouched_suffix": true
+      },
+      "jit": [
+        {
+          "name": "three",
+          "grid": [
+            1,
+            1,
+            1
+          ],
+          "tensors": [
+            [
+              [
+                3
+              ],
+              "torch.int64"
+            ],
+            [
+              [
+                1
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                2
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                3,
+                4,
+                1
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                4
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                5
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                5
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                4
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                4
+              ],
+              "torch.int32"
+            ]
+          ]
+        }
+      ],
+      "host_writes": {}
+    }
+  },
+  "profiles": {
+    "original": {
+      "native_specialize_impl": 4,
+      "compute_cache_key": 0,
+      "_run_jit_tail": 0,
+      "substitute": 0,
+      "launches": 2
+    },
+    "joined": {
+      "native_specialize_impl": 9,
+      "compute_cache_key": 0,
+      "_run_jit_tail": 0,
+      "substitute": 0,
+      "launches": 1
+    }
+  },
+  "order_savings_ns": [
+    17306.59375,
+    22361.453125
+  ],
+  "warmup": 32,
+  "device_execution": false,
+  "timed_target": "empty",
+  "original_leader_writes": "synchronous CPU",
+  "pointer_cache_reused": true,
+  "host_supported": true,
+  "calls_per_window": 256,
+  "runs": [
+    {
+      "original": {
+        "cpu_ns": 254026.9375,
+        "wall_ns": 254050.71484375
+      },
+      "joined": {
+        "cpu_ns": 230379.46875,
+        "wall_ns": 230382.109375
+      }
+    },
+    {
+      "joined": {
+        "cpu_ns": 230316.9375,
+        "wall_ns": 230320.484375
+      },
+      "original": {
+        "cpu_ns": 250085.625,
+        "wall_ns": 250086.51953125
+      }
+    },
+    {
+      "original": {
+        "cpu_ns": 244947.9375,
+        "wall_ns": 244999.85546875
+      },
+      "joined": {
+        "cpu_ns": 228200.1875,
+        "wall_ns": 228203.953125
+      }
+    },
+    {
+      "joined": {
+        "cpu_ns": 229010.625,
+        "wall_ns": 229016.0
+      },
+      "original": {
+        "cpu_ns": 252724.1875,
+        "wall_ns": 252780.19921875
+      }
+    },
+    {
+      "original": {
+        "cpu_ns": 245333.375,
+        "wall_ns": 245338.26953125
+      },
+      "joined": {
+        "cpu_ns": 229632.78125,
+        "wall_ns": 229641.30859375
+      }
+    },
+    {
+      "joined": {
+        "cpu_ns": 228030.46875,
+        "wall_ns": 228125.83984375
+      },
+      "original": {
+        "cpu_ns": 250590.3125,
+        "wall_ns": 250593.76953125
+      }
+    },
+    {
+      "original": {
+        "cpu_ns": 248540.6875,
+        "wall_ns": 248604.16796875
+      },
+      "joined": {
+        "cpu_ns": 230675.25,
+        "wall_ns": 230680.0859375
+      }
+    },
+    {
+      "joined": {
+        "cpu_ns": 228258.90625,
+        "wall_ns": 228263.140625
+      },
+      "original": {
+        "cpu_ns": 250421.96875,
+        "wall_ns": 250487.3359375
+      }
+    }
+  ],
+  "paired": {
+    "cpu_ns": {
+      "original": 250253.796875,
+      "joined": 229321.703125,
+      "saved": 20965.875,
+      "fraction": 0.08377527219610623,
+      "wins": 8,
+      "break_even_correction": -20965.875,
+      "required_recovery": 0
+    },
+    "wall_ns": {
+      "original": 250286.927734375,
+      "joined": 229328.654296875,
+      "saved": 20995.115234375,
+      "fraction": 0.08388030786604556,
+      "wins": 8,
+      "break_even_correction": -20995.115234375,
+      "required_recovery": 0
+    }
+  }
+}
