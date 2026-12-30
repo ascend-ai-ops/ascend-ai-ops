@@ -1,0 +1,237 @@
+--- a/vllm_ascend/ops/triton/mamba/gdn_prepare.py
++++ b/vllm_ascend/ops/triton/mamba/gdn_prepare.py
+@@ -25,14 +25,44 @@
+     tl.store(lengths_out + 1, end - start)
+
+
+-def prepare_aligned_single_gdn(ctx, batch, states, boundaries, lengths):
++@triton.jit
++def _aligned_three_gdn_graph(
++    table_ptrs, seq_lens, query, aligned, states_out, query_out, lengths_out,
++    second_out, third_out, MAX_REQS: tl.constexpr, BLOCK: tl.constexpr,
++):
++    # The three tables share row and column, never the physical page ID.
++    length = tl.load(seq_lens)
++    column = tl.maximum((length - 1) // BLOCK, 0)
++    first = tl.load(table_ptrs).to(tl.pointer_type(tl.int32))
++    second = tl.load(table_ptrs + 1).to(tl.pointer_type(tl.int32))
++    third = tl.load(table_ptrs + 2).to(tl.pointer_type(tl.int32))
++    page0 = tl.load(first + column)
++    page1 = tl.load(second + column)
++    page2 = tl.load(third + column)
++    start = tl.load(query)
++    end = tl.load(query + 1)
++    tl.store(aligned, page0)
++    tl.store(aligned + MAX_REQS, page1)
++    tl.store(aligned + 2 * MAX_REQS, page2)
++    tl.store(states_out, page0)
++    tl.store(second_out, page1)
++    tl.store(third_out, page2)
++    tl.store(query_out, start)
++    tl.store(query_out + 1, end)
++    tl.store(lengths_out, start)
++    tl.store(lengths_out + 1, end - start)
++
++
++def prepare_aligned_single_gdn(ctx, batch, states, boundaries, lengths, follower_states=()):
+     aligned = ctx.aligned_state_indices
+     ptrs = getattr(ctx, "aligned_index_block_table_ptrs", None)
+     seq, query = batch.seq_lens, batch.query_start_loc
++    groups = 1 + len(follower_states)
+     if not (
+         ctx.is_initialized and ctx.block_size > 0 and ctx.block_table_stride_req > 0
+-        and aligned is not None and aligned.ndim == 3 and aligned.shape[0] == aligned.shape[2] == 1
+-        and ptrs is not None and ptrs.shape == (1,) and ptrs.dtype == torch.int64
++        and aligned is not None and aligned.ndim == 3 and aligned.shape[0] == groups
++        and aligned.shape[1] > 0 and aligned.shape[2] == 1 and groups in (1, 3)
++        and ptrs is not None and ptrs.shape == (groups,) and ptrs.dtype == torch.int64 and ptrs.is_contiguous()
+         and seq.shape == (1,) and seq.dtype in (torch.int32, torch.int64)
+         and query.shape == (2,) and query.device.type == "npu"
+     ):
+@@ -43,6 +73,27 @@
+         if (t is None or t.device != query.device or t.dtype != torch.int32
+                 or t.numel() < size or not t.is_contiguous() or (t is not aligned and t.ndim != 1)):
+             return None
++    if groups == 3:
++        for t in follower_states:
++            if (t is None or t.device != query.device or t.dtype != torch.int32
++                    or t.ndim != 1 or t.numel() < 1 or not t.is_contiguous()):
++                return None
++        # Group tables belong to the upstream block allocator. Check direct
++        # views including offsets, without reading device data on the host.
++        spans = []
++        for t, n in ((ptrs, 3), (seq, 1), (query, 2), (aligned, aligned.numel()),
++                     (states, 1), (boundaries, 2), (lengths, 2),
++                     (follower_states[0], 1), (follower_states[1], 1)):
++            begin = t.data_ptr()
++            spans.append((begin, begin + n * t.element_size()))
++        spans.sort()
++        if any(prev[1] > cur[0] for prev, cur in zip(spans, spans[1:])):
++            return None
++        _aligned_three_gdn_graph[(1,)](
++            ptrs, seq, query, aligned, states, boundaries, lengths, *follower_states,
++            MAX_REQS=aligned.shape[1], BLOCK=ctx.block_size, multibuffer=False, unit_flag=False,
++        )
++        return aligned[:, :1]
+     _aligned_single_gdn_graph[(1,)](
+         ptrs, seq, query, aligned, states, boundaries, lengths,
+         BLOCK=ctx.block_size, multibuffer=False, unit_flag=False,
+--- a/vllm_ascend/attention/gdn_attn_builder.py
++++ b/vllm_ascend/attention/gdn_attn_builder.py
+@@ -50,6 +50,7 @@
+ )
+ from vllm_ascend.utils import get_mamba_cache_mode
+
++_JOIN_THREE_GDN = os.getenv("VLLM_ASCEND_JOIN_THREE_GDN", "0") == "1"
+ _JOIN_ALIGNED_GDN = os.getenv("VLLM_ASCEND_JOIN_ALIGNED_GDN", "0") == "1"
+ _SINGLE_GDN_GRAPH_INPUTS = os.getenv("VLLM_ASCEND_SINGLE_GDN_GRAPH_INPUTS", "0") == "1"
+ _GDN_CHUNK_SIZE = 64
+@@ -896,7 +897,7 @@
+                 ),
+             )
+
+-    def try_prepare_aligned_single(self, ctx, batch):
++    def try_prepare_aligned_single(self, ctx, batch, followers=()):
+         if not (
+             _SINGLE_GDN_GRAPH_INPUTS and _JOIN_ALIGNED_GDN
+             and type(self) in (AscendGDNAttentionMetadataBuilder, AscendGDNHostMetadataBuilder)
+@@ -904,9 +905,22 @@
+             and self.decode_cudagraph_max_bs >= 1 and getattr(self, "_spec_conv_indices", None) is None
+         ):
+             return None
++        if followers:
++            if not (_JOIN_THREE_GDN and len(followers) == 2 and len({id(self), *map(id, followers)}) == 3):
++                return None
++            for builder in (self, *followers):
++                if not (
++                    type(builder) is type(self) and builder.supports_update_block_table
++                    and builder.use_full_cuda_graph and not builder.use_spec_decode
++                    and builder._USE_COMMON_KERNEL_METADATA and builder.decode_cudagraph_max_bs >= 1
++                    and getattr(builder, "_spec_conv_indices", None) is None
++                    and get_mamba_cache_mode(builder.vllm_config.cache_config) == "align"
++                ):
++                    return None
+         return prepare_aligned_single_gdn(
+             ctx, batch, self.non_spec_state_indices_tensor,
+             self.non_spec_query_start_loc, self.non_spec_actual_seq_lengths,
++            tuple(b.non_spec_state_indices_tensor for b in followers),
+         )
+
+     def _pad_decode_metadata(
+@@ -1491,6 +1505,7 @@
+         conv_index_updates: list | None = None,
+         *,
+         defer_finalize: bool = False,
++        prepared_aligned_state: tuple[torch.Tensor, torch.Tensor] | None = None,
+     ) -> GDNAttentionMetadata:
+         """Follow upstream's update contract: replace only group-local inputs.
+
+@@ -1637,6 +1652,16 @@
+                     graph_rows,
+                     NULL_BLOCK_ID,
+                 )
++            elif (
++                prepared_aligned_state is not None and cache_mode == "align"
++                and prepared_aligned_state[0] is self.mamba_aligned_state_indices
++                and prepared_aligned_state[1] is self.non_spec_state_indices_tensor
++                and m.num_decode_tokens == graph_rows == m.gdn_num_reqs == 1
++                and spec_state_to_clear is None and spec_conv_to_clear is None and m.spec_sequence_masks is None
++            ):
++                # The producer already filled this exact graph destination.
++                # Keep the normal descriptor rebind and finalization below.
++                non_spec_indices = self.non_spec_state_indices_tensor[:graph_rows]
+             else:
+                 graph_state_updates.append(
+                     (
+@@ -2021,13 +2046,15 @@
+         conv_index_updates: list | None = None,
+         *,
+         defer_finalize: bool = False,
++        prepared_aligned_state: tuple[torch.Tensor, torch.Tensor] | None = None,
+     ) -> GDNAttentionMetadata:
+         # Reused groups reach update_block_table() without a local build, so
+         # allocate the opt-in convolution buffers before finalizing the result.
+         self._ensure_conv_index_buffers()
+         self._ensure_conv_output_buffer()
+         return super().update_block_table(
+-            metadata, blk_table, slot_mapping, graph_state_updates, conv_index_updates, defer_finalize=defer_finalize
++            metadata, blk_table, slot_mapping, graph_state_updates, conv_index_updates,
++            defer_finalize=defer_finalize, prepared_aligned_state=prepared_aligned_state,
+         )
+
+     def _finalize_metadata(
+--- a/vllm_ascend/worker/v2/model_states/mamba_hybrid.py
++++ b/vllm_ascend/worker/v2/model_states/mamba_hybrid.py
+@@ -605,7 +605,11 @@
+                     num_decode_draft_tokens_np[input_batch.num_reqs :] = padded_query_lens - 1
+             num_decode_draft_tokens_cpu = torch.from_numpy(num_decode_draft_tokens_np)
+
++        build_groups, followers = attn_groups, []
++        if pcp_context is None and len(attn_groups) > 1:
++            build_groups, followers = _partition_gdn_groups(attn_groups)
+         prepared = None
++        prepared_followers = {}
+         if self.mamba_prefix_caching:
+             mamba_group_ids, _ = self._get_mamba_group_info(kv_cache_config)
+             aligned_builders = [
+@@ -623,10 +627,23 @@
+                     and cudagraph_mode == CUDAGraphMode.FULL and num_scheduled_spec_tokens == 0
+                     and num_reqs == input_batch.num_reqs == input_batch.num_tokens == num_tokens == 1
+                     and not input_batch.is_dummy and not input_batch.has_prefill
+-                    and len(mamba_group_ids) == len(aligned_builders) == 1
++                    and len(mamba_group_ids) == len(aligned_builders)
++                    and (
++                        len(aligned_builders) == 1 or (
++                            len(aligned_builders) == 3 and len(followers) == 2
++                            and [i for i, _ in aligned_builders] == [0, 1, 2]
++                            and all(
++                                f[0] == mamba_group_ids[i] and f[2] is b
++                                and f[3][1] is aligned_builders[0][1].graph_state_updater
++                                for (i, b), f in zip(aligned_builders[1:], followers)
++                            )
++                        )
++                    )
+                     and isinstance(aligned_builders[0][1], AscendGDNAttentionMetadataBuilder)
+                 ):
+-                    indices = aligned_builders[0][1].try_prepare_aligned_single(ctx, input_batch)
++                    indices = aligned_builders[0][1].try_prepare_aligned_single(
++                        ctx, input_batch, tuple(b for _, b in aligned_builders[1:])
++                    )
+                 joined = indices is not None
+                 if not joined:
+                     indices = ctx.compute_aligned_state_indices(input_batch.seq_lens, num_reqs)
+@@ -635,6 +652,8 @@
+                     builder.mamba_aligned_state_indices = index_views[group_idx]
+                 if joined:
+                     prepared = (aligned_builders[0][1], index_views[0], input_batch.query_start_loc)
++                    for i, builder in aligned_builders[1:]:
++                        prepared_followers[id(builder)] = (index_views[i], builder.non_spec_state_indices_tensor)
+
+         metadata_cls = _PreparedGDNBatch if prepared is not None else MambaHybridAttnMetadata
+         model_specific_metadata = metadata_cls(
+@@ -650,9 +669,6 @@
+         max_query_len = getattr(input_batch, "max_query_len", None)
+         if max_query_len is None:
+             max_query_len = input_batch.num_scheduled_tokens.max().item()
+-        build_groups, followers = attn_groups, []
+-        if pcp_context is None and len(attn_groups) > 1:
+-            build_groups, followers = _partition_gdn_groups(attn_groups)
+
+         pre_step_metadata_callback: Callable[[dict[str, Any]], None] | None = None
+         if followers:
+@@ -663,6 +679,7 @@
+                 conv_updates: dict[GDNGraphStateUpdater, list] = defaultdict(list)
+                 pending: dict[GDNGraphStateUpdater, list] = defaultdict(list)
+                 for group_id, group, builder, (first_layer, updater) in followers:
++                    ready = prepared_followers.pop(id(builder), None)
+                     updated = builder.update_block_table(
+                         metadata[first_layer],
+                         group.map_to_kernel_block_table(block_tables[group_id]),
+@@ -670,6 +687,7 @@
+                         graph_state_updates=graph_updates[updater],
+                         conv_index_updates=conv_updates[updater],
+                         defer_finalize=builder.batch_follower_finalize,
++                        **({"prepared_aligned_state": ready} if ready is not None else {}),
+                     )
+                     if builder.batch_follower_finalize:
+                         pending[updater].append((builder, updated))
