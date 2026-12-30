@@ -1,0 +1,12 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52681887377",
+  "artifacts": [
+    {
+      "id": 18211188839,
+      "name": "gdn-three-kit-x86_64",
+      "digest": "sha256:4cb872782db026171545675173d85f018a02a27616aebcce3ce2cc0e49ba0888",
+      "size_in_bytes": 32667,
+      "sha": "a6e4adcc3052fdb6b6e9ebb9b7af4455873ab03f"
+    }
+  ]
+}
