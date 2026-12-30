@@ -1,0 +1,24 @@
+--- a/src/tl_templates/ascend/common.h
++++ b/src/tl_templates/ascend/common.h
+@@ -1508,6 +1508,20 @@
+   AscendC::Mul(x[64], x[64], weight[64], uint64_t(64), uint8_t(Rows), col);
+ }
+-
++
++// First aligned 32 B of one hold eight FP32 ones from the RMS division.
++// Both strides of src0 are zero. Output and denominator are separate tiles.
++template <int Rows, int Cols>
++CATLASS_DEVICE void gate_div_one(const LocalTensor<float> &dst,
++                                 const LocalTensor<float> &one,
++                                 const LocalTensor<float> &denominator) {
++  static_assert(Rows == 16 && Cols == 128, "requires a full 16x128 FP32 tile");
++  const AscendC::BinaryRepeatParams params{1, 0, 1, 8, 0, 8};
++  AscendC::PipeBarrier<PIPE_V>();
++  AscendC::Div(dst[0], one[0], denominator[0], uint64_t(64),
++               uint8_t(Rows * Cols / 64), params);
++  AscendC::PipeBarrier<PIPE_V>();
++}
++
+ template <typename T>
+ CATLASS_DEVICE void
+ mul_mask(const LocalTensor<T> &dst, const LocalTensor<T> &src0,

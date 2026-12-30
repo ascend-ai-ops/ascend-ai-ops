@@ -1,0 +1,22 @@
+--- a/src/target/codegen_ascend.cc
++++ b/src/target/codegen_ascend.cc
+@@ -990,12 +990,17 @@
+                {"sigmoid", 8192}, {"result", 4096}};
+   constexpr size_t count = sizeof(slots) / sizeof(slots[0]);
++  const bool repeat_one = f->HasNonzeroAttr("tl.gdn_norm_16x128_repeat_one");
++  const size_t expected = repeat_one ? count - 1 : count;
+   auto sizes = f->GetAttr<Map<Var, PrimExpr>>("size_map")
+                    .value_or(Map<Var, PrimExpr>());
+-  if (addresses.size() != count || sizes.size() != count)
++  if (addresses.size() != expected || sizes.size() != expected)
+     return fallback;
+-
++
+   int end = 0;
+   for (const auto &slot : slots) {
++    // The new layout omits exactly the old 2048-element numerator.
++    if (repeat_one && std::string(slot.name) == "ones")
++      continue;
+     bool found = false;
+     for (const auto &entry : addresses) {
+       if (entry.first->name_hint != slot.name)

@@ -1,0 +1,10 @@
+--- a/kernel.py
++++ b/kernel.py
+@@ -75 +74,0 @@
+-            ones = T.alloc_ub(tile, "float32")
+@@ -102,2 +101,3 @@
+-            T.tile.fill(ones, 1.0)
+-            T.tile.div(sigmoid, ones, square)
++            T._src_code("tl::ascend::gate_div_one<16, 128>(sigmoid[0], one[0], square[0]);",
++                        sigmoid.access_ptr("w"), one.access_ptr("r", extent=8),
++                        square.access_ptr("r"))
