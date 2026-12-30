@@ -68,12 +68,96 @@ def add_sender(packet, frozen, first, retry):
     return history
 
 
+def work_order_packet(order, resources, ticket=None, *, omit_prior=False):
+    """Synthetic original and independent observations, never inputs to the decision archive."""
+    lookup = resources["tool_review"]["recipient_lookup"]
+    run, scope = lookup["run"], ["blue", "train-1", 1]
+    repair = ["blue", "train-1", "repair", 1, "v1", "lab-device", run]
+    prior = ["blue", "train-1", "prior", 1, "v1", "valve", run]
+    store, instance = "a"*32, "b"*64
+    registration = dict(store=store, instance=instance, run=run, scope=scope,
+                        boot=resources["source"]["boot"], registered_ns=order["states"][0]["at"]-1,
+                        batch_sha256=fingerprint([prior, repair]))
+    rows = [["prior", fingerprint(prior), 1], ["repair", fingerprint(repair), ticket]]
+    if omit_prior:
+        rows.pop(0)
+    seal = fingerprint([store, scope, rows])
+    witness = dict(request=dict(lookup_sha256=fingerprint(lookup), order=repair), registration=registration,
+                   first_seal=dict(registration_sha256=fingerprint(registration), instance=instance, seal=seal))
+    manifest = dict(store=store, scope=scope, rows=rows, seal=seal)
+    probe = dict(store=store, order=repair.copy(), seal=seal, ticket=ticket,
+                 status="absent" if ticket is None else "present")
+    return dict(independent=dict(work_order=witness), receipts=dict(work_order=dict(manifest=manifest, probe=probe)))
+
+
 class BusinessCloseout(unittest.TestCase):
     def closeout(self, packet):
         run = subprocess.run([sys.executable, "-B", str(ROOT / "operator_entry.py"), "closeout"],
                              input=json.dumps(packet), capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stderr)
         return json.loads(run.stdout)
+
+    def test_work_order_evidence(self):
+        order = json.loads((ORDER / "order.json").read_bytes())
+        resources = json.loads((ORDER / "decision.json").read_bytes())["resources"]
+        tools = resources["tool_review"]
+
+        def held(result, status, action):
+            work = result["work_order"]
+            self.assertEqual((work["status"], work["next_action"]), (status, action))
+            self.assertIn("unresolved_work_order", result["blockers"])
+            self.assertEqual(result["decision"], "hold")
+            self.assertIsNone(work["work_order_decision"])
+            self.assertFalse(any(work[k] for k in ("authenticity_verified", "resend_allowed", "cancel_allowed",
+                                                   "post_allowed", "release")))
+            self.assertFalse(result["release"] or result["resend_allowed"])
+            if status in ("unknown", "dispute"):
+                self.assertIsNone(work["proved_absent"])
+                self.assertIsNone(work["ticket"])
+            return work
+
+        packet = work_order_packet(order, resources)
+        result = self.closeout(packet)
+        self.assertFalse(result["live_authority"])
+        self.assertEqual(result["next_action"], "review_work_order_absence")
+        absent = held(result, "absent", "review_work_order_absence")
+        self.assertIs(absent["proved_absent"], True)
+        self.assertEqual(absent["duty_handoff_sha256"], fingerprint(tools["duty_handoff"]))
+        self.assertEqual(absent["request_sha256"], fingerprint(packet["independent"]["work_order"]["request"]["order"]))
+        found = held(review(order, resources, work_order_packet(order, resources, 4)),
+                     "present", "review_existing_ticket")
+        self.assertEqual((found["ticket"], found["asset"], found["proved_absent"]), (4, "lab-device", False))
+
+        # Neither matched meter receipts nor the recorded alert review resolve repair.
+        paid = review(order, resources, packet_for(resources, order["order"]["meter"][:6]))
+        self.assertEqual(paid["recipient"]["decision"], "matched")
+        pending = held(paid, "unknown", "obtain_original_recipient_evidence")
+        self.assertEqual(pending["missing"], tools["recipient_lookup"]["missing"])
+        blind = deepcopy(packet)
+        blind["receipts"]["work_order"]["probe"] = dict(status="no_reply")
+        held(review(order, resources, blind), "unknown", "obtain_matching_recipient_probe")
+        held(review(order, resources, dict(independent={}, receipts=packet["receipts"])),
+             "unknown", "obtain_original_recipient_evidence")
+
+        # A self-consistent seal cannot borrow the west ticket or omit prior.
+        invalid = [work_order_packet(order, resources, 2), work_order_packet(order, resources, omit_prior=True)]
+        conflicting = work_order_packet(order, resources, 4)
+        conflicting["receipts"]["work_order"]["probe"].update(status="absent", ticket=None)
+        invalid.append(conflicting)
+        for part, changes in (("first_seal", dict(instance="c"*64)),
+                              ("registration", dict(registered_ns=order["states"][0]["at"])),
+                              ("request", dict(lookup_sha256=fingerprint(tools["duty_handoff"])))):
+            bad = deepcopy(packet)
+            bad["independent"]["work_order"][part].update(changes)
+            invalid.append(bad)
+        for i, value in ((1, "west"), (3, 5), (4, "v2"), (5, "other-asset"), (6, "another-run")):
+            bad = deepcopy(packet)
+            bad["receipts"]["work_order"]["probe"]["order"][i] = value
+            invalid.append(bad)
+        for bad in invalid:
+            result = review(order, resources, bad)
+            self.assertEqual(result["next_action"], "resolve_work_order_dispute")
+            held(result, "dispute", "resolve_work_order_dispute")
 
     def test_external_invoice_basis(self):
         order = json.loads((ORDER / "order.json").read_bytes())

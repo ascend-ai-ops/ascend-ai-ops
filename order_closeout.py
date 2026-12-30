@@ -1,4 +1,4 @@
-"""Read-only comparison of provider charges, original receipts and customer invoice evidence."""
+"""Read-only comparison of provider charges, original receipts, invoice and work-order evidence."""
 from alarm_review import require, same
 from cut_review import fingerprint
 from fork_journal import head
@@ -135,6 +135,7 @@ def sender_summary(scope, queries, recipient, rows, witness, history):
 def review(order, resources, packet=None):
     """Preserve the original decision. Supplemental records only affect this offline comparison."""
     from external_invoice_basis import review as review_external_invoice_basis
+    from work_order_evidence import review as review_work_order
 
     archived = resources["resource_closeout"]
     device, bill = archived["device_review"], archived["billing_review"]
@@ -156,7 +157,7 @@ def review(order, resources, packet=None):
     if packet is not None:
         require(type(packet) is dict and set(packet) == {"independent", "receipts"}, "closeout packet")
         independent, receipts = packet["independent"], packet["receipts"]
-        customer = {"recipient", "sender", "invoice"}
+        customer = {"recipient", "sender", "invoice", "work_order"}
         require(type(independent) is dict and type(receipts) is dict
                 and set(independent) <= {"assignment", "network", "volume", "compute"} | customer
                 and set(receipts) <= {"device", "storage", "billing"} | customer, "unexpected evidence")
@@ -171,6 +172,8 @@ def review(order, resources, packet=None):
     sender = sender_summary(scope, queries, recipient, rows, independent.get("sender"), receipts.get("sender"))
     invoice = review_external_invoice_basis(order, resources, scope, recipient, sender, rows,
                                             independent.get("invoice", {}), receipts.get("invoice", {}))
+    work_order = review_work_order(order, resources, independent.get("work_order", {}),
+                                   receipts.get("work_order", {}))
     blockers = []
     if provider["status"] != "matched" or provider["zero_balance"] is None:
         blockers.append("provider_reconciliation")
@@ -184,6 +187,7 @@ def review(order, resources, packet=None):
         blockers.append("sender_ack_history")
     if invoice["decision"] != "matched" or bill["decision"] != "matched" or bill["external_billable_units"] is None:
         blockers.append("external_invoice")
+    # A matching probe is evidence for a human, never a decision on the old request.
     if not resources["tool_review"]["all_confirmed"]:
         blockers.append("unresolved_work_order")
 
@@ -197,11 +201,15 @@ def review(order, resources, packet=None):
         action = "resolve_sender_ack_gap"
     elif invoice["training"]["conflicts"] or invoice["online"]["conflicts"]:
         action = "resolve_invoice_dispute"
+    elif work_order["conflicts"]:
+        action = work_order["next_action"]
     elif provider["outstanding"]:
         action = "review_outstanding_charges"
+    elif work_order["status"] in ("present", "absent"):
+        action = work_order["next_action"]
     else:
         action = "await_site_receipts" if blockers else "review_business_closeout"
     return dict(scope=scope, evidence_sha256=fingerprint(packet) if packet is not None else None,
                 provider=provider, recipient=recipient, sender=sender, external_invoice_basis=invoice,
-                blockers=blockers, next_action=action,
+                work_order=work_order, blockers=blockers, next_action=action,
                 decision="hold" if blockers else "review", resend_allowed=False, release=False)

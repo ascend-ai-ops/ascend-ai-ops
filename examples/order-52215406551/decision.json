@@ -19,6 +19,8 @@
     "compute_charges": "hold",
     "sender_ack_history": "defer",
     "external_invoice_basis": "defer",
+    "work_order_status": "defer",
+    "work_order_action": "defer",
     "business_closeout": "defer",
     "checkpoint_retention": "hold",
     "checkpoint_route": "defer",
@@ -77,6 +79,8 @@
     "compute_charges": "hold",
     "sender_ack_history": "hold",
     "external_invoice_basis": "hold",
+    "work_order_status": "unknown",
+    "work_order_action": "obtain_original_recipient_evidence",
     "business_closeout": "hold",
     "checkpoint_retention": "hold",
     "checkpoint_route": "hold",
@@ -1314,6 +1318,47 @@
           "receivable_amount": null,
           "invoice_allowed": false,
           "collection_allowed": false
+        },
+        "work_order": {
+          "review_mode": "offline_synthetic_order",
+          "run": "52215406551-1",
+          "key": [
+            "blue",
+            "train-1",
+            "repair"
+          ],
+          "version": "v1",
+          "issued_epoch": 1,
+          "source_order_sha256": "207643434e6972036ad518b1740e3e5cbcb7fe56630eb56cb71fa415828227e7",
+          "intent_sha256": "f263e26b98ce4499f8bf6e552c4887404abfb1514d6d2d7faa443efd3da9a4d0",
+          "lookup_sha256": "61a98d7e789ad12f8f2d7843e39f2eb94810706937a89fec8c96fedcd0c075cc",
+          "duty_handoff_sha256": "240392d76b5b077a7019c173c1ce8fdd67e5cf1956e582367bb644b0e70220bd",
+          "excluded_receipts": [
+            {
+              "project": "west",
+              "receipt": 2
+            }
+          ],
+          "asset": null,
+          "ticket": null,
+          "proved_absent": null,
+          "status": "unknown",
+          "missing": [
+            "original_request_asset",
+            "registered_recipient_instance",
+            "original_batch_seal",
+            "sealed_inventory",
+            "matching_recipient_probe"
+          ],
+          "conflicts": [],
+          "next_action": "obtain_original_recipient_evidence",
+          "authenticity_verified": false,
+          "work_order_decision": null,
+          "decision": "hold",
+          "resend_allowed": false,
+          "cancel_allowed": false,
+          "post_allowed": false,
+          "release": false
         },
         "blockers": [
           "provider_reconciliation",

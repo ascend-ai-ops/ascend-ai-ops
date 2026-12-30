@@ -1197,7 +1197,7 @@ git archive "$rev" -- '*.py' | tar -x -C "$code"
 
 最小验收要求原实例先封账，完整清单与逐笔查证一致才接受结果。旧副本的未接收答复、跨项目同名工单和恢复后的授权都不能用于补发。封账后任一明细与摘要不符，暂停该批裁定及补发领取。重查不得重复计量。
 
-**本单仍须人工核对。** [接收端复核](../order_recipient.py)从订单 `52215406551-1` 和[工具记录](../tool_receipts.py)重新定位 `blue / train-1 / repair`，保留原订单与请求行摘要。该请求在 v1 第 1 代排队。恢复到 v1 时已是第 5 代，原授权失效。2 号收据属于 `west`，本项目已确认的 `prior` 和 `fresh` 均不能抵账。原请求未导出设备字段，仍缺派发前登记的接收实例、原批次封账凭据、完整清单和匹配的逐单回执。`proved_absent` 保持未知，补发与取消均不允许。本单训练净 4 步不变。
+**本单仍须人工核对。** [接收端复核](../order_recipient.py)从订单 `52215406551-1` 和[工具记录](../tool_receipts.py)重新定位 `blue / train-1 / repair`，保留原订单与请求行摘要。该请求在 v1 第 1 代排队。恢复到 v1 时已是第 5 代，原授权失效。2 号收据属于 `west`，本项目已确认的 `prior` 和 `fresh` 均不能抵账。原请求未导出设备字段，仍缺派发前登记的接收实例、原批次封账凭据、完整清单和匹配的逐单回执。由[关单入口逐项核对补件](#旧工单查件结果交给谁)。`proved_absent` 保持未知，补发与取消均不允许。本单训练净 4 步不变。
 
 **独立隔离 CPU 演练，离线复核。** [归档 51404252072](../examples/recipient-watch-51404252072.json)属于 `blue / desk`。[独立审核](../recipient_review.py)核对登记与封账时的实例身份、请求和工单号。[控制账本](../recipient_book.py)在临时 SQLite 中按原记录重建中断后的状态，逐阶段比对回执、待核项及计量。没有连接工单端点。
 
@@ -1304,6 +1304,7 @@ git archive "$rev" -- '*.py' | tar -x -C "$code"
 | `recipient` | `recipient` | 独立见证包含本单 `consistency.scope` 的全部字段，另加 `head`。后者为[冻结明细的条数和摘要](../fork_journal.py)。回执列表按首次入账顺序，每项包含唯一 `receipt_id` 与完整原始计量行 `entry`，含计算代次 |
 | `sender` | `sender` | 用独立保存的回退前后位置和应答摘要，核对补记及冲正的[逐次应答](#接收端已经入账时发送端确认了多少) |
 | `invoice.training`、`invoice.online` | 同名两项 | 分别核对[客户验收明细和账单行](#客户账单上的训练和在线服务分别验收了多少)，两种单位不相加 |
+| `work_order` | `work_order` | 按[第 1 代原请求和原实例首次封账](#旧工单查件结果交给谁)核对整批清单及逐单回执。工单争议与计量争议分开处理 |
 
 [联合复核](../order_closeout.py)仅支持本单从第 4 条快照到第 6 条原回执的连续前缀。早于快照、跨运行、跳过补记或把重送列为新入账都转人工核对。摘要只用于绑定内容，程序不认证签发人。输出 `evidence_sha256` 可供审核方按[规范化 JSON](../cut_review.py)复核输入，不更新归档或授予写入权。
 
@@ -1332,6 +1333,31 @@ git archive "$rev" -- '*.py' | tar -x -C "$code"
 | 确认后回退 | +1 | 0 | 4 | 4 | 应答匹配 |
 
 原账未变。差额用于查证，不能追加扣费。错运行、回退前的账头不符、错回执、错序或重复确认金额转 `resolve_sender_dispute`。即使应答核平，外部账单与旧工单仍阻止结清。
+
+## 旧工单查件结果交给谁
+
+在仓根运行 `python3 -B operator_entry.py decision`。查看 `candidate.work_order_status`、`candidate.work_order_action` 及 `resources.resource_closeout.consistency.work_order`。[本单归档](../examples/order-52215406551/decision.json)仍为 `unknown`，设备、票号和是否未收均未知。值班员按 `obtain_original_recipient_evidence` 查找原件。计量侧仍先查第 5 次投递，不能用这份接收凭据替代工单回执。
+
+**离线交接**　`python3 -B operator_entry.py closeout < packet.json` 只从标准输入读补件，输出的 `work_order` 供运营和业务负责人复核。[查件程序](../work_order_evidence.py)从已验收订单重建 `tool_review.recipient_lookup` 与 `duty_handoff`，核对原订单、请求行、查询及值班交接摘要。告警已复核，旧工单没有裁定。来源、签发人和证明是否独立须由审核方另验，程序只核对记录一致性。
+
+| `work_order.status` | 依据 | 交给人工的下一步 |
+| --- | --- | --- |
+| `unknown` | 缺原件、无回应或查件不可用 | 补齐原请求及原端凭据。已有完整封账时只待匹配的逐单回执 |
+| `present` | 原端清单与查件回执给出同一有效票号 | `review_existing_ticket`，核实既有工单及处理记录 |
+| `absent` | 原实例完整封账，目标行票号为空，查件明确未收 | `review_work_order_absence`，交运营与业务负责人另行裁定 |
+| `dispute` | 来源、登记、请求、封账或回执矛盾 | `resolve_work_order_dispute`，保留原账并核对冲突原件 |
+
+**补件格式**　只适用 `52215406551-1`。以下摘要均按[规范化 JSON](../cut_review.py)计算。原请求正文为 `[租户, 项目, 请求, 签发代次, 版本, 设备, 运行号]`。本项目第 1 代按键排序为 `prior`、`repair`。前者为 v1、valve、1 号票，后者的设备必须来自原请求。第 5 代 `fresh` 不在清单内。
+
+| 输入位置 | 必需内容 |
+| --- | --- |
+| `independent.work_order.request` | 复核人用 `lookup_sha256` 关联本单查询，`order` 提供原始 `repair` 正文。不能从演练脚本或旁路项目推测设备 |
+| `independent.work_order.registration` | 派发前独立留存的 `run`、`scope=["blue","train-1",1]`、接收库 `store`、原实例 `instance`、宿主 `boot`、`registered_ns`、两笔正文列表的 `batch_sha256`。库和实例分别用 32、64 位小写十六进制标识。本单以同次启动、进入派单流程前的首个资源快照 `states[0].at` 为界，登记时刻须更早 |
+| `independent.work_order.first_seal` | 独立留存首次封账所见的 `instance`、`registration_sha256` 和 `seal`。实例须与登记一致，恢复副本只能佐证已固定的清单 |
+| `receipts.work_order.manifest` | `store`、`scope`、完整 `rows` 和 `seal`。每行为 `[请求, 正文摘要, 票号或 null]`。重建两行并复算 `[store, scope, rows]` 的摘要，与首次封账核对 |
+| `receipts.work_order.probe` | 同库同封账的 `store`、`seal`、完整 `order`、`ticket`、`status`。有票为 `present`，未收为 `absent`。无回应、不可用或未知均保留待核 |
+
+**最小验收**　运行 `python3 -B -m unittest test_order_closeout.BusinessCloseout.test_work_order_evidence`。[合成补件](../test_order_closeout.py)分别得到 4 号票和封账未收。无回应保持未知，借用 `west` 的 2 号票、恢复副本首次封账、删掉 `prior` 后重算摘要或改错设备和代次均转争议。任何结果都保留 `unresolved_work_order` 和 `hold`，不写回、不补发、不取消、不记账、不发布。
 
 ## 客户账单上的训练和在线服务分别验收了多少
 

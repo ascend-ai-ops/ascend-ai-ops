@@ -663,6 +663,8 @@ def decision():
                     compute_charges=item["resources"]["resource_closeout"]["compute_review"]["decision"],
                     sender_ack_history=consistency["sender"]["decision"] if consistency else "defer",
                     external_invoice_basis=consistency["external_invoice_basis"]["decision"] if consistency else "defer",
+                    work_order_status=consistency["work_order"]["status"] if consistency else "defer",
+                    work_order_action=consistency["work_order"]["next_action"] if consistency else "defer",
                     business_closeout=consistency["decision"] if consistency else "defer",
                     checkpoint_retention=item["resources"].get("checkpoint_retention", {}).get("decision", "defer"),
                     checkpoint_route=routes["order"]["decision"] if routes else "defer",

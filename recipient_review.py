@@ -9,6 +9,18 @@ from slot_protocol import sha
 from slot_review import need
 
 
+def sealed_inventory(store, scope, batch, numbers):
+    """Rebuild every row from the independently scoped requests, in their original key order."""
+    need(len(batch) == len(numbers), "incomplete recipient inventory")
+    rows = [[o[2], sha(o), ticket] for o, ticket in zip(batch, numbers)]
+    return dict(store=store, scope=scope, rows=rows, seal=sha([store, scope, rows]))
+
+
+def probe_answer(store, order, ticket, seal):
+    return dict(store=store, order=order, ticket=ticket,
+                status="present" if ticket else "absent" if seal else "unknown", seal=seal)
+
+
 def audit(trace,commit,run):
     proposal = case(commit,run)
     need(all(sha(trace[k])==sha(v) for k,v in proposal.items()),"changed source")
@@ -22,9 +34,7 @@ def audit(trace,commit,run):
     replacement = [*orders[2][:3],2,*orders[2][4:]]
 
     def manifest(store,batch,numbers):
-        scope = ["blue","desk",batch[0][3]]
-        rows = [[o[2],sha(o),ticket] for o,ticket in zip(batch,numbers)]
-        return dict(store=store,scope=scope,rows=rows,seal=sha([store,scope,rows]))
+        return sealed_inventory(store, ["blue","desk",batch[0][3]], batch, numbers)
 
     first = manifest(a,orders,ids)
     second = manifest(b,[replacement],[1])
@@ -32,9 +42,7 @@ def audit(trace,commit,run):
          "changed or incomplete recipient evidence")
 
     def answers(store,items,numbers,seal):
-        return [dict(store=store,order=order,ticket=number,
-                status="present" if number else "absent" if seal else "unknown",seal=seal)
-                for order,number in zip(items,numbers)]
+        return [probe_answer(store, order, number, seal) for order,number in zip(items,numbers)]
 
     def state(stage):
         observed = stage!="open"
