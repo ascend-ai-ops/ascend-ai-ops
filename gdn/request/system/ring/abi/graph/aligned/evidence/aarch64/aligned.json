@@ -1,0 +1,928 @@
+{
+  "arch": "aarch64",
+  "prior": "a90df7c9b34869de381dff67d82601b27952daba98ef6060c6f9e738a91e1882",
+  "patch": "15e1af9c22a8b57b629f810661663ef34b0cfc704d1c263553f3567092962d2b",
+  "pins": {
+    "original": {
+      "vllm_ascend/attention/gdn_attn_builder.py": "5fe8fc8cf23fec8d78a961cef82f19f245ac44ab00e1fc3f61d18b085c147422",
+      "vllm_ascend/ops/triton/mamba/gdn_prepare.py": "c9497e0055b16ff8789f5cbb2e71fe8f153742075ac6fffd633595060214ef6f",
+      "vllm_ascend/worker/v2/model_states/mamba_hybrid.py": "29a93e87cdebfe48c9eb3f2cd428d66fefbb4ec91d0cc5fc05a55c1c6de11cb3",
+      "vllm_ascend/worker/v2/attn_utils.py": "9c1f25fad39ba64dc8583c95875796760b9f84ace8bce6b0703ff3b2bba4ce2c",
+      "vllm/v1/worker/utils.py": "69a4bd438ea6084ab531fa91e1a0e64f27ea9b78ca55410d6f2e69c591906b10",
+      "vllm/v1/worker/gpu/model_states/mamba_hybrid.py": "3c9e5a07552aeb149b9d25722ad3884d1a663e3048d1108327073cfc28344367",
+      "vllm_ascend/attention/utils.py": "95ce5601798e267e19e2233857ba8d1b9384f370b690d9e38ae6fe55d540a805",
+      "vllm/v1/attention/backend.py": "647987b1f03fa6729a1fdebfd9f5e4bf28bc0f39aec3318264b0c558ff0e7179",
+      "vllm_ascend/worker/v2/model_states/default.py": "5ba8b8075fb3c1d48f672d16d7e536e1e80088fd847f11165a4a77f0ae8ae57d"
+    },
+    "modified": {
+      "vllm_ascend/attention/gdn_attn_builder.py": "c85aa57887bd72d5570dca91bd62b7fa2c2153b2aa6870760ae35a3c32b4f5d6",
+      "vllm_ascend/ops/triton/mamba/gdn_prepare.py": "ac608ed057ca9a83af86af8a580cd22723297ab503c823a9e8f3ebde6d66e1c6",
+      "vllm_ascend/worker/v2/model_states/mamba_hybrid.py": "159664270cd0fae3547ec2dafe93b1bd18f64828c9ce8fb11c7b633a5398812d"
+    }
+  },
+  "dispatch": {
+    "vllm/config/compilation.py": "74e1245f77830eb7a6ccd5f56cf7a3819d261c06",
+    "vllm/config/vllm.py": "99d46cfefe5f52860d2b253f01815eec99e6fb4c",
+    "vllm/v1/core/sched/output.py": "67d17d367a3833c388a8ca350571658d1fb2f1b0",
+    "vllm/v1/worker/utils.py": "b4ed69e5163dc8ca4d92ac8bff102942db2508c7",
+    "vllm/v1/worker/gpu/model_runner.py": "4998e08ddcf0616d08acba8feae4a22e501162bf",
+    "vllm/v1/worker/gpu/cudagraph_utils.py": "cc019cdc90252035cf331ece45e486d4f0110655",
+    "vllm/v1/worker/gpu/dp_utils.py": "906e2eed3cda86141af9ad3045ae8e6c0fbf0461",
+    "vllm_ascend/worker/v2/model_runner.py": "7f28b78cde55ccb1a32a622bc73b6ac0cdd4c3dc",
+    "vllm_ascend/worker/v2/aclgraph_utils.py": "be53cfb814dc3e7689ddbfbbefbfdd48d1fa17c9",
+    "vllm_ascend/distributed/expert_transfer/expert_offload_utils.py": "d1e1c5554f71605cdc47073e85827746a7a0b198",
+    "vllm/v1/attention/backend.py": "410c8b22de3de9cec344895b653ee7371eeda019",
+    "vllm_ascend/attention/utils.py": "9d5003748155743266d78225c2abed8818f60425",
+    "vllm/v1/worker/gpu/model_states/mamba_hybrid.py": "68402d6d00cd8b8211b11ecddfc776f8f6cc3c9c",
+    "vllm_ascend/worker/v2/model_states/mamba_hybrid.py": "242ab6224f8b4289a68de42f1f8d05052806f811",
+    "vllm_ascend/worker/v2/attn_utils.py": "60d10b33609d28c25c8920ab536027ede22adf86"
+  },
+  "submissions": {
+    "original": [
+      15,
+      15,
+      0
+    ],
+    "candidate": [
+      0,
+      0,
+      15
+    ]
+  },
+  "launches": [
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {
+        "BLOCK": 128,
+        "multibuffer": false,
+        "unit_flag": false
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1,
+            4,
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {
+        "BLOCK": 128,
+        "multibuffer": false,
+        "unit_flag": false
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1,
+            4,
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {
+        "BLOCK": 128,
+        "multibuffer": false,
+        "unit_flag": false
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1,
+            4,
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {
+        "BLOCK": 128,
+        "multibuffer": false,
+        "unit_flag": false
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1,
+            4,
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {
+        "BLOCK": 128,
+        "multibuffer": false,
+        "unit_flag": false
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1,
+            4,
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {
+        "BLOCK": 128,
+        "multibuffer": false,
+        "unit_flag": false
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1,
+            4,
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {
+        "BLOCK": 128,
+        "multibuffer": false,
+        "unit_flag": false
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1,
+            4,
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {
+        "BLOCK": 128,
+        "multibuffer": false,
+        "unit_flag": false
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1,
+            4,
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {
+        "BLOCK": 128,
+        "multibuffer": false,
+        "unit_flag": false
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1,
+            4,
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {
+        "BLOCK": 128,
+        "multibuffer": false,
+        "unit_flag": false
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1,
+            4,
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {
+        "BLOCK": 128,
+        "multibuffer": false,
+        "unit_flag": false
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1,
+            4,
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {
+        "BLOCK": 128,
+        "multibuffer": false,
+        "unit_flag": false
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1,
+            4,
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {
+        "BLOCK": 128,
+        "multibuffer": false,
+        "unit_flag": false
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1,
+            4,
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {
+        "BLOCK": 128,
+        "multibuffer": false,
+        "unit_flag": false
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1,
+            4,
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {
+        "BLOCK": 128,
+        "multibuffer": false,
+        "unit_flag": false
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1,
+            4,
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ]
+      ]
+    }
+  ],
+  "boundary": {
+    "length": 129,
+    "query": [
+      3,
+      4
+    ],
+    "lengths": [
+      3,
+      1
+    ],
+    "page": 7,
+    "wrong_page": 11,
+    "single_use": true
+  },
+  "all_steps_match": true,
+  "stable_addresses": true,
+  "feedback": [
+    1727,
+    1302,
+    62,
+    1261,
+    725,
+    615,
+    2105,
+    986,
+    583,
+    1604,
+    2393,
+    1286,
+    601,
+    848,
+    1141,
+    2428
+  ]
+}

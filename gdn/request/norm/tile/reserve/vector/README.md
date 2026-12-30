@@ -60,3 +60,11 @@ CPU 不执行 Cube、CANN 设备编译或硬件调度。须在目标设备核对
 涉及事件和流水屏障。CPU 模型未验证这些设备副作用，尤其要核实目标 SDK 对
 纯向量入口中这段公共初始化及其后缓冲访问的支持。
 保留 [Tile-AI 的 MIT 声明](../../../../../LICENSE.tilelang)，Copyright (c) Tile-AI。
+
+## 双架构回执
+
+[GitHub 52669454550](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52669454550)
+已验证 [Arm](evidence/aarch64/vector.json) 和 [x86](evidence/x86_64/vector.json)。
+实际生成的[预填充](evidence/generated/prefill.cc)和[解码](evidence/generated/decode.cc)
+在两个架构分别逐字节一致。回放 158 个 AIV 工作项，16 次主机启动，保留 58304 B 申请。
+源码规定的配比不再需要 79 个空 AIC 工作项。硬件执行情况待核实。

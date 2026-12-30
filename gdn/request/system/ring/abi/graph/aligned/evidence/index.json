@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52669376389",
+  "artifacts": [
+    {
+      "id": 18208065139,
+      "name": "gdn-graph-align-x86_64",
+      "digest": "sha256:b9d6fd56df2133d98944bf246a97c53595e45796a45dc8e61a4b28f6f5838fe9",
+      "size_in_bytes": 6732,
+      "sha": "0b5b5958e0cfbf0034b8a1357753a60563eb5f06"
+    },
+    {
+      "id": 18206348630,
+      "name": "gdn-graph-align-aarch64",
+      "digest": "sha256:9d7d8f24d54d2992e819550550731681490ded387d6fdc083fb3c16a52fb7e9b",
+      "size_in_bytes": 6197,
+      "sha": "0b5b5958e0cfbf0034b8a1357753a60563eb5f06"
+    }
+  ]
+}

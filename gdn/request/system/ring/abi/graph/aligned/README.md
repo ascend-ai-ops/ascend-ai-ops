@@ -22,3 +22,19 @@
 Ascend910B2。检查 15 次提交、全部六项输出及其存储地址、未使用尾部和同机旧链路的结果。
 额外用一个非首列的换页输入验证动态寻址。仅当适配器没有此前的向量填充和切片时，
 接受标量化。CPU 不验证设备加载器、NPU 内存时序或性能。
+
+## 双架构回执
+
+[GitHub 52669376389](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52669376389)
+通过。[Arm](evidence/aarch64/aligned.json) 和 [x86](evidence/x86_64/aligned.json)
+均执行真实 V2 模型状态分派、通用元数据、注意力组和两级 GDN 构造器。初始化设备环境、
+已捕获图、固定的缓存上下文和不相关的分布式组件由 CPU 驱动提供。
+15 步从 15 次对齐和 15 次元数据提交改为 15 次合并提交，保持全部消费者和 16 次反馈。
+换页核对从批次工作表读取页 7，错误地使用原请求表会得到 11。
+[两端相同的适配器输出](evidence/generated/candidate.mlir)无 linalg.fill 和张量切片。
+TTIR 读 5 次、写 6 次。实际内存事务数量仍未知。
+
+先应用 [builder.patch](../builder.patch)，再应用 [aligned.patch](aligned.patch)。
+在原开关之上启用 `VLLM_ASCEND_JOIN_ALIGNED_GDN=1`。关闭并重启可恢复分开的两次提交。
+[fixture.patch](fixture.patch)仅供 CPU 观察器和编译器收集使用，不能应用到插件。
+保留 vLLM 和插件 Apache-2.0 声明。

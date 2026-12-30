@@ -1,0 +1,40 @@
+{
+  "arch": "aarch64",
+  "torch": "2.10.0+cpu",
+  "sources": {
+    "vllm-project/vllm": "82b186332050086d6d5abc711168eef352d83d9a",
+    "uxlfoundation/oneDNN": "9c5be1cc59e368aebf0909e6cf20f981ea61462a",
+    "ARM-software/ComputeLibrary": "007264fa740de5723ebddef16b7bb3657692c088"
+  },
+  "acl": {
+    "version": "v52.6.0",
+    "commit": "007264fa740de5723ebddef16b7bb3657692c088",
+    "version_matches": true,
+    "commit_matches": true
+  },
+  "openmp": "libgomp.so.1",
+  "common_flags": [
+    "-DVLLM_ARM_BF16_BLOCKED_REORDER=1",
+    "-march=armv8.2-a+dotprod+fp16",
+    "-DVLLM_USE_ACL"
+  ],
+  "candidate_flag": "-DVLLM_ARM_BF16_RETAIN_PREFILL=1",
+  "sha256": {
+    "libarm_compute.so": "b9bf8e21c07011990d5f14eb0bca66afeedef34286f52b08393b35c20438c0f0",
+    "libdnnl.a": "4942d6277df2b63a5dbbeb34a3829ca70bc3a6fb6b49316163072d8e2accc79d",
+    "scratch.o": "8012cab6fe02143752df7661f7dd16ffa3f81b5524b7404abec5632a2e95728b",
+    "driver.cc": "97e7ab61dcf0deb6e8150fa6237c1cf4eef20703dc6d81689b28d7ae9154e2c0",
+    "dnnl_helper.cpp": "a1b349cf0800b8c83c209b0b55f06bcc0a303606a5d9fb310becf30600f852c8",
+    "dnnl_helper.h": "9a3af729855db6c8117c1628254b6d19c137fea712fdf1bb4c4f5286b55b40fd",
+    "blocked.patch": "6d33aa1d5222d04b289b9b250bc44bfd08e558f7affdbe8791dee88d4ea7d8d5",
+    "ArmBlockedReorder.h": "66de09a97299fded464b04015a0f41ea6ab21461ce70245e6cc5bfce8ee0585f",
+    "retain.patch": "bdd7436b8157bd117c9dec0f526950bcfc4b282f2604ea38de7a121a52b6f7f1",
+    "ArmPrefillSlot.h": "1657c54e5aeccd57b6af8541e6de13b5a8027f505f0fe2f540798cae6db42447",
+    "original-dnnl_helper.o": "b4941248f7c88efede47640e6d94b6df12aedc6a457dafee6a680e225cfcd004",
+    "original-driver.o": "7524a0859f9fcc4d4ac84b5d383d0afb8ae4e01686cc61a8c575873c1cdf4f3f",
+    "liboriginal.so": "ddd7c7e650b2c00aab17075a16fc061fff894857041f96d43283abae5e5d71a8",
+    "candidate-dnnl_helper.o": "d429aeb05ba02b5559a0d10749c031ed1f2f48eda98e63699f1115797f4b59a2",
+    "candidate-driver.o": "2da1efb251911ccfa65698edadd2344e6be3e3489c180ac2e9457be117664798",
+    "libcandidate.so": "a643b4a291e3672b650a7f16cdc66aa125c57fa0cf54b8d2696131c51264f074"
+  }
+}

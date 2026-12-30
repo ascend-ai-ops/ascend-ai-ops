@@ -1,0 +1,722 @@
+{
+  "arch": "aarch64",
+  "assumed_capture_complete": true,
+  "device_runtime": false,
+  "ascend": "5275f4bf77327d27259ec55a613039cce1b95772",
+  "vllm": "82b186332050086d6d5abc711168eef352d83d9a",
+  "sources": {
+    "vllm/config/compilation.py": "74e1245f77830eb7a6ccd5f56cf7a3819d261c06",
+    "vllm/config/vllm.py": "99d46cfefe5f52860d2b253f01815eec99e6fb4c",
+    "vllm/v1/core/sched/output.py": "67d17d367a3833c388a8ca350571658d1fb2f1b0",
+    "vllm/v1/worker/utils.py": "b4ed69e5163dc8ca4d92ac8bff102942db2508c7",
+    "vllm/v1/worker/gpu/model_runner.py": "4998e08ddcf0616d08acba8feae4a22e501162bf",
+    "vllm/v1/worker/gpu/cudagraph_utils.py": "cc019cdc90252035cf331ece45e486d4f0110655",
+    "vllm/v1/worker/gpu/dp_utils.py": "906e2eed3cda86141af9ad3045ae8e6c0fbf0461",
+    "vllm_ascend/worker/v2/model_runner.py": "7f28b78cde55ccb1a32a622bc73b6ac0cdd4c3dc",
+    "vllm_ascend/worker/v2/aclgraph_utils.py": "be53cfb814dc3e7689ddbfbbefbfdd48d1fa17c9",
+    "vllm_ascend/distributed/expert_transfer/expert_offload_utils.py": "d1e1c5554f71605cdc47073e85827746a7a0b198",
+    "vllm/v1/attention/backend.py": "410c8b22de3de9cec344895b653ee7371eeda019",
+    "vllm_ascend/attention/utils.py": "9d5003748155743266d78225c2abed8818f60425",
+    "vllm/v1/worker/gpu/model_states/mamba_hybrid.py": "68402d6d00cd8b8211b11ecddfc776f8f6cc3c9c",
+    "vllm_ascend/worker/v2/model_states/mamba_hybrid.py": "242ab6224f8b4289a68de42f1f8d05052806f811",
+    "vllm_ascend/worker/v2/attn_utils.py": "60d10b33609d28c25c8920ab536027ede22adf86"
+  },
+  "sources_graph": {
+    "original": {
+      "vllm_ascend/attention/gdn_attn_builder.py": "fa54386628e01a36ccc04a2e9a34837ea2100705b3108ec7e9234c86ef613152",
+      "vllm_ascend/ops/triton/mamba/gdn_prepare.py": "a9e07bea3d96a6aace3a269a6ce5eb36d03f4cbc9f4d2e6ee2fae6488ec830a9",
+      "vllm_ascend/attention/gdn.py": "1eb17a21e46ed74c1dbbd54f5444b3a25131d79deb204b6cb4693e8a680c5caf",
+      "vllm/v1/attention/backends/utils.py": "bf23580ea2c3fe07891e88214843a70b1e4587e7adea361d338862e0a5e1d7ac",
+      "vllm/v1/attention/backends/gdn_attn.py": "dcd250e4ea6f298878872143e9b94a9e15d8b976ebf4a40fcb42392abe4c9429",
+      "vllm_ascend/ops/triton/mamba/aligned_indices.py": "6cb2bb790cf87ddccaccebb0fbdb82c9bb817df6c24eccfb5d4559259ec0df09"
+    },
+    "modified": {
+      "vllm_ascend/attention/gdn_attn_builder.py": "5fe8fc8cf23fec8d78a961cef82f19f245ac44ab00e1fc3f61d18b085c147422",
+      "vllm_ascend/ops/triton/mamba/gdn_prepare.py": "c9497e0055b16ff8789f5cbb2e71fe8f153742075ac6fffd633595060214ef6f"
+    }
+  },
+  "sources_tables": {
+    "vllm_ascend/worker/v2/block_table.py": "8d59c20d2627e6549f20761da07e6888bd9eb25de2e2d45aa3d40fa69ff0e73e",
+    "vllm_ascend/ops/triton/block_table/compute_slot_mappings.py": "95e846275c4327aa553a77119f426cc0ff4b66b5097180fd81964994616bae91",
+    "vllm/v1/worker/gpu/block_table.py": "1bd28292bda5373e759f5ca05e143d52349be08d6449abaef5305e33a51a9026",
+    "vllm/v1/worker/gpu/buffer_utils.py": "fe4b47b28a8bd9de8c1e3e0b9ec8d061419b2775a765350db464803ae2cda6e0",
+    "vllm/v1/worker/gpu/model_runner.py": "9c059158c9af8c206bb36371ead657ca978f3f891befcf3b1dee6e98d4a45be1"
+  },
+  "builder_patch": "db3d033e3e0a41d4d5334fd166fcdb47a724a922478c096c0c0fe511d4e2aae7",
+  "steps": [
+    {
+      "upstream": {
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 4,
+          "num_reqs": 4,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "single_launches": [],
+        "attention": [
+          {
+            "name": "gather",
+            "grid": [
+              2,
+              4
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "window",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  5
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  4
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          }
+        ],
+        "position": 127,
+        "seq_lens": [
+          128,
+          0,
+          0,
+          0
+        ],
+        "query": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "work_table_shape": [
+          4,
+          256
+        ],
+        "slots": [
+          [
+            70399,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            327935,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        "page": 2561
+      },
+      "views": {
+        "unpadded": {
+          "query": [
+            0,
+            1
+          ],
+          "seq_lens": [
+            128
+          ],
+          "actual": 1,
+          "graph_rows": 4,
+          "shares_inputs": true
+        },
+        "aligned": [
+          2561,
+          0,
+          0,
+          0
+        ],
+        "convolution": [
+          2561,
+          0,
+          0,
+          0
+        ],
+        "query": [
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "recurrent": [
+          2561
+        ],
+        "lengths": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "graph_shapes": [
+          [
+            4
+          ],
+          [
+            5
+          ],
+          [
+            5
+          ]
+        ],
+        "graph_strides": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "stable_addresses": true,
+        "untouched_suffix": true
+      },
+      "original_writes": {
+        "copy_": 4,
+        "fill_": 1,
+        "sub": 1
+      },
+      "candidate_writes": {}
+    },
+    {
+      "upstream": {
+        "selected": {
+          "cg_mode": "FULL",
+          "num_tokens": 2,
+          "num_reqs": 2,
+          "uniform_token_count": 1,
+          "max_query_len": null,
+          "num_active_loras": 0,
+          "num_ubatches": 1
+        },
+        "single_launches": [],
+        "attention": [
+          {
+            "name": "gather",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ]
+            ]
+          },
+          {
+            "name": "window",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  3
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ]
+          }
+        ],
+        "position": 128,
+        "seq_lens": [
+          129,
+          0
+        ],
+        "query": [
+          0,
+          1,
+          2
+        ],
+        "work_table_shape": [
+          2,
+          256
+        ],
+        "slots": [
+          [
+            70400,
+            -1
+          ],
+          [
+            327936,
+            -1
+          ]
+        ],
+        "page": 2562
+      },
+      "views": {
+        "unpadded": {
+          "query": [
+            0,
+            1
+          ],
+          "seq_lens": [
+            129
+          ],
+          "actual": 1,
+          "graph_rows": 2,
+          "shares_inputs": true
+        },
+        "aligned": [
+          2562,
+          0
+        ],
+        "convolution": [
+          2562,
+          0
+        ],
+        "query": [
+          0,
+          1,
+          1
+        ],
+        "recurrent": [
+          2562
+        ],
+        "lengths": [
+          0,
+          1,
+          0
+        ],
+        "graph_shapes": [
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            3
+          ]
+        ],
+        "graph_strides": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "stable_addresses": true,
+        "untouched_suffix": true
+      },
+      "original_writes": {
+        "copy_": 4,
+        "fill_": 1,
+        "sub": 1
+      },
+      "candidate_writes": {}
+    }
+  ],
+  "launches": [
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {
+        "ROWS": 4,
+        "PAD": 0
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        1
+      ],
+      "kwargs": {
+        "ROWS": 2,
+        "PAD": 0
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ]
+      ]
+    }
+  ],
+  "align": [
+    {
+      "grid": [
+        4,
+        1
+      ],
+      "kwargs": {
+        "MAX_REQS": 4,
+        "STATE_SLOTS": 1,
+        "CACHE_BLOCK_SIZE": 128,
+        "multibuffer": false,
+        "unit_flag": false
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1,
+            4,
+            1
+          ],
+          "torch.int32"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        4,
+        1
+      ],
+      "kwargs": {
+        "MAX_REQS": 4,
+        "STATE_SLOTS": 1,
+        "CACHE_BLOCK_SIZE": 128,
+        "multibuffer": false,
+        "unit_flag": false
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1,
+            4,
+            1
+          ],
+          "torch.int32"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        2,
+        1
+      ],
+      "kwargs": {
+        "MAX_REQS": 4,
+        "STATE_SLOTS": 1,
+        "CACHE_BLOCK_SIZE": 128,
+        "multibuffer": false,
+        "unit_flag": false
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1,
+            4,
+            1
+          ],
+          "torch.int32"
+        ]
+      ]
+    },
+    {
+      "grid": [
+        2,
+        1
+      ],
+      "kwargs": {
+        "MAX_REQS": 4,
+        "STATE_SLOTS": 1,
+        "CACHE_BLOCK_SIZE": 128,
+        "multibuffer": false,
+        "unit_flag": false
+      },
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int64"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            1,
+            4,
+            1
+          ],
+          "torch.int32"
+        ]
+      ]
+    }
+  ]
+}

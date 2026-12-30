@@ -1,0 +1,410 @@
+{
+  "arch": "x86_64",
+  "prior": "4ad6a078cec6c30705b18965bf96aa0b92c130b020dc9674c7418f3f8471b9d7",
+  "sources": {
+    "tilelang": [
+      "tile-ai/tilelang-ascend",
+      "89a9364e47a341fffdd65ed94786b1d4f9b6a78c"
+    ],
+    "tvm": [
+      "tile-ai/tvm",
+      "c2921fdaf795b1103d21abc962e83a209c7258d7"
+    ],
+    "dmlc": [
+      "dmlc/dmlc-core",
+      "09511cf9fe5ff103900a5eafb50870dc84cc17c8"
+    ],
+    "dlpack": [
+      "dmlc/dlpack",
+      "e2bdd3bee8cb6501558042633fa59144cc8b7f5f"
+    ]
+  },
+  "kernels": {
+    "prefill": {
+      "sha256": "a126e32652acdafccc7783916a20303157ae8c65c613aeca32e7492e07bdf20d",
+      "tir_sha256": "1aba5b938d26b2956afb09502a5177ebd4c460894fada7201d6efb4356413cde",
+      "tokens": 64,
+      "previous_sha256": "ed4bbed4577f8c4c1a8e22383c0ac9924c2c25e09fa3eafada5719808246a783",
+      "layout": [
+        [
+          "inv",
+          37760,
+          64
+        ],
+        [
+          "norm",
+          33536,
+          64
+        ],
+        [
+          "one",
+          37696,
+          64
+        ],
+        [
+          "ones",
+          37824,
+          8192
+        ],
+        [
+          "result",
+          54208,
+          4096
+        ],
+        [
+          "sigmoid",
+          46016,
+          8192
+        ],
+        [
+          "square",
+          25344,
+          8192
+        ],
+        [
+          "tmp_ub",
+          33600,
+          4096
+        ],
+        [
+          "w32",
+          24832,
+          512
+        ],
+        [
+          "w_ub",
+          8192,
+          256
+        ],
+        [
+          "x32",
+          8448,
+          8192
+        ],
+        [
+          "x_ub",
+          0,
+          4096
+        ],
+        [
+          "z32",
+          16640,
+          8192
+        ],
+        [
+          "z_ub",
+          4096,
+          4096
+        ]
+      ],
+      "mixed": {
+        "blocks": 64,
+        "vectors_per_block": 2,
+        "planned_aiv": 128,
+        "planned_aic": 64
+      },
+      "vector": {
+        "blocks": 128,
+        "vectors_per_block": 1,
+        "planned_aiv": 128,
+        "planned_aic": 0
+      }
+    },
+    "decode": {
+      "sha256": "2096b5b0ea4404e946c7ef5a32d3ce8b7ae9a54002bdc6fc19a458bb8369a934",
+      "tir_sha256": "aa5c41848b0b2ccc88b739578dddbefaa4dbdf7dd94671653f727af0611516a5",
+      "tokens": 1,
+      "previous_sha256": "9228298b6e01ce3fcc17662220cae9687589bd6b252f238129aad7fb59823e04",
+      "layout": [
+        [
+          "inv",
+          37760,
+          64
+        ],
+        [
+          "norm",
+          33536,
+          64
+        ],
+        [
+          "one",
+          37696,
+          64
+        ],
+        [
+          "ones",
+          37824,
+          8192
+        ],
+        [
+          "result",
+          54208,
+          4096
+        ],
+        [
+          "sigmoid",
+          46016,
+          8192
+        ],
+        [
+          "square",
+          25344,
+          8192
+        ],
+        [
+          "tmp_ub",
+          33600,
+          4096
+        ],
+        [
+          "w32",
+          24832,
+          512
+        ],
+        [
+          "w_ub",
+          8192,
+          256
+        ],
+        [
+          "x32",
+          8448,
+          8192
+        ],
+        [
+          "x_ub",
+          0,
+          4096
+        ],
+        [
+          "z32",
+          16640,
+          8192
+        ],
+        [
+          "z_ub",
+          4096,
+          4096
+        ]
+      ],
+      "mixed": {
+        "blocks": 1,
+        "vectors_per_block": 2,
+        "planned_aiv": 2,
+        "planned_aic": 1
+      },
+      "vector": {
+        "blocks": 2,
+        "vectors_per_block": 1,
+        "planned_aiv": 2,
+        "planned_aic": 0
+      }
+    }
+  },
+  "attribute": "tl.gdn_norm_16x128_vector",
+  "device_compile": false,
+  "device_timing": false,
+  "device_schedule_verified": false,
+  "stage": "verified",
+  "allowlist": "8f47580051d2911a6ec7ffdec6994f3e213b8ba8f21d42978b99a8b540820b60",
+  "original": {
+    "release": "89a9364e47a341fffdd65ed94786b1d4f9b6a78c",
+    "version": "0.1.4+linux.cann910",
+    "wheel_template_blob": "bb5c485db9081462a4e31fd606558dcd78565d8a",
+    "template_blob": "bb5c485db9081462a4e31fd606558dcd78565d8a",
+    "template_original_sha256": "23b75296c6204d1c00c680e82a0472082af5372dedd79beae15a664c7300c184",
+    "template_sha256": "05bcce271ab2c6c717db336b4e6dee6098182def3b5593277b24018fc01d31d4",
+    "scale_sha256": "6e47ad66a82ecd9dce71f9a86ac5a6211b049939d1a69ea30ac09bc559d9caed",
+    "template_patch_sha256": "f865d70a3052a47020fa32f3ae87a8d63fd0d1a2eea82b2256e00ab59e397049",
+    "license_sha256": "bfd7d57808112905dce724b04e7b3bebb823d3e74737d5d83e9194464015017b",
+    "patch_sha256": "1c06c0c4868b73b982291c98985c13ff597fbc487c4284bc573633b1ed458248",
+    "patched_kernel_sha256": "600e0bcb6865f0832082041d95ba889408dbe8dce98e7490fde72e985fdf82f0"
+  },
+  "codegen_h": "adccb9b9457ccce29fcf43f52c3b63f84e6bfadb140a09d1cf0b11bee96e3b3f",
+  "patches": {
+    "replay.patch": "5061f2d316d714c285b6f396628da37424c9871c9e556dc6a68686ea93b54428",
+    "vector.patch": "9c75da6c3a495e5e376ba8385a52e402540951ff1fd8ab246c809728b1af1348"
+  },
+  "abi": 1,
+  "libs": {
+    "libtilelang_module.so": "ddda94e0772e8e676804810856424d6e140da77a3875ea26fc044b553b820565",
+    "libtvm.so": "47e6051a4b5a66fda81ede4499875b42ac2e91402a759a16012b8236fc55410c"
+  },
+  "units": {
+    "codegen_ascend.cc": "89ba1edd83b6127f3b70c126a62a32080fd674b04958276cfcf92cc4edb024a7",
+    "rt_mod_ascend.cc": "56871540d8418050b15afd179a5f01c2e2488dc0bdf23d16f0ab1c136be70f6c"
+  },
+  "same_layout_fallback": {
+    "blocks": 1,
+    "vectors_per_block": 2,
+    "planned_aiv": 2,
+    "planned_aic": 1
+  },
+  "native_calls": 5,
+  "steps": [
+    {
+      "offset": 0,
+      "x": "33702bea05049449d44989e5ab7ab0f04f9bbb28fec1985b0be58ad3704fbd4b",
+      "norm": "6510b572f95b1a923963612b4c2b02d5900c4a59fbf4690c8300d1448380b236",
+      "projected": "bdcc35993026d8d3648579543b1a95f89baf9cd39ba608dbcd7c668a5e89f2dc",
+      "selected": 2438,
+      "archived_projection_match": true
+    },
+    {
+      "offset": 64,
+      "x": "95679b055470b85987624b7d59e8fd7f85525ae1e866a1763519613c9ef54602",
+      "norm": "1452cab3f38b47aab1ab04d831df020599dd730a5615d4be0a8c9f5d5779f7ac",
+      "projected": "bad39a7606c258029b0cbdc72af369eedae264118a8e43199ee1c418a83e1391",
+      "selected": 379,
+      "archived_projection_match": true
+    },
+    {
+      "offset": 65,
+      "x": "cc275ad74ba8c3ce9b2976461ae97a7ee877569e0bc98e990473ff2d8b500075",
+      "norm": "2f7409e5434426c4515e4519395a6c3979159853f7de1458157e54bf2c4f8645",
+      "projected": "0e689b2b335755e9d828dbbc44e462fd248a1644c9151d32ba444963e2db8b68",
+      "selected": 2501,
+      "archived_projection_match": true
+    },
+    {
+      "offset": 66,
+      "x": "36d6bd9aeae971dbf5f24448c4012ac12b721b1dc0c13af507a160b720d22ed5",
+      "norm": "8d89f9a4af56ebee7add369fb5464cbe1437087c42b77259eb41f23c476a2f08",
+      "projected": "cdcc8051593f44e83f06b6a2ec4c895db131e6beb13034942db3080decef83be",
+      "selected": 1086,
+      "archived_projection_match": true
+    },
+    {
+      "offset": 67,
+      "x": "67b2752ce84f96a82e7c82b5285f6ec2f373214fc42c0bd1a4aef2f90114b021",
+      "norm": "d4df287585f051a820929afe385a55751d7500112ad006c45ed6e444f5c3718d",
+      "projected": "08f53b3a1dde10219942bd963e9f4116459266aee87a16895ad005fed84e30d3",
+      "selected": 1512,
+      "archived_projection_match": true
+    },
+    {
+      "offset": 68,
+      "x": "3d76463e9edbfa85892dcef698e0f872e6d8f2dc4dc4acf9a756d8e044875477",
+      "norm": "bf4e378ea2ec7e7b0cb41b2db21c22943f7f9e210e49de980902a5fc4e14275d",
+      "projected": "396965d7bdfc6f624a6cbbeec89d2c62f9bbb90dd22f70951497aecaccff6933",
+      "selected": 1925,
+      "archived_projection_match": true
+    },
+    {
+      "offset": 69,
+      "x": "9cc5e43356be73a02a7d6b747191c07bb90a4543f029b658693f40a7c427e18f",
+      "norm": "b2a504aba06b1b9943f1125731244f84745cd04afddf1a08db1fd0c23d3216ef",
+      "projected": "cc16bdea45a6ff87325208714e074bb15377fbb90dfda3c1576c0f9eb7473ce9",
+      "selected": 56,
+      "archived_projection_match": true
+    },
+    {
+      "offset": 70,
+      "x": "1bfd2f490184355910df3a771d1ee213836b3727605cd436050286bfa7e9806f",
+      "norm": "2ebb7393a2b32bdd1dc407276b2721f1d348c4067b2e054d6c5944bdd9175fce",
+      "projected": "c03135ad84495d8f6679158e840a68b29c117fa6249645964222cdeef6b27e01",
+      "selected": 1198,
+      "archived_projection_match": true
+    },
+    {
+      "offset": 71,
+      "x": "6ae458a22cd93fbdae8b20a5fffe3cbf5fd72acc3bee47cb91ab15416b77b3c1",
+      "norm": "5d3b8a5745fe85ec20605610a9ff4d53c2ae18f8403f6bb04d34402239c21d29",
+      "projected": "7be44cdcfba0cf4fc01c3f2eacd7f937bf9a31003589eb03a56a3cc370f54b46",
+      "selected": 2418,
+      "archived_projection_match": true
+    },
+    {
+      "offset": 72,
+      "x": "b7a97ef897ba32460a94b96ce7c3ff601b7ecc905d54f9e69b315149d0202f7c",
+      "norm": "9bb018c0c96b1877357d2e492bdffa3794bab35e2bc5130c324f931bd067210c",
+      "projected": "1d3eaf3b8416432a7c6b38db6eca96267bec46b70e6995007f2a34b3f90edd99",
+      "selected": 1456,
+      "archived_projection_match": true
+    },
+    {
+      "offset": 73,
+      "x": "6d028d60d06053df96b118fb6082f70191d14dca90c5968009b639434d06d0e7",
+      "norm": "913173e53dcedbb9dfc48a4e8be5fae3423e5201bd46cc8f59dcc75a9ceaa076",
+      "projected": "24048460d888b826268af34cb23c83e49de788ca250bccddf6d91801558ab6b3",
+      "selected": 1536,
+      "archived_projection_match": true
+    },
+    {
+      "offset": 74,
+      "x": "9884b8ceb446dbde7f7062691302bb3dd6b239a59b23ed5987890c05c33e62ab",
+      "norm": "674b40ca4e02d0a91cb47836361a35a90c2e95f2beb325d10df6bd4662e75fb3",
+      "projected": "640e52797d014f2103042859e234bd7a0e2f5decddd0669fa1fc162d3ec09807",
+      "selected": 1915,
+      "archived_projection_match": true
+    },
+    {
+      "offset": 75,
+      "x": "a26550c6a2ad411e4dcc3f62241775662f98ece5dbeaed076a629ee36aa7e109",
+      "norm": "2fa0b166e1df196022d474d1d04320b6c156533ee53c145db9d6c7a7f30dfdbd",
+      "projected": "b1db3aa8e76259d4eeaba8bb04cfdb562b6b4cf4b723da3f957159b5bb2312e5",
+      "selected": 339,
+      "archived_projection_match": true
+    },
+    {
+      "offset": 76,
+      "x": "a9b962adaafe68ea25c46e3c5ead098a4bca4477d7e5d9d5a767994e78af2814",
+      "norm": "988d6864432f80d0747e58896cf87b85b14ee64e0721bd7e508bce2e694b0fba",
+      "projected": "506762093d7b54c6cda52bbfbb740c85fa6bfcd99ed57b00ffea564ba144f0ae",
+      "selected": 62,
+      "archived_projection_match": true
+    },
+    {
+      "offset": 77,
+      "x": "93bbf14d9eb9444de189a7838ecc094b2e24382641b992905239e0e6771a4618",
+      "norm": "3cd246e8793092960be3b68ec928dc60fe48083b28ba46ea8316da51065d6d38",
+      "projected": "01fec697dba87ea9a2c6b5a44b4538722addbc38d13f12f9b964c9cf3d837d1e",
+      "selected": 1472,
+      "archived_projection_match": true
+    },
+    {
+      "offset": 78,
+      "x": "d6ed3c7da79510808b3585d7d61b9d3b4cf464be86bb3e241f9bcf4cb4cca87a",
+      "norm": "c72ac004c511fef91a67d1eb696179d4a4f35116acf8a323dcd1750d9dab3862",
+      "projected": "00ab68f2b88655dded56abf061f0df83eaa87f5c890d45e05599b56bba2c141b",
+      "selected": 1714,
+      "archived_projection_match": true
+    }
+  ],
+  "counts": {
+    "x_read_bytes": 647168,
+    "z_read_bytes": 647168,
+    "weight_read_bytes": 40448,
+    "out_write_bytes": 647168,
+    "rounded_elements": 323584,
+    "written_elements": 323584,
+    "z_checked_elements": 323584,
+    "aiv_tasks": 158,
+    "reduced_rows": 2528,
+    "broadcast_calls": 0,
+    "set_flags": 316,
+    "barriers": 2370,
+    "repeat_calls": 316,
+    "repeat_weight_reads": 323584,
+    "repeat_written_elements": 323584,
+    "brcb_calls": 158,
+    "brcb_read_elements": 2528,
+    "brcb_written_elements": 20224,
+    "row_repeat_calls": 316,
+    "row_factor_reads": 323584,
+    "row_written_elements": 323584
+  },
+  "aiv_replayed": 158,
+  "ub_bytes": 58304,
+  "launches": 16,
+  "source_plan": {
+    "mixed": {
+      "planned_aiv": 158,
+      "planned_aic": 79
+    },
+    "vector": {
+      "planned_aiv": 158,
+      "planned_aic": 0
+    }
+  }
+}

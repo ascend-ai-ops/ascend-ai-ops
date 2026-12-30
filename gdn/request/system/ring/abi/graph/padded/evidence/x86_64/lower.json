@@ -1,0 +1,135 @@
+{
+  "arch": "x86_64",
+  "target": "Ascend910B2",
+  "backend": "3.6.0.post3",
+  "assumed_cann_version": "9.2.1",
+  "device_compile": false,
+  "variants": {
+    "rows4": {
+      "signature": {
+        "state": "*i32",
+        "query": "*i32",
+        "states_out": "*i32",
+        "query_out": "*i32",
+        "lengths_out": "*i32",
+        "ROWS": "constexpr",
+        "PAD": "constexpr"
+      },
+      "grid": [
+        1
+      ],
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ]
+      ],
+      "ttir": {
+        "arith.constant": 4,
+        "tt.load": 3,
+        "tt.addptr": 4,
+        "tt.make_range": 1,
+        "arith.cmpi": 4,
+        "arith.subi": 1,
+        "tt.splat": 7,
+        "arith.select": 4,
+        "tt.store": 3,
+        "tt.return": 1,
+        "tt.func": 1,
+        "builtin.module": 1
+      },
+      "rows": 4,
+      "ttir_sha256": "34121e917fd305e33396431491caf40192e43eb2407707052ed0bc703834e91a",
+      "adapter_sha256": "a0ffbe0b89bfe982ed1346d59a995a774f3b0a5f21dd002d6d68468aa60178db"
+    },
+    "rows2": {
+      "signature": {
+        "state": "*i32",
+        "query": "*i32",
+        "states_out": "*i32",
+        "query_out": "*i32",
+        "lengths_out": "*i32",
+        "ROWS": "constexpr",
+        "PAD": "constexpr"
+      },
+      "grid": [
+        1
+      ],
+      "tensors": [
+        [
+          [
+            1
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            2
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            4
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ],
+        [
+          [
+            5
+          ],
+          "torch.int32"
+        ]
+      ],
+      "ttir": {
+        "arith.constant": 4,
+        "tt.load": 3,
+        "tt.addptr": 4,
+        "tt.make_range": 1,
+        "arith.cmpi": 4,
+        "arith.subi": 1,
+        "tt.splat": 7,
+        "arith.select": 4,
+        "tt.store": 3,
+        "tt.return": 1,
+        "tt.func": 1,
+        "builtin.module": 1
+      },
+      "rows": 2,
+      "ttir_sha256": "29b3477a81cf9fed2fc81d69e00c3a850f6b3c5cbaaf42fa8dcb1b4f7f35ea5c",
+      "adapter_sha256": "f6f5dfc4867bb2b08ed28169f5cebb582c741379aaca241071c783327a83232b"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "status": "one_of_two_pairs_retained",
+  "held_bytes": [
+    0,
+    0,
+    0,
+    0,
+    94371840,
+    141557760,
+    141557760,
+    141557760,
+    47185920,
+    0,
+    0,
+    0
+  ],
+  "equal_projection_outputs": 12,
+  "scope": "two independent TP1 dense MLPs, eager CPU, no scheduler or attention"
+}

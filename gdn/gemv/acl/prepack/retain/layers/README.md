@@ -66,3 +66,10 @@
   使用的 torch.cpu.get_capabilities，不能据此声称已跑通完整 worker。
 - [Ascend 插件](https://github.com/vllm-project/vllm-ascend/blob/5275f4bf77327d27259ec55a613039cce1b95772/vllm_ascend/platform.py#L107-L117)
   使用 NPU 的 PrivateUse1 分派。鲲鹏作为 NPU 宿主不会自动将这些矩阵乘交给 vLLM CPU 处理器。
+
+## 双架构回执
+
+[GitHub 52668208592](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52668208592)
+证实 [AArch64](evidence/aarch64/layers.json) 的保留量按上表变化，四个处理器中仅两个
+恢复预填充布局。第二层继续直转。[x86](evidence/x86_64/layers.json) 保留量始终为零。
+两端各自 12 次投影输出完全匹配。这里未测吞吐。

@@ -46,3 +46,10 @@
   按对象地址核对其在提交线程、入队之后、启动器返回之前释放。回调仅核对长度和释放状态，
   不访问已释放的 CPU 字节缓冲。
 - 产物 `workspace.json` 保留逐步计数。本轮不计时，不把图重放视为重复经过 C++ 启动器。
+
+## 双架构回执
+
+[GitHub 52669308644](https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52669308644)
+的 [Arm](evidence/aarch64/workspace.json) 和 [x86](evidence/x86_64/workspace.json)
+均通过 14 次零字节和一次注入的 4096 B 分配。15 次 UPDATE 的工作区空句柄创建、
+释放各省 15 次。非零分配保留一次，释放顺序通过，不能推断 ACL 实际返回的字节数。

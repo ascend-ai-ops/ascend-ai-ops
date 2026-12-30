@@ -1,0 +1,19 @@
+{
+  "run": "https://github.com/ascend-ai-ops/ascend-ai-ops/actions/runs/52669278741",
+  "artifacts": [
+    {
+      "id": 18207480695,
+      "name": "gdn-graph-padding-x86_64",
+      "digest": "sha256:9ba86215f6933662a90802c5a60497e4c001f1b9ed5db56f4e49ea7a649c032f",
+      "size_in_bytes": 9434,
+      "sha": "3c278ef50a0a12da34cdbf17a9ab3e0fe938155b"
+    },
+    {
+      "id": 18207187729,
+      "name": "gdn-graph-padding-aarch64",
+      "digest": "sha256:eb2196aecde228a42be626a22387c450f201caa50f9f88b242e239e62c1ba99e",
+      "size_in_bytes": 9002,
+      "sha": "3c278ef50a0a12da34cdbf17a9ab3e0fe938155b"
+    }
+  ]
+}
