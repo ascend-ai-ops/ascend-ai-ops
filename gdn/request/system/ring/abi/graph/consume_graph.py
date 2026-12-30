@@ -16,7 +16,7 @@ spec = importlib.util.spec_from_file_location("stable_update_replay", HERE.paren
 replay = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(replay)
 from source_graph import PIN, prepare, builder, stage, torch
-from torch.utils._python_dispatch import TorchDispatchMode
+from torch.overrides import TorchFunctionMode
 
 flow = replay.shared.flow
 single = flow.single
@@ -24,23 +24,23 @@ req = single.req
 sha = replay.shared.sha
 
 
-class Writes(TorchDispatchMode):
-    """Count non-empty ATen writes to graph storage, excluding the CPU interpreter."""
+class Writes(TorchFunctionMode):
+    """Count non-empty builder API writes to graph storage, excluding the CPU interpreter."""
     def __init__(self, buffers):
         super().__init__()
         self.targets = {v.data_ptr() for v in buffers}
         self.counts = Counter()
         assert len(self.targets) == 3
 
-    def __torch_dispatch__(self, func, types, args=(), kwargs=None):
+    def __torch_function__(self, func, types, args=(), kwargs=None):
         kwargs = kwargs or {}
         dst = None
-        if func in (torch.ops.aten.copy_.default, torch.ops.aten.fill_.Scalar):
+        if func in (torch.Tensor.copy_, torch.Tensor.fill_):
             dst = args[0]
-        elif func == torch.ops.aten.sub.out:
-            dst = kwargs["out"]
+        elif func is torch.sub:
+            dst = kwargs.get("out")
         if dst is not None and dst.numel() and dst.untyped_storage().data_ptr() in self.targets:
-            self.counts[str(func)] += 1
+            self.counts[func.__name__] += 1
         return func(*args, **kwargs)
 
 
@@ -92,7 +92,7 @@ def handoff(root, ops, align, trace, engine, enabled, report):
             t.fill_(-71)
         with Writes(buffers) as writes:
             meta = owner.build(0, m, num_actual_reqs=b.num_reqs)
-        want = {} if enabled else {"aten.copy_.default": 3, "aten.sub.out": 1}
+        want = {} if enabled else {"copy_": 3, "sub": 1}
         assert writes.counts == want, writes.counts
         decode = meta.non_spec_decode_metadata
         conv = decode.causal_conv1d
@@ -107,7 +107,7 @@ def handoff(root, ops, align, trace, engine, enabled, report):
             assert t[n:].eq(-71).all()
         engine.graph_conv, engine.graph_state, engine.graph_lengths = (q, state), rec, lengths
         report.append(dict(position=b.positions.item(), state=rec.tolist(), query=q.tolist(),
-                           lengths=lengths.tolist(), aten=writes.counts))
+                           lengths=lengths.tolist(), host_writes=writes.counts))
         return rec
     return bind
 
@@ -168,7 +168,7 @@ def main(root, out):
     left, right = observations.values()
     assert left["tables"] == right["tables"]
     for l, r in zip(left["steps"], right["steps"], strict=True):
-        assert {**l, "aten": {}} == r
+        assert {**l, "host_writes": {}} == r
     edge = boundary(root / "sources", ops)
     assert len(graph_calls.calls) == 17
     data.update(graph=observations, sources_graph=PIN, boundary=edge, aligned_calls=len(align_calls.calls),
