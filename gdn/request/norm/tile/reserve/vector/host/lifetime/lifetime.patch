@@ -1,0 +1,91 @@
+--- a/src/target/codegen_ascend.cc
++++ b/src/target/codegen_ascend.cc
+@@ -1084,21 +1084,23 @@
+-  this->PrintIndent();
+-  stream << "AscendC::TBuf<AscendC::TPosition::A2> ascend_l0a;\n";
+-  this->PrintIndent();
+-  stream << "pipe.InitBuffer(ascend_l0a, " << l0a_size << ");\n";
+-  this->PrintIndent();
+-  stream << "AscendC::TBuf<AscendC::TPosition::B2> ascend_l0b;\n";
+-  this->PrintIndent();
+-  stream << "pipe.InitBuffer(ascend_l0b, " << l0b_size << ");\n";
+-
+-  this->PrintIndent();
+-  stream << "AscendC::TBuf<AscendC::TPosition::A1> ascend_l1; "
+-            "pipe.InitBuffer(ascend_l1, "
+-         << l1_size << ");\n";
+-  this->PrintIndent();
+-  stream << "AscendC::TBuf<AscendC::TPosition::CO1> ascend_l0c; "
+-            "pipe.InitBuffer(ascend_l0c, "
+-         << l0c_size << ");\n";
++  if (!gdn_vector_) {
++    this->PrintIndent();
++    stream << "AscendC::TBuf<AscendC::TPosition::A2> ascend_l0a;\n";
++    this->PrintIndent();
++    stream << "pipe.InitBuffer(ascend_l0a, " << l0a_size << ");\n";
++    this->PrintIndent();
++    stream << "AscendC::TBuf<AscendC::TPosition::B2> ascend_l0b;\n";
++    this->PrintIndent();
++    stream << "pipe.InitBuffer(ascend_l0b, " << l0b_size << ");\n";
++
++    this->PrintIndent();
++    stream << "AscendC::TBuf<AscendC::TPosition::A1> ascend_l1; "
++              "pipe.InitBuffer(ascend_l1, "
++           << l1_size << ");\n";
++    this->PrintIndent();
++    stream << "AscendC::TBuf<AscendC::TPosition::CO1> ascend_l0c; "
++              "pipe.InitBuffer(ascend_l0c, "
++           << l0c_size << ");\n";
++  }
+   this->PrintIndent();
+   stream << "AscendC::TBuf<AscendC::TPosition::VECCALC> ascend_ub; "
+             "pipe.InitBuffer(ascend_ub, "
+          << ub_size << ");\n";
+@@ -1106,4 +1108,6 @@
+-  this->PrintIndent();
+-  stream << "pipe.Destroy();\n";
++  if (!gdn_vector_) {
++    this->PrintIndent();
++    stream << "pipe.Destroy();\n";
++  }
+   this->EndScope(func_scope);
+ }
+@@ -1422,6 +1426,10 @@
+   this->PreFunctionBody(f);
+   int func_scope = this->BeginScope();
+   this->PrintStmt(f->body);
++  if (gdn_vector_) {
++    this->PrintIndent();
++    stream << "pipe.Destroy();\n";
++  }
+   this->EndScope(func_scope);
+   this->PrintIndent();
+   this->stream << "}\n\n";
+@@ -2887,7 +2895,24 @@
+   this->PrintIndent();
+   auto event_type = Downcast<StringImm>(op->args[0])->value;
+   auto event_id = PrintExpr(op->args[1]);
+-  this->stream << "AscendC::" << op_name
+-               << "<AscendC::HardEvent::" << event_type << ">(" << event_id
+-               << ");\n";
++  if (gdn_vector_) {
++    // The approved units have one adjacent Set/Wait pair per event type.
++    ICHECK((event_type == "MTE2_V" && event_id == "1") ||
++           (event_type == "V_MTE3" && event_id == "2"));
++    event_id = event_type == "MTE2_V" ? "input_event" : "output_event";
++    if (op_name == "SetFlag") {
++      this->stream << "const auto " << event_id
++                   << " = pipe.AllocEventID<AscendC::HardEvent::" << event_type
++                   << ">();\n";
++      this->PrintIndent();
++    }
++  }
++  this->stream << "AscendC::" << op_name
++               << "<AscendC::HardEvent::" << event_type << ">(" << event_id
++               << ");\n";
++  if (gdn_vector_ && op_name == "WaitFlag") {
++    this->PrintIndent();
++    this->stream << "pipe.ReleaseEventID<AscendC::HardEvent::" << event_type
++                 << ">(" << event_id << ");\n";
++  }
+ }
