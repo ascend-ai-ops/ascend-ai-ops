@@ -1,0 +1,205 @@
+{
+  "arch": "x86_64",
+  "target": "Ascend910B2",
+  "backend": "3.6.0.post3",
+  "prior_sha256": "3991bb7ac7247a8f3fad14560ecd823c55fcb0536b0de7401c5826e790777e4a",
+  "assumed_cann_version": "9.2.1",
+  "device_compile": false,
+  "variants": {
+    "candidate": {
+      "signature": {
+        "mapping": "*i64",
+        "query_start_loc": "*i32",
+        "positions": "*i64",
+        "sources": "*u64",
+        "targets": "*u64",
+        "pitches": "*i64",
+        "counts": "*i32",
+        "count_pitch": "i32",
+        "sizes": "*i32",
+        "enabled": "*u1",
+        "slots": "*i32",
+        "capacity": "i32",
+        "PAD_ID": "constexpr"
+      },
+      "cases": {
+        "api": {
+          "capacity": 2048,
+          "args": [
+            [
+              [
+                1
+              ],
+              "torch.int64"
+            ],
+            [
+              [
+                2
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                1
+              ],
+              "torch.int64"
+            ],
+            [
+              [
+                2
+              ],
+              "torch.uint64"
+            ],
+            [
+              [
+                2
+              ],
+              "torch.uint64"
+            ],
+            [
+              [
+                2
+              ],
+              "torch.int64"
+            ],
+            [
+              [
+                2,
+                4
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                2
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                2
+              ],
+              "torch.bool"
+            ],
+            [
+              [
+                2,
+                2048
+              ],
+              "torch.int32"
+            ]
+          ],
+          "grid": [
+            2,
+            2
+          ]
+        },
+        "offline": {
+          "capacity": 8192,
+          "args": [
+            [
+              [
+                1
+              ],
+              "torch.int64"
+            ],
+            [
+              [
+                2
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                1
+              ],
+              "torch.int64"
+            ],
+            [
+              [
+                2
+              ],
+              "torch.uint64"
+            ],
+            [
+              [
+                2
+              ],
+              "torch.uint64"
+            ],
+            [
+              [
+                2
+              ],
+              "torch.int64"
+            ],
+            [
+              [
+                2,
+                4
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                2
+              ],
+              "torch.int32"
+            ],
+            [
+              [
+                2
+              ],
+              "torch.bool"
+            ],
+            [
+              [
+                2,
+                8192
+              ],
+              "torch.int32"
+            ]
+          ],
+          "grid": [
+            2,
+            4
+          ]
+        }
+      },
+      "ttir": {
+        "arith.constant": 12,
+        "tt.get_program_id": 2,
+        "arith.cmpi": 10,
+        "tt.get_num_programs": 1,
+        "arith.subi": 2,
+        "arith.andi": 2,
+        "cf.cond_br": 2,
+        "tt.make_range": 4,
+        "tt.splat": 12,
+        "arith.muli": 7,
+        "tt.addptr": 18,
+        "arith.addi": 4,
+        "tt.store": 4,
+        "scf.yield": 5,
+        "scf.for": 3,
+        "tt.return": 3,
+        "tt.load": 11,
+        "tt.int_to_ptr": 2,
+        "arith.extsi": 3,
+        "tt.bitcast": 1,
+        "arith.extui": 1,
+        "arith.trunci": 1,
+        "arith.divsi": 1,
+        "arith.sitofp": 1,
+        "arith.fptosi": 1,
+        "scf.if": 1,
+        "arith.select": 1,
+        "tt.func": 1,
+        "builtin.module": 1
+      },
+      "count_pitch": 4,
+      "ttir_sha256": "465ba866bdd6af9bbdcbb6aada45401f086be546b54c265474def076eb83fafe",
+      "adapter_sha256": "3ab35f1b6c15a82f17988a3f2c8570a58db814c4ae02ef10abfa7accf562e8b8"
+    }
+  }
+}

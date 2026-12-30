@@ -1,0 +1,34 @@
+--- a/gdn/request/single/run.py
++++ b/gdn/request/single/run.py
+@@ -146,4 +146,6 @@
+             fields = inspect_inputs(obj, b, n, prior, channel, held)
+             indices = obj.consume_attn(b, table)
++            if step:
++                indices = engine.bind_graph(b)
+             if not step:
+                 flags = torch.from_numpy(b.num_computed_tokens_np > 0)
+--- a/gdn/request/system/ring/abi/replay.py
++++ b/gdn/request/system/ring/abi/replay.py
+@@ -74,6 +74,5 @@
+     def launch(ring, x, w, pages, y, counts):
+         storage = shared.flow.active.storage
+-        q = torch.tensor([0,1], dtype=torch.int32)
+-        idx = torch.tensor([3], dtype=torch.int32)
++        q, idx = shared.flow.active.graph_conv
+         tensors = [x,w,pages,q,idx,y]
+         addresses = (ct.c_void_p * 7)(*(t.data_ptr() for t in tensors), storage.data_ptr())
+--- a/gdn/request/system/request_flow.py
++++ b/gdn/request/system/request_flow.py
+@@ -118,6 +118,11 @@
+             assert initial.data_ptr() == cache[slot].data_ptr() and info["route"] == "single_split"
+             qkv = self.split[1](y, 2048, 4096, 128, 128)
++            # For exactly one query beginning at zero only, actual lengths
++            # and cumulative boundaries coincide. Feed the real lengths view.
++            assert self.graph_lengths.tolist() == [0, 1] == self.graph_conv[0].tolist()
++            assert self.graph_state.tolist() == [slot]
+             out, pages = self.rec.fused_recurrent_gated_delta_rule_fwd(
+                 *qkv, g[None], beta[None], chain.consumer.SCALE, cache, inplace_final_state=True,
+-                ssm_state_indices=torch.tensor([slot], dtype=torch.int32), use_qk_l2norm_in_kernel=True)
++                cu_seqlens=self.graph_lengths, ssm_state_indices=self.graph_state,
++                use_qk_l2norm_in_kernel=True)
+             assert pages.data_ptr() == cache.data_ptr()

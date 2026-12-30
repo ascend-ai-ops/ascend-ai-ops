@@ -1,0 +1,106 @@
+--- a/vllm_ascend/attention/gdn_attn_builder.py
++++ b/vllm_ascend/attention/gdn_attn_builder.py
+@@ -13,6 +13,7 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+
++import os
+ from copy import copy
+ from dataclasses import dataclass, replace
+ from functools import partial
+@@ -42,9 +43,10 @@
+     prepare_final_chunk_indices,
+     prepare_update_chunk_offsets,
+ )
+-from vllm_ascend.ops.triton.mamba.gdn_prepare import prepare_gdn
++from vllm_ascend.ops.triton.mamba.gdn_prepare import prepare_gdn, prepare_single_gdn_graph_inputs
+ from vllm_ascend.utils import get_mamba_cache_mode
+
++_SINGLE_GDN_GRAPH_INPUTS = os.getenv("VLLM_ASCEND_SINGLE_GDN_GRAPH_INPUTS", "0") == "1"
+ _GDN_CHUNK_SIZE = 64
+ _GDN_CHUNK32_SIZE = 32
+ # Keep this aligned with solve_tril.LARGE_BLOCK_T in ops/triton/fla/solve_tril.py.
+@@ -1317,6 +1319,7 @@
+             f"num_decodes: {num_decodes}, num_spec_decodes: {num_spec_decodes}"
+         )
+
++        single_lengths = None
+         attn_metadata = GDNAttentionMetadata(
+             num_prefills=num_prefills,
+             num_prefill_tokens=num_prefill_tokens,
+@@ -1356,14 +1359,36 @@
+             and num_spec_decodes == 0
+             and graph_request_count <= self.decode_cudagraph_max_bs
+         ):
+-            self._pad_decode_metadata(attn_metadata, graph_request_count)
++            if (
++                _SINGLE_GDN_GRAPH_INPUTS
++                and runtime_batch
++                and self._USE_COMMON_KERNEL_METADATA
++                and type(self) in (AscendGDNAttentionMetadataBuilder, AscendGDNHostMetadataBuilder)
++                and not self.use_spec_decode
++                and aligned_indices is not None
++                and num_actual_reqs == num_decodes == num_decode_tokens == m.num_actual_tokens == 1
++                and prepare_single_gdn_graph_inputs(
++                    non_spec_state_indices_tensor,
++                    non_spec_query_start_loc,
++                    self.non_spec_state_indices_tensor,
++                    self.non_spec_query_start_loc,
++                    self.non_spec_actual_seq_lengths,
++                    graph_request_count,
++                    NULL_BLOCK_ID,
++                )
++            ):
++                attn_metadata.non_spec_state_indices_tensor = self.non_spec_state_indices_tensor[:graph_request_count]
++                attn_metadata.non_spec_query_start_loc = self.non_spec_query_start_loc[: graph_request_count + 1]
++                single_lengths = self.non_spec_actual_seq_lengths[: graph_request_count + 1]
++            else:
++                self._pad_decode_metadata(attn_metadata, graph_request_count)
+             non_spec_conv1d_cache_indices = attn_metadata.non_spec_state_indices_tensor
+         # Attach once, using the final graph-stable Tensor references.
+         self._attach_non_spec_prefill_metadata(
+             attn_metadata, non_spec_chunked_prefill_metadata, non_spec_conv1d_cache_indices
+         )
+         self._attach_spec_decode_metadata(attn_metadata)
+-        self._attach_non_spec_decode_metadata(attn_metadata, non_spec_conv1d_cache_indices)
++        self._attach_non_spec_decode_metadata(attn_metadata, non_spec_conv1d_cache_indices, single_lengths)
+         # NPU gathers must use device indices, avoiding host-mask transfers on
+         # every cache group. These request-level results remain shared on update.
+         attn_metadata.gdn_num_reqs = m.num_reqs
+--- a/vllm_ascend/ops/triton/mamba/gdn_prepare.py
++++ b/vllm_ascend/ops/triton/mamba/gdn_prepare.py
+@@ -3,6 +3,34 @@
+
+ import torch
+ from vllm.triton_utils import tl, triton
++
++
++@triton.jit
++def _single_gdn_graph_inputs(
++    state, query, states_out, query_out, lengths_out, ROWS: tl.constexpr, PAD: tl.constexpr,
++):
++    # Only source reads. No dependence on work from another program or replay.
++    state_id = tl.load(state)
++    start = tl.load(query)
++    end = tl.load(query + 1)
++    lane = tl.arange(0, 8)
++    length = tl.where(lane == 0, start, tl.where(lane == 1, end - start, 0))
++    tl.store(states_out + lane, tl.where(lane == 0, state_id, PAD), mask=lane < ROWS)
++    tl.store(query_out + lane, tl.where(lane == 0, start, end), mask=lane <= ROWS)
++    tl.store(lengths_out + lane, length, mask=lane <= ROWS)
++
++
++def prepare_single_gdn_graph_inputs(state, query, states_out, query_out, lengths_out, rows, pad):
++    # Destination buffers are allocated independently by the graph builder.
++    # No scalar extraction, device-side predicates or global scratch here.
++    if rows not in (1, 2, 4) or state.device.type != "npu":
++        return False
++    for t, size in ((state, 1), (query, 2), (states_out, rows), (query_out, rows + 1), (lengths_out, rows + 1)):
++        if (t is None or t.device != state.device or t.dtype != torch.int32
++                or t.ndim != 1 or t.numel() < size or not t.is_contiguous()):
++            return False
++    _single_gdn_graph_inputs[(1,)](state, query, states_out, query_out, lengths_out, ROWS=rows, PAD=pad)
++    return True
+
+
+ @triton.jit(do_not_specialize=["NUM_REQS", "NUM_ROWS", "NUM_DECODES", "NUM_DECODE_TOKENS"])

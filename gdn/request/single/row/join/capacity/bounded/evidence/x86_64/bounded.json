@@ -1,0 +1,1736 @@
+{
+  "arch": "x86_64",
+  "sources": {
+    "vllm_ascend/worker/v2/block_table.py": "8d59c20d2627e6549f20761da07e6888bd9eb25de2e2d45aa3d40fa69ff0e73e",
+    "vllm_ascend/ops/triton/block_table/compute_slot_mappings.py": "95e846275c4327aa553a77119f426cc0ff4b66b5097180fd81964994616bae91",
+    "vllm/v1/worker/gpu/block_table.py": "1bd28292bda5373e759f5ca05e143d52349be08d6449abaef5305e33a51a9026",
+    "vllm/v1/worker/gpu/buffer_utils.py": "fe4b47b28a8bd9de8c1e3e0b9ec8d061419b2775a765350db464803ae2cda6e0",
+    "vllm/v1/worker/gpu/model_runner.py": "9c059158c9af8c206bb36371ead657ca978f3f891befcf3b1dee6e98d4a45be1",
+    "vllm_ascend/worker/v2/model_runner.py": "0cf772339fc737b500f96d729281b43377960ace28d969b58c0d8e0d96856474"
+  },
+  "prior_sha256": "3cb8a2516ed1ebb9f2d9b5fdb0412f1c95e9b245351b39429dc27279999f0193",
+  "patch_sha256": "0e6950c3922d34e88a7da8966cb12e4abc16793841f4c02b8f087aa884bf2c58",
+  "capacities": {
+    "api": 2048,
+    "offline": 8192
+  },
+  "variants": {
+    "candidate": {
+      "api": {
+        "records": [
+          {
+            "row": 2,
+            "position": 64,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70336,
+              448
+            ],
+            "slots": "350e3227feb01baefaa32c05150d301f90bd0c95df6f5a83c682745758005a75",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 65,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70337,
+              449
+            ],
+            "slots": "702e64a518023947a2f181320654a1db1f16f3c97930403da97d743d49fe3f8a",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 66,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70338,
+              450
+            ],
+            "slots": "37471a507a97c8a14725bdaad3dcedc2ea0490ce7575945c808defbbd2798ef2",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 67,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70339,
+              451
+            ],
+            "slots": "241d39e29634571e104cf53ccad455f72865b3d8ec88295072294af7034d42ba",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 68,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70340,
+              452
+            ],
+            "slots": "c7d4356cf305dd824b402582afc58690fc323bd1d669933fe1ee7167aa029552",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 69,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70341,
+              453
+            ],
+            "slots": "820c00b527578ab24f0bd386533f96407ea00f7932415d3e4006f9f8f17354e6",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 70,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70342,
+              454
+            ],
+            "slots": "ac89c3de94c5b84f245a44b8ea267ca6387913c5336853d964383310d3ee94f5",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 71,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70343,
+              455
+            ],
+            "slots": "bb0fc25c7e0ab0d226bf03e3f755abaf38f5e3a84b100782621db2877693b938",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 72,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70344,
+              456
+            ],
+            "slots": "0b51793128ff6dd7e8e0d13102c1c62df89979a42f208578e516711af9f2bd9a",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 73,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70345,
+              457
+            ],
+            "slots": "2157ec32eaa8328949467f280e573cc962c7538d2c910ebbe521832a6ddeeafc",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 74,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70346,
+              458
+            ],
+            "slots": "29cb539aaeac204edb8b1cb82997fff6a5471a4668b3c6291c00a792a9c75876",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 75,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70347,
+              459
+            ],
+            "slots": "5688ec04777b0c5ac02d09fbd942ad3e3c42a039c967d8270ade80f17813b984",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 76,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70348,
+              460
+            ],
+            "slots": "f3790684a07422ffa8b349f89e19ea4ef0ba438254e914ed7ce87086ba584a1b",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 77,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70349,
+              461
+            ],
+            "slots": "4f150b579a80405b2e223835546cd1cd2057318183d6273179fa1bd7956475ee",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 78,
+            "page": 3,
+            "n": 1,
+            "last_slots": [
+              70350,
+              462
+            ],
+            "slots": "72c47a9b152ead9b73b0a92dc765926e2317817f36feb5169b242c49da6e8fb3",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "a7ae5b3eee2598e6f8faf3b9626341429df48ea9b2032039f3f09bb3a3bc4439"
+            ]
+          }
+        ],
+        "launches": [
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ],
+            "count_pitch": 4,
+            "capacity": 2048
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ],
+            "count_pitch": 4,
+            "capacity": 2048
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ],
+            "count_pitch": 4,
+            "capacity": 2048
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ],
+            "count_pitch": 4,
+            "capacity": 2048
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ],
+            "count_pitch": 4,
+            "capacity": 2048
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ],
+            "count_pitch": 4,
+            "capacity": 2048
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ],
+            "count_pitch": 4,
+            "capacity": 2048
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ],
+            "count_pitch": 4,
+            "capacity": 2048
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ],
+            "count_pitch": 4,
+            "capacity": 2048
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ],
+            "count_pitch": 4,
+            "capacity": 2048
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ],
+            "count_pitch": 4,
+            "capacity": 2048
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ],
+            "count_pitch": 4,
+            "capacity": 2048
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ],
+            "count_pitch": 4,
+            "capacity": 2048
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ],
+            "count_pitch": 4,
+            "capacity": 2048
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  2048
+                ],
+                "torch.int32"
+              ]
+            ],
+            "count_pitch": 4,
+            "capacity": 2048
+          }
+        ]
+      },
+      "offline": {
+        "records": [
+          {
+            "row": 2,
+            "position": 127,
+            "page": 2561,
+            "n": 1,
+            "last_slots": [
+              70399,
+              327935
+            ],
+            "slots": "07e58013da299802fc60f7a3a3a10b2bad179073e379c22be9344243ec92e547",
+            "tables": [
+              "923a0933d61cd3fb959c88838c3ef3115f41bcb2606f80e9f6ababa923ddace9",
+              "416261c7b8f61a547aed4fa7754dcb0550717e3e3d0112a9dfaeb4d148162022"
+            ]
+          },
+          {
+            "row": 1,
+            "position": 127,
+            "page": 2305,
+            "n": 1,
+            "last_slots": [
+              37631,
+              295167
+            ],
+            "slots": "575507e07143e8d80670734649785286673ad9037446a6a8ae1b7d30ad43cb99",
+            "tables": [
+              "711d3cc0522ede9fb5609e52cfd3a17255988c0e15e7385c9530d339139124f5",
+              "670872d31aecbee53c0265eba44b7cc8c75d978d2530e6b712d730639d5bc692"
+            ]
+          },
+          {
+            "row": 2,
+            "position": 128,
+            "page": 2562,
+            "n": 2,
+            "last_slots": [
+              70400,
+              327936
+            ],
+            "slots": "1bd5db078bbee767cd308f32d7f8e03663987028bbaaafc6d57a51c9ad695ed9",
+            "tables": [
+              "640182515ed04012a802df8564ff071a2987cebb823b2c59b0107140bd6ce133",
+              "1e32a31ae67bf43c953bdd64fc94a39bcde0fa4215a0b25f4f172b0beafe9004"
+            ]
+          },
+          {
+            "row": 0,
+            "position": 64,
+            "page": 2049,
+            "n": 1,
+            "last_slots": [
+              4800,
+              262336
+            ],
+            "slots": "7568edb651b45fbfdbe8835b752116cac46dd95fe8e0b11a8a47c193def2146a",
+            "tables": [
+              "867e9a06e19672d284bacc1f5a8aa1db4227ecabf937c88f51fe15d3c147d173",
+              "0c414b04effe20909a0aaa78e70bc9e0ad02137135248e4c542f98d69d05a065"
+            ]
+          }
+        ],
+        "launches": [
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              4
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  8192
+                ],
+                "torch.int32"
+              ]
+            ],
+            "count_pitch": 4,
+            "capacity": 8192
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  8192
+                ],
+                "torch.int32"
+              ]
+            ],
+            "count_pitch": 4,
+            "capacity": 8192
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  8192
+                ],
+                "torch.int32"
+              ]
+            ],
+            "count_pitch": 4,
+            "capacity": 8192
+          },
+          {
+            "name": "joined",
+            "grid": [
+              2,
+              2
+            ],
+            "signature": [
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  1
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.uint64"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int64"
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.int32"
+              ],
+              [
+                [
+                  2
+                ],
+                "torch.bool"
+              ],
+              [
+                [
+                  2,
+                  8192
+                ],
+                "torch.int32"
+              ]
+            ],
+            "count_pitch": 4,
+            "capacity": 8192
+          }
+        ]
+      }
+    }
+  },
+  "totals": {
+    "api": {
+      "upstream": {
+        "submissions": 30,
+        "programs": 90
+      },
+      "capacity": {
+        "submissions": 15,
+        "programs": 120
+      },
+      "bounded": {
+        "submissions": 15,
+        "programs": 60
+      }
+    },
+    "offline": {
+      "upstream": {
+        "submissions": 8,
+        "programs": 28
+      },
+      "capacity": {
+        "submissions": 4,
+        "programs": 132
+      },
+      "bounded": {
+        "submissions": 4,
+        "programs": 20
+      }
+    }
+  },
+  "device_runtime": false
+}

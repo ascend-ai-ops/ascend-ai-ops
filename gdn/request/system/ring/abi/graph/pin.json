@@ -1,0 +1,14 @@
+{
+  "original": {
+    "vllm_ascend/attention/gdn_attn_builder.py": "fa54386628e01a36ccc04a2e9a34837ea2100705b3108ec7e9234c86ef613152",
+    "vllm_ascend/ops/triton/mamba/gdn_prepare.py": "a9e07bea3d96a6aace3a269a6ce5eb36d03f4cbc9f4d2e6ee2fae6488ec830a9",
+    "vllm_ascend/attention/gdn.py": "1eb17a21e46ed74c1dbbd54f5444b3a25131d79deb204b6cb4693e8a680c5caf",
+    "vllm/v1/attention/backends/utils.py": "bf23580ea2c3fe07891e88214843a70b1e4587e7adea361d338862e0a5e1d7ac",
+    "vllm/v1/attention/backends/gdn_attn.py": "dcd250e4ea6f298878872143e9b94a9e15d8b976ebf4a40fcb42392abe4c9429",
+    "vllm_ascend/ops/triton/mamba/aligned_indices.py": "6cb2bb790cf87ddccaccebb0fbdb82c9bb817df6c24eccfb5d4559259ec0df09"
+  },
+  "modified": {
+    "vllm_ascend/attention/gdn_attn_builder.py": "5fe8fc8cf23fec8d78a961cef82f19f245ac44ab00e1fc3f61d18b085c147422",
+    "vllm_ascend/ops/triton/mamba/gdn_prepare.py": "c9497e0055b16ff8789f5cbb2e71fe8f153742075ac6fffd633595060214ef6f"
+  }
+}
