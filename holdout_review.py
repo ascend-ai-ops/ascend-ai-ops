@@ -131,7 +131,7 @@ def audit(data,sha,run):
             pairs.append(row)
     if checkpoints["decoder"]==checkpoints["joint"]:
         raise ValueError("one model")
-    return dict(pairs=pairs,elapsed=elapsed,**verdict(pairs))
+    return dict(pairs=pairs,elapsed=elapsed,checkpoints=checkpoints,**verdict(pairs))
 
 
 if __name__=="__main__":

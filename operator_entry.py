@@ -426,7 +426,8 @@ def review_legacy_scope(examples, review):
 
 
 def rsi_review():
-    """Read the two sealed reviews and one data-only counterexample. No verifier checkout or historical scoring."""
+    """Keep order diagnostics and independent engine experiments in separate evidence scopes."""
+    from engine_holdout import review_archive
     from order_evolution import priority_case, priority_review
 
     examples = Path(__file__).resolve().parent / "examples"
@@ -449,6 +450,7 @@ def rsi_review():
     legacy = review_legacy_scope(examples, review)
     review["method_review"]["experience"]["compatibility"] = legacy
     review["method_review"]["excluded_seen_runs"].append(legacy["run"])
+    review["engine_holdout"] = review_archive(examples)
     print(json.dumps(review, ensure_ascii=False, allow_nan=False, indent=2))
 
 
@@ -784,7 +786,7 @@ if __name__ == "__main__":
         try:
             sys.exit(rsi_review())
         except (OSError, KeyError, TypeError, ValueError) as error:
-            raise SystemExit("两单复核拒收，原件、时钟或审核绑定不一致。") from error
+            raise SystemExit("复核拒收，订单或留出实验的原件、时钟或审核绑定不一致。") from error
     if sys.argv[1:] == ["engine-capacity"]:
         try:
             sys.exit(engine_capacity())

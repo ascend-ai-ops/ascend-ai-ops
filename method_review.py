@@ -34,7 +34,7 @@ def crosscheck(data):
                     raise ValueError("deferred collection absent or inside work")
 
 
-def compare(samples,seal,sha,run):
+def compare(samples,seal,sha,run,*,include_draws=False):
     if len(samples)!=2 or len({d["seed"] for d in samples})!=2 or seal!=propose():
         raise ValueError("independent draws or proposal required")
     checks=[]
@@ -59,7 +59,10 @@ def compare(samples,seal,sha,run):
         paired=Counter((int(x["P1"]["win"])-int(x["P0"]["win"])) for x in c["pairs"])
         votes.append(dict(better=paired[1],tied=paired[0],worse=paired[-1],
                           delta=(paired[1]-paired[-1])/len(c["pairs"])))
-    return dict(totals=totals,paired=votes,method="retain-P0",release=False)
+    result=dict(totals=totals,paired=votes,method="retain-P0",release=False)
+    if include_draws:
+        result["draws"]=checks
+    return result
 
 
 if __name__=="__main__":
