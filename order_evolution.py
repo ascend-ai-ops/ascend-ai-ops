@@ -533,6 +533,69 @@ def priority_case(site, order, report, decision, manifest_sha256):
                 holdout_eligible=False)
 
 
+def review_transfer(review, pin, site, order, report, decision, hashes):
+    """Test applicability on a separately pinned, older receipt. Never re-grade it."""
+    run = report["run"]
+    source, dispatch = decision["resources"]["source"], decision["dispatch"]
+    inputs = {key: hashes[key] for key in ("admission", "order")}
+    require(run == site["run"] == order["order"]["run"] == decision["run"] == source["run"]
+            and report["revision"] == site["revision"] == order["commit"] == decision["revision"]
+            and source["revision"] == report["revision"]
+            and site["boot"] == source["boot"] == order["state_audit"]["machine"]["boot"]
+            and inputs == report["sha256"] == source["sha256"] and decision["receipt_sha256"] == hashes["delivery"]
+            and dispatch["execution"]["site"]["boot"] == site["boot"]
+            and dispatch["execution"]["site"]["admission_sha256"] == hashes["admission"]
+            and report["execution"] == dispatch["execution"] and report["metering"] == dispatch["metering"]
+            and report["lab_accepted"] is decision["lab_accepted"] is True
+            and decision["business_closeout"]["decision"] == "hold"
+            and decision["live_authority"] is decision["release"] is site["write_allowed"] is False,
+            "unbound compatibility evidence")
+
+    host, meter = order["usage_delivery"], report["metering"]
+    stop, finished = order["stop_ns"], order["inference"]["persistence"]["finished_ns"]
+    start, received = host["started_ns"], host["received_ns"]
+    storage = meter["storage"]
+    require(stop < finished < start < received and storage["status"] == "received"
+            and finished - stop == meter["after_stop_ns"] and received - stop == storage["after_stop_ns"]
+            and received - start == storage["host_collection_ns"], "unpaired receipt clocks")
+    spans = dict(writer=finished-stop, before_collection=start-finished, host_read=received-start)
+    primary = max(spans, key=spans.get)
+    gap = max(0, (received-stop+1)//2 - spans[primary])
+    # A coarse interval cannot stand in for its unobserved subintervals.
+    clocks = order.get("checkpoint_delivery", {}).get("clocks", {})
+    absent = [name for name, record, key in (
+        ("state_audit.export.stored_ns", order["state_audit"].get("export", {}), "stored_ns"),
+        ("checkpoint_delivery.clocks.ready_ns", clocks, "ready_ns"),
+        ("checkpoint_delivery.clocks.copy_start_ns", clocks, "copy_start_ns"),
+    ) if key not in record]
+    require(absent and "evolution" not in decision and "review_task" not in report,
+            "expected the pre-review archive")
+    method = review["method_review"]
+    require(run not in method["excluded_seen_runs"] and not method["promotion_allowed"],
+            "self-transfer or unexpected approval")
+    checks = []
+    for lesson in method["experience"]["candidate_lessons"]:
+        origins = [c for c in review["cases"] if c["binding"]["run"] == lesson["source_run"]]
+        require(len(origins) == 1, "unrelated lesson source")
+        trace = origins[0]["contrast"].copy()
+        require(trace.pop("trace_sha256") == digest(trace) == lesson["trace_sha256"]
+                and trace["changed"] and trace["selected_edits"] == lesson["edits"]
+                and lesson["scope"] == "stop_to_receipt_review_only"
+                and lesson["trigger"] == "longest_stage_insufficient_for_diagnostic_target",
+                "unbound lesson")
+        veto = ["unpaired_clock_boundaries", "no_frozen_goal_or_policy_start"]
+        if not gap:
+            veto.append("trigger_not_met")
+        checks.append(dict(source_run=lesson["source_run"], trace_sha256=lesson["trace_sha256"],
+                           trigger_met=bool(gap), veto=veto, reuse_allowed=False))
+    return dict(run=run, revision=report["revision"], manifest_sha256=pin, mode="seen_archive_compatibility_only",
+                stages_ns=spans, shortfall_ns=gap, unavailable=absent, checks=checks,
+                review_queue=probe_plan(spans, primary, {}, gap), decision="retain_original_scope",
+                service=dispatch["execution"]["action"],
+                customer_closeout=decision["business_closeout"]["decision"], holdout_eligible=False,
+                new_marks_allowed=0, live_authority=False, release=False)
+
+
 def priority_review(cases):
     """Seen counterexamples can veto a promise. They cannot select a better proposer."""
     first, second = (c["binding"] for c in cases)

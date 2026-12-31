@@ -394,17 +394,39 @@ def history_files(folder, *, expected_manifest=None):
     approved = APPROVED_HISTORY.get(checksum)
     require(approved is not None, "unapproved operator receipt manifest")
     revision, run, _ = approved
+    files, hashes = _receipt_bytes(folder, raw, revision, run)
+    return approved, files, hashes
+
+
+def _receipt_bytes(folder, raw, revision, run):
+    """Read records after the caller has independently pinned the manifest."""
     manifest = json.loads(raw, object_pairs_hook=unique)
     require((manifest["revision"], manifest["run"]) == (revision, run), "wrong historical release")
     files = {name: (folder / (name + ".json")).read_bytes()
              for name in ("admission", "order", "delivery", "decision")}
     hashes = {name: sha256(data).hexdigest() for name, data in files.items()}
     require({k+".json": v for k, v in hashes.items()} == manifest["sha256"], "mixed or changed order")
-    return approved, files, hashes
+    return files, hashes
+
+
+def review_legacy_scope(examples, review):
+    """Data-only reference. It cannot select executable code via APPROVED_HISTORY."""
+    from order_evolution import review_transfer
+
+    folder = examples / "order-52438731757"
+    raw = (folder / "verified.json").read_bytes()
+    pin = "53f6d1b6d0a37c946d111afb8786a297b40e76b97584174ec0b0872e164d1928"
+    require(sha256(raw).hexdigest() == pin, "unapproved compatibility manifest")
+    revision, run = "b3fd3dac42a6735e330de042ee38b69e8f3e3f81", "52438731757-1"
+    files, hashes = _receipt_bytes(folder, raw, revision, run)
+    site, order, report, decision = (json.loads(files[k], object_pairs_hook=unique)
+                                     for k in ("admission", "order", "delivery", "decision"))
+    require((report["run"], report["revision"]) == (run, revision), "wrong compatibility receipt")
+    return review_transfer(review, pin, site, order, report, decision, hashes)
 
 
 def rsi_review():
-    """Read only the two sealed reviews. No verifier checkout or historical scoring."""
+    """Read the two sealed reviews and one data-only counterexample. No verifier checkout or historical scoring."""
     from order_evolution import priority_case, priority_review
 
     examples = Path(__file__).resolve().parent / "examples"
@@ -423,7 +445,11 @@ def rsi_review():
                 and identity["inputs"] == report["sha256"] == {k: hashes[k] for k in ("admission", "order")}
                 and decision["receipt_sha256"] == hashes["delivery"], "unrelated review feedback")
         cases.append(priority_case(site, order, report, decision, pin))
-    print(json.dumps(priority_review(cases), ensure_ascii=False, allow_nan=False, indent=2))
+    review = priority_review(cases)
+    legacy = review_legacy_scope(examples, review)
+    review["method_review"]["experience"]["compatibility"] = legacy
+    review["method_review"]["excluded_seen_runs"].append(legacy["run"])
+    print(json.dumps(review, ensure_ascii=False, allow_nan=False, indent=2))
 
 
 def engine_capacity():
