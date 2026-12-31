@@ -434,6 +434,66 @@ def preparation_review(site, order, report, decision, prepare_ns, gap):
         decision="hold")
 
 
+def probe_plan(stages, primary, intervals, gap, *, whole=False, split=False):
+    """Run an evidence selection rule. Only the first item is an original operational task."""
+    queue = [primary]
+    if gap == 0:
+        return queue
+    if whole:
+        queue.extend(name for name, duration in stages.items() if name != primary and duration >= gap)
+    if split:
+        children = ["prepare_order." + name for name, duration in intervals.items() if duration >= gap]
+        if children:
+            # Children are alternative leads, never extra time on top of their parent.
+            if "prepare_order" in queue:
+                queue.remove("prepare_order")
+            queue.extend(children)
+    return queue
+
+
+def contrast_review(binding, stages, preparation, gap):
+    """A deterministic adaptation of Harness² §2.2 to the choice of records to inspect."""
+    primary = max(stages, key=stages.get)
+    parts = preparation["intervals_ns"]
+    require(binding["task"] == "trace_usage_" + primary and primary != "prepare_order"
+            and sum(parts.values()) == stages["prepare_order"]
+            and gap == max(0, (sum(stages.values()) + 1) // 2 - stages[primary]),
+            "unpaired review question")
+    inputs = dict(stages=stages, primary=primary, intervals=parts, gap=gap)
+    baseline = probe_plan(**inputs)
+    general = probe_plan(**inputs, whole=True)
+    domain = probe_plan(**inputs, split=True)
+    # A domain refinement can replace a parent only when both probes support it.
+    expand = general != baseline
+    refine = "prepare_order" in general and domain != baseline
+    chosen = probe_plan(**inputs, whole=expand, split=refine)
+    trace = dict(input_sha256=digest(dict(binding=binding, **inputs)),
+                 baseline=baseline, whole_stage_probe=general, readback_probe=domain,
+                 selected_edits=(["screen_whole_stages"] if expand else [])
+                                + (["split_at_durable_readback"] if refine else []),
+                 composed=chosen, changed=chosen != baseline)
+    return dict(**trace, trace_sha256=digest(trace))
+
+
+def review_lessons(cases):
+    """Only changed read plans can support a lesson. No automatic cross-order adoption."""
+    require(len({c["binding"]["run"] for c in cases}) == len(cases)
+            and len({c["binding"]["manifest_sha256"] for c in cases}) == len(cases),
+            "duplicate evidence for method review")
+    candidates = []
+    for case in cases:
+        trace = case["contrast"]
+        if trace["changed"]:
+            candidates.append(dict(
+                source_run=case["binding"]["run"], trace_sha256=trace["trace_sha256"],
+                trigger="longest_stage_insufficient_for_diagnostic_target",
+                edits=trace["selected_edits"], scope="stop_to_receipt_review_only",
+                recheck=["fresh_order_binding", "same_clock_boundaries", "required_work_and_durability"],
+                reject_if="no_additional_supported_interval_or_changed_service_constraints"))
+    return dict(candidate_lessons=candidates, next_start="original_review_rule",
+                automatic_reuse=False, adopted=[], effect_verified=False)
+
+
 def priority_case(site, order, report, decision, manifest_sha256):
     """Challenge a proposed saving, without changing the original choice of what to observe."""
     binding = review_binding(report, decision, manifest_sha256)
@@ -454,14 +514,16 @@ def priority_case(site, order, report, decision, manifest_sha256):
     required = (bound["after_stop_ns"] + 1) // 2
     longest = max(spans, key=spans.get)
     gap = max(0, required - bound["max_effect_ns"])
-    others = {k: ns for k, ns in spans.items() if gap and k != longest and ns >= gap}
     preparation = preparation_review(site, order, report, decision, spans["prepare_order"], gap)
+    contrast = contrast_review(binding, spans, preparation, gap)
+    others = {k: spans[k] for k in contrast["whole_stage_probe"][1:]}
     return dict(binding=binding, reviews=reviews, service=evolution["task"]["executed_action"],
-                stages_ns=spans, longest=longest, preparation=preparation,
+                stages_ns=spans, longest=longest, preparation=preparation, contrast=contrast,
                 after_stop_ns=bound["after_stop_ns"], minimum_saving_ns=required,
                 maximum_saving_ns=bound["max_effect_ns"], remaining_if_zero_ns=bound["remaining_ns"],
                 shortfall_ns=gap, verdict="impossible" if gap else "not_ruled_out_by_arithmetic",
                 next_evidence=dict(scope="existing_records_only", new_marks_allowed=0,
+                                   review_queue=contrast["composed"],
                                    question="verify_removable_share_of_longest_and_one_preparation_interval" if gap
                                    else "verify_removable_share_of_longest_and_cost",
                                    missing=["independent_work_timings", "equivalent_audit_and_durability",
@@ -488,7 +550,8 @@ def priority_review(cases):
                        stop_if=["unpaired_clocks", "other_intervals_change", "service_or_durability_change"],
                        falsifier="no increase in qualified improvements per full cost on independently sealed, "
                                  "equal-budget unseen pairs from the same start"),
-        method_review=dict(excluded_seen_runs=[first["run"], second["run"]], equal_budget_holdout=False,
+        method_review=dict(experience=review_lessons(cases),
+                           excluded_seen_runs=[first["run"], second["run"]], equal_budget_holdout=False,
                            veto=["seen_orders"] + ([] if same_start else ["different_policy_starts"]),
                            promotion_allowed=False, decision="retain", credited_improvements=[], recursive_gain=None),
         change_observation_scope=False, experiment_allowed=False, live_authority=False, release=False)
