@@ -170,6 +170,10 @@ python3 -B operator_entry.py opinion examples/order-52459599721 < examples/opini
 
 **最小验收**　`descriptive.paired` 按 P1 相对 P0 计数，独自达标 2 窗、同结果 39 窗、仅 P0 达标 7 窗。P0 与 P1 分别达标 27 和 22 窗。两组起点均保留，`credit_to_order_review` 为假，递归收益未知，原三笔订单的审核不变。
 
+**受保护请求在哪里超时**　沿 `vetoes[].protected_losses` 核对同一采样、负载、模型、引擎和请求号的 S0 与候选时钟。仅列 S0 按时而候选失约的请求。重试沿用首次到达，按最早完成去重。截止时间取首次到达后 20 ms 与窗口结束的较早者，恰好完成仍算按时。
+
+六个否决窗共 15 个候选与 S0 的请求配对，均在解码模型的 PyTorch 路径。12 个在开始前已过期（`before_start`），先查前序排队与可运行时段。3 个执行中越过期限（`during_execution`），同时查开工余量和执行时长。恰好在截止时开工单列 `at_start`。这些时钟只定位跨线时点，不足以归因。逐项核对 `late_ns = finish_ns - deadline_ns`，不得按请求数重复计入窗口否决或跨组相加收益。
+
 ### 准备原单的两段能否补缺
 
 **交给平台与计量负责人**　同一条 `python3 -B operator_entry.py rsi-review` 在 `cases[].preparation` 给出逐单核对结果。假设最长段归零，第一单没有剩余缺口，整个准备段保持不变。第二单还需净减少 99,989,610 ns。读回前后两段时长各自都超过这个数，现有证据无法认定任何一侧有这么多可消去的时间。两单均暂停变更。

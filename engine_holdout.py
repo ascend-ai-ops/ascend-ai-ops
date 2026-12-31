@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 
 from alarm_review import require
+from clock_review import DEADLINE, END
 from holdout import CASES
 from matrix_review import CELLS
 from method_review import compare
@@ -39,6 +40,21 @@ def tally(votes):
     return dict(counts)
 
 
+def deadline_loss(request, baseline, candidate):
+    """Which clock crossed the original deadline? This does not establish causality."""
+    due, base_start, base_finish = baseline
+    arrival, start, finish = candidate
+    deadline = min(END, due + DEADLINE)
+    require(due == arrival and due <= base_start < base_finish <= deadline < finish
+            and due <= start < finish and request % 5 == 0, "unpaired protected deadline")
+    boundary = ("before_start" if start > deadline else
+                "at_start" if start == deadline else "during_execution")
+    return dict(request=request, arrival_ns=due, deadline_ns=deadline, window_capped=deadline < due + DEADLINE,
+                baseline_start_ns=base_start, baseline_finish_ns=base_finish, baseline_slack_ns=deadline-base_finish,
+                start_ns=start, finish_ns=finish, wait_ns=start-due, execution_ns=finish-start,
+                late_ns=finish-deadline, deadline_crossed=boundary)
+
+
 def review_archive(folder):
     """Keep different checkpoint starts separate, including when the selection seal is identical."""
     seeds, groups, runs = set(), {}, {}
@@ -58,8 +74,10 @@ def review_archive(folder):
                 for method in METHODS:
                     if row[method]["veto"]:
                         model, engine = CELLS[row["cell"]]
+                        losses = [deadline_loss(*args) for args in row[method].get("losses", ())]
+                        require(bool(losses) == ("protected" in row[method]["veto"]), "missing loss clocks")
                         vetoes.append(dict(method=method, case=row["case"], model=model, engine=engine,
-                                           reasons=row[method]["veto"]))
+                                           reasons=row[method]["veto"], protected_losses=losses))
             draws[label] = dict(strategies=check["strategies"], vetoes=vetoes, paired=vote)
         runs[run] = dict(revision=revision, sha256={"seal": SEAL, "held-a": a, "held-b": b},
                          draws=draws, totals=result["totals"], method=result["method"])

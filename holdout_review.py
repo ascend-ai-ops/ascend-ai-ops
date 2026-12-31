@@ -30,7 +30,7 @@ def training_updates(r):
     return updates
 
 
-def measure(r, items):
+def measure(r, items, *, protected_clocks=None):
     records=r["records"]
     if len(records)!=len(items):
         raise ValueError("training or sample count")
@@ -52,6 +52,9 @@ def measure(r, items):
         last=finish
         waited.append(start-due)
         origin=due_by_id.setdefault(rid,due)
+        if protected_clocks is not None and rid%5==0:
+            # Serial, non-overlapping attempts. The first completion is the earliest.
+            protected_clocks.setdefault(rid,(origin,start,finish))
         # Count unique work. A retry does not reset the original deadline.
         if finish<=min(END,origin+DEADLINE):
             timely.add(rid)
@@ -118,7 +121,8 @@ def audit(data,sha,run):
                         raise ValueError("unpaired model")
                 if r["start"]<end:
                     raise ValueError("overlapping windows")
-                measured[arm].append(measure(r,items))
+                clocks={}
+                measured[arm].append(dict(measure(r,items,protected_clocks=clocks),clocks=clocks))
                 end=r["start"]+max(END,r["records"][-1][2])
             if end-d["runs"][0]["start"]>trial["elapsed"]:
                 raise ValueError("cost clock")
@@ -128,6 +132,10 @@ def audit(data,sha,run):
             for method in ("P0","P1"):
                 row[method]=score(measured["S0"][i],measured[method][i],
                                   costs[method]*10<=costs["S0"]*11)
+                if "protected" in row[method]["veto"]:
+                    base,new=measured["S0"][i],measured[method][i]
+                    lost=sorted(set(base["protected"])-set(new["protected"]))
+                    row[method]["losses"]=[(rid,base["clocks"][rid],new["clocks"][rid]) for rid in lost]
             pairs.append(row)
     if checkpoints["decoder"]==checkpoints["joint"]:
         raise ValueError("one model")
