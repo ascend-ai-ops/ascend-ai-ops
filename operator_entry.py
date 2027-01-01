@@ -426,7 +426,8 @@ def review_legacy_scope(examples, review):
 
 
 def rsi_review():
-    """Keep order diagnostics and independent engine experiments in separate evidence scopes."""
+    """Keep order diagnostics, engine vetoes and dispatch scores in separate evidence scopes."""
+    from dispatch_handoff import review as review_dispatch
     from engine_holdout import review_archive
     from order_evolution import priority_case, priority_review
 
@@ -451,6 +452,7 @@ def rsi_review():
     review["method_review"]["experience"]["compatibility"] = legacy
     review["method_review"]["excluded_seen_runs"].append(legacy["run"])
     review["engine_holdout"] = review_archive(examples)
+    review["dispatch_handoff"] = review_dispatch(review["engine_holdout"])
     print(json.dumps(review, ensure_ascii=False, allow_nan=False, indent=2))
 
 

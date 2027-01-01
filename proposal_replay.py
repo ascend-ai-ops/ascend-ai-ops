@@ -28,15 +28,21 @@ def replay(data):
     return report
 
 
-def order():
+def reviewed_order():
+    """Bind the withdrawal input and the review to a single verified archive read."""
     data = load()
     report = replay(data)
     choices = {k:v["policy"] for k,v in report["strategies"].items()}
     require(report["strategies"]["P1"]["decision"]=="restore-fifo" and report["proposer"]=="retain-P0"
             and not report["release"],"no withdrawal")
-    return dict(source=PIN,goal=data["selection"]["goal"]["target"],choices=choices,
-                method=report["proposer"],policy=report["strategies"]["P1"]["decision"],
-                release=False,**{"from":choices["P1"]})
+    decision = dict(source=PIN,goal=data["selection"]["goal"]["target"],choices=choices,
+                    method=report["proposer"],policy=report["strategies"]["P1"]["decision"],
+                    release=False,**{"from":choices["P1"]})
+    return data["selection"], report, decision
+
+
+def order():
+    return reviewed_order()[2]
 
 
 if __name__=="__main__":

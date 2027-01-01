@@ -178,6 +178,18 @@ python3 -B operator_entry.py opinion examples/order-52459599721 < examples/opini
 
 按原到达、串行顺序和每批实测起止时长，从窗口起点 0 递推最早完成时刻 `max(前一批最早完成, 本批到达) + 本批时长`。重试占用执行时间，仍只判原请求一次。即使消除全部可消除的批间空档，15 个配对中仍有 12 个逾期，涉及 6 个否决窗中的 5 个，标为 `gap_review=reject_gap_only`。应先查前序工作量、服务时长和保护请求的执行顺序。其余 3 个仅算术未排除。推算不改变 E0 裁决，不证明真实调度收益，也不授权改序或重试。
 
+### 调度员如何使用引擎否决
+
+运行一次 `python3 -B operator_entry.py rsi-review`，查看 [`dispatch_handoff`](../dispatch_handoff.py)。先排除已有反例的承诺，再按[调度实验自己的裁决](dispatch-policy.md)核对还有哪些策略够资格复测。两类 CPU 合成负载没有逐请求配对关系，不能互借分数、起点或 P0、P1 的含义。
+
+1. `engine_constraint.windows` 按运行、采样和否决项下标回指 `engine_holdout.runs`。保留原到达、顺序和服务时长时，5 个窗仍有 12 个失约配对，排除仅靠压缩空档消除全部失约的承诺。逐窗的 `not_ruled_out` 共 3 个配对，只表示算术未排除。原 G1、E0 与 S0 回退建议不变。
+2. `dispatch_holdout` 来自 [51448895205-1 的封存提案和裁决](../examples/dispatch-run-51448895205-review.json)与 A、B 各三份原件。[原审核器](../dispatch_review.py)核对不同启动和采样、等预算开发提案与逐窗交付。在模拟目标 `G1-protected-wait` 下，每份采样都须至少 8 胜且零否决，原策略裁决还须为 `repeat`。仅开发模拟过的 `deadline` 归入 `untested`。
+3. `identity_conflicts` 仅供审核。B 的 `quota/joint/torch` 中，P1 使受保护达标数从 30 增到 31，新增 95、100、105，原已达标的 85、90 却失约，该窗仍否决。只有 [`questions`](../question_candidates.py) 里的脱敏问题可供讨论。提案器只读开发样本，不能接收留出标识、时钟或审核明细。
+
+**最小验收**　重试优先 A、B 各 3 胜，分别否决 3、6 窗。重点优先分别 5、1 胜，否决 4、7 窗。`repeat_candidates` 为空，两案均退回 `fifo`。提案方法按两份采样分别多 2 胜、少 2 胜，保留 P0，仅影响未来提案。保留基线不保证时限达标。
+
+**下一项只读核查**　用 `next_review.expected_decision` 整体比对[独立撤回回执](../examples/withdrawals-51450360008.json) 51450360008-1 的 `result.decision`，再分别查策略与方法撤回。本步只交付核对输入，未验收撤回。禁止执行回退、试验、晋升或发布。三笔已见订单的查证范围和客户权限不变，递归收益未知。
+
 ### 准备原单的两段能否补缺
 
 **交给平台与计量负责人**　同一条 `python3 -B operator_entry.py rsi-review` 在 `cases[].preparation` 给出逐单核对结果。假设最长段归零，第一单没有剩余缺口，整个准备段保持不变。第二单还需净减少 99,989,610 ns。读回前后两段时长各自都超过这个数，现有证据无法认定任何一侧有这么多可消去的时间。两单均暂停变更。
