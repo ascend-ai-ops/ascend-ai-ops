@@ -2,7 +2,8 @@
 from alarm_review import require, same
 from clock_review import DEADLINE, END
 from paired_archives import STUDIES
-from proposal_replay import PIN
+from paired_rollback import review as review_paired
+from proposal_replay import PIN, shared_review
 from question_candidates import propose
 from rollback_cross import ARMS
 import withdrawal_evidence
@@ -104,9 +105,8 @@ def role_evidence(cells):
     return roles
 
 
-def review(engine_holdout):
+def _withdrawal(engine_holdout, bundle):
     """Consume the pending withdrawal using the same dispatch verdict as the independent audit."""
-    bundle = withdrawal_evidence.read()
     audit, verified = withdrawal_evidence.replay(bundle, include_dispatch=True)
     handoff = _pending(engine_holdout, *verified)
     task = handoff["next_review"]
@@ -126,4 +126,19 @@ def review(engine_holdout):
     handoff["next_review"] = dict(action="verify_paired_rollback", study="cross", run=run + "-1",
                                   revision=revision, archive_sha256=pin, arms=list(ARMS), read_only=True,
                                   withdrawal_run=task["run"], expected_decision=task["expected_decision"])
+    return handoff
+
+
+def review(engine_holdout, target):
+    with shared_review():
+        bundle = withdrawal_evidence.read()
+        handoff = _withdrawal(engine_holdout, bundle)
+        paired = review_paired(handoff["next_review"], handoff["withdrawal_review"], bundle["result"]["seed"])
+    handoff["paired_review"] = paired
+    handoff["next_review"] = dict(
+        action="verify_order_standby_capacity", read_only=True, source_run=paired["run"], reason=paired["decision"],
+        run=target["run"], revision=target["revision"], goal_sha256=target["goal_sha256"],
+        manifest_sha256=target["manifest_sha256"], binding_sha256=target["binding_sha256"],
+        checks=["resource_limits_and_reserves", "tenant_standby_capacity", "independent_authority"],
+        use_experiment_thresholds=False)
     return handoff

@@ -452,7 +452,8 @@ def rsi_review():
     review["method_review"]["experience"]["compatibility"] = legacy
     review["method_review"]["excluded_seen_runs"].append(legacy["run"])
     review["engine_holdout"] = review_archive(examples)
-    review["dispatch_handoff"] = review_dispatch(review["engine_holdout"])
+    target, = (case["binding"] for case in cases if case["binding"]["run"] == "52459599721-1")
+    review["dispatch_handoff"] = review_dispatch(review["engine_holdout"], target)
     print(json.dumps(review, ensure_ascii=False, allow_nan=False, indent=2))
 
 
