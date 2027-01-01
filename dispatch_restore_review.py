@@ -5,7 +5,8 @@ from pathlib import Path
 import sys
 
 from alarm_review import require,same
-from proposal_replay import order
+from clock_review import DEADLINE,END
+from proposal_replay import reviewed_order
 from dispatch_restore import simultaneous
 from holdout_review import measure
 from matrix_review import admission,CELLS
@@ -51,8 +52,11 @@ def replay(items,trace,records,switches,first,decision):
     return ordered
 
 
-def audit(r,sha,key):
-    decision = order()
+def audit(r,sha,key,*,include_dispatch=False):
+    # Always reconstruct the source here. A caller can request the verified review,
+    # but cannot supply the decision against which its own receipt will be checked.
+    dispatch = reviewed_order()
+    decision = dispatch[2]
     seed = r["seed"]
     rows = [[a,b+4,c+8,16] for a,b,c in product(range(4),range(4),range(8)) if (a+b+c)%4==0]
     require(r["key"]==key and r["commit"]==sha and same(r["decision"],decision)
@@ -62,6 +66,8 @@ def audit(r,sha,key):
             and r["torch"]=="2.7.1+cpu" and r["ort"]=="1.22.1"
             and len(r["withdrawals"])==len(r["runs"])==4,"wrong deployment or approval")
     items = simultaneous(seed)
+    deadlines = {rid:min(END,due+DEADLINE) for due,rid,_,retry in items if not retry}
+    protected = {rid for rid in deadlines if rid%5==0}
     checkpoints,results = {},{}
     last = r["begin"]
     for cell,w,log in zip(CELLS,r["runs"],r["withdrawals"]):
@@ -75,11 +81,26 @@ def audit(r,sha,key):
         d = deliveries(ordered,w["records"])
         require(d["unique"]==180 and d["lost"]==60 and metric["matches"]==32,"training or retry gap")
         last = w["start"]+max(w["records"][-1][2],w["training"]["updates"][-1][1])
-        results[model+"/"+engine] = dict(first=first,replaced=sum(x["planned"]!=x["selected"] for x in log),
-            steps=metric["steps"],timely=d["timely"],protected=len(d["protected"]),p95_ns=d["p95_ns"])
+        # deliveries counts only the final visible result of each original request.
+        # Locate misses by deadline, without attributing them to a switch.
+        missing = set(d["missing"])
+        after = {rid for rid,deadline in deadlines.items() if deadline>log[-1]["tick"]}
+        require(set(d["protected"])==protected-missing and len(ordered)==d["unique"]+d["lost"],
+                "unreconciled protected deliveries or retry attempts")
+        results[model+"/"+engine] = dict(
+            first=first,events=log,replaced=sum(x["planned"]!=x["selected"] for x in log),
+            attempts=len(ordered),unique=d["unique"],retries=d["lost"],retried_on_time=d["retried_on_time"],
+            timely=d["timely"],late=len(missing),protected_total=len(protected),protected=len(d["protected"]),
+            protected_late=len(protected & missing),deadlines_after_both=len(after),late_after_both=len(after & missing),
+            steps=metric["steps"],p95_ns=d["p95_ns"])
     require(last<r["end"] and checkpoints["joint"]!=checkpoints["decoder"] and
             any(v["replaced"] for v in results.values()),"ineffective drill")
-    return dict(cells=results,attempts=960,unique=720,withdrawals=8,release=False)
+    totals = {k:sum(cell[k] for cell in results.values()) for k in (
+        "attempts","unique","retries","retried_on_time","timely","late","protected_total","protected",
+        "protected_late","deadlines_after_both","late_after_both","replaced")}
+    result = dict(cells=results,withdrawals=sum(len(cell["events"]) for cell in results.values()),
+                  release=False,**totals)
+    return (result,dispatch) if include_dispatch else result
 
 
 if __name__=="__main__":

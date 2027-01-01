@@ -1,7 +1,11 @@
 """Read-only scheduling review. Engine counterexamples never score a dispatch policy."""
-from alarm_review import require
-from proposal_replay import PIN, reviewed_order
+from alarm_review import require, same
+from clock_review import DEADLINE, END
+from paired_archives import STUDIES
+from proposal_replay import PIN
 from question_candidates import propose
+from rollback_cross import ARMS
+import withdrawal_evidence
 
 
 def engine_constraint(holdout):
@@ -72,9 +76,8 @@ def screen(selection, report):
                 identity_conflicts=identity_conflicts(report), questions=propose(report))
 
 
-def review(engine_holdout):
+def _pending(engine_holdout, selection, report, decision):
     constraint = engine_constraint(engine_holdout)
-    selection, report, decision = reviewed_order()
     dispatch = screen(selection, report)
     next_review = None
     if (constraint["decision"] == "reject_gap_only" and not dispatch["repeat_candidates"]
@@ -85,3 +88,42 @@ def review(engine_holdout):
                 dispatch_holdout=dispatch, fallback_policy=dispatch["baseline"], next_review=next_review,
                 rollback_executed=False, credit_to_order_review=False, full_cost_known=False, recursive_gain=None,
                 experiment_allowed=False, promotion_allowed=False, live_authority=False, release=False)
+
+
+def role_evidence(cells):
+    """The audit has matched both ordered events and every subsequent dispatch to the trace."""
+    roles = {}
+    for role, other in (("policy", "method"), ("method", "policy")):
+        events = [e for cell in cells.values() for e in cell["events"] if e["kind"] == role]
+        roles[role] = dict(first=sum(c["first"] == role for c in cells.values()),
+                           invalidated=sum(not e["valid"][role] for e in events),
+                           other_preserved=sum(e["valid"][other] for e in events),
+                           replay_refused=sum(e["replay"] == "refused" for e in events))
+        if role == "policy":
+            roles[role]["reselected"] = len(events)
+    return roles
+
+
+def review(engine_holdout):
+    """Consume the pending withdrawal using the same dispatch verdict as the independent audit."""
+    bundle = withdrawal_evidence.read()
+    audit, verified = withdrawal_evidence.replay(bundle, include_dispatch=True)
+    handoff = _pending(engine_holdout, *verified)
+    task = handoff["next_review"]
+    source = handoff["dispatch_holdout"]
+    require(task and task["action"] == "verify_independent_withdrawal_receipt"
+            and task["run"] == bundle["key"] and task["expected_decision"]["source"] == source["source_sha256"]
+            and same(task["expected_decision"], bundle["result"]["decision"])
+            and audit["release"] is False, "unmatched withdrawal review")
+    handoff["withdrawal_review"] = dict(
+        **task, **audit, revision=bundle["sha"], archive_sha256=withdrawal_evidence.PIN, source_run=source["run"],
+        status="verified_in_order", roles=role_evidence(audit["cells"]), reinstatement_allowed=False,
+        deadline_ns=DEADLINE, window_end_ns=END, all_on_time=audit["late"] == 0,
+        service_restored=False if audit["late_after_both"] else None, cause=None, preferred_order=None)
+
+    # A missed deadline cannot revive either ticket. Only a paired review can follow.
+    run, revision, pin, _ = STUDIES["cross"]
+    handoff["next_review"] = dict(action="verify_paired_rollback", study="cross", run=run + "-1",
+                                  revision=revision, archive_sha256=pin, arms=list(ARMS), read_only=True,
+                                  withdrawal_run=task["run"], expected_decision=task["expected_decision"])
+    return handoff
